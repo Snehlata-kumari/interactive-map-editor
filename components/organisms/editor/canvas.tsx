@@ -110,6 +110,8 @@ interface Props {
   sceneView?: Store<SceneView>;
   /** Small caption in the corner ("Your image") when shown next to the reference. */
   caption?: string;
+  /** Drawn over the scene image, under the shapes (an orbit scene's video). */
+  media?: React.ReactNode;
 }
 
 /** Snap to an existing vertex within this many screen pixels (hold Alt to disable). */
@@ -670,6 +672,7 @@ export function EditorCanvas(props: Props) {
             />
           )}
           {scene.video && (imageView !== "plotting" || !plotting) && <SceneVideo src={scene.video} />}
+          {(imageView !== "plotting" || !plotting) && props.media}
 
           {/* Reference image, placed on the scene image by its fit */}
           {plotting && mapper && imageView !== "development" && (

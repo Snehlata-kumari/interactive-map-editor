@@ -3,6 +3,23 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-15 — Orbit scenes: turn a building by dragging
+
+A scene can now be a drone orbit round a building (`scene.orbit`): visitors drag
+to turn it through the video's frames, and units with a `slot` (a floor between
+two angles round the building, or across a boxy building's faces) are placed on
+the building in every frame, those facing away hidden. Same format as the POC
+site's orbit scenes; the building model (`lib/orbit.mjs`) is copied from there.
+In the editor, an orbit scene shows its settings in place of *Video*, and a
+slotted unit's panel says where it sits on the building. The hosted editor
+stores the orbit video in the browser like other files.
+
+Files: `lib/types.ts` (`Shape.slot`, `Scene.orbit`), `lib/orbit.mjs`,
+`lib/orbit-shapes.ts`, `lib/use-orbit-drag.ts`, `lib/browser-store.ts`,
+`components/molecules/orbit-turn.tsx`, `orbit-video.tsx`,
+`components/organisms/editor/orbit-field.tsx`, `canvas.tsx`, `project-panel.tsx`,
+`shape-panel.tsx`, `viewer/scene-viewer.tsx`, `templates/editor/editor.tsx`.
+
 ## 2026-12-11 — Scenes can play a looping video
 
 A scene can now have an optional `video` (MP4 / WebM): it plays muted, on a loop,

@@ -21,6 +21,9 @@ import { Kbd } from "@/components/atoms/kbd";
 import { Toast } from "@/components/molecules/toast";
 import { Select } from "@/components/molecules/select";
 import { BUTTON, PRIMARY_BUTTON, SEGMENT, SEGMENTED, SEGMENT_ON } from "@/components/atoms/styles";
+import { OrbitTurn } from "@/components/molecules/orbit-turn";
+import { OrbitVideo } from "@/components/molecules/orbit-video";
+import { placeOnOrbit } from "@/lib/orbit-shapes";
 import { type AligningState, type AlignState, type Detection, EditorCanvas, type ImageView, plottingSource, type Rect, sceneSource, type Tool } from "@/components/organisms/editor/canvas";
 import { JsonEditor, type JsonScope } from "@/components/organisms/editor/json-editor";
 import { ReferencePanel } from "@/components/organisms/editor/reference-panel";
@@ -84,6 +87,16 @@ export function Editor({ initialProject, initialSceneId }: { initialProject: Pro
       "",
   );
   const scene = project.scenes.find((s) => s.id === sceneId) ?? project.scenes[0];
+  // Orbit scenes: the frame asked for (turn bar) and the one on screen; units
+  // with a slot are drawn where the building shows them on that frame.
+  const [orbitAt, setOrbitAt] = useState({ scene: "", want: 0, shown: 0 });
+  const orbitWant = orbitAt.scene === scene?.id ? orbitAt.want : 0;
+  const orbitShown = orbitAt.scene === scene?.id ? orbitAt.shown : 0;
+  const turnTo = (want: number) => scene && setOrbitAt((a) => ({ scene: scene.id, want, shown: a.scene === scene.id ? a.shown : 0 }));
+  const canvasScene = useMemo(
+    () => (scene?.orbit ? { ...scene, shapes: placeOnOrbit(scene.orbit, scene.shapes, orbitShown) } : scene),
+    [scene, orbitShown],
+  );
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [tool, setTool] = useState<Tool>("select");
   // With a plotting image, "compare" is the mode that works on render + lines.
@@ -1104,7 +1117,17 @@ export function Editor({ initialProject, initialSceneId }: { initialProject: Pro
               )}
               {!(plotting && sideBySide) && toolPanel}
               <EditorCanvas
-                scene={scene}
+                scene={canvasScene!}
+                media={
+                  scene.orbit && (
+                    <OrbitVideo
+                      key={scene.orbit.video}
+                      orbit={scene.orbit}
+                      frame={orbitWant}
+                      onShown={(shown) => setOrbitAt((a) => ({ scene: scene.id, want: a.scene === scene.id ? a.want : 0, shown }))}
+                    />
+                  )
+                }
                 colorOf={colorOf}
                 iconOf={iconOf}
                 selectedIds={selectedIds}
@@ -1153,6 +1176,9 @@ export function Editor({ initialProject, initialSceneId }: { initialProject: Pro
                 sceneView={plotting && sideBySide ? sceneView : undefined}
                 caption={plotting && sideBySide ? "Your image" : undefined}
               />
+              {scene.orbit && (
+                <OrbitTurn frame={orbitWant} frames={scene.orbit.frames} onFrame={turnTo} className="absolute bottom-4 left-4 z-10" />
+              )}
             </div>
           </div>
         ) : (

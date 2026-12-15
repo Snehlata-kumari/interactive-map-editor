@@ -42,6 +42,10 @@ export interface Shape {
   url?: string;
   /** Hide from the viewer without deleting it (still shown in the editor). */
   hidden?: boolean;
+  /** Orbit scenes: the unit's place on the turning building (a floor between
+   *  two angles round it). Drawn there on every frame, so `points` are only
+   *  its outline on the first frame it shows. */
+  slot?: OrbitSlot;
   /** Look of this one shape — overrides scene / category / project styles. */
   style?: PlotStyle;
 }
@@ -148,6 +152,10 @@ export interface Scene {
    *  are traced on it and it shows while the video loads. Path under /public,
    *  absolute URL, or `local:` in the hosted editor. */
   video?: string;
+  /** A drone orbit round a building: visitors turn it by dragging, and shapes
+   *  with a `slot` are placed on the building in every frame (lib/orbit.mjs).
+   *  `image` is the video's first frame. */
+  orbit?: Orbit;
   shapes: Shape[];
   /** Optional plotting image to detect / trace plots from (editor only). */
   trace?: TraceImage;
@@ -178,4 +186,44 @@ export interface Project {
    *  published to Contentful (lib/plot-details.ts). The viewer shows
    *  Contentful's when it is set up, these otherwise. */
   details?: Record<string, import("./plot-details").UnitDetails>;
+}
+
+/** A floor of an orbit scene's building between two plan angles (degrees
+ *  round it); on a "faces" tower, between two places across its faces (0–100
+ *  the first face, 100–200 the second, …). */
+export interface OrbitSlot {
+  /** 1 = the lowest floor of the model. */
+  floor: number;
+  from: number;
+  to: number;
+}
+
+/** Same format as the POC site's orbit scenes (interactive-map-platform). */
+export interface Orbit {
+  video: string;
+  /** Frames in the video. */
+  frames: number;
+  /** The building as filmed (lib/orbit.mjs), a stack of `floors` floors
+   *  thinning downwards by `spacing`, measured at key frames (percent).
+   *  Oval (default): plan `ratio` (depth / width), the camera's angle round it
+   *  at frame f = turn[0] + turn[1] × f (degrees), and per key the top and
+   *  bottom slab and [y, left, right] edges. "faces" (a boxy building): per
+   *  key the `corners` [x, top, bottom] of its faces, left to right. Measured
+   *  on the video's frames, not in the editor. */
+  tower: {
+    shape?: "oval" | "faces";
+    floors: number;
+    ratio?: number;
+    turn?: [number, number];
+    spacing: number;
+    keys: {
+      frame: number;
+      top?: number;
+      bottom?: number;
+      edges?: [number, number, number][];
+      corners?: [number, number, number][];
+    }[];
+    /** Oval: how floors curve on screen, measured per frame. */
+    bends?: { frame: number; at: [number, number, number][] }[];
+  };
 }

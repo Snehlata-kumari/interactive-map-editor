@@ -6,6 +6,10 @@ import { ErrorState } from "@/components/molecules/error-state";
 import { Spinner } from "@/components/atoms/spinner";
 import { imageUrl } from "@/lib/browser-store";
 import { SceneVideo } from "@/components/atoms/scene-video";
+import { OrbitTurn } from "@/components/molecules/orbit-turn";
+import { OrbitVideo } from "@/components/molecules/orbit-video";
+import { placeOnOrbit } from "@/lib/orbit-shapes";
+import { useOrbitDrag } from "@/lib/use-orbit-drag";
 import { boundingBox, centroid } from "@/lib/geometry";
 import { ancestry } from "@/lib/scene-tree";
 import { categoryColor, resolveStyle } from "@/lib/style";
@@ -63,10 +67,17 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
     () => project.categories.filter((c) => scene.shapes.some((s) => s.category === c.id && !s.hidden)),
     [project.categories, scene.shapes],
   );
-  const visibleShapes = useMemo(
-    () => scene.shapes.filter((s) => !s.hidden && !(s.category && hiddenCategories.has(s.category))),
-    [scene.shapes, hiddenCategories],
-  );
+  // Orbit scenes: the frame asked for (drag / turn bar) and the one on screen,
+  // which the units are placed on. Kept per scene, so a new scene starts at 0.
+  const [orbitAt, setOrbitAt] = useState({ scene: "", want: 0, shown: 0 });
+  const orbitWant = orbitAt.scene === sceneId ? orbitAt.want : 0;
+  const orbitShown = orbitAt.scene === sceneId ? orbitAt.shown : 0;
+  const turnTo = (want: number) => setOrbitAt((a) => ({ scene: sceneId, want, shown: a.scene === sceneId ? a.shown : 0 }));
+  const visibleShapes = useMemo(() => {
+    const shown = scene.shapes.filter((s) => !s.hidden && !(s.category && hiddenCategories.has(s.category)));
+    return scene.orbit ? placeOnOrbit(scene.orbit, shown, orbitShown) : shown;
+  }, [scene.shapes, scene.orbit, hiddenCategories, orbitShown]);
+  useOrbitDrag(frameRef, { frames: scene.orbit?.frames ?? 0, frame: orbitWant, enabled: view.k <= 1.02, onFrame: turnTo });
   const styleOf = (shape: Shape) => resolveStyle(project, scene, shape);
 
   // A cached image can finish loading before React hydrates and attaches
@@ -175,6 +186,14 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
               className={`absolute inset-0 h-full w-full transition-opacity duration-300 ${loaded && !failed ? "opacity-100" : "opacity-0"}`}
             />
             {scene.video && <SceneVideo src={scene.video} />}
+            {scene.orbit && (
+              <OrbitVideo
+                key={scene.orbit.video}
+                orbit={scene.orbit}
+                frame={orbitWant}
+                onShown={(shown) => setOrbitAt((a) => ({ scene: sceneId, want: a.scene === sceneId ? a.want : 0, shown }))}
+              />
+            )}
             <ShapeLayer
               shapes={visibleShapes}
               styleOf={styleOf}
@@ -253,6 +272,10 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
       )}
 
       {/* Legend + filter */}
+      {scene.orbit && (
+        <OrbitTurn frame={orbitWant} frames={scene.orbit.frames} onFrame={turnTo} className="absolute bottom-4 left-1/2 -translate-x-1/2" />
+      )}
+
       {sceneCategories.length > 0 && (
         <div className={`absolute bottom-4 left-4 ${SURFACE} p-2 text-sm`}>
           {sceneCategories.map((c) => {

@@ -134,6 +134,12 @@ export function ShapePanel({ project, scene, selected, onSelect, onChange, onSty
               deselect
             </button>
           </div>
+          {single?.slot && scene.orbit && (
+            <p className="border-b border-hairline bg-parchment/60 px-3 py-2 text-[11px] leading-snug text-ink-48">
+              On the turning building: floor {single.slot.floor}
+              {scene.orbit.tower.shape === "faces" ? `, ${single.slot.from}–${single.slot.to} across the faces` : `, ${single.slot.from}°–${single.slot.to}° round it`}. Its outline is placed on every frame, so editing its points has no effect.
+            </p>
+          )}
 
           <Section title="Identity">
           {single && (
