@@ -3,6 +3,13 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-16 — Deploy from the `development` branch
+
+The site is deployed on Vercel from `development` (its production branch), not
+`main`. `development` now carries all the work that was on `dev`.
+
+Files: `HISTORY.md`.
+
 ## 2026-12-16 — UAE is the open project
 
 Opened UAE in the editor, so it is now `data/project.json` (what the viewer
