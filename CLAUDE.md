@@ -56,7 +56,9 @@ There is no test suite. Verify with lint + type-check, the generators'
   + `lib/browser-store.ts` — projects and images in IndexedDB, images referenced
   as `local:<id>`. **Load every image through `imageUrl(src)`**; branch on
   `editorStorage()` for anything that would call a write API. `/preview` = the
-  viewer over the browser-saved project.
+  viewer over the browser-saved project. On a browser's first visit the hosted
+  editor copies the repo's `data/projects/*` into it once (`addSiteProjects`,
+  via read-only `GET /api/projects?name=`; the files ship with that route).
 - `components/` follows **atomic design** — a layer may import only from the
   layers below it (enforced by ESLint `no-restricted-imports`):
   - `atoms/` — smallest pieces, no composition: `styles.ts` (all Tailwind class

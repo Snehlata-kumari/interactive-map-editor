@@ -3,6 +3,22 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-16 — Hosted editor starts with all the site's projects; "Back to editor" on the live site
+
+The hosted editor keeps projects in the browser, and each web address has its
+own storage, so on the new Vercel address it only offered the open project
+(UAE). Now, the first time a browser opens it, the site's other projects
+(`data/projects/`) are copied into that browser's project list (once; titles it
+already has are skipped). `GET /api/projects?name=` serves one of them
+read-only, and the files ship with that route on Vercel.
+
+The scene pages showed "Back to editor" only under `npm run dev`; the hosted
+editor exists too, so they now always show it.
+
+Files: `app/api/projects/route.ts`, `next.config.ts`, `lib/browser-store.ts`,
+`components/templates/editor/browser-editor.tsx`, `app/scene/[id]/page.tsx`,
+`components/organisms/viewer/interactive-map.tsx`, `CLAUDE.md`.
+
 ## 2026-12-16 — Tell Vercel this is a Next.js app
 
 The Vercel project was created from `main` while it held only a README, so its

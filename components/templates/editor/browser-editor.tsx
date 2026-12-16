@@ -3,9 +3,23 @@
 import { useCallback, useEffect, useState } from "react";
 import { ErrorState } from "@/components/molecules/error-state";
 import { EditorSkeleton } from "@/components/templates/editor-skeleton";
-import { openedProject, setEditorStorage } from "@/lib/browser-store";
+import { addSiteProjects, openedProject, setEditorStorage } from "@/lib/browser-store";
 import type { Project } from "@/lib/types";
 import { Editor } from "./editor";
+
+/** The site's waiting projects (data/projects/), read from the server. */
+async function siteProjects(): Promise<Project[]> {
+  const res = await fetch("/api/projects");
+  if (!res.ok) throw new Error("Couldn't list the site's projects");
+  const { projects } = (await res.json()) as { projects: { name: string }[] };
+  return Promise.all(
+    projects.map(async ({ name }) => {
+      const r = await fetch(`/api/projects?name=${encodeURIComponent(name)}`);
+      if (!r.ok) throw new Error(`Couldn't load project "${name}"`);
+      return (await r.json()) as Project;
+    }),
+  );
+}
 
 /**
  * The hosted editor (e.g. on Vercel, where the server can't write files):
@@ -20,14 +34,19 @@ export function BrowserEditor({ initialSceneId, starter }: { initialSceneId?: st
 
   useEffect(() => {
     let live = true;
-    openedProject(starter).then(
-      (p) => {
-        if (live) setProject(p);
-      },
-      (e: Error) => {
-        if (live) setError(e.message || "Unknown error");
-      },
-    );
+    // First visit: the site's other projects join this browser's list. If that
+    // fails the editor still opens; the next visit tries again.
+    addSiteProjects(siteProjects)
+      .catch(() => {})
+      .then(() => openedProject(starter))
+      .then(
+        (p) => {
+          if (live) setProject(p);
+        },
+        (e: Error) => {
+          if (live) setError(e.message || "Unknown error");
+        },
+      );
     return () => {
       live = false;
     };

@@ -24,6 +24,8 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/generate": ["./scripts/**/*.mjs", "./eng.traineddata", ...packageFiles("sharp"), ...packageFiles("tesseract.js")],
     "/api/import-facilities": ["./scripts/**/*.mjs", ...packageFiles("sharp")],
+    // Read at request time, so the hosted editor can offer the site's other projects.
+    "/api/projects": ["./data/projects/*.json"],
   },
 };
 

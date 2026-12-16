@@ -136,6 +136,21 @@ export async function addProject(p: Project): Promise<string> {
   return name;
 }
 
+/** Once per browser: adds the site's other projects (data/projects/, from
+ *  `load`) to this browser's list, skipping titles it already has. Not marked
+ *  done if loading fails, so the next visit tries again. */
+export async function addSiteProjects(load: () => Promise<Project[]>) {
+  if (await get("meta", "siteProjectsAdded")) return;
+  const projects = await load();
+  const have = new Set<string>();
+  for (const k of await keys("projects")) {
+    const rec = await get<{ project: Project }>("projects", k);
+    if (rec) have.add(rec.project.title);
+  }
+  for (const p of projects) if (!have.has(p.title)) await addProject(p);
+  await put("meta", "siteProjectsAdded", true);
+}
+
 /** Every project in this browser except the open one. */
 export async function listProjects(): Promise<StoredProjectEntry[]> {
   const current = await get<string>("meta", "current");

@@ -8,6 +8,7 @@ import type { Project } from "@/lib/types";
  * (what the viewer and editor use); the others wait in data/projects/<name>.json.
  *
  * GET                               → the waiting projects
+ * GET ?name=<name>                  → one of them (read-only, also hosted)
  * POST { action: "new", title }     → file the open project away, start an empty one
  * POST { action: "open", name }     → file the open project away, open data/projects/<name>.json
  * Dev only for the POSTs, like Save.
@@ -55,7 +56,16 @@ async function fileAwayCurrent() {
   return name;
 }
 
-export async function GET() {
+export async function GET(request: Request) {
+  // ?name=<name> → that waiting project itself (the hosted editor copies them into the browser)
+  const name = new URL(request.url).searchParams.get("name");
+  if (name) {
+    try {
+      return Response.json(JSON.parse(await readFile(path.join(DIR, `${slug(name)}.json`), "utf8")) as Project);
+    } catch {
+      return Response.json({ error: `No project "${name}"` }, { status: 404 });
+    }
+  }
   return Response.json({ projects: await list() });
 }
 

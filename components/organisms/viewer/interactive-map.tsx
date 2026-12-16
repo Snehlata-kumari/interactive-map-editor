@@ -23,7 +23,7 @@ export interface InteractiveMapProps {
   onSceneChange?: (sceneId: string) => void;
   /** Size it with this (e.g. "h-[600px] rounded-lg"). Default fills the parent. */
   className?: string;
-  /** Dev only: show "Back to editor" (the full-screen preview sets it). */
+  /** Show "Back to editor" (the site's own scene pages and the full-screen preview set it). */
   editorLink?: boolean;
 }
 

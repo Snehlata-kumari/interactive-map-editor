@@ -29,7 +29,7 @@ export default async function ScenePage({ params }: { params: Promise<{ id: stri
   return (
     <main className="fixed inset-0">
       <h1 className="sr-only">{scene.title}</h1>
-      <InteractiveMap project={project} sceneId={sceneId} navigation="route" editorLink={process.env.NODE_ENV === "development"} />
+      <InteractiveMap project={project} sceneId={sceneId} navigation="route" editorLink />
     </main>
   );
 }
