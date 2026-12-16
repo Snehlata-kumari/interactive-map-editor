@@ -3,6 +3,23 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-16 — Replace the projects with the ones built in the hosted editor
+
+Removed every project in the repo (Almetlaa, Azure Marina Residences, Azure
+Marina editor build, New project), their plot details and the scene images only
+they used. In their place are the six projects built in the hosted editor
+(dev preview on Vercel), copied out of that browser's storage: Al Metlaa (now
+the open project, `data/project.json`), Coral Bay Residences, Lumen Ridge,
+Maserati Island, UAE and Verdes by Haven (`data/projects/`). Their images and
+videos, stored in the browser as `local:` references, are now files in
+`public/scenes/<project>/` and the projects point at those paths. Their plot
+details stay inside each project (`details`), as the hosted editor saved them.
+`public/media/` stays: `scripts/build-azure-marina.mjs` and
+`scripts/fetch-assets.mjs` still use it.
+
+Files: `data/project.json`, `data/projects/*`, `data/plot-details/*` (removed),
+`public/scenes/*`.
+
 ## 2026-12-15 — Orbit scenes: turn a building by dragging
 
 A scene can now be a drone orbit round a building (`scene.orbit`): visitors drag

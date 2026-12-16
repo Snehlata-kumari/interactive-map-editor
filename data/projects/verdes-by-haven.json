@@ -1,0 +1,989 @@
+{
+  "title": "Verdes by Haven",
+  "startScene": "uae",
+  "categories": [
+    {
+      "id": "ready",
+      "label": "Ready to move in",
+      "color": "#91eee4"
+    },
+    {
+      "id": "construction",
+      "label": "Under construction",
+      "color": "#f5c46b"
+    },
+    {
+      "id": "place-cafe",
+      "label": "Café",
+      "color": "#f97316"
+    },
+    {
+      "id": "place-mall",
+      "label": "Mall",
+      "color": "#8b5cf6"
+    },
+    {
+      "id": "place-beach",
+      "label": "Beach",
+      "color": "#0ea5e9"
+    },
+    {
+      "id": "place-hotel",
+      "label": "Hotel",
+      "color": "#e11d48"
+    },
+    {
+      "id": "place-workspace",
+      "label": "Workspace",
+      "color": "#14b8a6"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "uae",
+      "title": "United Arab Emirates",
+      "image": "/scenes/verdes-by-haven/uae-satellite.webp",
+      "width": 2400,
+      "height": 1873,
+      "shapes": [
+        {
+          "id": "dubai",
+          "label": "Dubai",
+          "kind": "pin",
+          "points": [
+            [
+              69.35,
+              36.95
+            ]
+          ],
+          "link": "palm-jumeirah"
+        }
+      ]
+    },
+    {
+      "id": "palm-jumeirah",
+      "title": "Palm Jumeirah",
+      "image": "/scenes/verdes-by-haven/palm-jumeirah-wide.webp",
+      "width": 2400,
+      "height": 1288,
+      "style": {
+        "fill": "#91eee4",
+        "stroke": "#91eee4",
+        "fillOpacity": 0.3
+      },
+      "shapes": [
+        {
+          "id": "dubai-marina",
+          "label": "Dubai Marina",
+          "kind": "polygon",
+          "points": [
+            [
+              22.86,
+              71.95
+            ],
+            [
+              28.57,
+              71.3
+            ],
+            [
+              34.42,
+              70.66
+            ],
+            [
+              38.32,
+              71.47
+            ],
+            [
+              40.26,
+              73.4
+            ],
+            [
+              40.91,
+              76.63
+            ],
+            [
+              39.61,
+              79.85
+            ],
+            [
+              36.37,
+              81.63
+            ],
+            [
+              29.87,
+              82.27
+            ],
+            [
+              25.33,
+              81.95
+            ],
+            [
+              23.12,
+              79.85
+            ],
+            [
+              22.34,
+              75.82
+            ]
+          ],
+          "link": "dubai-marina"
+        },
+        {
+          "id": "atlantis",
+          "label": "Atlantis, The Palm",
+          "kind": "pin",
+          "points": [
+            [
+              49.2,
+              13.1
+            ]
+          ],
+          "category": "place-hotel"
+        },
+        {
+          "id": "palm-mall",
+          "label": "Palm Jumeirah Mall",
+          "kind": "pin",
+          "points": [
+            [
+              49.6,
+              39.4
+            ]
+          ],
+          "category": "place-mall"
+        },
+        {
+          "id": "koko-bay",
+          "label": "Koko Bay",
+          "kind": "pin",
+          "points": [
+            [
+              43.8,
+              35.8
+            ]
+          ],
+          "category": "place-cafe"
+        },
+        {
+          "id": "palm-west-beach",
+          "label": "Palm West Beach",
+          "kind": "pin",
+          "points": [
+            [
+              42.1,
+              32.2
+            ]
+          ],
+          "category": "place-beach"
+        },
+        {
+          "id": "andaz-workspace",
+          "label": "Andaz x Mokha 1450 Co-Working Lounge",
+          "kind": "pin",
+          "points": [
+            [
+              53.1,
+              39.5
+            ]
+          ],
+          "category": "place-workspace"
+        }
+      ]
+    },
+    {
+      "id": "dubai-marina",
+      "title": "Dubai Marina",
+      "image": "/scenes/verdes-by-haven/marina.webp",
+      "width": 2400,
+      "height": 1600,
+      "shapes": [
+        {
+          "id": "tower-a",
+          "label": "Marina Tower A",
+          "kind": "polygon",
+          "points": [
+            [
+              15.4,
+              20.1
+            ],
+            [
+              16.4,
+              15.5
+            ],
+            [
+              17.2,
+              11.1
+            ],
+            [
+              18.1,
+              15.5
+            ],
+            [
+              19.1,
+              20.1
+            ],
+            [
+              19.2,
+              57.6
+            ],
+            [
+              15.4,
+              57.6
+            ]
+          ],
+          "category": "ready",
+          "link": "tower-a",
+          "info": {
+            "Floors": "60",
+            "Status": "Ready to move in",
+            "Studio": "3 available, from AED 950,000",
+            "1 bedroom": "8 available, from AED 1,615,000",
+            "2 bedrooms": "5 available, from AED 2,660,000",
+            "3 bedrooms": "2 available, from AED 4,085,000"
+          }
+        },
+        {
+          "id": "tower-b",
+          "label": "Marina Tower B",
+          "kind": "polygon",
+          "points": [
+            [
+              28.5,
+              25.3
+            ],
+            [
+              30.9,
+              21.1
+            ],
+            [
+              32.5,
+              20.6
+            ],
+            [
+              33.1,
+              23.4
+            ],
+            [
+              33.3,
+              60
+            ],
+            [
+              28.6,
+              60
+            ]
+          ],
+          "category": "ready",
+          "link": "tower-b",
+          "info": {
+            "Floors": "75",
+            "Status": "Ready to move in",
+            "1 bedroom": "4 available, from AED 1,495,000",
+            "2 bedrooms": "6 available, from AED 2,465,000",
+            "3 bedrooms": "1 available, from AED 3,785,000"
+          }
+        },
+        {
+          "id": "tower-c",
+          "label": "Marina Tower C",
+          "kind": "polygon",
+          "points": [
+            [
+              35.1,
+              12.2
+            ],
+            [
+              35.9,
+              7
+            ],
+            [
+              37.3,
+              8.4
+            ],
+            [
+              38.1,
+              6.4
+            ],
+            [
+              39.2,
+              11.7
+            ],
+            [
+              39.5,
+              35.6
+            ],
+            [
+              35.1,
+              35.6
+            ]
+          ],
+          "category": "ready",
+          "link": "tower-c",
+          "info": {
+            "Floors": "90",
+            "Status": "Ready to move in",
+            "Studio": "2 available, from AED 1,100,000",
+            "1 bedroom": "5 available, from AED 1,870,000",
+            "2 bedrooms": "3 available, from AED 3,080,000",
+            "3 bedrooms": "3 available, from AED 4,730,000"
+          }
+        },
+        {
+          "id": "tower-d",
+          "label": "Marina Tower D",
+          "kind": "polygon",
+          "points": [
+            [
+              40.1,
+              18.7
+            ],
+            [
+              41.2,
+              15.5
+            ],
+            [
+              42.2,
+              13.9
+            ],
+            [
+              43.2,
+              15.5
+            ],
+            [
+              44.2,
+              18.7
+            ],
+            [
+              44.5,
+              59
+            ],
+            [
+              40,
+              59
+            ]
+          ],
+          "category": "ready",
+          "link": "tower-d",
+          "info": {
+            "Floors": "80",
+            "Status": "Ready to move in",
+            "Studio": "4 available, from AED 900,000",
+            "1 bedroom": "7 available, from AED 1,530,000",
+            "2 bedrooms": "4 available, from AED 2,520,000"
+          }
+        },
+        {
+          "id": "tower-e",
+          "label": "Marina Tower E",
+          "kind": "polygon",
+          "points": [
+            [
+              45,
+              44
+            ],
+            [
+              49.7,
+              44
+            ],
+            [
+              49.4,
+              63.7
+            ],
+            [
+              45.4,
+              63.7
+            ]
+          ],
+          "category": "ready",
+          "link": "tower-e",
+          "info": {
+            "Floors": "45",
+            "Status": "Ready to move in",
+            "Studio": "6 available, from AED 780,000",
+            "1 bedroom": "9 available, from AED 1,325,000",
+            "2 bedrooms": "2 available, from AED 2,185,000"
+          }
+        },
+        {
+          "id": "tower-f",
+          "label": "Marina Tower F",
+          "kind": "polygon",
+          "points": [
+            [
+              51.5,
+              15.5
+            ],
+            [
+              52.5,
+              10.8
+            ],
+            [
+              53.8,
+              9.4
+            ],
+            [
+              55,
+              10.8
+            ],
+            [
+              55.9,
+              15.5
+            ],
+            [
+              56.1,
+              60
+            ],
+            [
+              51.4,
+              60
+            ]
+          ],
+          "category": "ready",
+          "link": "tower-f",
+          "info": {
+            "Floors": "95",
+            "Status": "Ready to move in",
+            "Studio": "1 available, from AED 1,050,000",
+            "1 bedroom": "6 available, from AED 1,785,000",
+            "2 bedrooms": "7 available, from AED 2,940,000",
+            "3 bedrooms": "4 available, from AED 4,515,000"
+          }
+        },
+        {
+          "id": "tower-g",
+          "label": "Marina Tower G",
+          "kind": "polygon",
+          "points": [
+            [
+              64.5,
+              30.9
+            ],
+            [
+              65.9,
+              21.1
+            ],
+            [
+              67.5,
+              19.2
+            ],
+            [
+              68.4,
+              30.9
+            ],
+            [
+              68.6,
+              58.6
+            ],
+            [
+              64.5,
+              58.6
+            ]
+          ],
+          "category": "ready",
+          "link": "tower-g",
+          "info": {
+            "Floors": "85",
+            "Status": "Ready to move in",
+            "Studio": "2 available, from AED 990,000",
+            "1 bedroom": "3 available, from AED 1,685,000",
+            "2 bedrooms": "5 available, from AED 2,770,000",
+            "3 bedrooms": "2 available, from AED 4,255,000"
+          }
+        },
+        {
+          "id": "tower-h",
+          "label": "Marina Tower H",
+          "kind": "polygon",
+          "points": [
+            [
+              69.1,
+              23.2
+            ],
+            [
+              73.1,
+              23.2
+            ],
+            [
+              73,
+              58.1
+            ],
+            [
+              69.4,
+              58.1
+            ]
+          ],
+          "category": "ready",
+          "link": "tower-h",
+          "info": {
+            "Floors": "73",
+            "Status": "Ready to move in",
+            "1 bedroom": "5 available, from AED 1,955,000",
+            "2 bedrooms": "4 available, from AED 3,220,000",
+            "3 bedrooms": "2 available, from AED 4,945,000"
+          }
+        },
+        {
+          "id": "tower-i",
+          "label": "Marina Tower I",
+          "kind": "polygon",
+          "points": [
+            [
+              73.9,
+              17.3
+            ],
+            [
+              76.8,
+              17.3
+            ],
+            [
+              77,
+              58.1
+            ],
+            [
+              73.9,
+              58.1
+            ]
+          ],
+          "category": "construction",
+          "link": "tower-i",
+          "info": {
+            "Floors": "70",
+            "Status": "Under construction",
+            "Studio": "10 available, from AED 820,000",
+            "1 bedroom": "18 available, from AED 1,395,000",
+            "2 bedrooms": "12 available, from AED 2,295,000",
+            "3 bedrooms": "6 available, from AED 3,525,000"
+          }
+        },
+        {
+          "id": "tower-j",
+          "label": "Marina Tower J",
+          "kind": "polygon",
+          "points": [
+            [
+              77,
+              41.7
+            ],
+            [
+              85.8,
+              41.7
+            ],
+            [
+              85.8,
+              90
+            ],
+            [
+              77.2,
+              90
+            ]
+          ],
+          "category": "construction",
+          "link": "tower-j",
+          "info": {
+            "Floors": "48",
+            "Status": "Under construction",
+            "Studio": "14 available, from AED 1,200,000",
+            "1 bedroom": "22 available, from AED 2,040,000",
+            "2 bedrooms": "16 available, from AED 3,360,000",
+            "3 bedrooms": "8 available, from AED 5,160,000"
+          }
+        },
+        {
+          "id": "tower-k",
+          "label": "Marina Tower K",
+          "kind": "polygon",
+          "points": [
+            [
+              90.1,
+              56.2
+            ],
+            [
+              98.4,
+              56.2
+            ],
+            [
+              98.4,
+              89
+            ],
+            [
+              90.1,
+              89
+            ]
+          ],
+          "category": "construction",
+          "link": "tower-k",
+          "info": {
+            "Floors": "42",
+            "Status": "Under construction",
+            "Studio": "12 available, from AED 1,250,000",
+            "1 bedroom": "20 available, from AED 2,125,000",
+            "2 bedrooms": "14 available, from AED 3,500,000",
+            "3 bedrooms": "6 available, from AED 5,375,000"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tower-a",
+      "title": "Marina Tower A",
+      "image": "/scenes/verdes-by-haven/sunset.webp",
+      "width": 2400,
+      "height": 1600,
+      "shapes": [
+        {
+          "id": "tower-a-facade",
+          "label": "Marina Tower A · floors 9–60",
+          "kind": "polygon",
+          "points": [
+            [
+              13.55,
+              23
+            ],
+            [
+              17.6,
+              23
+            ],
+            [
+              17.6,
+              63.5
+            ],
+            [
+              13.5,
+              63.5
+            ]
+          ],
+          "category": "ready"
+        }
+      ]
+    },
+    {
+      "id": "tower-b",
+      "title": "Marina Tower B",
+      "image": "/scenes/verdes-by-haven/sunset.webp",
+      "width": 2400,
+      "height": 1600,
+      "shapes": [
+        {
+          "id": "tower-b-facade",
+          "label": "Marina Tower B · floors 6–75",
+          "kind": "polygon",
+          "points": [
+            [
+              27.6,
+              24
+            ],
+            [
+              32.7,
+              24
+            ],
+            [
+              32.9,
+              67
+            ],
+            [
+              27.4,
+              67
+            ]
+          ],
+          "category": "ready"
+        }
+      ]
+    },
+    {
+      "id": "tower-c",
+      "title": "Marina Tower C",
+      "image": "/scenes/verdes-by-haven/sunset.webp",
+      "width": 2400,
+      "height": 1600,
+      "shapes": [
+        {
+          "id": "tower-c-facade",
+          "label": "Marina Tower C · floors 49–90",
+          "kind": "polygon",
+          "points": [
+            [
+              36.8,
+              12.4
+            ],
+            [
+              41.6,
+              12.4
+            ],
+            [
+              41.6,
+              38.5
+            ],
+            [
+              36.8,
+              38.5
+            ]
+          ],
+          "category": "ready"
+        }
+      ]
+    },
+    {
+      "id": "tower-d",
+      "title": "Marina Tower D",
+      "image": "/scenes/verdes-by-haven/sunset.webp",
+      "width": 2400,
+      "height": 1600,
+      "shapes": [
+        {
+          "id": "tower-d-facade",
+          "label": "Marina Tower D · floors 11–80",
+          "kind": "polygon",
+          "points": [
+            [
+              41.7,
+              19.8
+            ],
+            [
+              46.5,
+              19.8
+            ],
+            [
+              46.6,
+              63
+            ],
+            [
+              41.6,
+              63
+            ]
+          ],
+          "category": "ready"
+        }
+      ]
+    },
+    {
+      "id": "tower-e",
+      "title": "Marina Tower E",
+      "image": "/scenes/verdes-by-haven/sunset.webp",
+      "width": 2400,
+      "height": 1600,
+      "shapes": [
+        {
+          "id": "tower-e-facade",
+          "label": "Marina Tower E · floors 6–45",
+          "kind": "polygon",
+          "points": [
+            [
+              47.2,
+              38.5
+            ],
+            [
+              51.7,
+              38.5
+            ],
+            [
+              51.6,
+              66
+            ],
+            [
+              47.3,
+              66
+            ]
+          ],
+          "category": "ready"
+        }
+      ]
+    },
+    {
+      "id": "tower-f",
+      "title": "Marina Tower F",
+      "image": "/scenes/verdes-by-haven/sunset.webp",
+      "width": 2400,
+      "height": 1600,
+      "shapes": [
+        {
+          "id": "tower-f-facade",
+          "label": "Marina Tower F · floors 4–95",
+          "kind": "polygon",
+          "points": [
+            [
+              55.9,
+              16
+            ],
+            [
+              60.8,
+              16
+            ],
+            [
+              60.8,
+              67.5
+            ],
+            [
+              55.9,
+              67.5
+            ]
+          ],
+          "category": "ready"
+        }
+      ]
+    },
+    {
+      "id": "tower-g",
+      "title": "Marina Tower G",
+      "image": "/scenes/verdes-by-haven/sunset.webp",
+      "width": 2400,
+      "height": 1600,
+      "shapes": [
+        {
+          "id": "tower-g-facade",
+          "label": "Marina Tower G · floors 5–85",
+          "kind": "polygon",
+          "points": [
+            [
+              73.2,
+              25.5
+            ],
+            [
+              76.1,
+              25.5
+            ],
+            [
+              76.7,
+              67.5
+            ],
+            [
+              71.9,
+              67.5
+            ]
+          ],
+          "category": "ready"
+        }
+      ]
+    },
+    {
+      "id": "tower-h",
+      "title": "Marina Tower H",
+      "image": "/scenes/verdes-by-haven/sunset.webp",
+      "width": 2400,
+      "height": 1600,
+      "shapes": [
+        {
+          "id": "tower-h-facade",
+          "label": "Marina Tower H · floors 4–73",
+          "kind": "polygon",
+          "points": [
+            [
+              77.9,
+              27
+            ],
+            [
+              82.7,
+              27
+            ],
+            [
+              82.6,
+              67.5
+            ],
+            [
+              79.2,
+              67.5
+            ]
+          ],
+          "category": "ready"
+        }
+      ]
+    },
+    {
+      "id": "tower-i",
+      "title": "Marina Tower I",
+      "image": "/scenes/verdes-by-haven/aerial.webp",
+      "width": 2400,
+      "height": 1600,
+      "shapes": [
+        {
+          "id": "tower-i-facade",
+          "label": "Marina Tower I · floors 5–70",
+          "kind": "polygon",
+          "points": [
+            [
+              73.9,
+              17.3
+            ],
+            [
+              76.8,
+              17.3
+            ],
+            [
+              77,
+              58.1
+            ],
+            [
+              73.9,
+              58.1
+            ]
+          ],
+          "category": "construction"
+        }
+      ]
+    },
+    {
+      "id": "tower-j",
+      "title": "Marina Tower J",
+      "image": "/scenes/verdes-by-haven/aerial.webp",
+      "width": 2400,
+      "height": 1600,
+      "shapes": [
+        {
+          "id": "tower-j-facade",
+          "label": "Marina Tower J · floors 2–48",
+          "kind": "polygon",
+          "points": [
+            [
+              77,
+              41.7
+            ],
+            [
+              85.8,
+              41.7
+            ],
+            [
+              85.8,
+              90
+            ],
+            [
+              77.2,
+              90
+            ]
+          ],
+          "category": "construction"
+        }
+      ]
+    },
+    {
+      "id": "tower-k",
+      "title": "Marina Tower K",
+      "image": "/scenes/verdes-by-haven/aerial.webp",
+      "width": 2400,
+      "height": 1600,
+      "shapes": [
+        {
+          "id": "tower-k-facade",
+          "label": "Marina Tower K · floors 2–42",
+          "kind": "polygon",
+          "points": [
+            [
+              90.1,
+              56.2
+            ],
+            [
+              98.4,
+              56.2
+            ],
+            [
+              98.4,
+              89
+            ],
+            [
+              90.1,
+              89
+            ]
+          ],
+          "category": "construction"
+        }
+      ]
+    }
+  ]
+}
