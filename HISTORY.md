@@ -3,6 +3,13 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-16 — UAE is the open project
+
+Opened UAE in the editor, so it is now `data/project.json` (what the viewer
+shows) and Al Metlaa waits in `data/projects/`. Neither project's content changed.
+
+Files: `data/project.json`, `data/projects/uae.json` → `data/projects/al-metlaa.json`.
+
 ## 2026-12-16 — Replace the projects with the ones built in the hosted editor
 
 Removed every project in the repo (Almetlaa, Azure Marina Residences, Azure
