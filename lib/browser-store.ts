@@ -104,6 +104,8 @@ export interface StoredProjectEntry {
  *  browser, `starter` (the deployed data/project.json) or an empty one. */
 export async function openedProject(starter?: Project): Promise<Project> {
   const name = await get<string>("meta", "current");
+  // First visit: store the site's project, so opening another one can't lose it
+  if (!name && starter?.scenes.length) await saveProject(starter);
   const p = (name && (await get<{ project: Project }>("projects", name))?.project) || starter || EMPTY_PROJECT;
   await loadImages(p);
   return p;
@@ -136,19 +138,21 @@ export async function addProject(p: Project): Promise<string> {
   return name;
 }
 
-/** Once per browser: adds the site's other projects (data/projects/, from
- *  `load`) to this browser's list, skipping titles it already has. Not marked
- *  done if loading fails, so the next visit tries again. */
+/** Once per browser: adds the site's projects (data/project.json and
+ *  data/projects/, from `load`) to this browser's list, skipping titles it
+ *  already has. Not marked done if loading fails, so the next visit tries
+ *  again. (Round 2 brought back the site's open project, which round 1 left
+ *  out and switching projects could lose.) */
 export async function addSiteProjects(load: () => Promise<Project[]>) {
-  if (await get("meta", "siteProjectsAdded")) return;
+  if ((await get("meta", "siteProjectsAdded")) === 2) return;
   const projects = await load();
   const have = new Set<string>();
   for (const k of await keys("projects")) {
     const rec = await get<{ project: Project }>("projects", k);
     if (rec) have.add(rec.project.title);
   }
-  for (const p of projects) if (!have.has(p.title)) await addProject(p);
-  await put("meta", "siteProjectsAdded", true);
+  for (const p of projects) if (p.scenes.length && !have.has(p.title)) await addProject(p);
+  await put("meta", "siteProjectsAdded", 2);
 }
 
 /** Every project in this browser except the open one. */

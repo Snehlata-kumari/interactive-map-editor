@@ -3,6 +3,18 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-16 — Hosted editor: switching projects no longer loses the site's project
+
+On a first visit the hosted editor showed the site's own project (UAE) without
+storing it in the browser. Opening another project from the list only saved the
+open one if it had unsaved changes, so UAE disappeared and Al Metlaa took its
+place; it looked as if UAE had been renamed. Now the site's project is stored
+on the first visit, and the one-time copy of the site's projects includes it.
+That copy runs once more in browsers that already had it, which brings UAE back
+where it was lost; titles a browser already has are skipped.
+
+Files: `lib/browser-store.ts`, `components/templates/editor/browser-editor.tsx`.
+
 ## 2026-12-16 — Hosted editor starts with all the site's projects; "Back to editor" on the live site
 
 The hosted editor keeps projects in the browser, and each web address has its

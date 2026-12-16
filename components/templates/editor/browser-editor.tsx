@@ -7,18 +7,19 @@ import { addSiteProjects, openedProject, setEditorStorage } from "@/lib/browser-
 import type { Project } from "@/lib/types";
 import { Editor } from "./editor";
 
-/** The site's waiting projects (data/projects/), read from the server. */
-async function siteProjects(): Promise<Project[]> {
+/** The site's projects: its open one (`starter`) and the waiting ones (data/projects/), read from the server. */
+async function siteProjects(starter?: Project): Promise<Project[]> {
   const res = await fetch("/api/projects");
   if (!res.ok) throw new Error("Couldn't list the site's projects");
   const { projects } = (await res.json()) as { projects: { name: string }[] };
-  return Promise.all(
+  const waiting = await Promise.all(
     projects.map(async ({ name }) => {
       const r = await fetch(`/api/projects?name=${encodeURIComponent(name)}`);
       if (!r.ok) throw new Error(`Couldn't load project "${name}"`);
       return (await r.json()) as Project;
     }),
   );
+  return starter ? [starter, ...waiting] : waiting;
 }
 
 /**
@@ -34,11 +35,15 @@ export function BrowserEditor({ initialSceneId, starter }: { initialSceneId?: st
 
   useEffect(() => {
     let live = true;
-    // First visit: the site's other projects join this browser's list. If that
-    // fails the editor still opens; the next visit tries again.
-    addSiteProjects(siteProjects)
-      .catch(() => {})
-      .then(() => openedProject(starter))
+    // Open (on a first visit: store) the open project, then the site's projects
+    // join this browser's list once. If that fails the editor still opens; the
+    // next visit tries again.
+    openedProject(starter)
+      .then((p) =>
+        addSiteProjects(() => siteProjects(starter))
+          .catch(() => {})
+          .then(() => p),
+      )
       .then(
         (p) => {
           if (live) setProject(p);
