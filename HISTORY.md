@@ -3,6 +3,15 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-16 — Tell Vercel this is a Next.js app
+
+The Vercel project was created from `main` while it held only a README, so its
+Framework Preset was "Other" and every deployment served NOT_FOUND. `vercel.json`
+now sets `"framework": "nextjs"`, which overrides that setting for every
+deployment.
+
+Files: `vercel.json`.
+
 ## 2026-12-16 — Deploy from the `development` branch
 
 The site is deployed on Vercel from `development` (its production branch), not
