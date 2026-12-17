@@ -1,0 +1,63 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { randomBytes } from "node:crypto";
+import sharp from "sharp";
+import { fileIssue, type DraftFile } from "@/lib/draft";
+import { draftStore } from "@/lib/store/draft-store";
+import { loadTemplate } from "@/lib/templates/registry";
+
+/**
+ * Uploads for a draft (public/drafts/<id>/<asset>/<name>). Dev only.
+ * POST form { file, asset: "<level>/<asset id>", entity? } → the DraftFile
+ *   (refused if the template's rules for that asset aren't met: format, size,
+ *   pixels, aspect). The form adds it to the draft and saves.
+ * DELETE ?src=<its URL> → removes the file (after the form dropped it).
+ */
+type Ctx = { params: Promise<{ id: string }> };
+const IMAGE_MIME: Record<string, string> = { jpeg: "image/jpeg", png: "image/png", webp: "image/webp", avif: "image/avif", heif: "image/avif", gif: "image/gif", svg: "image/svg+xml", tiff: "image/tiff" };
+const devOnly = () =>
+  process.env.NODE_ENV !== "development" ? Response.json({ error: "New projects are made in `npm run dev`" }, { status: 403 }) : null;
+
+export async function POST(request: Request, { params }: Ctx) {
+  const refused = devOnly();
+  if (refused) return refused;
+  const { id } = await params;
+  const draft = await draftStore.get(id);
+  if (!draft) return Response.json({ error: "No such draft" }, { status: 404 });
+  const template = await loadTemplate(draft.template.id);
+  const form = await request.formData();
+  const file = form.get("file");
+  const key = String(form.get("asset") ?? "");
+  const entity = form.get("entity") ? String(form.get("entity")) : undefined;
+  const asset = template?.assets.find((a) => `${a.level}/${a.id}` === key);
+  if (!(file instanceof File) || !asset) return Response.json({ error: "A file and the asset it is for are needed" }, { status: 400 });
+  if (entity && !draft.entities.some((e) => e.id === entity && e.type === asset.level))
+    return Response.json({ error: `No ${asset.level} "${entity}" in this draft` }, { status: 400 });
+
+  const data = Buffer.from(await file.arrayBuffer());
+  // The type is read from the bytes where we can (a browser's or curl's guess
+  // can be empty or wrong); the declared one is kept only for videos and models.
+  const meta = await sharp(data, { limitInputPixels: false }).metadata().catch(() => null);
+  const sniffed = meta?.format ? IMAGE_MIME[meta.format] : data.subarray(0, 5).toString("latin1") === "%PDF-" ? "application/pdf" : undefined;
+  const mime = sniffed ?? (file.type && !file.type.startsWith("image/") && file.type !== "application/pdf" ? file.type : "application/octet-stream");
+  if (!sniffed && file.type.startsWith("image/")) return Response.json({ error: `“${file.name}” isn't a readable image` }, { status: 400 });
+  const width = sniffed?.startsWith("image/") ? meta?.width : undefined;
+  const height = sniffed?.startsWith("image/") ? meta?.height : undefined;
+  const problem = fileIssue(asset, { mime, bytes: data.length, width, height });
+  if (problem) return Response.json({ error: `${asset.label}: ${problem}` }, { status: 400 });
+
+  const folder = entity ? `${asset.id}-${entity}` : asset.id;
+  const { file: target, src } = draftStore.uploadPath(id, folder, file.name);
+  await mkdir(/*turbopackIgnore: true*/ path.dirname(target), { recursive: true });
+  await writeFile(/*turbopackIgnore: true*/ target, data);
+  const out: DraftFile = { id: `file-${randomBytes(4).toString("hex")}`, asset: key, entity, src, name: file.name, mime, bytes: data.length, width, height };
+  return Response.json(out, { status: 201 });
+}
+
+export async function DELETE(request: Request, { params }: Ctx) {
+  const refused = devOnly();
+  if (refused) return refused;
+  const src = new URL(request.url).searchParams.get("src") ?? "";
+  await draftStore.removeUpload((await params).id, src);
+  return Response.json({ ok: true });
+}

@@ -3,6 +3,36 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-17 — New project form, saved as a draft
+
+A template's page now has **Start filling it in**: it makes a draft and opens
+`/editor/drafts/<id>`, a form generated from the template. Project fields by
+section, branding and settings (every field kind: text, long text, link,
+email, phone, colour, number, choice, several choices, label · value rows,
+JSON, yes / no); the project's files; then the hierarchy: add the template's
+levels (several at once; optional levels can be skipped), each item with its
+name, its level's data and its files. Item ids are made once from the first
+name under the parent's id (`building-a-floor-3`) and don't change on rename,
+since outlines and client data join on them.
+
+Uploads go to `public/drafts/<draft>/` and are checked against the
+template's rules (format read from the file's bytes, size, minimum pixels,
+aspect) in the browser and on the server; a reusable file can be picked for
+several items. Every change is saved shortly after (`data/drafts/<id>.json`);
+a save from an older copy (a second tab) is refused instead of overwriting.
+The side list shows what is still missing (`checkDraft`, the check creation
+will use). Drafts are listed on the New project screen with a two-click
+delete (draft and its files). All dev only; drafts and their uploads are
+git-ignored. Creating the project from a draft is the next step.
+
+Files: `lib/draft.ts`, `lib/store/draft-store.ts`, `app/api/drafts/route.ts`,
+`app/api/drafts/[id]/route.ts`, `app/api/drafts/[id]/files/route.ts`,
+`app/editor/drafts/[id]/page.tsx`,
+`components/organisms/new-project/{project-form,field-input,file-slot,hierarchy-editor,draft-actions,draft-list}.tsx` (new);
+`app/editor/new/page.tsx`, `app/editor/new/[template]/page.tsx`,
+`components/templates/new-project-shell.tsx`, `.gitignore`, `next.config.ts`,
+`app/documentation/page.tsx`, `README.md`, `CLAUDE.md`.
+
 ## 2026-12-17 — New project screen: pick a template
 
 `/editor/new` (also **Projects ▾ → New project from a template…**, which saves

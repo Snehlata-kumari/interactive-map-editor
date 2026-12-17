@@ -44,3 +44,7 @@ next-env.d.ts
 # Local tooling state
 .playwright-mcp/
 .serena/
+
+# Drafts of new projects (lib/draft.ts) and their uploads: local work in progress
+/data/drafts/
+/public/drafts/

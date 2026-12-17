@@ -30,6 +30,9 @@ const nextConfig: NextConfig = {
     "/api/templates": ["./templates/*/template.json"],
     "/editor/new": ["./templates/*/template.json"],
     "/editor/new/[template]": ["./templates/*/template.json"],
+    "/api/drafts": ["./templates/*/template.json"],
+    "/api/drafts/[id]/files": ["./templates/*/template.json"],
+    "/editor/drafts/[id]": ["./templates/*/template.json"],
   },
 };
 

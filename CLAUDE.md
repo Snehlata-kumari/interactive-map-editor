@@ -68,6 +68,11 @@ There is no test suite. Verify with lint + type-check, the generators'
   and the New project screens (`app/editor/new`, `/editor/new/<template>`,
   `/editor/templates/new`; components in `components/organisms/new-project/`,
   shell `components/templates/new-project-shell.tsx`); draft templates aren't offered.
+  Drafts of new projects: `lib/draft.ts` (model + `checkDraft`, pure),
+  `lib/store/draft-store.ts` (`data/drafts/<id>.json`, uploads
+  `public/drafts/<id>/`, version check), `app/api/drafts` (dev only), form
+  `app/editor/drafts/[id]` + `components/organisms/new-project/`. Entity ids
+  are made once from the first name under the parent's id and never change.
   In the editor, a contract
   project carries `project.contract` (template, category / value definitions,
   entities, resources, `use`) and each outline `shape.data` (its categories

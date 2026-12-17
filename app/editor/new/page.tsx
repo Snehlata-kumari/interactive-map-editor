@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { loadTemplates } from "@/lib/templates/registry";
+import { draftStore } from "@/lib/store/draft-store";
+import { DraftList } from "@/components/organisms/new-project/draft-list";
 import { NewProjectShell } from "@/components/templates/new-project-shell";
 import { TemplateCard } from "@/components/organisms/new-project/template-card";
 import { NewTemplateCard } from "@/components/organisms/new-project/new-template-card";
@@ -10,11 +12,13 @@ export const dynamic = "force-dynamic";
 /** New project: one card per registered template (templates/), and the separate way to make a template. */
 export default async function NewProjectPage() {
   const templates = await loadTemplates({ registered: true });
+  const drafts = process.env.NODE_ENV === "development" ? await draftStore.list() : [];
   return (
     <NewProjectShell
       title="New project"
       intro="Pick the kind of project to make. You then fill in the client's data and files, and the project opens in the editor, ready to trace."
     >
+      <DraftList drafts={drafts} templates={templates} />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {templates.map((t) => (
           <TemplateCard key={t.id} template={t} href={`/editor/new/${t.id}`} />

@@ -23,7 +23,15 @@ Everything the site shows lives in one file: `data/project.json`.
    `/editor/new`) shows a card per registered template (picture, version,
    hierarchy, features); a card lists everything a project on it needs (data,
    files with their rules, shared media), the list to send a client. A
-   separate card explains how a new template is registered. The bin (on hover) deletes a waiting project
+   separate card explains how a new template is registered. **Start filling it
+   in** opens a form generated from the template: the project's data by
+   section, branding, project files, then the hierarchy (add buildings,
+   floors, units… several at once), each with its data and files. Uploads are
+   checked against the template's rules (format, size, pixels, aspect); a
+   reusable file (a typical floor plan) can be picked for several items. Every
+   change is saved as a draft (`data/drafts/`, uploads in `public/drafts/`,
+   both git-ignored), listed under **Continue a draft**; the side list shows
+   what is still missing. Creating the project from a draft is the next step. The bin (on hover) deletes a waiting project
    (its file or folder in `data/projects/`; its images stay in `public/`;
    never the open one). Only one project is open at a time — it is
    `data/project.json`, the one the viewer shows.

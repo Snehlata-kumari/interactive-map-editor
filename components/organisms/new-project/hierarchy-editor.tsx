@@ -1,0 +1,159 @@
+"use client";
+
+import { Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { childLevels, entityId, formAssets, type Draft, type DraftEntity, type DraftFile, type FieldInput as Value } from "@/lib/draft";
+import type { ContractTemplate } from "@/lib/templates/manifest";
+import { BUTTON, INPUT } from "@/components/atoms/styles";
+import { Badge } from "@/components/atoms/badge";
+import { FieldInput } from "./field-input";
+import { FileSlot } from "./file-slot";
+
+type Level = ContractTemplate["levels"][number];
+
+interface Props {
+  template: ContractTemplate;
+  draft: Draft;
+  /** Problems by path (lib/draft.ts checkDraft). */
+  problems: Map<string, string>;
+  onEntities: (entities: DraftEntity[], files?: DraftFile[]) => void;
+  onAddFile: (f: DraftFile) => void;
+  onRemoveFile: (f: DraftFile) => void;
+}
+
+/**
+ * The project's hierarchy as the template defines it (phases, buildings,
+ * floors, units…): entities nested by level, each with a name, its level's
+ * data and its files. Optional levels can be skipped (a building straight
+ * under the project when Location is optional). Ids are made once from the
+ * first name and never change.
+ */
+export function HierarchyEditor(props: Props) {
+  const { template, draft } = props;
+  const roots = draft.entities.filter((e) => !e.parent);
+  return (
+    <div className="space-y-2">
+      {roots.map((e) => (
+        <EntityCard key={e.id} entity={e} {...props} />
+      ))}
+      <AddButtons levels={childLevels(template, undefined)} parent={undefined} {...props} />
+    </div>
+  );
+}
+
+function AddButtons({ levels, parent, draft, onEntities }: Props & { levels: Level[]; parent: DraftEntity | undefined }) {
+  const [count, setCount] = useState(1);
+  if (!levels.length) return null;
+  const add = (level: Level) => {
+    const taken = draft.entities.map((e) => e.id);
+    const siblings = draft.entities.filter((e) => e.type === level.type && e.parent === parent?.id).length;
+    const added: DraftEntity[] = [];
+    for (let i = 1; i <= count; i++) {
+      const label = `${level.label} ${siblings + i}`;
+      const id = entityId(level.type, label, [...taken, ...added.map((a) => a.id)], parent?.id);
+      added.push({ id, type: level.type, label, parent: parent?.id });
+    }
+    onEntities([...draft.entities, ...added]);
+  };
+  return (
+    <span className="flex flex-wrap items-center gap-1.5">
+      <input
+        type="number"
+        min={1}
+        max={200}
+        value={count}
+        aria-label="How many to add"
+        className={`${INPUT} w-14`}
+        onChange={(e) => setCount(Math.max(1, Math.min(200, Math.round(Number(e.target.value)) || 1)))}
+      />
+      {levels.map((l) => (
+        <button key={l.type} type="button" className={BUTTON} onClick={() => add(l)}>
+          <Plus className="size-3.5" aria-hidden />
+          Add {l.label.toLowerCase()}
+          {l.optional && <span className="text-ink-48"> (optional)</span>}
+        </button>
+      ))}
+    </span>
+  );
+}
+
+function EntityCard(props: Props & { entity: DraftEntity }) {
+  const { entity: e, template, draft, problems, onEntities, onAddFile, onRemoveFile } = props;
+  const level = template.levels.find((l) => l.type === e.type);
+  const children = draft.entities.filter((c) => c.parent === e.id);
+  const fields = template.fields[e.type] ?? [];
+  const assets = formAssets(template).filter((a) => a.level === e.type);
+  const set = (patch: Partial<DraftEntity>) => onEntities(draft.entities.map((x) => (x.id === e.id ? { ...x, ...patch } : x)));
+  const setField = (f: (typeof fields)[number], v: Value | undefined) => {
+    const key = f.kind === "category" ? "categories" : "values";
+    const next: Record<string, string | number> = { ...e[key] };
+    if (v === undefined || typeof v === "boolean" || Array.isArray(v)) delete next[f.id];
+    else next[f.id] = v;
+    set({ [key]: Object.keys(next).length ? next : undefined });
+  };
+  const remove = () => {
+    const gone = new Set<string>([e.id]);
+    for (let grew = true; grew; ) {
+      grew = false;
+      for (const x of draft.entities)
+        if (x.parent && gone.has(x.parent) && !gone.has(x.id)) {
+          gone.add(x.id);
+          grew = true;
+        }
+    }
+    onEntities(
+      draft.entities.filter((x) => !gone.has(x.id)),
+      draft.files.filter((f) => !f.entity || !gone.has(f.entity)),
+    );
+  };
+  const issues = [...problems].filter(([p]) => p === `entities.${e.id}` || p.startsWith(`entities.${e.id}.`) || p.endsWith(`.${e.id}`)).length;
+  return (
+    <details open={children.length < 30} className="rounded-lg border border-hairline bg-surface">
+      <summary className="flex cursor-pointer items-center gap-2 px-3 py-2 text-xs">
+        <Badge>{level?.label ?? e.type}</Badge>
+        <span className="min-w-0 flex-1 truncate font-medium text-ink">{e.label || "(no name)"}</span>
+        {issues > 0 && <span className="text-[11px] text-danger">{issues} to fix</span>}
+        {children.length > 0 && <span className="text-[11px] text-ink-48">{children.length} inside</span>}
+        <span className="text-[11px] text-ink-48" title="Stable id: what outlines, data and links use">{e.id}</span>
+        <button type="button" aria-label={`Remove ${e.label}${children.length ? " and everything in it" : ""}`} className="text-ink-48 hover:text-danger" onClick={remove}>
+          <Trash2 className="size-3.5" />
+        </button>
+      </summary>
+      <div className="space-y-3 border-t border-hairline px-3 py-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <FieldInput
+            key={`${e.id}/name`}
+            field={{ id: "label", kind: "text", label: "Name", required: true }}
+            value={e.label}
+            problem={problems.get(`entities.${e.id}`)}
+            onChange={(v) => set({ label: typeof v === "string" ? v : "" })}
+          />
+          {fields.map((f) => (
+            <FieldInput
+              key={`${e.id}/${f.id}`}
+              field={f}
+              value={f.kind === "category" ? e.categories?.[f.id] : e.values?.[f.id]}
+              problem={problems.get(`entities.${e.id}.${f.id}`)?.replace(/^.*: /, "")}
+              onChange={(v) => setField(f, v)}
+            />
+          ))}
+        </div>
+        {assets.length > 0 && (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {assets.map((a) => (
+              <FileSlot key={a.id} draftId={draft.id} asset={a} entity={e.id} files={draft.files} onAdd={onAddFile} onRemove={onRemoveFile} />
+            ))}
+          </div>
+        )}
+        {(children.length > 0 || childLevels(template, e.type).length > 0) && (
+          <div className="space-y-2 border-l-2 border-hairline pl-3">
+            {children.map((c) => (
+              <EntityCard key={c.id} {...props} entity={c} />
+            ))}
+            <AddButtons {...props} levels={childLevels(template, e.type)} parent={e} />
+          </div>
+        )}
+      </div>
+    </details>
+  );
+}
