@@ -19,6 +19,7 @@ import { Modal } from "@/components/organisms/common/modal";
 import { Section } from "@/components/molecules/section";
 import { Select } from "@/components/molecules/select";
 import { PanelTabs, tabPanelProps } from "@/components/molecules/panel-tabs";
+import { TemplateSection } from "./template-section";
 
 interface Props {
   project: Project;
@@ -29,10 +30,12 @@ interface Props {
   dirty: boolean;
   onSave: () => Promise<boolean>;
   onLeave: () => void;
+  /** Select an outline (or just a scene) the template checks point at. */
+  onShow: (scene: string, shape?: string) => void;
 }
 
 /** Left panel: project settings, scenes, categories. */
-export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStatus, dirty, onSave, onLeave }: Props) {
+export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStatus, dirty, onSave, onLeave, onShow }: Props) {
   const scene = project.scenes.find((s) => s.id === sceneId);
   const [tab, setTab] = useState<"scenes" | "project">("scenes");
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -306,6 +309,8 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStat
 
       {tab === "project" && (<>
       <PlotLook project={project} sceneId={sceneId} onChange={onChange} />
+
+      <TemplateSection project={project} onChange={onChange} onShow={onShow} />
 
       <Section title="Categories">
         <p className="text-[11px] leading-snug text-ink-48">A colour and legend entry, e.g. Available / Sold. Visitors can filter by them. The round button sets the icon its pins show.</p>

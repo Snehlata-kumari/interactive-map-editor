@@ -1,0 +1,40 @@
+{
+ "id": "orbit-tower",
+ "version": "1.0.0",
+ "name": "Orbit tower",
+ "description": "Buildings in a drone orbit the visitor turns, units outlined on the façade as it turns, then floor plans and the unit card with plan, photos, videos, 3D model and VR.",
+ "basedOn": "maserati-island",
+ "levels": [
+  { "type": "site", "label": "Island", "scene": "aerial", "optional": true },
+  { "type": "building", "label": "Building", "scene": "orbit", "shape": "hotspot" },
+  { "type": "floor", "label": "Floor", "scene": "floorplan" },
+  { "type": "unit", "label": "Unit", "shape": "slot" }
+ ],
+ "features": ["markers", "callout-labels", "blink", "filters", "search", "floor-picker", "explore-plan", "films", "orbit", "tour", "model", "payment-plans", "gallery"],
+ "fields": {
+  "unit": [
+   { "id": "type", "kind": "category", "label": "Unit type", "required": true },
+   { "id": "status", "kind": "category", "label": "Status", "required": true },
+   { "id": "area", "kind": "value", "label": "Total floor area", "required": true, "min": 1 },
+   { "id": "bedrooms", "kind": "value", "label": "Bedrooms", "min": 0, "integer": true },
+   { "id": "floor", "kind": "value", "label": "Floor", "integer": true },
+   { "id": "price", "kind": "value", "label": "Price", "min": 0 }
+  ]
+ },
+ "slots": {
+  "unit": [
+   { "id": "plan", "kind": "plan", "label": "Unit plan", "required": true },
+   { "id": "balcony-view", "kind": "view", "label": "Balcony view" },
+   { "id": "explore", "kind": "tour", "label": "Explore unit" },
+   { "id": "photos", "kind": "gallery", "label": "Photos" },
+   { "id": "videos", "kind": "videos", "label": "Videos" },
+   { "id": "model", "kind": "model", "label": "3D model" },
+   { "id": "tour", "kind": "tour", "label": "Enter VR" }
+  ]
+ },
+ "assets": [
+  { "level": "building", "id": "orbit", "label": "Drone orbit video", "mime": ["video/mp4"], "required": true, "spec": "One full turn round the building at constant speed and height, no cuts, 1080p or better (we measure the floors on it)" },
+  { "level": "floor", "id": "plan", "label": "Floor plans", "mime": ["image/webp", "image/png", "image/svg+xml"], "required": true, "spec": "One per floor band" },
+  { "level": "unit", "id": "media", "label": "Per type: plan, photos, videos, model, panoramas, balcony view", "mime": ["image/webp", "image/jpeg", "video/mp4", "model/gltf-binary"], "spec": "Plan at least 2400 px; photos at least 1920 px; MP4 1080p; GLB up to 20 MB (FBX accepted); 2:1 panoramas" }
+ ]
+}

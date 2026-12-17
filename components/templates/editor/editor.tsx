@@ -977,6 +977,15 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
         dirty={dirty}
         onSave={save}
         onLeave={() => (leaving.current = true)}
+        onShow={(id, shape) => {
+          if (id !== scene?.id) {
+            setSceneId(id);
+            setAlign(null);
+            clearDetection();
+            setDetectLimit(null);
+          }
+          setSelectedIds(shape ? [shape] : []);
+        }}
       />
       </div>
       </div>

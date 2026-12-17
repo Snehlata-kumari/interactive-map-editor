@@ -59,6 +59,14 @@ There is no test suite. Verify with lint + type-check, the generators'
   (editor-only data in its `editor` field). `FileStore` does this for any
   stored file in that format, so `getProject()` / `/api/project` always give
   the editor's format. `npm run import-poc` brings a POC project in.
+  `templates/` is copied with it (same script). In the editor, a contract
+  project carries `project.contract` (template, category / value definitions,
+  entities, resources, `use`) and each outline `shape.data` (its categories
+  except the scene's colour one, which stays `shape.category`; values,
+  entity, `use`); the definitions are read-only there. `lib/template-data.ts`
+  works out levels, fields, slots and checks from the manifest
+  (`/api/templates`); the panels are `template-section.tsx` (Project tab)
+  and `unit-data.tsx` (Inspector). Never branch on a template id.
   `GET /api/projects/<id>?format=contract` (read-only) serves a project in the
   contract's format for the POC site's `/preview/<id>`: as stored, or an editor
   project through `toPreviewContract` (one-way, for viewing).

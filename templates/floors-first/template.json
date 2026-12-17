@@ -1,0 +1,39 @@
+{
+ "id": "floors-first",
+ "version": "1.0.0",
+ "name": "Floors first",
+ "description": "Residential buildings where every floor is a band on the façade: a click opens the floor plan with each residence by type and status, then the residence card (plan, photos, VR) and its full page.",
+ "basedOn": "coral-bay",
+ "levels": [
+  { "type": "location", "label": "Location", "scene": "map", "optional": true },
+  { "type": "building", "label": "Building", "scene": "facade", "shape": "marker" },
+  { "type": "floor", "label": "Floor", "scene": "floorplan", "shape": "hotspot" },
+  { "type": "unit", "label": "Residence", "scene": "page", "shape": "hotspot" }
+ ],
+ "features": ["markers", "marker-callouts", "filters", "search", "floor-picker", "explore-plan", "unit-page", "tour", "payment-plans", "gallery", "nearby"],
+ "fields": {
+  "unit": [
+   { "id": "type", "kind": "category", "label": "Residence type", "required": true },
+   { "id": "status", "kind": "category", "label": "Status", "required": true },
+   { "id": "area", "kind": "value", "label": "Total area", "required": true, "min": 1 },
+   { "id": "interior", "kind": "value", "label": "Interior", "min": 0 },
+   { "id": "balcony", "kind": "value", "label": "Balcony / terrace", "min": 0 },
+   { "id": "price", "kind": "value", "label": "Price", "min": 0 }
+  ],
+  "floor": [
+   { "id": "floor", "kind": "value", "label": "Floor", "required": true, "integer": true }
+  ]
+ },
+ "slots": {
+  "unit": [
+   { "id": "plan", "kind": "plan", "label": "Unit plan", "required": true },
+   { "id": "photos", "kind": "gallery", "label": "Photos" },
+   { "id": "tour", "kind": "tour", "label": "Enter VR" }
+  ]
+ },
+ "assets": [
+  { "level": "building", "id": "facade", "label": "Building render", "mime": ["image/webp", "image/jpeg"], "required": true, "spec": "Straight-on render of the whole building, every floor visible (we draw the floor bands on it)" },
+  { "level": "floor", "id": "plan", "label": "Floor plan", "mime": ["image/webp", "image/png", "image/svg+xml"], "required": true, "spec": "One per floor, or one typical plan shared by floors; unit outlines must be readable" },
+  { "level": "unit", "id": "media", "label": "Per layout: plan, cutsheet, photos, panoramas", "mime": ["image/webp", "image/jpeg", "application/pdf"], "spec": "Per unit type: a plan of at least 2400 px, a cutsheet PDF, interior photos of at least 1920 px, 2:1 panoramas per room of at least 6000 × 3000" }
+ ]
+}

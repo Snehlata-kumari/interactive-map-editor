@@ -396,6 +396,21 @@ was. Reference images, styles, lines and shape colours are kept in the file's
 unit: its POC data stays with the old id. Copy the file back to the POC repo's
 `data/pocs/<slug>/project.json` to publish it there.
 
+**Templates.** A POC project is built on a template (`templates/<id>/template.json`,
+copied from the POC repo with the contract): the levels a visitor walks
+through (building → floor → residence…), the data each level needs, the media
+it takes and the files to ask the client for. In **Project → Template** pick
+the one it's built on (each is shown with how well it fits); it is then
+written into the file. The panel lists the levels and the files to ask for,
+and **Checks** checks the file as Save would write it (unsaved edits
+included); click a problem to select its outline. Select an outline and the
+Inspector shows its **… data** section: the level's fields (required ones
+starred, limits checked) and, when the project has shared media, which
+plan / photos / VR tour each slot gets and from where (here, a building, the
+project), with a choice to override it on this unit. Nothing in the editor
+names a template: adding one in the POC repo and running `npm run contract:sync`
+is all it takes.
+
 To see a project in the POC site's viewer while you edit it, run the POC site
 too and open `http://localhost:3000/preview/<name>` (`current` = the project
 open here). It reads `GET /api/projects/<name>?format=contract` from this app on

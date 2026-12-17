@@ -18,7 +18,7 @@
  * Unchanged in, unchanged out: `toContract(fromContract(f), f)` is `f`.
  */
 import type { ContractProject } from "@/contract/schema.ts";
-import type { Category, Orbit, PlotStyle, Point, Project, Scene, Shape } from "./types";
+import type { Category, ContractPart, Orbit, PlotStyle, Point, Project, Scene, Shape, ShapeData } from "./types";
 
 type CScene = ContractProject["scenes"][number];
 type CHotspot = NonNullable<CScene["hotspots"]>[number];
@@ -26,7 +26,20 @@ type CMarker = NonNullable<CScene["markers"]>[number];
 type CInfo = NonNullable<CHotspot["info"]>;
 
 /** Shape fields the contract has no place for, kept in `editor`. */
-type ShapeExtra = Partial<Pick<Shape, "color" | "hidden" | "style" | "category">>;
+type ShapeExtra = Partial<Pick<Shape, "color" | "hidden" | "style" | "category" | "keys">>;
+
+/** The project fields the editor holds as `project.contract`. The category /
+ *  value definitions are there to read (labels, options); their colours are
+ *  edited as the editor's categories, so only the rest is written back. */
+const CONTRACT_PART = ["template", "categories", "values", "entities", "resources", "use"] as const satisfies readonly (keyof ContractPart)[];
+const CONTRACT_EDITS = ["template", "entities", "resources", "use"] as const satisfies readonly (keyof ContractPart)[];
+/** The hotspot fields the editor holds as `shape.data`. */
+const SHAPE_DATA = ["categories", "values", "entity", "use"] as const satisfies readonly (keyof ShapeData)[];
+
+const pick = <T extends object, K extends keyof T>(o: T, keys: readonly K[]): Partial<Pick<T, K>> | undefined => {
+  const out = compact(Object.fromEntries(keys.map((k) => [k, o[k]])) as Partial<Pick<T, K>>);
+  return Object.keys(out).length ? out : undefined;
+};
 
 /** What the editor keeps in the contract's `editor` field (the POC site ignores it). */
 export interface EditorData {
@@ -71,6 +84,12 @@ function compact<T extends object>(o: T): T {
   return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as T;
 }
 
+/** `o` without key `k`, or undefined when nothing is left. */
+function without<T>(o: Record<string, T>, k: string): Record<string, T> | undefined {
+  const out = Object.fromEntries(Object.entries(o).filter(([key]) => key !== k));
+  return Object.keys(out).length ? out : undefined;
+}
+
 const editorData = (p: ContractProject): EditorData => (p.editor ?? {}) as EditorData;
 const shapeKey = (s: Pick<Shape, "kind" | "id">) => `${s.kind}:${s.id}`;
 
@@ -110,6 +129,8 @@ function shapesOf(scene: CScene, data: EditorData): Shape[] {
       category: value !== undefined ? `${scene.colorBy}:${value}` : undefined,
       link: h.link,
       slot: h.slot,
+      // The colour category is the shape's `category`, not repeated here.
+      data: pick({ ...h, categories: value !== undefined && h.categories ? without(h.categories, scene.colorBy!) : h.categories }, SHAPE_DATA),
       ...cardOf(h.info),
       ...extra?.shapes?.[`polygon:${h.id}`],
     });
@@ -143,6 +164,7 @@ export function fromContract(p: ContractProject): Project {
     categories: [...derivedCategories(p, data), ...(data.categories ?? [])],
     style: data.style,
     details: data.details,
+    contract: pick(p, CONTRACT_PART),
     scenes: p.scenes.map((s): Scene => {
       const extra = data.scenes?.[s.id];
       return compact({
@@ -152,8 +174,7 @@ export function fromContract(p: ContractProject): Project {
         width: s.size?.[0] ?? 0,
         height: s.size?.[1] ?? 0,
         video: s.video,
-        // The editor shows a measured orbit; without its tower there's nothing to draw.
-        orbit: s.orbit?.tower ? (s.orbit as Orbit) : undefined,
+        orbit: s.orbit as Orbit | undefined,
         shapes: shapesOf(s, data),
         trace: extra?.trace,
         style: extra?.style,
@@ -183,6 +204,16 @@ function infoWith(info: CInfo | undefined, shape: Shape, given: Shape | undefine
     out = patch(out, "rows", rows.length ? rows : undefined, info?.rows);
   }
   if (!same(shape.url, given?.url)) out = patch(out, "cta", shape.url ? { label: info?.cta?.label ?? "Open", href: shape.url } : undefined, info?.cta);
+  return Object.keys(out).length ? out : undefined;
+}
+
+/** The hotspot's categories with the unit data's edits, except the scene's
+ *  colour category (`colorBy`), which the shape's `category` decides. */
+function dataCategories(h: CHotspot, shape: Shape, given: Shape | undefined, colorBy: string | undefined) {
+  const others = (c: Record<string, string> | undefined) => (c && colorBy ? Object.fromEntries(Object.entries(c).filter(([k]) => k !== colorBy)) : c ?? {});
+  if (same(others(shape.data?.categories), others(given?.data?.categories))) return h.categories;
+  const out = { ...others(shape.data?.categories) };
+  if (colorBy && h.categories?.[colorBy] !== undefined) out[colorBy] = h.categories[colorBy];
   return Object.keys(out).length ? out : undefined;
 }
 
@@ -230,6 +261,9 @@ export function toContract(edited: Project, base?: ContractProject): ContractPro
   if (own.length) data.categories = own;
   if (edited.style) data.style = edited.style;
   if (edited.details && Object.keys(edited.details).length) data.details = edited.details;
+  for (const key of CONTRACT_EDITS) out = patch(out, key, edited.contract?.[key], given.contract?.[key]);
+  // A new project (no base) takes its definitions as they are.
+  if (!base) for (const key of ["categories", "values"] as const) out = patch(out, key, edited.contract?.[key], undefined);
 
   const baseScenes = new Map(from.scenes.map((s) => [s.id, s]));
   const givenScenes = new Map(given.scenes.map((s) => [s.id, s]));
@@ -258,7 +292,7 @@ export function toContract(edited: Project, base?: ContractProject): ContractPro
     for (const shape of s.shapes) {
       const before = givenShapes.get(shapeKey(shape));
       // Shape fields with no place in the contract.
-      const kept = compact<ShapeExtra>({ color: shape.color, hidden: shape.hidden, style: shape.style });
+      const kept = compact<ShapeExtra>({ color: shape.color, hidden: shape.hidden, style: shape.style, keys: shape.keys });
       if (shape.kind === "line") {
         lines.push(shape);
         continue;
@@ -269,6 +303,8 @@ export function toContract(edited: Project, base?: ContractProject): ContractPro
         h = patch(h, "label", shape.label, before?.label);
         h = patch(h, "link", shape.link, before?.link);
         h = patch(h, "slot", shape.slot, before?.slot);
+        for (const key of ["values", "entity", "use"] as const) h = patch(h, key, shape.data?.[key], before?.data?.[key]);
+        h = patch(h, "categories", dataCategories(h, shape, before, scene.colorBy), h.categories);
         h = patch(h, "categories", hotspotCategories(h, shape, before, scene.colorBy), h.categories);
         h = patch(h, "info", infoWith(h.info, shape, before), h.info);
         // A colour category the contract can't hold (not the scene's colorBy) stays the editor's.

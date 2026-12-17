@@ -1,0 +1,36 @@
+{
+ "id": "facade-video",
+ "version": "1.0.0",
+ "name": "Façade video",
+ "description": "Towers on a city photo, each opening as a fixed-camera façade clip with every unit outlined (Change View between angles), then floor plans with a floor picker, the unit card and a 360° tour.",
+ "basedOn": "lumen-ridge",
+ "levels": [
+  { "type": "city", "label": "City view", "scene": "aerial" },
+  { "type": "building", "label": "Tower", "scene": "facade-video", "shape": "hotspot" },
+  { "type": "floor", "label": "Floor", "scene": "floorplan", "shape": "hotspot" },
+  { "type": "unit", "label": "Unit", "shape": "hotspot" }
+ ],
+ "features": ["markers", "callout-labels", "blink", "filters", "floor-picker", "explore-plan", "angles", "scene-video", "audio", "tour", "gallery"],
+ "fields": {
+  "unit": [
+   { "id": "type", "kind": "category", "label": "Type", "required": true },
+   { "id": "status", "kind": "category", "label": "Status", "required": true },
+   { "id": "area", "kind": "value", "label": "Total area", "required": true, "min": 1 },
+   { "id": "interior", "kind": "value", "label": "Interior", "min": 0 },
+   { "id": "balcony", "kind": "value", "label": "Balcony", "min": 0 },
+   { "id": "price", "kind": "value", "label": "Price", "min": 0 }
+  ]
+ },
+ "slots": {
+  "unit": [
+   { "id": "tour", "kind": "tour", "label": "Enter VR" }
+  ]
+ },
+ "assets": [
+  { "level": "building", "id": "facade-video", "label": "Façade clip per view", "mime": ["video/mp4"], "required": true, "spec": "Fixed camera, no cuts, 1080p or better, 10–30 s; two views per tower; its first frame becomes the poster" },
+  { "level": "city", "id": "aerial", "label": "Day and night aerials", "mime": ["image/webp", "image/jpeg"], "required": true, "spec": "City or district photo with every tower visible, at least 4000 px wide" },
+  { "level": "city", "id": "audio", "label": "Ambient sound", "mime": ["audio/mpeg"], "spec": "Optional loop, under 2 MB" },
+  { "level": "floor", "id": "plan", "label": "Typical floor plate", "mime": ["image/webp", "image/png"], "required": true, "spec": "One per tower, apartments readable" },
+  { "level": "unit", "id": "panoramas", "label": "Panoramas per bedroom count", "mime": ["image/webp", "image/jpeg"], "spec": "2:1 equirectangular, at least 6000 × 3000, one per room" }
+ ]
+}

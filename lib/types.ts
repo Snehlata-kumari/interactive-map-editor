@@ -9,6 +9,8 @@
  *  zoom: the overlay is an <svg viewBox="0 0 100 100"> stretched over the image. */
 export type Point = [number, number];
 
+import type { ContractProject, ContractResourceUse } from "@/contract/schema.ts";
+
 /**
  * - polygon: a clickable area (plot, building, room…)
  * - line:    an open polyline (road, path, boundary that isn't clickable)
@@ -54,7 +56,25 @@ export interface Shape {
   keys?: ShapeKey[];
   /** Look of this one shape — overrides scene / category / project styles. */
   style?: PlotStyle;
+  /** Projects in the POC site's format (the project contract) only: this
+   *  outline's unit data and shared-media choices, as in the file. Edited in
+   *  the Unit data panel, by the project's template (lib/contract-adapter.ts). */
+  data?: ShapeData;
 }
+
+/** A contract hotspot's own data: category options and numbers by id (as the
+ *  template's fields name them), the entity it shows, its resource overrides. */
+export interface ShapeData {
+  categories?: Record<string, string>;
+  values?: Record<string, number>;
+  entity?: string;
+  use?: ContractResourceUse;
+}
+
+/** A contract project's parts the editor edits as data, not drawings: its
+ *  template, the definitions of its categories and values, entities, shared
+ *  media (resources) and the project-wide choice of them (`use`). */
+export type ContractPart = Partial<Pick<ContractProject, "template" | "categories" | "values" | "entities" | "resources" | "use">>;
 
 /**
  * How plots are drawn in the viewer. Every field is optional; set it on the
@@ -192,6 +212,9 @@ export interface Project {
    *  published to Contentful (lib/plot-details.ts). The viewer shows
    *  Contentful's when it is set up, these otherwise. */
   details?: Record<string, import("./plot-details").UnitDetails>;
+  /** Projects in the POC site's format only (absent for the editor's own):
+   *  their template, data definitions and shared media (lib/contract-adapter.ts). */
+  contract?: ContractPart;
 }
 
 /** A floor of an orbit scene's building between two plan angles (degrees

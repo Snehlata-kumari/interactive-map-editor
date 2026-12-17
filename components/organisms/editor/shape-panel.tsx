@@ -10,6 +10,7 @@ import { Field } from "@/components/molecules/field";
 import { Select } from "@/components/molecules/select";
 import { IconPicker } from "./icon-picker";
 import { OrbitKeys } from "./orbit-keys";
+import { UnitData } from "./unit-data";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { Section } from "@/components/molecules/section";
 import { PanelTabs, tabPanelProps } from "@/components/molecules/panel-tabs";
@@ -182,6 +183,8 @@ export function ShapePanel({ project, scene, selected, onSelect, onChange, onSty
           </label>
 
           </Section>
+
+          {single && <UnitData key={`${scene.id}/${single.id}`} project={project} scene={scene} shape={single} onChange={onChange} />}
 
           <Section title="Appearance">
           <div className="flex items-center gap-2">

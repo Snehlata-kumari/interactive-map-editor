@@ -3,6 +3,42 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-17 — Template panels: pick a POC project's template, edit unit data by it
+
+The POC repo's templates are copied into `templates/` by `npm run contract:sync`
+(with the contract) and served by the new read-only `GET /api/templates`.
+For a project in the POC site's format, the Project tab gets **Template** (pick
+the one it's built on, each shown with how well it fits; its levels, data and
+media; written into the file as `template`), **Files to ask the client for**
+and **Checks**: the contract and template checks on the file as Save would
+write it (the stored file plus unsaved edits), problems linked to their
+outlines, and required data missing per level. The Inspector gets a
+**… data** section for an outline: its level's fields as the template
+defines them (category options from the project, limits checked, values an
+entity gives shown as inherited) and its shared media slots (what each gets
+and from where, with an override). Everything comes from the manifest; no
+template is named in code.
+
+The adapter now carries a contract project's unit data (`shape.data`) and
+template, entities and shared media (`project.contract`) and writes back only
+what changed; the colour category stays the shape's `category` alone, and the
+category / value definitions are read-only, so a second save from the same tab
+can't undo the first. Also merged `development` (turning buildings): their
+frame-by-frame outlines (`keys`) are kept in a POC file's `editor` field, and
+a turning scene without a measured building now shows. Checked: all four POC
+projects and the v1 example still save unchanged; edits to a colour category,
+another category and a value write only those; saving twice keeps both;
+slot overrides resolve and clear; in the browser, Coral Bay fits "Floors
+first" with no problems, and clearing a unit's area shows in Checks and saves
+as exactly that change.
+
+Files: `templates/` (copied), `scripts/contract-sync.mjs`, `app/api/templates/route.ts`,
+`lib/template-data.ts`, `lib/use-templates.ts`,
+`components/organisms/editor/template-section.tsx`, `components/organisms/editor/unit-data.tsx` (new),
+`lib/contract-adapter.ts`, `lib/types.ts` (`Shape.data`, `Project.contract`),
+`components/organisms/editor/project-panel.tsx`, `components/organisms/editor/shape-panel.tsx`,
+`components/templates/editor/editor.tsx`, `next.config.ts`, `README.md`, `CLAUDE.md`.
+
 ## 2026-12-17 — Preview a project in the POC site's viewer
 
 `GET /api/projects/<id>` serves one stored project (`current` = the open one);

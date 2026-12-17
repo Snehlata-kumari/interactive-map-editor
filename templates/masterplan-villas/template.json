@@ -1,0 +1,39 @@
+{
+ "id": "masterplan-villas",
+ "version": "1.0.0",
+ "name": "Masterplan and villas",
+ "description": "A community masterplan: zones and districts on an aerial, clusters of villa plots coloured by status, then a villa's façade, details page and floor plans. Apartments, if any, as a building outlined unit by unit.",
+ "basedOn": "uae",
+ "levels": [
+  { "type": "site", "label": "Masterplan", "scene": "aerial" },
+  { "type": "district", "label": "District", "scene": "aerial", "shape": "marker", "optional": true },
+  { "type": "cluster", "label": "Cluster", "scene": "aerial", "shape": "hotspot" },
+  { "type": "villa", "label": "Villa plot", "scene": "page", "shape": "hotspot" },
+  { "type": "building", "label": "Apartment building", "scene": "facade", "shape": "hotspot", "optional": true },
+  { "type": "unit", "label": "Apartment", "scene": "floorplan", "shape": "hotspot", "optional": true }
+ ],
+ "features": ["markers", "callout-labels", "blink", "palette", "filters", "search", "unit-page", "payment-plans", "gallery", "nearby"],
+ "fields": {
+  "villa": [
+   { "id": "status", "kind": "category", "label": "Status", "required": true },
+   { "id": "typology", "kind": "category", "label": "Typology", "required": true },
+   { "id": "area", "kind": "value", "label": "Plot area", "required": true, "min": 1 },
+   { "id": "gfa", "kind": "value", "label": "GFA", "min": 1 },
+   { "id": "price", "kind": "value", "label": "Price", "min": 0 }
+  ],
+  "unit": [
+   { "id": "status", "kind": "category", "label": "Status", "required": true },
+   { "id": "apartment", "kind": "category", "label": "Apartment type" },
+   { "id": "sellable", "kind": "value", "label": "Sellable area", "min": 1 },
+   { "id": "floor", "kind": "value", "label": "Floor", "integer": true },
+   { "id": "price", "kind": "value", "label": "Price", "min": 0 }
+  ]
+ },
+ "slots": {},
+ "assets": [
+  { "level": "site", "id": "aerial", "label": "Masterplan aerial", "mime": ["image/webp", "image/jpeg", "image/png"], "required": true, "spec": "Top-down aerial of the whole community, at least 6000 px wide, north up" },
+  { "level": "cluster", "id": "aerial", "label": "Cluster photo or render", "mime": ["image/webp", "image/jpeg"], "required": true, "spec": "One image per cluster in which every plot is visible, at least 4000 px wide" },
+  { "level": "villa", "id": "facade", "label": "Villa façade, plans, cutsheet and interiors", "mime": ["image/webp", "image/jpeg", "application/pdf"], "required": true, "spec": "Per typology: a façade render, floor plans per level, a cutsheet PDF and interior images" },
+  { "level": "site", "id": "landmark-icons", "label": "Landmark icons", "mime": ["image/svg+xml"], "spec": "One SVG per landmark shown on the map" }
+ ]
+}
