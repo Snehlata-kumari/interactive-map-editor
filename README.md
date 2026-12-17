@@ -483,6 +483,30 @@ Examples:
   **first frame as the scene image**: areas are traced on it, and it shows while
   the video loads. Saved as `video` on the scene; in the hosted editor it is
   stored in the browser like images and included in *Download backup*.
+- **Turning buildings** (a drone orbit or a 360° render of a villa, a block,
+  a tower): *Add scene (turning video)*, or *Scene → Turning building → Make
+  it a turning building* on an existing scene. MP4 or WebM; its first frame
+  becomes the scene image. Visitors turn it by dragging (or the turn bar).
+  To draw a floor or unit on it:
+  1. Draw its outline on the first frame (Polygon tool, as usual).
+  2. Turn the building with the bar at the bottom left and move or reshape the
+     outline to where the floor / unit is now. Every frame you fix becomes a
+     drawn frame (ticks on the bar); frames in between move smoothly from one
+     outline to the next (when both have the same number of points). A shape
+     shows from the first frame it is drawn on, never before it.
+  3. Where it turns out of view, *Inspector → Hide from here*; *Show from
+     here* brings it back. *Forget* drops a frame's outline; the frame list
+     (*Drawn on*) turns to a drawn frame.
+  Drew the same unit as a new shape on each stretch of frames instead? Select
+  them all and *Inspector → Combine into one turning shape*: the one shown
+  first keeps its ID, label and details, gets every outline (it looks exactly
+  as before), and the others are removed. Refused when two of them show on the
+  same frame.
+  A few drawn frames per side of the building are usually enough. *Steps* sets
+  how finely it turns (drawn frames keep their place). Saved as `orbit` on the
+  scene and `keys` on each shape (`lib/orbit-shapes.ts`). Orbit scenes with a
+  building measured outside the editor (`orbit.tower`, units with a `slot`)
+  still place those units themselves.
 
 ---
 

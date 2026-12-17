@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, MapPin, MousePointer2, Pentagon, Spline, Trash2 } from "lucide-react";
+import { ArrowRight, Check, Combine, MapPin, MousePointer2, Pentagon, Spline, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { shapeColor } from "@/lib/scene-tree";
 import { shapePath } from "@/lib/svg-export";
@@ -9,6 +9,7 @@ import { BUTTON, INPUT, LABEL, LINK, LINK_MUTED, ROW } from "@/components/atoms/
 import { Field } from "@/components/molecules/field";
 import { Select } from "@/components/molecules/select";
 import { IconPicker } from "./icon-picker";
+import { OrbitKeys } from "./orbit-keys";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { Section } from "@/components/molecules/section";
 import { PanelTabs, tabPanelProps } from "@/components/molecules/panel-tabs";
@@ -27,7 +28,12 @@ interface Props {
   /** Every selected id starting with `from` gets `to` in its place. */
   onReplacePrefix: (from: string, to: string) => void;
   onDelete: () => void;
+  /** Turning scenes: the selected shapes as one, shown in turn. */
+  onCombine: () => void;
   onClearSelection: () => void;
+  /** Orbit scenes: the frame on screen, and turning to another. */
+  frame: number;
+  onFrame: (frame: number) => void;
 }
 
 /** "Area: 450 m²" lines <-> { Area: "450 m²" } */
@@ -53,7 +59,7 @@ const sameStyle = <K extends keyof PlotStyle>(shapes: Shape[], key: K) =>
   shapes.every((s) => s.style?.[key] === shapes[0].style?.[key]) ? shapes[0].style?.[key] : undefined;
 
 /** Right panel: the scene's shape list and the selection's properties. */
-export function ShapePanel({ project, scene, selected, onSelect, onChange, onStyle, onRename, onReplacePrefix, onDelete, onClearSelection }: Props) {
+export function ShapePanel({ project, scene, selected, onSelect, onChange, onStyle, onRename, onReplacePrefix, onDelete, onCombine, onClearSelection, frame, onFrame }: Props) {
   const [query, setQuery] = useState("");
   const selectedIds = new Set(selected.map((s) => s.id));
   const shapes = useMemo(() => {
@@ -134,7 +140,21 @@ export function ShapePanel({ project, scene, selected, onSelect, onChange, onSty
               deselect
             </button>
           </div>
-          {single?.slot && scene.orbit && (
+          {single && scene.orbit && !(single.slot && scene.orbit.tower) && (
+            <OrbitKeys shape={single} frame={frame} onChange={onChange} onFrame={onFrame} />
+          )}
+          {!single && scene.orbit && (
+            <div className="space-y-2 border-b border-hairline bg-parchment/60 px-3 py-2.5">
+              <p className="text-[11px] leading-snug text-ink-48">
+                Drawn the same unit as a new shape on each stretch of frames? Combine them into one shape that moves round the building. The one shown first keeps its ID and details; the others are removed.
+              </p>
+              <button type="button" className={`${BUTTON} w-full`} onClick={onCombine}>
+                <Combine className="size-3.5" aria-hidden />
+                Combine into one turning shape
+              </button>
+            </div>
+          )}
+          {single?.slot && scene.orbit?.tower && (
             <p className="border-b border-hairline bg-parchment/60 px-3 py-2 text-[11px] leading-snug text-ink-48">
               On the turning building: floor {single.slot.floor}
               {scene.orbit.tower.shape === "faces" ? `, ${single.slot.from}–${single.slot.to} across the faces` : `, ${single.slot.from}°–${single.slot.to}° round it`}. Its outline is placed on every frame, so editing its points has no effect.
