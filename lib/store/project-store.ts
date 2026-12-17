@@ -12,8 +12,12 @@
 import type { Project } from "../types";
 
 export interface StoredProject {
+  /** In the editor's format, whatever the file's format. */
   project: Project;
   version: string;
+  /** How the file is stored: the editor's own format, or the project
+   *  contract (a POC project; saved back through lib/contract-adapter.ts). */
+  format: "editor" | "contract";
 }
 
 export interface ProjectEntry {
@@ -40,6 +44,9 @@ export interface ProjectStore {
   save(id: string, project: Project, base?: string): Promise<string>;
   /** Stores a new project under a free id made from `name`; returns the id. */
   create(project: Project, name: string): Promise<string>;
+  /** Copies a stored project as it is (any format) to `to`: OPEN_PROJECT
+   *  (replacing the open one), or a free id made from `to`. Returns the id. */
+  copy(from: string, to: string): Promise<string>;
   remove(id: string): Promise<void>;
 }
 

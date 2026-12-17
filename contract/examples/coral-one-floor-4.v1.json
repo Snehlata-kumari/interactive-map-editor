@@ -1,0 +1,992 @@
+{
+ "schemaVersion": "1.0.0",
+ "template": {
+  "id": "floors-first",
+  "version": "1.0.0"
+ },
+ "revision": 1,
+ "name": "Coral Bay Residences · v1 example",
+ "rootScene": "coral-one-f4",
+ "theme": {
+  "brand": "#0e7490"
+ },
+ "about": {
+  "developer": "Coral Bay Developments (fictional)",
+  "location": "Jumeirah, Dubai",
+  "description": "Contract v1 example: Coral One floor 4 with its units as entities, one shared VR tour for the building and a unit plan per type, files referenced by content hash. Built from data/pocs/coral-bay; sample data.",
+  "demo": true
+ },
+ "categories": {
+  "type": {
+   "label": "Residence type",
+   "options": [
+    {
+     "value": "studio",
+     "label": "Studio",
+     "color": "#38bdf8"
+    },
+    {
+     "value": "1br",
+     "label": "1 Bedroom",
+     "color": "#a78bfa"
+    },
+    {
+     "value": "2br",
+     "label": "2 Bedroom",
+     "color": "#34d399"
+    },
+    {
+     "value": "3br",
+     "label": "3 Bedroom",
+     "color": "#fbbf24"
+    },
+    {
+     "value": "penthouse",
+     "label": "Penthouse",
+     "color": "#f472b6"
+    }
+   ]
+  },
+  "status": {
+   "label": "Status",
+   "options": [
+    {
+     "value": "available",
+     "label": "Available",
+     "color": "#22c55e"
+    },
+    {
+     "value": "reserved",
+     "label": "Reserved",
+     "color": "#f59e0b"
+    },
+    {
+     "value": "sold",
+     "label": "Sold",
+     "color": "#ef4444"
+    }
+   ]
+  }
+ },
+ "values": {
+  "area": {
+   "label": "Total area",
+   "unit": "m²"
+  },
+  "interior": {
+   "label": "Interior",
+   "unit": "m²"
+  },
+  "balcony": {
+   "label": "Balcony / terrace",
+   "unit": "m²"
+  },
+  "price": {
+   "label": "Price",
+   "prefix": "AED"
+  },
+  "floor": {
+   "label": "Floor"
+  }
+ },
+ "entities": {
+  "coral-one": {
+   "type": "building",
+   "label": "Coral One",
+   "use": {
+    "tour": "res-tour-standard",
+    "plan": [
+     {
+      "when": {
+       "type": "1br"
+      },
+      "resource": "res-plan-1br"
+     },
+     {
+      "when": {
+       "type": "studio"
+      },
+      "resource": "res-plan-studio"
+     },
+     {
+      "when": {
+       "type": "3br"
+      },
+      "resource": "res-plan-3br"
+     },
+     {
+      "when": {
+       "type": "2br"
+      },
+      "resource": "res-plan-2br"
+     }
+    ]
+   }
+  },
+  "coral-one-f4": {
+   "type": "floor",
+   "label": "Floor 4",
+   "parent": "coral-one",
+   "values": {
+    "floor": 4
+   }
+  },
+  "C1-401": {
+   "type": "unit",
+   "label": "401",
+   "parent": "coral-one-f4",
+   "categories": {
+    "type": "1br",
+    "status": "sold"
+   },
+   "values": {
+    "area": 74.3,
+    "interior": 74.3,
+    "balcony": 0,
+    "price": 2370000,
+    "floor": 4
+   }
+  },
+  "C1-402": {
+   "type": "unit",
+   "label": "402",
+   "parent": "coral-one-f4",
+   "categories": {
+    "type": "studio",
+    "status": "sold"
+   },
+   "values": {
+    "area": 44.5,
+    "interior": 44.5,
+    "balcony": 0,
+    "price": 1470000,
+    "floor": 4
+   }
+  },
+  "C1-403": {
+   "type": "unit",
+   "label": "403",
+   "parent": "coral-one-f4",
+   "categories": {
+    "type": "1br",
+    "status": "available"
+   },
+   "values": {
+    "area": 74.3,
+    "interior": 74.3,
+    "balcony": 0,
+    "price": 2370000,
+    "floor": 4
+   }
+  },
+  "C1-404": {
+   "type": "unit",
+   "label": "404",
+   "parent": "coral-one-f4",
+   "categories": {
+    "type": "1br",
+    "status": "available"
+   },
+   "values": {
+    "area": 74.3,
+    "interior": 74.3,
+    "balcony": 0,
+    "price": 2370000,
+    "floor": 4
+   }
+  },
+  "C1-405": {
+   "type": "unit",
+   "label": "405",
+   "parent": "coral-one-f4",
+   "categories": {
+    "type": "1br",
+    "status": "reserved"
+   },
+   "values": {
+    "area": 74.3,
+    "interior": 74.3,
+    "balcony": 0,
+    "price": 2370000,
+    "floor": 4
+   }
+  },
+  "C1-406": {
+   "type": "unit",
+   "label": "406",
+   "parent": "coral-one-f4",
+   "categories": {
+    "type": "1br",
+    "status": "sold"
+   },
+   "values": {
+    "area": 74.3,
+    "interior": 74.3,
+    "balcony": 0,
+    "price": 2370000,
+    "floor": 4
+   }
+  },
+  "C1-407": {
+   "type": "unit",
+   "label": "407",
+   "parent": "coral-one-f4",
+   "categories": {
+    "type": "studio",
+    "status": "available"
+   },
+   "values": {
+    "area": 44.5,
+    "interior": 44.5,
+    "balcony": 0,
+    "price": 1470000,
+    "floor": 4
+   }
+  },
+  "C1-408": {
+   "type": "unit",
+   "label": "408",
+   "parent": "coral-one-f4",
+   "categories": {
+    "type": "1br",
+    "status": "reserved"
+   },
+   "values": {
+    "area": 74.3,
+    "interior": 74.3,
+    "balcony": 0,
+    "price": 2370000,
+    "floor": 4
+   }
+  },
+  "C1-409": {
+   "type": "unit",
+   "label": "409",
+   "parent": "coral-one-f4",
+   "categories": {
+    "type": "3br",
+    "status": "sold"
+   },
+   "values": {
+    "area": 188.1,
+    "interior": 142.5,
+    "balcony": 45.6,
+    "price": 6435000,
+    "floor": 4
+   }
+  },
+  "C1-410": {
+   "type": "unit",
+   "label": "410",
+   "parent": "coral-one-f4",
+   "categories": {
+    "type": "2br",
+    "status": "reserved"
+   },
+   "values": {
+    "area": 118.8,
+    "interior": 90,
+    "balcony": 28.8,
+    "price": 3940000,
+    "floor": 4
+   }
+  },
+  "C1-411": {
+   "type": "unit",
+   "label": "411",
+   "parent": "coral-one-f4",
+   "categories": {
+    "type": "2br",
+    "status": "available"
+   },
+   "values": {
+    "area": 118.8,
+    "interior": 90,
+    "balcony": 28.8,
+    "price": 3940000,
+    "floor": 4
+   }
+  },
+  "C1-412": {
+   "type": "unit",
+   "label": "412",
+   "parent": "coral-one-f4",
+   "categories": {
+    "type": "3br",
+    "status": "available"
+   },
+   "values": {
+    "area": 188.1,
+    "interior": 142.5,
+    "balcony": 45.6,
+    "price": 6435000,
+    "floor": 4
+   }
+  }
+ },
+ "resources": {
+  "res-tour-standard": {
+   "kind": "tour",
+   "label": "Coral One VR tour",
+   "scope": "coral-one",
+   "items": [
+    {
+     "type": "tour",
+     "src": "asset:aabacda8787a",
+     "label": "Enter VR · Entrance",
+     "yaw": -150,
+     "links": [
+      {
+       "to": "Enter VR · Kitchen",
+       "yaw": -165
+      },
+      {
+       "to": "Enter VR · Living & Dining Room",
+       "yaw": -115
+      },
+      {
+       "to": "Enter VR · Master Bedroom",
+       "yaw": 118
+      }
+     ]
+    },
+    {
+     "type": "tour",
+     "src": "asset:5576abcc16cf",
+     "label": "Enter VR · Kitchen",
+     "yaw": 165,
+     "links": [
+      {
+       "to": "Enter VR · Entrance",
+       "yaw": -95
+      },
+      {
+       "to": "Enter VR · Balcony",
+       "yaw": -45
+      },
+      {
+       "to": "Enter VR · Living & Dining Room",
+       "yaw": 150
+      }
+     ]
+    },
+    {
+     "type": "tour",
+     "src": "asset:0637da714368",
+     "label": "Enter VR · Living & Dining Room",
+     "yaw": 20,
+     "links": [
+      {
+       "to": "Enter VR · Entrance",
+       "yaw": -128
+      },
+      {
+       "to": "Enter VR · Balcony",
+       "yaw": 2
+      },
+      {
+       "to": "Enter VR · Kitchen",
+       "yaw": 165
+      }
+     ],
+     "start": true
+    },
+    {
+     "type": "tour",
+     "src": "asset:3d7083a63204",
+     "label": "Enter VR · Master Bedroom",
+     "yaw": 60,
+     "links": [
+      {
+       "to": "Enter VR · Entrance",
+       "yaw": -172
+      },
+      {
+       "to": "Enter VR · Balcony",
+       "yaw": 40
+      },
+      {
+       "to": "Enter VR · Bathroom",
+       "yaw": 172
+      }
+     ]
+    },
+    {
+     "type": "tour",
+     "src": "asset:37c12a90dcbc",
+     "label": "Enter VR · Bathroom",
+     "yaw": -10,
+     "links": [
+      {
+       "to": "Enter VR · Entrance",
+       "yaw": 105
+      }
+     ]
+    },
+    {
+     "type": "tour",
+     "src": "asset:dd4c8f0d8e06",
+     "label": "Enter VR · Balcony",
+     "yaw": 0,
+     "links": [
+      {
+       "to": "Enter VR · Living & Dining Room",
+       "yaw": -150
+      },
+      {
+       "to": "Enter VR · Kitchen",
+       "yaw": 55
+      },
+      {
+       "to": "Enter VR · Master Bedroom",
+       "yaw": 140
+      }
+     ]
+    }
+   ]
+  },
+  "res-plan-1br": {
+   "kind": "plan",
+   "label": "Coral One 1 Bedroom plan",
+   "scope": "coral-one",
+   "items": [
+    {
+     "type": "image",
+     "src": "asset:c8dc96935db4",
+     "label": "Unit plan"
+    }
+   ]
+  },
+  "res-plan-studio": {
+   "kind": "plan",
+   "label": "Coral One Studio plan",
+   "scope": "coral-one",
+   "items": [
+    {
+     "type": "image",
+     "src": "asset:5125c81159de",
+     "label": "Unit plan"
+    }
+   ]
+  },
+  "res-plan-3br": {
+   "kind": "plan",
+   "label": "Coral One 3 Bedroom plan",
+   "scope": "coral-one",
+   "items": [
+    {
+     "type": "image",
+     "src": "asset:8a118336226e",
+     "label": "Unit plan"
+    }
+   ]
+  },
+  "res-plan-2br": {
+   "kind": "plan",
+   "label": "Coral One 2 Bedroom plan",
+   "scope": "coral-one",
+   "items": [
+    {
+     "type": "image",
+     "src": "asset:b3bb63566573",
+     "label": "Unit plan"
+    }
+   ]
+  }
+ },
+ "assets": {
+  "aabacda8787a": {
+   "path": "/projects/coral-bay/tours/entrance.webp",
+   "mime": "image/webp",
+   "bytes": 258142
+  },
+  "5576abcc16cf": {
+   "path": "/projects/coral-bay/tours/kitchen.webp",
+   "mime": "image/webp",
+   "bytes": 699224
+  },
+  "0637da714368": {
+   "path": "/projects/coral-bay/tours/living.webp",
+   "mime": "image/webp",
+   "bytes": 440064
+  },
+  "3d7083a63204": {
+   "path": "/projects/coral-bay/tours/master.webp",
+   "mime": "image/webp",
+   "bytes": 416046
+  },
+  "37c12a90dcbc": {
+   "path": "/projects/coral-bay/tours/bathroom.webp",
+   "mime": "image/webp",
+   "bytes": 611134
+  },
+  "dd4c8f0d8e06": {
+   "path": "/projects/coral-bay/tours/terrace.webp",
+   "mime": "image/webp",
+   "bytes": 906554
+  },
+  "c8dc96935db4": {
+   "path": "/projects/coral-bay/plans/coral-one-1br-48b2e3b7.webp",
+   "mime": "image/webp",
+   "bytes": 7602
+  },
+  "5125c81159de": {
+   "path": "/projects/coral-bay/plans/coral-one-studio-a9cbd01d.webp",
+   "mime": "image/webp",
+   "bytes": 5500
+  },
+  "8a118336226e": {
+   "path": "/projects/coral-bay/plans/coral-one-3br-d47d4b4e.webp",
+   "mime": "image/webp",
+   "bytes": 18592
+  },
+  "b3bb63566573": {
+   "path": "/projects/coral-bay/plans/coral-one-2br-85667be4.webp",
+   "mime": "image/webp",
+   "bytes": 15018
+  },
+  "e64a7dfd43ec": {
+   "path": "/projects/coral-bay/plans/coral-one-floor-typical.webp",
+   "mime": "image/webp",
+   "bytes": 127438
+  }
+ },
+ "scenes": [
+  {
+   "id": "coral-one-f4",
+   "title": "Floor 4",
+   "floor": 4,
+   "image": "asset:e64a7dfd43ec",
+   "size": [
+    2720,
+    1180
+   ],
+   "fit": "contain",
+   "hotspotStyle": "fill",
+   "colorBy": "type",
+   "showLabels": true,
+   "explore": "Explore Plan",
+   "filters": {
+    "categories": [
+     "type",
+     "status"
+    ],
+    "ranges": [
+     "area",
+     "price"
+    ],
+    "search": true
+   },
+   "hotspots": [
+    {
+     "id": "C1-401",
+     "entity": "C1-401",
+     "label": "401",
+     "points": [
+      [
+       4.41,
+       10.17
+      ],
+      [
+       15.44,
+       10.17
+      ],
+      [
+       15.44,
+       43.73
+      ],
+      [
+       4.41,
+       43.73
+      ]
+     ],
+     "info": {
+      "title": "Residence 401",
+      "media": [
+       {
+        "use": "plan"
+       },
+       {
+        "use": "tour"
+       }
+      ]
+     }
+    },
+    {
+     "id": "C1-402",
+     "entity": "C1-402",
+     "label": "402",
+     "points": [
+      [
+       15.44,
+       10.17
+      ],
+      [
+       22.06,
+       10.17
+      ],
+      [
+       22.06,
+       43.73
+      ],
+      [
+       15.44,
+       43.73
+      ]
+     ],
+     "info": {
+      "title": "Residence 402",
+      "media": [
+       {
+        "use": "plan"
+       },
+       {
+        "use": "tour"
+       }
+      ]
+     }
+    },
+    {
+     "id": "C1-403",
+     "entity": "C1-403",
+     "label": "403",
+     "points": [
+      [
+       22.06,
+       10.17
+      ],
+      [
+       33.09,
+       10.17
+      ],
+      [
+       33.09,
+       43.73
+      ],
+      [
+       22.06,
+       43.73
+      ]
+     ],
+     "info": {
+      "title": "Residence 403",
+      "media": [
+       {
+        "use": "plan"
+       },
+       {
+        "use": "tour"
+       }
+      ]
+     }
+    },
+    {
+     "id": "C1-404",
+     "entity": "C1-404",
+     "label": "404",
+     "points": [
+      [
+       33.09,
+       10.17
+      ],
+      [
+       44.12,
+       10.17
+      ],
+      [
+       44.12,
+       43.73
+      ],
+      [
+       33.09,
+       43.73
+      ]
+     ],
+     "info": {
+      "title": "Residence 404",
+      "media": [
+       {
+        "use": "plan"
+       },
+       {
+        "use": "tour"
+       }
+      ]
+     }
+    },
+    {
+     "id": "C1-405",
+     "entity": "C1-405",
+     "label": "405",
+     "points": [
+      [
+       55.88,
+       10.17
+      ],
+      [
+       66.91,
+       10.17
+      ],
+      [
+       66.91,
+       43.73
+      ],
+      [
+       55.88,
+       43.73
+      ]
+     ],
+     "info": {
+      "title": "Residence 405",
+      "media": [
+       {
+        "use": "plan"
+       },
+       {
+        "use": "tour"
+       }
+      ]
+     }
+    },
+    {
+     "id": "C1-406",
+     "entity": "C1-406",
+     "label": "406",
+     "points": [
+      [
+       66.91,
+       10.17
+      ],
+      [
+       77.94,
+       10.17
+      ],
+      [
+       77.94,
+       43.73
+      ],
+      [
+       66.91,
+       43.73
+      ]
+     ],
+     "info": {
+      "title": "Residence 406",
+      "media": [
+       {
+        "use": "plan"
+       },
+       {
+        "use": "tour"
+       }
+      ]
+     }
+    },
+    {
+     "id": "C1-407",
+     "entity": "C1-407",
+     "label": "407",
+     "points": [
+      [
+       77.94,
+       10.17
+      ],
+      [
+       84.56,
+       10.17
+      ],
+      [
+       84.56,
+       43.73
+      ],
+      [
+       77.94,
+       43.73
+      ]
+     ],
+     "info": {
+      "title": "Residence 407",
+      "media": [
+       {
+        "use": "plan"
+       },
+       {
+        "use": "tour"
+       }
+      ]
+     }
+    },
+    {
+     "id": "C1-408",
+     "entity": "C1-408",
+     "label": "408",
+     "points": [
+      [
+       84.56,
+       10.17
+      ],
+      [
+       95.59,
+       10.17
+      ],
+      [
+       95.59,
+       43.73
+      ],
+      [
+       84.56,
+       43.73
+      ]
+     ],
+     "info": {
+      "title": "Residence 408",
+      "media": [
+       {
+        "use": "plan"
+       },
+       {
+        "use": "tour"
+       }
+      ]
+     }
+    },
+    {
+     "id": "C1-409",
+     "entity": "C1-409",
+     "label": "409",
+     "points": [
+      [
+       4.41,
+       51.19
+      ],
+      [
+       32.35,
+       51.19
+      ],
+      [
+       32.35,
+       84.75
+      ],
+      [
+       4.41,
+       84.75
+      ]
+     ],
+     "info": {
+      "title": "Residence 409",
+      "media": [
+       {
+        "use": "plan"
+       },
+       {
+        "use": "tour"
+       }
+      ]
+     }
+    },
+    {
+     "id": "C1-410",
+     "entity": "C1-410",
+     "label": "410",
+     "points": [
+      [
+       32.35,
+       51.19
+      ],
+      [
+       50,
+       51.19
+      ],
+      [
+       50,
+       84.75
+      ],
+      [
+       32.35,
+       84.75
+      ]
+     ],
+     "info": {
+      "title": "Residence 410",
+      "media": [
+       {
+        "use": "plan"
+       },
+       {
+        "use": "tour"
+       }
+      ]
+     }
+    },
+    {
+     "id": "C1-411",
+     "entity": "C1-411",
+     "label": "411",
+     "points": [
+      [
+       50,
+       51.19
+      ],
+      [
+       67.65,
+       51.19
+      ],
+      [
+       67.65,
+       84.75
+      ],
+      [
+       50,
+       84.75
+      ]
+     ],
+     "info": {
+      "title": "Residence 411",
+      "media": [
+       {
+        "use": "plan"
+       },
+       {
+        "use": "tour"
+       }
+      ]
+     }
+    },
+    {
+     "id": "C1-412",
+     "entity": "C1-412",
+     "label": "412",
+     "points": [
+      [
+       67.65,
+       51.19
+      ],
+      [
+       95.59,
+       51.19
+      ],
+      [
+       95.59,
+       84.75
+      ],
+      [
+       67.65,
+       84.75
+      ]
+     ],
+     "info": {
+      "title": "Residence 412",
+      "media": [
+       {
+        "use": "plan"
+       },
+       {
+        "use": "tour"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

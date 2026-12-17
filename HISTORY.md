@@ -3,6 +3,34 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-17 — The editor opens and saves POC projects in their own format
+
+The POC site's format is now a versioned **project contract**, owned by the POC
+repo. A copy lives in `contract/` (`npm run contract:sync` copies it,
+`-- --check` compares; never edited here), and `zod` is a direct dependency.
+`lib/contract-adapter.ts` converts both ways: the editor sees a contract
+project as scenes and shapes, and on Save only what was edited is written
+back, by scene and shape id, so everything the editor doesn't show (unit data,
+cards, media, filters, films…) stays as it was. Editor-only data (reference
+images, styles, lines, shape colours, its own categories) goes into the
+contract's `editor` field. Checked on the four POC projects (open and save
+unchanged: byte for byte the same file) and on the six editor projects (to the
+contract and back: identical).
+
+The file store reads and writes either format, keeping a contract file's own
+indentation, and switching projects copies files as they are. `getProject()`
+goes through it, so the site's pages work with a POC project open too.
+`npm run import-poc -- <POC project.json>` checks a POC project against the
+contract, writes it unchanged to `data/projects/<name>/project.json` and copies
+the images and videos the editor draws on. The generators' command-line mode
+refuses a contract-format open project instead of failing or overwriting it.
+
+Files: `contract/` (copied), `scripts/contract-sync.mjs`, `scripts/import-poc.mts`,
+`lib/contract-adapter.ts` (new), `lib/store/file-store.ts`,
+`lib/store/project-store.ts`, `lib/project.ts`, `app/api/projects/route.ts`,
+`scripts/{plots,areas,lines,amenities}-from-reference.mjs`, `package.json`,
+`tsconfig.json` (`allowImportingTsExtensions`), `README.md`, `CLAUDE.md`.
+
 ## 2026-12-17 — Save is refused when the project changed since the tab opened it
 
 An editor tab that was opened before the project changed (another tab saved, a

@@ -39,6 +39,7 @@ const scene = opt("--scene-file")
   ? JSON.parse(await readFile(opt("--scene-file"), "utf8"))
   : await (async () => {
       const project = JSON.parse(await readFile(path.join(ROOT, "data/project.json"), "utf8"));
+      if (project.rootScene) throw new Error("data/project.json is a POC project (contract format): use the editor, or pass --scene-file");
       const s = project.scenes.find((sc) => sc.id === (sceneId ?? project.startScene));
       if (!s) throw new Error(`No scene "${sceneId}". Scenes: ${project.scenes.map((sc) => sc.id).join(", ")}`);
       return s;

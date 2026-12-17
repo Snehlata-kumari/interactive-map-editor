@@ -14,11 +14,11 @@ import type { Project } from "@/lib/types";
  * Dev only for the POSTs, like Save.
  */
 
-/** Moves the open project into data/projects (an empty, untouched one is just dropped). */
+/** Copies the open project, as stored, into data/projects (an empty one is just dropped). */
 async function fileAwayCurrent() {
   const current = await fileStore.get(OPEN_PROJECT);
   if (!current?.project.scenes.length) return null;
-  return fileStore.create(current.project, current.project.title);
+  return fileStore.copy(OPEN_PROJECT, current.project.title);
 }
 
 export async function GET(request: Request) {
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     // Nothing is lost if this stops half way: the opened project is removed
     // from the waiting list only after it has become data/project.json.
     const filed = await fileAwayCurrent();
-    await fileStore.save(OPEN_PROJECT, next.project);
+    await fileStore.copy(id, OPEN_PROJECT); // as stored: a POC project stays in its own format
     await fileStore.remove(id);
     return Response.json({ ok: true, filed });
   }

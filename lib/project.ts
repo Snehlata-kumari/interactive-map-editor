@@ -3,6 +3,8 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fetchUnits } from "./contentful";
 import { applyDetails, type UnitDetails, withFiles } from "./plot-details";
+import { fileStore } from "./store/file-store";
+import { OPEN_PROJECT } from "./store/project-store";
 import type { Project } from "./types";
 
 /** The single data file behind the whole site. Edited with /editor (which
@@ -10,9 +12,12 @@ import type { Project } from "./types";
 export const PROJECT_FILE = path.join(process.cwd(), "data", "project.json");
 
 /** Read fresh on every call, so in `next dev` a save in the editor shows up
- *  on the next page load without a restart. */
+ *  on the next page load without a restart. Always the editor's format: a POC
+ *  project (contract format) is converted (lib/contract-adapter.ts). */
 export async function getProject(): Promise<Project> {
-  return JSON.parse(await readFile(PROJECT_FILE, "utf8")) as Project;
+  const stored = await fileStore.get(OPEN_PROJECT);
+  if (!stored) throw new Error(`No ${path.relative(process.cwd(), PROJECT_FILE)}`);
+  return stored.project;
 }
 
 /**

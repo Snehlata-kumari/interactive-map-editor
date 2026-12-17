@@ -47,7 +47,18 @@ There is no test suite. Verify with lint + type-check, the generators'
   ETag / If-Match) and `FileStore` (`file-store.ts`, dev): id `current` =
   `data/project.json` (the open project), others `data/projects/<id>/project.json`
   (new ones) or `data/projects/<id>.json` (older ones, saved in place). A
-  version is the hash of the file, so any change counts.
+  version is the hash of the file, so any change counts. A file is in the
+  editor's format or the contract's; switching projects copies files as
+  stored. The generators' command-line mode (`<scene id> --preview`) needs an
+  editor-format open project and refuses a contract one.
+- `contract/` — the project contract (the POC site's format), **copied** from
+  `interactive-map-poc/contract` by `npm run contract:sync` (`-- --check`
+  compares); never edit it here. `lib/contract-adapter.ts`: `fromContract` /
+  `toContract(edited, base)` — the editor edits a contract file's geometry and
+  writes back only what changed, by id; the rest stays as in the file
+  (editor-only data in its `editor` field). `FileStore` does this for any
+  stored file in that format, so `getProject()` / `/api/project` always give
+  the editor's format. `npm run import-poc` brings a POC project in.
 - `app/api/*` — `project` (GET with ETag; PUT = Save, If-Match), `upload`, `generate` (runs a
   generator script), `projects` (new / open; others wait in `data/projects/`),
   `import-facilities`, `plot-details`. All writes are **dev only**

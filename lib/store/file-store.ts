@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { fromContract, isContractProject, toContract } from "../contract-adapter";
 import type { Project } from "../types";
 import { OPEN_PROJECT, type ProjectEntry, type ProjectStore, projectSlug, type StoredProject, VersionConflict } from "./project-store";
 
@@ -11,6 +12,10 @@ import { OPEN_PROJECT, type ProjectEntry, type ProjectStore, projectSlug, type S
  * - every other one is data/projects/<id>/project.json (a folder, room for
  *   its assets later) or, as before, data/projects/<id>.json; both are read
  *   and saved where they are, new ones get a folder.
+ * A file is in the editor's format or the project contract's (a POC project):
+ * the editor always gets its own format, and a contract file is saved back
+ * through the adapter, keeping everything the editor doesn't edit and the
+ * file's own indentation.
  * A version is the hash of the file's bytes, so any change counts, also one
  * made by hand or by a script. Writes go to a temp file and are renamed into
  * place, so a reader never sees half a file.
@@ -45,8 +50,14 @@ export class FileStore implements ProjectStore {
     return createHash("sha256").update(bytes).digest("hex").slice(0, 16);
   }
 
-  private static async write(file: string, project: Project) {
-    const text = JSON.stringify(project, null, 2) + "\n";
+  /** The file's text and parsed JSON, or null if it doesn't exist. */
+  private static async read(file: string) {
+    const text = await readFile(/*turbopackIgnore: true*/ file, "utf8").catch(() => null);
+    return text === null ? null : { text, json: JSON.parse(text) as unknown };
+  }
+
+  private static async write(file: string, doc: unknown, indent: string | number = 2) {
+    const text = JSON.stringify(doc, null, indent) + "\n";
     await mkdir(/*turbopackIgnore: true*/ path.dirname(file), { recursive: true });
     const temp = `${file}.${process.pid}.tmp`;
     await writeFile(/*turbopackIgnore: true*/ temp, text, "utf8");
@@ -62,8 +73,10 @@ export class FileStore implements ProjectStore {
         const file = await this.fileOf(name);
         if (!file) return null;
         try {
-          const p = JSON.parse(await readFile(/*turbopackIgnore: true*/ file, "utf8")) as Project;
-          return { name, title: p.title || name, scenes: p.scenes?.length ?? 0, updated: (await stat(/*turbopackIgnore: true*/ file)).mtime.toISOString() };
+          const json: unknown = JSON.parse(await readFile(/*turbopackIgnore: true*/ file, "utf8"));
+          const title = isContractProject(json) ? json.name : (json as Project).title;
+          const scenes = (json as { scenes?: unknown[] }).scenes?.length ?? 0;
+          return { name, title: title || name, scenes, updated: (await stat(/*turbopackIgnore: true*/ file)).mtime.toISOString() };
         } catch {
           return null;
         }
@@ -74,27 +87,53 @@ export class FileStore implements ProjectStore {
 
   async get(id: string): Promise<StoredProject | null> {
     const file = await this.fileOf(id);
-    if (!file) return null;
-    const text = await readFile(/*turbopackIgnore: true*/ file, "utf8");
-    return { project: JSON.parse(text) as Project, version: FileStore.version(text) };
+    const stored = file && (await FileStore.read(file));
+    if (!stored) return null;
+    const version = FileStore.version(stored.text);
+    return isContractProject(stored.json)
+      ? { project: fromContract(stored.json), version, format: "contract" }
+      : { project: stored.json as Project, version, format: "editor" };
   }
 
   async save(id: string, project: Project, base?: string): Promise<string> {
     const file = id === OPEN_PROJECT ? this.openFile : ((await this.fileOf(id)) ?? path.join(this.dir, projectSlug(id), "project.json"));
     return this.serial(file, async () => {
-      if (base !== undefined) {
-        const current = await readFile(/*turbopackIgnore: true*/ file, "utf8").then(FileStore.version, () => null);
-        if (current !== null && current !== base) throw new VersionConflict(current);
+      const current = await FileStore.read(file);
+      if (base !== undefined && current && FileStore.version(current.text) !== base) throw new VersionConflict(FileStore.version(current.text));
+      if (current && isContractProject(current.json)) {
+        const indent = /^\{\n([ \t]+)"/.exec(current.text)?.[1] ?? 2;
+        return FileStore.write(file, toContract(project, current.json), indent);
       }
       return FileStore.write(file, project);
     });
   }
 
-  async create(project: Project, name: string): Promise<string> {
+  /** An unused id made from `name`: "uae", then "uae-2"… */
+  private async freeId(name: string) {
     const base = projectSlug(name);
     let id = base;
     for (let n = 2; id === OPEN_PROJECT || (await this.fileOf(id)); n++) id = `${base}-${n}`;
+    return id;
+  }
+
+  async create(project: Project, name: string): Promise<string> {
+    const id = await this.freeId(name);
     await FileStore.write(path.join(this.dir, id, "project.json"), project);
+    return id;
+  }
+
+  async copy(from: string, to: string): Promise<string> {
+    const source = await this.fileOf(from);
+    if (!source) throw new Error(`No project "${from}"`);
+    const text = await readFile(/*turbopackIgnore: true*/ source, "utf8");
+    const id = to === OPEN_PROJECT ? OPEN_PROJECT : await this.freeId(to);
+    const file = id === OPEN_PROJECT ? this.openFile : path.join(this.dir, id, "project.json");
+    await this.serial(file, async () => {
+      await mkdir(/*turbopackIgnore: true*/ path.dirname(file), { recursive: true });
+      const temp = `${file}.${process.pid}.tmp`;
+      await writeFile(/*turbopackIgnore: true*/ temp, text, "utf8");
+      await rename(/*turbopackIgnore: true*/ temp, file);
+    });
     return id;
   }
 

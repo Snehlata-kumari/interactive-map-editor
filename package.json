@@ -11,6 +11,8 @@
     "start": "next start",
     "lint": "eslint .",
     "type-check": "tsc --noEmit",
+    "contract:sync": "node scripts/contract-sync.mjs",
+    "import-poc": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/import-poc.mts",
     "plots:from-reference": "node --max-old-space-size=8192 scripts/plots-from-reference.mjs",
     "areas:from-reference": "node scripts/areas-from-reference.mjs",
     "lines:from-reference": "node scripts/lines-from-reference.mjs",
@@ -30,7 +32,8 @@
     "react-dom": "19.2.8",
     "server-only": "^0.0.1",
     "sharp": "^0.35.5",
-    "tesseract.js": "^5.1.1"
+    "tesseract.js": "^5.1.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

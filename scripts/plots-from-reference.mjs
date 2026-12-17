@@ -196,6 +196,7 @@ function refinePlacement(scene, ref, T) {
 
 // ---------------------------------------------------------------- main
 const project = sceneFile ? null : JSON.parse(await readFile(PROJECT_FILE, "utf8"));
+if (project?.rootScene) throw new Error("data/project.json is a POC project (contract format): use the editor, or pass --scene-file");
 const scene = sceneFile ? JSON.parse(await readFile(sceneFile, "utf8")) : project.scenes.find((s) => s.id === (sceneId ?? project.startScene));
 if (!scene) throw new Error(`No scene "${sceneId}". Scenes: ${project.scenes.map((s) => s.id).join(", ")}`);
 if (!scene.trace) throw new Error(`Scene "${scene.id}" has no reference image (Scene settings → Reference image)`);

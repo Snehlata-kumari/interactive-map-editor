@@ -373,6 +373,29 @@ The JSON itself stores each plot as `points` (percent of the image, see
 Auto-detect, click **Add N plots** (the orange bar on the image).
 | **Import project.json…** | Load a downloaded file (Save afterwards to keep it). |
 
+### POC projects (the project contract)
+
+The POC site (`interactive-map-poc`) keeps its projects in its own format, the
+**project contract** (`contract/`, copied from the POC repo by
+`npm run contract:sync`; `-- --check` tells you if this copy is out of date;
+never edit it here). The editor opens those files as they are and saves them
+back in the same format:
+
+```bash
+npm run import-poc -- ../interactive-map-poc/data/pocs/coral-bay/project.json
+```
+
+writes `data/projects/coral-bay/project.json` unchanged (after checking it
+against the contract) and copies the images and videos the editor draws on to
+the same paths in `public/`. Open it from **Projects ▾**. What you edit
+(outlines, pins, labels, links, scene titles, the colour category of a unit,
+category colours) is written back into the file; everything the editor
+doesn't show (unit data, cards, media, filters, films…) stays exactly as it
+was. Reference images, styles, lines and shape colours are kept in the file's
+`editor` field, which the POC site ignores. Renaming a unit's id makes it a new
+unit: its POC data stays with the old id. Copy the file back to the POC repo's
+`data/pocs/<slug>/project.json` to publish it there.
+
 ## 4 · How plots look — `style` in the JSON
 
 Everything about how plots are drawn is data, not code. Add a `"style"` object
