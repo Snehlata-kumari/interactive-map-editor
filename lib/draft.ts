@@ -73,8 +73,31 @@ export interface Draft {
   resources?: DraftResource[];
   /** Project-wide assignments by slot: rules on the units' data ("type = 2br → this plan"). */
   use?: ContractResourceUse;
+  /** The item whose view the map opens on, when several at the top have one (else the first). */
+  start?: string;
   /** Set when the project was made from it (data/projects/<slug>/). */
   made?: { slug: string; at: string };
+}
+
+/** What a file becomes that makes its item a scene (its view). */
+export const SCENE_USES = new Set(["scene-image", "scene-video", "orbit-video"]);
+
+/** The items that get a scene: those with a file for their view. */
+export function viewItems(t: ContractTemplate, d: Draft): DraftEntity[] {
+  const keys = new Set(t.assets.filter((a) => a.use && SCENE_USES.has(a.use)).map((a) => assetKey(a)));
+  const has = new Set(d.files.filter((f) => f.entity && keys.has(f.asset)).map((f) => f.entity));
+  return d.entities.filter((e) => has.has(e.id));
+}
+
+/** Items with a view and none above them: the candidates for the starting view. */
+export function topViews(t: ContractTemplate, d: Draft): DraftEntity[] {
+  const views = new Set(viewItems(t, d).map((e) => e.id));
+  const byId = new Map(d.entities.map((e) => [e.id, e]));
+  return d.entities.filter((e) => {
+    if (!views.has(e.id)) return false;
+    for (let at = e.parent ? byId.get(e.parent) : undefined; at; at = at.parent ? byId.get(at.parent) : undefined) if (views.has(at.id)) return false;
+    return true;
+  });
 }
 
 /** A template's shared-media slots: per level, `{ id, kind, label, required }`. */

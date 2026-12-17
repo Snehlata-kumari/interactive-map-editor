@@ -47,7 +47,9 @@ Everything the site shows lives in one file: `data/project.json`.
    checked by the contract; an existing slug is never overwritten). Each item
    with its view (a façade, a floor plan…) is a scene; the items on it are
    outlines (or markers) with their data, placed as small squares in a row to
-   be traced; the form lists what's left to do. **Open in the editor** files
+   be traced; the form lists what's left to do. When several items at the top
+   have their own view (four city views), choose the **Starting view**: the
+   others become markers on it. **Open in the editor** files
    the open project away and opens the new one. The bin (on hover) deletes a waiting project
    (its file or folder in `data/projects/`; its images stay in `public/`;
    never the open one). Only one project is open at a time — it is

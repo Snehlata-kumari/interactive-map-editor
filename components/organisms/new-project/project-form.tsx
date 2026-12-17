@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { checkDraft, formAssets, plural, type Draft, type DraftEntity, type DraftFile, type FieldInput as Value } from "@/lib/draft";
+import { checkDraft, formAssets, plural, topViews, type Draft, type DraftEntity, type DraftFile, type FieldInput as Value } from "@/lib/draft";
 import type { ContractTemplate } from "@/lib/templates/manifest";
-import { HINT, SURFACE } from "@/components/atoms/styles";
+import { HINT, LABEL, SURFACE } from "@/components/atoms/styles";
+import { Select } from "@/components/molecules/select";
 import { Spinner } from "@/components/atoms/spinner";
 import { Notice } from "@/components/molecules/notice";
 import { Step } from "@/components/molecules/step";
@@ -86,6 +87,7 @@ export function ProjectForm({ template, initial }: { template: ContractTemplate;
   }, [flush]);
 
   const issues = useMemo(() => checkDraft(template, draft), [template, draft]);
+  const tops = useMemo(() => topViews(template, draft), [template, draft]);
   const problems = useMemo(() => new Map(issues.map((i) => [i.path, i.message])), [issues]);
 
   const setValue = (f: Field, v: Value | undefined) =>
@@ -185,6 +187,20 @@ export function ProjectForm({ template, initial }: { template: ContractTemplate;
               ))}
               {issues.length > 60 && <li className={HINT}>…and {issues.length - 60} more</li>}
             </ul>
+          </div>
+        )}
+        {tops.length > 1 && (
+          <div className="space-y-1">
+            <span className={LABEL}>Starting view</span>
+            <Select
+              value={tops.some((e) => e.id === draft.start) ? draft.start! : tops[0].id}
+              onChange={(id) => update((d) => ({ ...d, start: id }))}
+              options={tops.map((e) => ({ value: e.id, label: e.label }))}
+              aria-label="Starting view"
+            />
+            <p className={HINT}>
+              What visitors see first. {tops.length - 1 === 1 ? "The other view is" : `The other ${tops.length - 1} views are`} reached from it by markers, which you place in the editor.
+            </p>
           </div>
         )}
         <MakeProject

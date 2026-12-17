@@ -23,7 +23,7 @@
  */
 import { CONTRACT_VERSION } from "@/contract/version.ts";
 import type { ContractHotspot, ContractMedia, ContractMediaEntry, ContractProject, ContractResourceRule, ContractScene } from "@/contract/schema.ts";
-import { resourceFor, slotsOf, type Draft, type DraftEntity, type DraftFile } from "./draft";
+import { resourceFor, SCENE_USES, slotsOf, type Draft, type DraftEntity, type DraftFile } from "./draft";
 import type { ContractTemplate } from "./templates/manifest";
 
 type Field = ContractTemplate["fields"][string][number];
@@ -37,7 +37,6 @@ export interface Built {
   errors: string[];
 }
 
-const SCENE_USES = new Set(["scene-image", "scene-video", "orbit-video"]);
 const SQUARE = 3;
 const GAP = 1;
 
@@ -169,16 +168,25 @@ export function buildProject(t: ContractTemplate, d: Draft, fileSrc: (f: DraftFi
   };
   const roots = [...sceneOf.values()].filter((s) => !sceneAbove(byId.get(s.id)!));
   if (!sceneOf.size) errors.push("No item has a view yet: upload the image its level is shown on");
-  else if (roots.length > 1)
-    errors.push(`The project needs one starting view, and ${roots.length} items have their own at the top (${roots.map((s) => s.title).join(", ")}): add the level above them with its view, or keep one`);
   for (const s of sceneOf.values()) {
     const up = sceneAbove(byId.get(s.id)!);
     if (up) s.parent = up.id;
   }
-  project.rootScene = roots[0]?.id ?? "";
+  // Several views at the top: the map opens on the chosen one (else the
+  // first); the others are reached from it by markers, placed like untraced outlines.
+  const start = roots.find((s) => s.id === d.start) ?? roots[0];
+  project.rootScene = start?.id ?? "";
+  const others = roots.filter((s) => s !== start);
+  for (const [n, s] of others.entries()) {
+    s.parent = start.id;
+    const [x, y] = square(n)[0];
+    (start.markers ??= []).push({ id: s.id, label: s.title, point: [x + SQUARE / 2, y + SQUARE / 2], link: s.id });
+  }
+  if (others.length)
+    notes.push(`${start.title}: ${others.length} marker${others.length > 1 ? "s" : ""} to the other top views (${others.map((s) => s.title).join(", ")}), put in a row at the top left: move them where they belong`);
 
   // Entities, and each item's outline or marker on the scene above it.
-  const counts = new Map<string, number>();
+  const counts = new Map<string, number>(start ? [[start.id, others.length]] : []);
   const untraced = new Map<string, number>();
   project.entities = {};
   for (const e of d.entities) {

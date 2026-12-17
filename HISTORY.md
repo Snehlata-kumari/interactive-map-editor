@@ -3,6 +3,20 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-17 — New project: choose the starting view
+
+Making a project with several items at the top that have their own view
+(four city views on Façade video) was refused ("The project needs one
+starting view…") with no way to pick one. The form now shows **Starting
+view** (side column, above Make the project) when there are several: the map
+opens on the chosen one (else the first), and the others become markers on
+it, linking to them, put in a row at the top left to move in the editor
+(listed under To do). Stored in the draft as `start`. Tested: the four-city
+case builds a valid project starting on the chosen view.
+
+Files: `lib/draft.ts` (`start`, `viewItems`, `topViews`, `SCENE_USES`),
+`lib/project-init.ts`, `components/organisms/new-project/project-form.tsx`.
+
 ## 2026-12-17 — Choose the template when creating a project; bins always shown
 
 Project tab → **Projects: new, open, delete** (was "Switch or import
