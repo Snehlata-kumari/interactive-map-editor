@@ -73,6 +73,8 @@ export interface Draft {
   resources?: DraftResource[];
   /** Project-wide assignments by slot: rules on the units' data ("type = 2br → this plan"). */
   use?: ContractResourceUse;
+  /** Set when the project was made from it (data/projects/<slug>/). */
+  made?: { slug: string; at: string };
 }
 
 /** A template's shared-media slots: per level, `{ id, kind, label, required }`. */

@@ -12,6 +12,7 @@ import { FileSlot } from "./file-slot";
 import { HierarchyEditor } from "./hierarchy-editor";
 import { SharedMedia } from "./shared-media";
 import { SheetImport } from "./sheet-import";
+import { MakeProject } from "./make-project";
 
 type Field = ContractTemplate["fields"][string][number];
 type SaveState = { kind: "saved" | "saving" | "dirty" } | { kind: "error"; message: string };
@@ -186,7 +187,18 @@ export function ProjectForm({ template, initial }: { template: ContractTemplate;
             </ul>
           </div>
         )}
-        <p className={HINT}>Creating the project from the draft comes in the next step.</p>
+        <MakeProject
+          draft={draft}
+          ready={issues.length === 0 && save.kind !== "error"}
+          beforeMake={flush}
+          onMade={(made, updated) => {
+            // The server marked the draft; take its version so the next save isn't refused.
+            const next = { ...latest.current, made, updated };
+            latest.current = next;
+            version.current = updated;
+            setDraft(next);
+          }}
+        />
       </aside>
     </div>
   );

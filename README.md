@@ -39,7 +39,14 @@ Everything the site shows lives in one file: `data/project.json`.
    photo sets, VR tours) are made once, belong to the project or a building,
    and are given by rules ("every residence", "Residence type is 2 Bedroom");
    an item's card can choose another (a building's choice goes to all its
-   units). Creating the project from a draft is the next step. The bin (on hover) deletes a waiting project
+   units). When nothing is left to do, **Make the project** writes it: its
+   own folder of files (`public/projects/<slug>/`, copied from the draft)
+   and its file (`data/projects/<slug>/project.json`, the POC site's format,
+   checked by the contract; an existing slug is never overwritten). Each item
+   with its view (a façade, a floor plan…) is a scene; the items on it are
+   outlines (or markers) with their data, placed as small squares in a row to
+   be traced; the form lists what's left to do. **Open in the editor** files
+   the open project away and opens the new one. The bin (on hover) deletes a waiting project
    (its file or folder in `data/projects/`; its images stay in `public/`;
    never the open one). Only one project is open at a time — it is
    `data/project.json`, the one the viewer shows.

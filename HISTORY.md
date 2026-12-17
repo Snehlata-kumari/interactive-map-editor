@@ -3,6 +3,41 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-17 — Make the project from a draft
+
+**Make the project** in the form (once nothing is left to do) turns the
+draft into a project in the POC site's format (contract v1), all from the
+template:
+- project, branding and settings fields go where their `target` says; every
+  level's choice / number fields become the category and value definitions;
+- an item whose files include its view (a file used as `scene-image`,
+  `scene-video` or `orbit-video`) is a scene, under the nearest scene above;
+  each item is an entity, and an outline or marker on the scene above with
+  its data, its `entity` and a link to its scene. Outlines aren't traced
+  yet: they start as small labelled squares in a row at the top left;
+- scenes colour by the first coloured choice and filter on the data;
+- shared media become `resources` / `use`; a rule naming one building's
+  media goes onto that building with the project's rules beside it, so every
+  unit gets what the form showed (tested); a unit's card lists the slots
+  that resolve for it;
+- the gallery and brochure go to the project.
+
+The draft's files are copied into the project's own folder
+(`public/projects/<slug>/`, same layout); the file is checked by the
+contract, then written to `data/projects/<slug>/project.json`. A slug whose
+file or folder exists gets -2, -3…, so nothing is overwritten; a failure
+removes what was half-made. The draft is marked as made (its uploads stay
+until it is deleted); the form lists what's left to do in the editor (trace,
+set up an orbit…) and offers **Open in the editor**, which files the open
+project away as switching does. Refused with the reasons when the project
+would have several starting views or none.
+
+Files: `lib/project-init.ts`, `lib/store/project-create.ts`,
+`app/api/drafts/[id]/create/route.ts`,
+`components/organisms/new-project/make-project.tsx` (new); `lib/draft.ts`,
+`components/organisms/new-project/project-form.tsx`,
+`app/documentation/page.tsx`, `README.md`, `CLAUDE.md`.
+
 ## 2026-12-17 — New project form: spreadsheet import and shared media
 
 **From a spreadsheet** in the form's hierarchy: a blank sheet to download

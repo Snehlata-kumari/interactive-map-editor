@@ -76,6 +76,9 @@ There is no test suite. Verify with lint + type-check, the generators'
   Shared media in a draft use the contract's own `resources` / `use` shape and
   `pickResource`; spreadsheet import is `lib/draft-import.ts` (pure, previewed
   in the form; `/api/drafts/<id>/sheet` only reads the file with `lib/sheet.ts`).
+  Making the project: `lib/project-init.ts` (`buildProject`, pure: draft →
+  contract v1 from the template) + `lib/store/project-create.ts` (copies
+  files, validates, writes `data/projects/<slug>/`), `/api/drafts/<id>/create`.
   In the editor, a contract
   project carries `project.contract` (template, category / value definitions,
   entities, resources, `use`) and each outline `shape.data` (its categories
