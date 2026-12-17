@@ -3,6 +3,14 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-17 — Maserati Island is the open project
+
+Opened Maserati Island in the editor, so it is now `data/project.json` (what the
+viewer shows) and UAE waits in `data/projects/`. Includes the units drawn frame
+by frame on the turning Mistral scene (`mistral-2`, A-001–A-008).
+
+Files: `data/project.json`, `data/projects/maserati-island.json` → `data/projects/uae.json`.
+
 ## 2026-12-17 — Draw floors and units on a turning building in the editor
 
 A scene can be made a turning building from a video (drone orbit, 360° render
