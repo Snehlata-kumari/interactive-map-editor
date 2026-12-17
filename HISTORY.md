@@ -3,6 +3,20 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-17 — Choose the template when creating a project; bins always shown
+
+Project tab → **Projects: new, open, delete** (was "Switch or import
+project"): the New project form now has a **Template** choice (Blank, or a
+registered template). With a template, **Continue** saves unsaved changes,
+starts its form (a draft) with the typed name filled in and opens it; Blank
+works as before. The bin next to each waiting project is always shown (it was
+only visible on hover), and a note says the open project isn't listed (open
+another one to delete it). The button to the New project screen is now
+"Templates and drafts…". `POST /api/drafts` takes an optional `name`.
+
+Files: `components/organisms/editor/project-switcher.tsx`,
+`components/organisms/editor/project-panel.tsx`, `app/api/drafts/route.ts`, `README.md`.
+
 ## 2026-12-17 — Make the project from a draft
 
 **Make the project** in the form (once nothing is left to do) turns the

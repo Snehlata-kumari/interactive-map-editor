@@ -6,7 +6,9 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { deleteProject, editorStorage, listProjects, newProject, openProject } from "@/lib/browser-store";
 import { Spinner } from "@/components/atoms/spinner";
-import { BUTTON, INPUT, PRIMARY_BUTTON } from "@/components/atoms/styles";
+import { BUTTON, INPUT, LABEL, PRIMARY_BUTTON } from "@/components/atoms/styles";
+import { Select } from "@/components/molecules/select";
+import { useTemplates } from "@/lib/use-templates";
 import { ImportFacilities } from "./import-facilities";
 
 interface Entry {
@@ -30,15 +32,36 @@ interface Props {
  * New project / open another one. The open project is filed away in
  * data/projects/ (nothing is deleted), then the editor reloads. The bin
  * deletes a waiting project (never the open one), after a confirmation.
+ * A new project is blank or on a template (files editor): on a template,
+ * Create starts its form (a draft, app/editor/drafts) with the name filled in.
  */
 export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Props) {
   const [projects, setProjects] = useState<Entry[] | null>(null);
   const [newTitle, setNewTitle] = useState("");
+  const [template, setTemplate] = useState("");
   const [busy, setBusy] = useState(false);
   const [importing, setImporting] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const inBrowser = editorStorage() === "browser";
   const router = useRouter();
+  const templates = useTemplates()?.filter((t) => t.status !== "draft");
+
+  /** Saves the open project if needed, then starts a draft on the template and opens its form. */
+  const startOnTemplate = async () => {
+    setBusy(true);
+    try {
+      if (dirty && !(await onSave())) return;
+      const res = await fetch("/api/drafts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ template, name: newTitle.trim() }) });
+      const data = (await res.json().catch(() => ({}))) as { id?: string; error?: string };
+      if (!res.ok || !data.id) return onStatus(data.error ?? `Failed (${res.status})`, true);
+      onLeave();
+      router.push(`/editor/drafts/${data.id}`);
+    } catch (e) {
+      onStatus((e as Error).message, true);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   // Mounted only when its section is opened, so the list loads on demand.
   useEffect(() => {
@@ -119,7 +142,7 @@ export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Pro
                 </span>
                 <button
                   type="button"
-                  className="flex size-6 cursor-pointer items-center justify-center rounded-md text-ink-48 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-danger/10 hover:text-danger focus-visible:opacity-100"
+                  className="flex size-6 cursor-pointer items-center justify-center rounded-md text-ink-48 hover:bg-danger/10 hover:text-danger"
                   disabled={busy}
                   onClick={() => remove(p)}
                   aria-label={`Delete ${p.title}`}
@@ -133,24 +156,40 @@ export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Pro
             ))}
           </ul>
         )}
+        {projects !== null && projects.length > 0 && <p className="mt-1 text-[11px] leading-snug text-ink-48">“{title}” is open, so it isn&apos;t listed: to delete it, open another first.</p>}
       </div>
 
       <form
         className="space-y-1.5"
         onSubmit={(e) => {
           e.preventDefault();
-          if (newTitle.trim()) switchTo({ action: "new", title: newTitle });
+          if (!newTitle.trim()) return;
+          if (template) void startOnTemplate();
+          else switchTo({ action: "new", title: newTitle });
         }}
       >
+        {!inBrowser && (
+          <div className="space-y-1">
+            <span className={LABEL}>Template</span>
+            <Select
+              value={template}
+              onChange={setTemplate}
+              aria-label="Template for the new project"
+              options={[{ value: "", label: "Blank (no template)" }, ...(templates ?? []).map((t) => ({ value: t.id, label: `${t.name} · v${t.version}` }))]}
+            />
+          </div>
+        )}
         <div className="flex gap-1.5">
           <input aria-label="New project name" className={INPUT} value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="New project name" />
           <button type="submit" className={`${PRIMARY_BUTTON} shrink-0`} disabled={busy || !newTitle.trim()}>
             {busy ? <Spinner className="size-3.5" /> : <Plus className="size-3.5" aria-hidden />}
-            Create
+            {template ? "Continue" : "Create"}
           </button>
         </div>
         <p className="text-[11px] leading-snug text-ink-48">
-          “{title}” is {dirty ? "saved first, then " : ""}kept {inBrowser ? "in this browser" : <>under <code>data/projects/</code></>}.
+          {template
+            ? "Opens the template's form: the client's data and files, saved as a draft; the project is made from it at the end."
+            : <>“{title}” is {dirty ? "saved first, then " : ""}kept {inBrowser ? "in this browser" : <>under <code>data/projects/</code></>}.</>}
         </p>
       </form>
 
@@ -167,7 +206,7 @@ export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Pro
           }}
         >
           <LayoutTemplate className="size-3.5" aria-hidden />
-          New project from a template…
+          Templates and drafts…
         </button>
       )}
 

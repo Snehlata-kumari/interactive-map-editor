@@ -6,7 +6,7 @@ import { loadTemplate } from "@/lib/templates/registry";
  * Drafts of new projects (lib/draft.ts, data/drafts/). Dev only.
  *
  * GET                       → the drafts, newest first
- * POST { template }         → a new, empty draft on that registered template
+ * POST { template, name? }  → a new, empty draft on that registered template (name: the project's name field)
  */
 const devOnly = () =>
   process.env.NODE_ENV !== "development" ? Response.json({ error: "New projects are made in `npm run dev`" }, { status: 403 }) : null;
@@ -18,10 +18,12 @@ export async function GET() {
 export async function POST(request: Request) {
   const refused = devOnly();
   if (refused) return refused;
-  const { template: id } = (await request.json()) as { template?: string };
+  const { template: id, name } = (await request.json()) as { template?: string; name?: string };
   const template = id ? await loadTemplate(id, { registered: true }) : undefined;
   if (!template) return Response.json({ error: `No registered template "${id}"` }, { status: 404 });
   const draft = emptyDraft(template, draftStore.newId());
+  const nameField = template.project?.find((f) => f.target === "name");
+  if (nameField && name?.trim()) draft.values[nameField.id] = name.trim();
   draft.updated = await draftStore.save(draft);
   return Response.json(draft, { status: 201 });
 }

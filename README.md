@@ -17,10 +17,12 @@ Everything the site shows lives in one file: `data/project.json`.
 ## Start a new project (checklist)
 
 1. Copy this folder, rename it, run `npm install`, then `npm run dev` — or,
-   in the editor, **Projects ▾ → New project** (left panel, top): the open
-   project is saved and kept in `data/projects/`, and you start empty. Open it
-   again from the same list. **New project from a template…** (same place, or
-   `/editor/new`) shows a card per registered template (picture, version,
+   in the editor, **Project tab → Projects: new, open, delete**: pick a
+   **Template** (or Blank), type a name, **Create** / **Continue**. Blank: the
+   open project is saved and kept in `data/projects/`, and you start empty.
+   With a template, its form opens (below) with the name filled in. Open a
+   project again from the same list; the bin deletes one (not the open one).
+   **Templates and drafts…** (same place, or `/editor/new`) shows a card per registered template (picture, version,
    hierarchy, features); a card lists everything a project on it needs (data,
    files with their rules, shared media), the list to send a client. A
    separate card explains how a new template is registered. **Start filling it

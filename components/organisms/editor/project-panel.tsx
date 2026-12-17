@@ -327,7 +327,7 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStat
         <button type="button" className={`${BUTTON} w-full`} onClick={addCategory}><Plus className="size-3.5" aria-hidden />Add category</button>
       </Section>
 
-      <Section title="Switch or import project" defaultOpen={false}>
+      <Section title="Projects: new, open, delete" defaultOpen={false}>
         <ProjectSwitcher title={project.title} dirty={dirty} onSave={onSave} onLeave={onLeave} onStatus={onStatus} />
       </Section>
       </>)}
