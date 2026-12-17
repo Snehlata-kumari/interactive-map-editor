@@ -27,7 +27,8 @@ interface Props {
 
 /**
  * New project / open another one. The open project is filed away in
- * data/projects/ (nothing is deleted), then the editor reloads.
+ * data/projects/ (nothing is deleted), then the editor reloads. The bin
+ * deletes a waiting project (never the open one), after a confirmation.
  */
 export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Props) {
   const [projects, setProjects] = useState<Entry[] | null>(null);
@@ -71,9 +72,22 @@ export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Pro
   };
 
   const remove = async (p: Entry) => {
-    if (!window.confirm(`Delete “${p.title}” from this browser? Download a backup first if you may need it.`)) return;
-    await deleteProject(p.name);
-    setRefresh((n) => n + 1);
+    if (inBrowser) {
+      if (!window.confirm(`Delete “${p.title}” from this browser? Download a backup first if you may need it.`)) return;
+      await deleteProject(p.name);
+      return setRefresh((n) => n + 1);
+    }
+    if (!window.confirm(`Delete “${p.title}” (data/projects/${p.name})? Its images and videos stay in public/. If it was committed, git history still has it.`)) return;
+    setBusy(true);
+    try {
+      const res = await fetch("/api/projects", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "delete", name: p.name }) });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) return onStatus(data.error ?? `Failed (${res.status})`, true);
+      onStatus(`“${p.title}” deleted`);
+      setRefresh((n) => n + 1);
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -101,17 +115,15 @@ export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Pro
                   <span className="block truncate text-xs font-medium text-ink" title={p.title}>{p.title}</span>
                   <span className="block text-[11px] leading-none text-ink-48">{p.scenes} scene{p.scenes === 1 ? "" : "s"}</span>
                 </span>
-                {inBrowser && (
-                  <button
-                    type="button"
-                    className="flex size-6 cursor-pointer items-center justify-center rounded-md text-ink-48 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-danger/10 hover:text-danger focus-visible:opacity-100"
-                    disabled={busy}
-                    onClick={() => remove(p)}
-                    aria-label={`Delete ${p.title}`}
-                  >
-                    <Trash2 className="size-3.5" aria-hidden />
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className="flex size-6 cursor-pointer items-center justify-center rounded-md text-ink-48 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-danger/10 hover:text-danger focus-visible:opacity-100"
+                  disabled={busy}
+                  onClick={() => remove(p)}
+                  aria-label={`Delete ${p.title}`}
+                >
+                  <Trash2 className="size-3.5" aria-hidden />
+                </button>
                 <button type="button" className="h-6 cursor-pointer rounded-md px-2 text-xs font-semibold text-action hover:bg-selected disabled:opacity-40" disabled={busy} onClick={() => switchTo({ action: "open", name: p.name })}>
                   Open
                 </button>

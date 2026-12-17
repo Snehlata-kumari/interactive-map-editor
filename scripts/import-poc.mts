@@ -11,10 +11,11 @@
  *   its folder, e.g. coral-bay). Open it from Projects ▾. The editor saves it
  *   back in the same format (lib/contract-adapter.ts), so it can be copied back
  *   to the POC repo as is.
- * - Copies the files the editor draws on (scene images, façade and orbit
- *   videos, pin icons) from the POC's public/ to the same paths in this
- *   public/, so no path in the file changes. Unit media (plans, tours,
- *   photos) aren't shown in the editor and aren't copied.
+ * - Copies every file the project uses (scene images, videos, icons, unit
+ *   plans, photos, VR tours, galleries, brochures: any root-relative file
+ *   path in it, and its assets) from the POC's public/ to the same paths in
+ *   this public/, so no path in the file changes and the project is complete
+ *   here (the POC site's npm run project:pull downloads them back).
  * Never overwrites a project without --force, and never touches the open
  * project (data/project.json).
  */
@@ -48,15 +49,18 @@ const out = path.join(ROOT, "data", "projects", name, "project.json");
 const flat = path.join(ROOT, "data", "projects", `${name}.json`);
 if ((fs.existsSync(out) || fs.existsSync(flat)) && !args.includes("--force")) fail(`data/projects/${name} exists: pass --force to replace it, or --name for another name`);
 
-// The files the editor draws on.
-type Scene = { image: string; video?: string; orbit?: { video?: string }; markers?: { icon?: string }[] };
-const project = json as { name: string; scenes: Scene[]; markerCategories?: Record<string, { icon?: string }> };
+// Every file the project uses: root-relative file paths anywhere in it, and its assets.
+const project = json as { name: string; scenes: unknown[]; assets?: Record<string, { path?: string }> };
 const wanted = new Set<string>();
-for (const s of project.scenes) {
-  for (const src of [s.image, s.video, s.orbit?.video, ...(s.markers ?? []).map((m) => m.icon)]) if (src) wanted.add(src);
-}
-for (const c of Object.values(project.markerCategories ?? {})) if (c.icon) wanted.add(c.icon);
-const local = [...wanted].filter((src) => src.startsWith("/") && !src.startsWith("//"));
+const walk = (node: unknown): void => {
+  if (typeof node === "string") {
+    if (/^\/[^/]/.test(node) && /\.[a-z0-9]{2,5}$/i.test(node) && !node.includes("..")) wanted.add(node);
+  } else if (Array.isArray(node)) node.forEach(walk);
+  else if (node && typeof node === "object") Object.values(node).forEach(walk);
+};
+walk(project);
+for (const a of Object.values(project.assets ?? {})) if (a.path?.startsWith("/")) wanted.add(a.path);
+const local = [...wanted].sort();
 
 const publicFrom = path.resolve(option("--public") ?? path.join(path.dirname(file), "..", "..", "..", "public"));
 let copied = 0;
@@ -91,5 +95,5 @@ if (fs.existsSync(flat)) fs.rmSync(flat);
 
 console.log(`✔ ${project.name} → data/projects/${name}/project.json (${project.scenes.length} scenes, unchanged; ${issues.length} contract warnings)`);
 if (!args.includes("--no-media"))
-  console.log(`  files the editor draws on: ${local.length} — ${copied} copied (${(bytes / 1e6).toFixed(1)} MB), ${same} already here${missing.length ? `, ${missing.length} missing in the POC too: ${missing.join(", ")}` : ""}`);
+  console.log(`  files the project uses: ${local.length} — ${copied} copied (${(bytes / 1e6).toFixed(1)} MB), ${same} already here${missing.length ? `, ${missing.length} missing in the POC too: ${missing.join(", ")}` : ""}`);
 console.log("  Open it from Projects ▾ in the editor.");

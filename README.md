@@ -19,7 +19,9 @@ Everything the site shows lives in one file: `data/project.json`.
 1. Copy this folder, rename it, run `npm install`, then `npm run dev` — or,
    in the editor, **Projects ▾ → New project** (left panel, top): the open
    project is saved and kept in `data/projects/`, and you start empty. Open it
-   again from the same list. Only one project is open at a time — it is
+   again from the same list; its bin (on hover) deletes a waiting project
+   (its file or folder in `data/projects/`; its images stay in `public/`;
+   never the open one). Only one project is open at a time — it is
    `data/project.json`, the one the viewer shows.
 2. Open **http://localhost:3000/editor**.
 3. **Scenes** (left panel) → **+ Add scene (image)** for every image — e.g.
@@ -386,8 +388,9 @@ npm run import-poc -- ../interactive-map-poc/data/pocs/coral-bay/project.json
 ```
 
 writes `data/projects/coral-bay/project.json` unchanged (after checking it
-against the contract) and copies the images and videos the editor draws on to
-the same paths in `public/`. Open it from **Projects ▾**. What you edit
+against the contract) and copies every file the project uses (scene images,
+videos, icons, unit plans, photos, VR tours, galleries, brochures) to the same
+paths in `public/`, so the project is complete here. Open it from **Projects ▾**. What you edit
 (outlines, pins, labels, links, scene titles, the colour category of a unit,
 category colours) is written back into the file; everything the editor
 doesn't show (unit data, cards, media, filters, films…) stays exactly as it

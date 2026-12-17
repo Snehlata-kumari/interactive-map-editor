@@ -11,6 +11,8 @@ import type { Project } from "@/lib/types";
  * GET ?name=<name>                  → one of them (read-only, also hosted)
  * POST { action: "new", title }     → file the open project away, start an empty one
  * POST { action: "open", name }     → file the open project away, open that one
+ * POST { action: "delete", name }   → delete a waiting project (its file or folder;
+ *                                      files in public/ stay). Never the open one.
  * Dev only for the POSTs, like Save.
  */
 
@@ -36,7 +38,15 @@ export async function POST(request: Request) {
   if (process.env.NODE_ENV !== "development") {
     return Response.json({ error: "Switching projects is only available in `npm run dev`" }, { status: 403 });
   }
-  const body = (await request.json()) as { action: "new"; title?: string } | { action: "open"; name: string };
+  const body = (await request.json()) as { action: "new"; title?: string } | { action: "open" | "delete"; name: string };
+
+  if (body.action === "delete") {
+    const id = projectSlug(body.name);
+    if (id === OPEN_PROJECT) return Response.json({ error: "The open project can't be deleted: open another one first" }, { status: 400 });
+    if (!(await fileStore.get(id))) return Response.json({ error: `No project "${body.name}"` }, { status: 404 });
+    await fileStore.remove(id);
+    return Response.json({ ok: true });
+  }
 
   if (body.action === "open") {
     const id = projectSlug(body.name);

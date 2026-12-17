@@ -3,6 +3,27 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-17 — Delete projects saved as files; POC imports bring every file
+
+**Projects ▾** (Project tab → Switch or import project) shows the bin on
+hover in the files editor too, not only in the browser one: after a
+confirmation it deletes a waiting project's file or folder in `data/projects/`
+(new `POST /api/projects { action: "delete", name }`, dev only). The open
+project can't be deleted, nor anything outside `data/projects/`; its images
+and videos stay in `public/` (other projects may use them).
+
+`npm run import-poc` copies every file a POC project uses (card photos,
+galleries, unit plans, VR tours, brochures, any root-relative file path and
+its assets), not only those the editor draws on, so an imported project is
+complete here and the POC site's `npm run project:pull` gets all of it back.
+The four imported POCs were re-imported (files unchanged, 157 more media
+files, `public/projects/` now 267 MB, none over 40 MB). Two files the POC
+projects name are missing in the POC repo too: `/projects/uae/plans/villa-layout-6bed.webp`
+and `/projects/maserati-island/videos/island-film.mp4`.
+
+Files: `app/api/projects/route.ts`, `components/organisms/editor/project-switcher.tsx`,
+`scripts/import-poc.mts`, `public/projects/`, `README.md`.
+
 ## 2026-12-17 — Templates belong to the editor; template format 1.1
 
 Templates (`templates/<id>/template.json`) are now this repo's own: the POC
