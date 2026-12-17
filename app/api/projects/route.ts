@@ -1,72 +1,35 @@
-import { readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
-import path from "node:path";
-import { getProject, PROJECT_FILE } from "@/lib/project";
+import { fileStore } from "@/lib/store/file-store";
+import { OPEN_PROJECT, projectSlug } from "@/lib/store/project-store";
 import type { Project } from "@/lib/types";
 
 /**
  * Several projects, one open at a time: the open one is data/project.json
- * (what the viewer and editor use); the others wait in data/projects/<name>.json.
+ * (what the viewer and editor use); the others wait in data/projects/
+ * (`<name>/project.json`, or `<name>.json` as before). Storage: lib/store/.
  *
  * GET                               → the waiting projects
  * GET ?name=<name>                  → one of them (read-only, also hosted)
  * POST { action: "new", title }     → file the open project away, start an empty one
- * POST { action: "open", name }     → file the open project away, open data/projects/<name>.json
+ * POST { action: "open", name }     → file the open project away, open that one
  * Dev only for the POSTs, like Save.
  */
-const DIR = path.join(process.cwd(), "data", "projects");
-
-export interface ProjectEntry {
-  name: string;
-  title: string;
-  scenes: number;
-  updated: string;
-}
-
-const slug = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "") || "project";
-
-async function list(): Promise<ProjectEntry[]> {
-  const files = (await readdir(DIR).catch(() => [])).filter((f) => f.endsWith(".json"));
-  const entries = await Promise.all(
-    files.map(async (f) => {
-      const file = path.join(DIR, f);
-      try {
-        const p = JSON.parse(await readFile(file, "utf8")) as Project;
-        return { name: f.slice(0, -5), title: p.title || f, scenes: p.scenes?.length ?? 0, updated: (await stat(file)).mtime.toISOString() };
-      } catch {
-        return null;
-      }
-    }),
-  );
-  return entries.filter((e): e is ProjectEntry => !!e).sort((a, b) => b.updated.localeCompare(a.updated));
-}
 
 /** Moves the open project into data/projects (an empty, untouched one is just dropped). */
 async function fileAwayCurrent() {
-  const current = await getProject();
-  if (!current.scenes.length) return null;
-  const base = slug(current.title);
-  const taken = new Set((await readdir(DIR).catch(() => [])).map((f) => f.replace(/\.json$/, "")));
-  let name = base;
-  for (let n = 2; taken.has(name); n++) name = `${base}-${n}`;
-  await writeFile(path.join(DIR, `${name}.json`), JSON.stringify(current, null, 2) + "\n", "utf8");
-  return name;
+  const current = await fileStore.get(OPEN_PROJECT);
+  if (!current?.project.scenes.length) return null;
+  return fileStore.create(current.project, current.project.title);
 }
 
 export async function GET(request: Request) {
   // ?name=<name> → that waiting project itself (the hosted editor copies them into the browser)
   const name = new URL(request.url).searchParams.get("name");
   if (name) {
-    try {
-      return Response.json(JSON.parse(await readFile(path.join(DIR, `${slug(name)}.json`), "utf8")) as Project);
-    } catch {
-      return Response.json({ error: `No project "${name}"` }, { status: 404 });
-    }
+    const stored = name === OPEN_PROJECT ? null : await fileStore.get(projectSlug(name));
+    if (!stored) return Response.json({ error: `No project "${name}"` }, { status: 404 });
+    return Response.json(stored.project);
   }
-  return Response.json({ projects: await list() });
+  return Response.json({ projects: await fileStore.list() });
 }
 
 export async function POST(request: Request) {
@@ -76,26 +39,22 @@ export async function POST(request: Request) {
   const body = (await request.json()) as { action: "new"; title?: string } | { action: "open"; name: string };
 
   if (body.action === "open") {
-    const file = path.join(DIR, `${slug(body.name)}.json`);
-    let next: Project;
-    try {
-      next = JSON.parse(await readFile(file, "utf8")) as Project;
-    } catch {
-      return Response.json({ error: `No project "${body.name}"` }, { status: 404 });
-    }
+    const id = projectSlug(body.name);
+    const next = id === OPEN_PROJECT ? null : await fileStore.get(id);
+    if (!next) return Response.json({ error: `No project "${body.name}"` }, { status: 404 });
     // Nothing is lost if this stops half way: the opened project is removed
     // from the waiting list only after it has become data/project.json.
     const filed = await fileAwayCurrent();
-    await writeFile(PROJECT_FILE, JSON.stringify(next, null, 2) + "\n", "utf8");
-    await rm(file);
+    await fileStore.save(OPEN_PROJECT, next.project);
+    await fileStore.remove(id);
     return Response.json({ ok: true, filed });
   }
 
   if (body.action === "new") {
-    const current = await getProject();
+    const current = await fileStore.get(OPEN_PROJECT);
     const filed = await fileAwayCurrent();
-    const fresh: Project = { title: body.title?.trim() || "New project", startScene: "", categories: [], scenes: [], style: current.style };
-    await writeFile(PROJECT_FILE, JSON.stringify(fresh, null, 2) + "\n", "utf8");
+    const fresh: Project = { title: body.title?.trim() || "New project", startScene: "", categories: [], scenes: [], style: current?.project.style };
+    await fileStore.save(OPEN_PROJECT, fresh);
     return Response.json({ ok: true, filed });
   }
 

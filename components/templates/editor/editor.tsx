@@ -74,7 +74,7 @@ function download(name: string, data: unknown) {
   URL.revokeObjectURL(url);
 }
 
-export function Editor({ initialProject, initialSceneId }: { initialProject: Project; initialSceneId?: string }) {
+export function Editor({ initialProject, initialVersion, initialSceneId }: { initialProject: Project; initialVersion?: string; initialSceneId?: string }) {
   const history = useHistory<Project>(initialProject);
   const project = history.value;
   const [savedJson, setSavedJson] = useState(() => JSON.stringify(initialProject));
@@ -495,6 +495,8 @@ export function Editor({ initialProject, initialSceneId }: { initialProject: Pro
   };
 
   // ---- JSON: save / download / copy / import ----
+  /** The saved file's version (files mode): a save is refused if it changed since. */
+  const savedVersion = useRef(initialVersion);
   /** Writes data/project.json. Resolves true when saved. */
   const save = useCallback(async () => {
     setSaving(true);
@@ -505,13 +507,21 @@ export function Editor({ initialProject, initialSceneId }: { initialProject: Pro
         say("Saved in this browser — Download backup (JSON menu) to keep a copy");
         return true;
       }
-      const res = await fetch("/api/project", { method: "PUT", headers: { "Content-Type": "application/json" }, body: json });
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (savedVersion.current) headers["If-Match"] = `"${savedVersion.current}"`;
+      const res = await fetch("/api/project", { method: "PUT", headers, body: json });
+      const answer = (await res.json().catch(() => ({}))) as { version?: string; error?: string };
       if (res.ok) {
+        savedVersion.current = answer.version;
         setSavedJson(json);
         say("Saved to data/project.json");
         return true;
       }
-      say(`Save failed: ${(await res.json().catch(() => ({}))).error ?? `server answered ${res.status}`}`, true);
+      if (res.status === 412) {
+        say("Not saved: data/project.json was changed elsewhere since this tab opened it (another tab, a script or a project switch). Download your version (JSON menu) if you need it, then reload.", true);
+        return false;
+      }
+      say(`Save failed: ${answer.error ?? `server answered ${res.status}`}`, true);
       return false;
     } catch (e) {
       // Offline, dev server stopped, browser storage full or blocked…

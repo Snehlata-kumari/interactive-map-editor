@@ -42,7 +42,13 @@ There is no test suite. Verify with lint + type-check, the generators'
 
 ## Where things live
 
-- `app/api/*` — `project` (GET; PUT = Save), `upload`, `generate` (runs a
+- `lib/store/` — where projects live: `ProjectStore` (`project-store.ts`:
+  list / get / save with a base version / create / remove; versions travel as
+  ETag / If-Match) and `FileStore` (`file-store.ts`, dev): id `current` =
+  `data/project.json` (the open project), others `data/projects/<id>/project.json`
+  (new ones) or `data/projects/<id>.json` (older ones, saved in place). A
+  version is the hash of the file, so any change counts.
+- `app/api/*` — `project` (GET with ETag; PUT = Save, If-Match), `upload`, `generate` (runs a
   generator script), `projects` (new / open; others wait in `data/projects/`),
   `import-facilities`, `plot-details`. All writes are **dev only**
   (`NODE_ENV === "development"` check) — keep it that way for new write routes.
@@ -112,11 +118,14 @@ There is no test suite. Verify with lint + type-check, the generators'
 
 ## Pitfalls (learned the hard way)
 
-- **Stale editor tabs overwrite data.** The editor saves its whole in-memory
-  project. If you change `data/project.json` (or switch projects) from a script
-  while a tab is open, that tab's next Save writes the old data back. Prefer
-  writing new projects to `data/projects/` or going through the editor; tell the
-  user to reload before saving.
+- **Stale editor tabs.** The editor saves its whole in-memory project. Save
+  sends the file's version from when the tab loaded it (`If-Match`), so if
+  `data/project.json` changed since (a script, another tab, a project switch)
+  the save is refused (412) instead of writing old data back. A script that
+  writes it anyway is safe now, but the user's tab can then no longer save:
+  prefer writing new projects to `data/projects/` or going through the editor,
+  and tell the user to reload. Anything that saves projects goes through
+  `lib/store/` (`fileStore`), never a direct `writeFile`.
 - The user's editor tab may have unsaved work: when testing in the browser,
   use your own tab, import test data via **JSON ▾ → Import**, never press Save,
   and undo / close afterwards.

@@ -399,8 +399,8 @@ export function Explorer() {
         <Table
           head={["Route", "Method", "Description"]}
           rows={[
-            [<C key="r">/api/project</C>, "GET", "The project JSON (for client components)."],
-            [<C key="r">/api/project</C>, "PUT", <>Editor save. {DEV_ONLY}</>],
+            [<C key="r">/api/project</C>, "GET", <>The project JSON (for client components). Its <C>ETag</C> is the file&apos;s version.</>],
+            [<C key="r">/api/project</C>, "PUT", <>Editor save. With <C>If-Match</C>, refused (412) if the file changed since that version. {DEV_ONLY}</>],
             [<C key="r">/api/plot-details</C>, "GET", "Plot details by hotspot ID, for other front ends."],
             [<C key="r">/api/plot-details</C>, "POST / PUT", <>Save details from the editor (local JSON / Contentful). {DEV_ONLY}</>],
             [<C key="r">/api/upload</C>, "POST", <>Editor image upload. {DEV_ONLY}</>],

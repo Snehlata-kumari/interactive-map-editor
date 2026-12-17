@@ -3,6 +3,31 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-17 — Save is refused when the project changed since the tab opened it
+
+An editor tab that was opened before the project changed (another tab saved, a
+script rewrote `data/project.json`, or the project was switched) used to write
+its old copy back on Save, losing the newer data. Now every read of the open
+project comes with a version (a hash of the file) and Save sends the version
+the tab started from (`If-Match`); if the file has changed, the save is refused
+with a message to download your version and reload, and nothing is written.
+Saves without a version (scripts, curl) still work as before.
+
+Projects are now read and written through one interface, `ProjectStore`, with
+a file implementation (`FileStore`) used by `/api/project` and
+`/api/projects`, so a backend can replace it later without touching the
+editor. A project filed away by *Projects ▾* now gets its own folder,
+`data/projects/<name>/project.json` (room for its assets later); the existing
+`data/projects/<name>.json` files keep working and are saved where they are.
+Files are written to a temp file and renamed, so a reader never sees half a
+file.
+
+Files: `lib/store/project-store.ts`, `lib/store/file-store.ts` (new),
+`app/api/project/route.ts`, `app/api/projects/route.ts`, `app/editor/page.tsx`,
+`components/templates/editor/files-editor.tsx`,
+`components/templates/editor/editor.tsx` (Save), `next.config.ts` (folder
+projects ship with `/api/projects`), `app/documentation/page.tsx`, `CLAUDE.md`.
+
 ## 2026-12-16 — Hosted editor: switching projects no longer loses the site's project
 
 On a first visit the hosted editor showed the site's own project (UAE) without
