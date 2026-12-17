@@ -59,6 +59,9 @@ There is no test suite. Verify with lint + type-check, the generators'
   (editor-only data in its `editor` field). `FileStore` does this for any
   stored file in that format, so `getProject()` / `/api/project` always give
   the editor's format. `npm run import-poc` brings a POC project in.
+  `GET /api/projects/<id>?format=contract` (read-only) serves a project in the
+  contract's format for the POC site's `/preview/<id>`: as stored, or an editor
+  project through `toPreviewContract` (one-way, for viewing).
 - `app/api/*` — `project` (GET with ETag; PUT = Save, If-Match), `upload`, `generate` (runs a
   generator script), `projects` (new / open; others wait in `data/projects/`),
   `import-facilities`, `plot-details`. All writes are **dev only**

@@ -396,6 +396,12 @@ was. Reference images, styles, lines and shape colours are kept in the file's
 unit: its POC data stays with the old id. Copy the file back to the POC repo's
 `data/pocs/<slug>/project.json` to publish it there.
 
+To see a project in the POC site's viewer while you edit it, run the POC site
+too and open `http://localhost:3000/preview/<name>` (`current` = the project
+open here). It reads `GET /api/projects/<name>?format=contract` from this app on
+every load: save here, reload there. An editor-only project is converted for it
+(categories become colours; lines aren't shown).
+
 ## 4 · How plots look — `style` in the JSON
 
 Everything about how plots are drawn is data, not code. Add a `"style"` object

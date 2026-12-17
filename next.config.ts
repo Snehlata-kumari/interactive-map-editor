@@ -26,6 +26,7 @@ const nextConfig: NextConfig = {
     "/api/import-facilities": ["./scripts/**/*.mjs", ...packageFiles("sharp")],
     // Read at request time, so the hosted editor can offer the site's other projects.
     "/api/projects": ["./data/projects/*.json", "./data/projects/*/project.json"],
+    "/api/projects/[id]": ["./data/projects/*.json", "./data/projects/*/project.json"],
   },
 };
 

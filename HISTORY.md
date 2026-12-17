@@ -3,6 +3,21 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-17 — Preview a project in the POC site's viewer
+
+`GET /api/projects/<id>` serves one stored project (`current` = the open one);
+with `?format=contract` in the POC site's format: a POC project exactly as
+stored, an editor project converted for viewing (`toPreviewContract`: its
+categories become a colour category, pin categories marker categories, hidden
+shapes left out). The POC site's new dev-only `/preview/<id>` reads it, so a
+save here shows there on reload. Checked: the four imported POC projects come
+back byte for byte, five of the six editor projects convert into valid
+contract files (the sixth is the hand-made Maserati copy's 2-point outline).
+
+Files: `app/api/projects/[id]/route.ts` (new), `lib/contract-adapter.ts`
+(`toPreviewContract`), `lib/store/file-store.ts` (`raw`), `next.config.ts`,
+`app/documentation/page.tsx`, `README.md`, `CLAUDE.md`.
+
 ## 2026-12-17 — The four POC projects, imported next to the hand-made copies
 
 UAE, Coral Bay Residences, Lumen Ridge and Maserati Island from the POC repo

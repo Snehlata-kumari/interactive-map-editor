@@ -85,6 +85,13 @@ export class FileStore implements ProjectStore {
     return entries.filter((e): e is ProjectEntry => !!e).sort((a, b) => b.updated.localeCompare(a.updated));
   }
 
+  /** The file as stored (either format), with its version. */
+  async raw(id: string): Promise<{ json: unknown; version: string } | null> {
+    const file = await this.fileOf(id);
+    const stored = file && (await FileStore.read(file));
+    return stored ? { json: stored.json, version: FileStore.version(stored.text) } : null;
+  }
+
   async get(id: string): Promise<StoredProject | null> {
     const file = await this.fileOf(id);
     const stored = file && (await FileStore.read(file));

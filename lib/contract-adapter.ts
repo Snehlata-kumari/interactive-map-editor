@@ -306,6 +306,52 @@ export function toContract(edited: Project, base?: ContractProject): ContractPro
   return out;
 }
 
+/**
+ * An editor-format project for the POC viewer (its preview): `toContract`,
+ * plus what the viewer needs to show it as the editor does. Outlines are
+ * coloured by their editor category (a contract category "category" that
+ * each scene with categorised outlines colours by), pins grouped by theirs
+ * (marker categories), hidden shapes left out. One-way: not saved anywhere.
+ */
+export function toPreviewContract(edited: Project): ContractProject {
+  const out = toContract(edited);
+  const byId = new Map(edited.categories.map((c) => [c.id, c]));
+  const used = new Set<string>();
+  const pinCategories = new Set<string>();
+  out.scenes = out.scenes.map((scene, i) => {
+    const shapes = new Map(edited.scenes[i].shapes.map((s) => [`${s.kind}:${s.id}`, s]));
+    const hotspots = (scene.hotspots ?? [])
+      .filter((h) => !shapes.get(`polygon:${h.id}`)?.hidden)
+      .map((h) => {
+        const category = shapes.get(`polygon:${h.id}`)?.category;
+        if (!category || !byId.has(category)) return h;
+        used.add(category);
+        return { ...h, categories: { ...h.categories, category } };
+      });
+    const markers = (scene.markers ?? [])
+      .filter((m) => !shapes.get(`pin:${m.id}`)?.hidden)
+      .map((m) => {
+        const category = shapes.get(`pin:${m.id}`)?.category;
+        if (!category || !byId.has(category)) return m;
+        pinCategories.add(category);
+        return { ...m, category };
+      });
+    const colored = hotspots.some((h) => h.categories?.category);
+    return compact({ ...scene, hotspots: scene.hotspots && hotspots, markers: scene.markers && markers, colorBy: colored ? "category" : scene.colorBy });
+  });
+  if (used.size)
+    out.categories = {
+      ...out.categories,
+      category: { label: "Category", options: [...used].map((id) => ({ value: id, label: byId.get(id)!.label, color: byId.get(id)!.color })) },
+    };
+  if (pinCategories.size)
+    out.markerCategories = {
+      ...out.markerCategories,
+      ...Object.fromEntries([...pinCategories].map((id) => [id, compact({ label: byId.get(id)!.label, color: byId.get(id)!.color, icon: byId.get(id)!.icon })])),
+    };
+  return out;
+}
+
 /** A parsed project file: is it the contract's format (vs the editor's own)? */
 export const isContractProject = (json: unknown): json is ContractProject =>
   !!json && typeof json === "object" && "rootScene" in json && "name" in json && Array.isArray((json as { scenes?: unknown }).scenes);
