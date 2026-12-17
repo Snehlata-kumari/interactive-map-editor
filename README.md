@@ -19,7 +19,11 @@ Everything the site shows lives in one file: `data/project.json`.
 1. Copy this folder, rename it, run `npm install`, then `npm run dev` — or,
    in the editor, **Projects ▾ → New project** (left panel, top): the open
    project is saved and kept in `data/projects/`, and you start empty. Open it
-   again from the same list; its bin (on hover) deletes a waiting project
+   again from the same list. **New project from a template…** (same place, or
+   `/editor/new`) shows a card per registered template (picture, version,
+   hierarchy, features); a card lists everything a project on it needs (data,
+   files with their rules, shared media), the list to send a client. A
+   separate card explains how a new template is registered. The bin (on hover) deletes a waiting project
    (its file or folder in `data/projects/`; its images stay in `public/`;
    never the open one). Only one project is open at a time — it is
    `data/project.json`, the one the viewer shows.

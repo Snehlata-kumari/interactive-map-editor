@@ -64,6 +64,10 @@ There is no test suite. Verify with lint + type-check, the generators'
   project / branding / settings fields with a `target` path in the project
   file, upload rules, shared-media kinds, `status`, `cover`, `example`),
   checked with each template's example project by `npm run templates:check`.
+  `lib/templates/registry.ts` (server) loads the registry for `/api/templates`
+  and the New project screens (`app/editor/new`, `/editor/new/<template>`,
+  `/editor/templates/new`; components in `components/organisms/new-project/`,
+  shell `components/templates/new-project-shell.tsx`); draft templates aren't offered.
   In the editor, a contract
   project carries `project.contract` (template, category / value definitions,
   entities, resources, `use`) and each outline `shape.data` (its categories

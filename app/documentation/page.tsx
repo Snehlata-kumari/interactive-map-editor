@@ -405,6 +405,7 @@ export function Explorer() {
             [<C key="r">/api/plot-details</C>, "POST / PUT", <>Save details from the editor (local JSON / Contentful). {DEV_ONLY}</>],
             [<C key="r">/api/upload</C>, "POST", <>Editor image upload. {DEV_ONLY}</>],
             [<C key="r">/api/projects</C>, "GET / POST", <>List, create or open projects. {DEV_ONLY}</>],
+            [<C key="r">/editor/new</C>, "page", <>New project: one card per registered template; <C>{"/editor/new/<template>"}</C> lists what a project on it needs.</>],
             [<C key="r">/api/templates</C>, "GET", <>The project templates (<C>templates/</C>, this repo&apos;s own), for the template panels.</>],
             [<C key="r">{"/api/projects/<id>"}</C>, "GET", <>One project (<C>current</C> = the open one); <C>?format=contract</C> gives the POC site&apos;s format, for its <C>{"/preview/<id>"}</C>.</>],
             [<C key="r">/api/generate</C>, "POST", <>Runs a <i>Generate from reference</i> script.</>],

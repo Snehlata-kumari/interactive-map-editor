@@ -3,6 +3,33 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-17 — New project screen: pick a template
+
+`/editor/new` (also **Projects ▾ → New project from a template…**, which saves
+unsaved changes first, as switching projects does) shows one card per
+registered template from the registry: cover picture, name, version,
+description, hierarchy and features, all from its manifest; draft templates
+aren't offered. A separate "Create new template" card leads to
+`/editor/templates/new`, which explains how a template is registered today
+(the wizard comes later). A template's card opens `/editor/new/<template>`:
+everything a project on it needs, by section (project information, contact,
+sales, branding), its hierarchy with each level's data (choices with their
+colours, units, limits), the files to provide with their rules (formats,
+size, minimum pixels, aspect, several files, reusable) and the kinds of shared
+media; the list to send a client. The form to fill it in is the next step.
+
+The registry loader moved to `lib/templates/registry.ts` (server), shared by
+`/api/templates` and the new pages. In the templates, the client-file entries
+split per slot now each have their own description (and the photo minimum is
+1920 px, as its description says).
+
+Files: `app/editor/new/page.tsx`, `app/editor/new/[template]/page.tsx`,
+`app/editor/templates/new/page.tsx`, `components/templates/new-project-shell.tsx`,
+`components/organisms/new-project/{template-card,new-template-card,template-requirements}.tsx`,
+`lib/templates/registry.ts` (new), `app/api/templates/route.ts`,
+`components/organisms/editor/project-switcher.tsx`, `templates/{floors-first,orbit-tower}/template.json`,
+`next.config.ts`, `app/documentation/page.tsx`, `README.md`, `CLAUDE.md`.
+
 ## 2026-12-17 — Delete projects saved as files; POC imports bring every file
 
 **Projects ▾** (Project tab → Switch or import project) shows the bin on

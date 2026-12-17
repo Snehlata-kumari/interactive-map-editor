@@ -1,0 +1,27 @@
+import type { Metadata } from "next";
+import { loadTemplates } from "@/lib/templates/registry";
+import { NewProjectShell } from "@/components/templates/new-project-shell";
+import { TemplateCard } from "@/components/organisms/new-project/template-card";
+import { NewTemplateCard } from "@/components/organisms/new-project/new-template-card";
+
+export const metadata: Metadata = { title: "New project" };
+export const dynamic = "force-dynamic";
+
+/** New project: one card per registered template (templates/), and the separate way to make a template. */
+export default async function NewProjectPage() {
+  const templates = await loadTemplates({ registered: true });
+  return (
+    <NewProjectShell
+      title="New project"
+      intro="Pick the kind of project to make. You then fill in the client's data and files, and the project opens in the editor, ready to trace."
+    >
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {templates.map((t) => (
+          <TemplateCard key={t.id} template={t} href={`/editor/new/${t.id}`} />
+        ))}
+        <NewTemplateCard href="/editor/templates/new" />
+      </div>
+      {templates.length === 0 && <p className="text-xs text-ink-48">No registered templates in templates/ (npm run templates:check lists what&apos;s wrong).</p>}
+    </NewProjectShell>
+  );
+}

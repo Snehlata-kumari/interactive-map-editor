@@ -1,8 +1,9 @@
 "use client";
 
 import { Modal } from "@/components/organisms/common/modal";
-import { FileSpreadsheet, Folder, Plus, Trash2 } from "lucide-react";
+import { FileSpreadsheet, Folder, LayoutTemplate, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { deleteProject, editorStorage, listProjects, newProject, openProject } from "@/lib/browser-store";
 import { Spinner } from "@/components/atoms/spinner";
 import { BUTTON, INPUT, PRIMARY_BUTTON } from "@/components/atoms/styles";
@@ -37,6 +38,7 @@ export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Pro
   const [importing, setImporting] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const inBrowser = editorStorage() === "browser";
+  const router = useRouter();
 
   // Mounted only when its section is opened, so the list loads on demand.
   useEffect(() => {
@@ -151,6 +153,23 @@ export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Pro
           “{title}” is {dirty ? "saved first, then " : ""}kept {inBrowser ? "in this browser" : <>under <code>data/projects/</code></>}.
         </p>
       </form>
+
+      {!inBrowser && (
+        // Like switching projects: unsaved changes are saved first.
+        <button
+          type="button"
+          className={`${BUTTON} w-full`}
+          disabled={busy}
+          onClick={async () => {
+            if (dirty && !(await onSave())) return;
+            onLeave();
+            router.push("/editor/new");
+          }}
+        >
+          <LayoutTemplate className="size-3.5" aria-hidden />
+          New project from a template…
+        </button>
+      )}
 
       <button type="button" className={`${BUTTON} w-full`} disabled={busy} onClick={() => setImporting(true)}>
         <FileSpreadsheet className="size-3.5" aria-hidden />
