@@ -1,0 +1,7805 @@
+{
+ "name": "UAE",
+ "rootScene": "overview",
+ "categories": {
+  "status": {
+   "label": "Status",
+   "options": [
+    {
+     "value": "available",
+     "label": "Available",
+     "color": "#2E9E6E"
+    },
+    {
+     "value": "booked",
+     "label": "Booked",
+     "color": "#E2A93B"
+    },
+    {
+     "value": "blocked",
+     "label": "Blocked",
+     "color": "#6B7785"
+    },
+    {
+     "value": "sold",
+     "label": "Sold",
+     "color": "#C2405A"
+    },
+    {
+     "value": "unassigned",
+     "label": "Unassigned",
+     "color": "#CBD2DB"
+    }
+   ]
+  },
+  "typology": {
+   "label": "Typology",
+   "options": [
+    {
+     "value": "villa-3br",
+     "label": "Villa 3BR",
+     "color": "#38bdf8"
+    },
+    {
+     "value": "villa-4br",
+     "label": "Villa 4BR",
+     "color": "#34d399"
+    },
+    {
+     "value": "villa-5br",
+     "label": "Villa 5BR",
+     "color": "#fbbf24"
+    },
+    {
+     "value": "villa-6br",
+     "label": "Villa 6BR",
+     "color": "#f472b6"
+    }
+   ]
+  },
+  "district": {
+   "label": "District",
+   "options": [
+    {
+     "value": "delhi",
+     "label": "Delhi",
+     "color": "#8e4b9c"
+    },
+    {
+     "value": "ghaziabad",
+     "label": "Ghaziabad",
+     "color": "#2e86ab"
+    },
+    {
+     "value": "noida",
+     "label": "Noida (Gautam Buddha Nagar)",
+     "color": "#17bebb"
+    },
+    {
+     "value": "gurugram",
+     "label": "Gurugram",
+     "color": "#f3a712"
+    },
+    {
+     "value": "faridabad",
+     "label": "Faridabad",
+     "color": "#e05297"
+    },
+    {
+     "value": "sonipat",
+     "label": "Sonipat",
+     "color": "#76b041"
+    },
+    {
+     "value": "jhajjar",
+     "label": "Jhajjar",
+     "color": "#e4572e"
+    }
+   ]
+  },
+  "apartment": {
+   "label": "Apartment type",
+   "options": [
+    {
+     "value": "studio",
+     "label": "Studio",
+     "color": "#5FB3C4"
+    },
+    {
+     "value": "1br",
+     "label": "1 BR",
+     "color": "#4F86C6"
+    },
+    {
+     "value": "2br",
+     "label": "2 BR",
+     "color": "#6E6BC4"
+    },
+    {
+     "value": "3br",
+     "label": "3 BR",
+     "color": "#9461B5"
+    }
+   ]
+  }
+ },
+ "values": {
+  "area": {
+   "label": "Plot area",
+   "unit": "m²"
+  },
+  "gfa": {
+   "label": "GFA",
+   "unit": "m²"
+  },
+  "sellable": {
+   "label": "Sellable area",
+   "unit": "m²"
+  },
+  "price": {
+   "label": "Price",
+   "prefix": "AED"
+  },
+  "floor": {
+   "label": "Floor"
+  }
+ },
+ "scenes": [
+  {
+   "id": "overview",
+   "title": "United Arab Emirates",
+   "image": "/projects/uae/uae-north.webp",
+   "size": [
+    1536,
+    1199
+   ],
+   "focus": [
+    50,
+    50
+   ],
+   "markerFilter": false,
+   "hotspots": [],
+   "markers": [
+    {
+     "id": "palm-jumeirah",
+     "label": "Palm Jumeirah",
+     "category": "project",
+     "point": [
+      51.2,
+      40.8
+     ],
+     "icon": "/projects/uae/icons/palm.svg",
+     "link": "masterplan"
+    },
+    {
+     "id": "dubai",
+     "label": "Dubai",
+     "category": "city",
+     "point": [
+      56.26,
+      35.48
+     ],
+     "icon": "/projects/uae/icons/city.svg"
+    },
+    {
+     "id": "abu-dhabi",
+     "label": "Abu Dhabi",
+     "category": "city",
+     "point": [
+      31.19,
+      65.71
+     ],
+     "info": {
+      "title": "Abu Dhabi",
+      "description": "The capital, about 140 km from Dubai on the E11.",
+      "rows": [
+       {
+        "label": "Drive from Dubai",
+        "value": "1 h 30 min"
+       }
+      ],
+      "subtitle": "City",
+      "tag": "Capital"
+     },
+     "icon": "/projects/uae/icons/city.svg"
+    }
+   ]
+  },
+  {
+   "id": "masterplan",
+   "parent": "overview",
+   "title": "Masterplan",
+   "image": "/projects/uae/palm-area.webp",
+   "size": [
+    3840,
+    2560
+   ],
+   "hotspotStyle": "outline",
+   "hotspots": [
+    {
+     "id": "plot-area-1",
+     "label": "Town Centre",
+     "link": "town-centre",
+     "points": [
+      [
+       23.19,
+       66.95
+      ],
+      [
+       23.22,
+       66.25
+      ],
+      [
+       23.89,
+       66.4
+      ],
+      [
+       23.99,
+       65.46
+      ],
+      [
+       25.16,
+       64.91
+      ],
+      [
+       26.12,
+       64.86
+      ],
+      [
+       26.46,
+       65.56
+      ],
+      [
+       26.82,
+       66.16
+      ],
+      [
+       27.72,
+       65.26
+      ],
+      [
+       27.76,
+       64.36
+      ],
+      [
+       28.59,
+       64.36
+      ],
+      [
+       29.59,
+       64.01
+      ],
+      [
+       30.06,
+       64.51
+      ],
+      [
+       30.32,
+       64.16
+      ],
+      [
+       32.35,
+       64.31
+      ],
+      [
+       32.82,
+       64.91
+      ],
+      [
+       32.85,
+       65.71
+      ],
+      [
+       33.39,
+       65.86
+      ],
+      [
+       33.89,
+       65.91
+      ],
+      [
+       33.89,
+       65.16
+      ],
+      [
+       35.32,
+       65.01
+      ],
+      [
+       36.15,
+       65.01
+      ],
+      [
+       36.95,
+       65.71
+      ],
+      [
+       36.89,
+       66.2
+      ],
+      [
+       36.02,
+       66.35
+      ],
+      [
+       36.65,
+       67.2
+      ],
+      [
+       36.15,
+       67.5
+      ],
+      [
+       36.15,
+       69.25
+      ]
+     ],
+     "info": {
+      "title": "Town Centre",
+      "subtitle": "Retail, dining, services & apartments",
+      "description": "The heart of the community: a mall and souq, a medical centre, the town mosque and Al Metlaa Residences above the shops.",
+      "rows": [
+       {
+        "label": "Residences",
+        "value": "Studio – 3 BR apartments"
+       },
+       {
+        "label": "Starting price",
+        "value": "AED 545,000"
+       },
+       {
+        "label": "Handover",
+        "value": "Q2 2028"
+       }
+      ]
+     }
+    },
+    {
+     "id": "plot-area-2",
+     "label": "Lakeside · MT05",
+     "link": "lakeside",
+     "points": [
+      [
+       56.71,
+       77.5
+      ],
+      [
+       56.7,
+       79.2
+      ],
+      [
+       57.55,
+       80.19
+      ],
+      [
+       61.59,
+       79.6
+      ],
+      [
+       61.57,
+       77.73
+      ],
+      [
+       60.61,
+       77.22
+      ],
+      [
+       60.59,
+       76.88
+      ],
+      [
+       60.71,
+       76.83
+      ],
+      [
+       60.21,
+       76.57
+      ],
+      [
+       59.82,
+       76.72
+      ],
+      [
+       59.85,
+       77.28
+      ],
+      [
+       58.4,
+       77.47
+      ],
+      [
+       58.39,
+       77.04
+      ],
+      [
+       58.04,
+       76.81
+      ],
+      [
+       57.64,
+       77.07
+      ],
+      [
+       57.64,
+       77.35
+      ],
+      [
+       57.2,
+       77.12
+      ]
+     ],
+     "info": {
+      "title": "Lakeside District",
+      "subtitle": "Cluster MT05",
+      "description": "Villas around the lake and its promenade, with a clubhouse, swimming club and a nursery in the neighbourhood.",
+      "rows": [
+       {
+        "label": "Villa plots",
+        "value": "174"
+       },
+       {
+        "label": "Villa types",
+        "value": "4, 5 & 6 BR"
+       },
+       {
+        "label": "Plot sizes",
+        "value": "800 – 1,022 m²"
+       },
+       {
+        "label": "Starting price",
+        "value": "AED 2.45M"
+       },
+       {
+        "label": "Handover",
+        "value": "Q4 2028"
+       }
+      ]
+     }
+    },
+    {
+     "id": "plot-area-3",
+     "label": "Garden Villas · MT07",
+     "link": "garden-district",
+     "points": [
+      [
+       6.08,
+       88.96
+      ],
+      [
+       6.06,
+       88.57
+      ],
+      [
+       6.68,
+       87.99
+      ],
+      [
+       6.64,
+       86.43
+      ],
+      [
+       7.61,
+       84.94
+      ],
+      [
+       9.04,
+       84.84
+      ],
+      [
+       8.95,
+       83.32
+      ],
+      [
+       10.04,
+       82.18
+      ],
+      [
+       10.53,
+       82.15
+      ],
+      [
+       11.07,
+       81.7
+      ],
+      [
+       11.66,
+       81.92
+      ],
+      [
+       12.03,
+       82.15
+      ],
+      [
+       12.22,
+       82.38
+      ],
+      [
+       12.26,
+       83.06
+      ],
+      [
+       13.02,
+       82.12
+      ],
+      [
+       23.25,
+       82.21
+      ],
+      [
+       23.29,
+       84.32
+      ],
+      [
+       22.97,
+       84.58
+      ],
+      [
+       24.29,
+       84.71
+      ],
+      [
+       24.31,
+       85.95
+      ],
+      [
+       23.88,
+       86.37
+      ],
+      [
+       23.9,
+       87.21
+      ],
+      [
+       23.62,
+       87.5
+      ],
+      [
+       23.64,
+       88.41
+      ],
+      [
+       23.42,
+       88.54
+      ],
+      [
+       23.38,
+       88.99
+      ],
+      [
+       6.06,
+       88.57
+      ]
+     ],
+     "info": {
+      "title": "Garden District",
+      "subtitle": "Cluster MT07",
+      "description": "Large-plot villas on quiet tree-lined streets, next to the central park, sports field and a primary school.",
+      "rows": [
+       {
+        "label": "Villa plots",
+        "value": "205"
+       },
+       {
+        "label": "Villa types",
+        "value": "3, 4, 5 & 6 BR"
+       },
+       {
+        "label": "Plot sizes",
+        "value": "800 – 1,000 m²"
+       },
+       {
+        "label": "Starting price",
+        "value": "AED 3.60M"
+       },
+       {
+        "label": "Handover",
+        "value": "Q4 2028"
+       }
+      ]
+     }
+    }
+   ],
+   "hotspotColor": "#f59e0b",
+   "showLabels": true,
+   "focus": [
+    50,
+    62
+   ],
+   "hotspotRings": true,
+   "markers": [
+    {
+     "id": "clubhouse",
+     "label": "The Clubhouse",
+     "category": "community",
+     "point": [
+      50,
+      44
+     ],
+     "info": {
+      "title": "The Clubhouse",
+      "description": "Residents' club with a lagoon pool, gym, function rooms and a café overlooking the water.",
+      "rows": [
+       {
+        "label": "Opening",
+        "value": "With phase 1"
+       },
+       {
+        "label": "Membership",
+        "value": "Included for owners"
+       }
+      ],
+      "subtitle": "Community",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/clubhouse.svg"
+    },
+    {
+     "id": "retail-centre",
+     "label": "Community Retail Centre",
+     "category": "retail",
+     "point": [
+      46.5,
+      53.5
+     ],
+     "info": {
+      "title": "Community Retail Centre",
+      "description": "Supermarket, pharmacy, cafés and everyday services at the top of the central boulevard.",
+      "rows": [
+       {
+        "label": "Walk",
+        "value": "5 – 10 min from most villas"
+       }
+      ],
+      "subtitle": "Retail & dining",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/shopping.svg"
+    },
+    {
+     "id": "mosque",
+     "label": "Community Mosque",
+     "category": "community",
+     "point": [
+      19,
+      49
+     ],
+     "info": {
+      "title": "Community Mosque",
+      "description": "A mosque for 1,200 worshippers with a separate prayer hall for women and an Eid prayer ground.",
+      "rows": [
+       {
+        "label": "Capacity",
+        "value": "1,200"
+       }
+      ],
+      "subtitle": "Community",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/mosque.svg"
+    },
+    {
+     "id": "clinic",
+     "label": "Family Clinic",
+     "category": "health",
+     "point": [
+      57,
+      56.5
+     ],
+     "info": {
+      "title": "Family Clinic",
+      "description": "General practice, paediatrics, dental and a 24-hour pharmacy.",
+      "rows": [
+       {
+        "label": "Hours",
+        "value": "8 am – 10 pm"
+       }
+      ],
+      "subtitle": "Health",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/clinic.svg"
+    },
+    {
+     "id": "school",
+     "label": "Primary School",
+     "category": "education",
+     "point": [
+      64,
+      69
+     ],
+     "info": {
+      "title": "Primary School",
+      "description": "A primary school planned inside the community, alongside Brighton College Al Ain 10 minutes away.",
+      "rows": [
+       {
+        "label": "Status",
+        "value": "Planned"
+       },
+       {
+        "label": "Grades",
+        "value": "KG – Grade 6"
+       }
+      ],
+      "subtitle": "Education",
+      "tag": "Planned"
+     },
+     "icon": "/projects/uae/icons/school.svg"
+    },
+    {
+     "id": "lagoon-park",
+     "label": "Lagoon Park & Jogging Track",
+     "category": "leisure",
+     "point": [
+      80,
+      53
+     ],
+     "info": {
+      "title": "Lagoon Park & Jogging Track",
+      "description": "Shaded lawns, play areas and a 3 km jogging and cycling loop along the water.",
+      "rows": [
+       {
+        "label": "Track",
+        "value": "3 km loop"
+       }
+      ],
+      "subtitle": "Parks & leisure",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/palm.svg"
+    },
+    {
+     "id": "sports",
+     "label": "Sports Courts",
+     "category": "leisure",
+     "point": [
+      88,
+      90
+     ],
+     "info": {
+      "title": "Sports Courts",
+      "description": "Padel, tennis and basketball courts with a five-a-side football pitch.",
+      "subtitle": "Parks & leisure",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/sports.svg"
+    }
+   ]
+  },
+  {
+   "id": "town-centre",
+   "parent": "masterplan",
+   "title": "Town Centre",
+   "image": "/projects/uae/palm-area-city-1.webp",
+   "size": [
+    3840,
+    2552
+   ],
+   "hotspotStyle": "outline",
+   "hotspotColor": "#fbbf24",
+   "hotspotBlink": true,
+   "showLabels": true,
+   "labelStyle": "callout",
+   "hotspots": [
+    {
+     "id": "building-1",
+     "label": "Al Metlaa Residences",
+     "link": "residences",
+     "points": [
+      [
+       78.1,
+       23.7
+      ],
+      [
+       78.9,
+       23.2
+      ],
+      [
+       78.9,
+       19.9
+      ],
+      [
+       84.5,
+       19.8
+      ],
+      [
+       84.6,
+       23.3
+      ],
+      [
+       85.3,
+       23.8
+      ],
+      [
+       85.1,
+       50.5
+      ],
+      [
+       77,
+       50.5
+      ]
+     ],
+     "info": {
+      "title": "Al Metlaa Residences",
+      "subtitle": "Apartments above the Town Centre",
+      "description": "Studios to 3-bedroom apartments with community views, residents' pool and gym, and direct access to the mall.",
+      "rows": [
+       {
+        "label": "Unit types",
+        "value": "Studio, 1, 2 & 3 BR"
+       },
+       {
+        "label": "Starting price",
+        "value": "AED 545,000"
+       },
+       {
+        "label": "Handover",
+        "value": "Q2 2028"
+       }
+      ]
+     }
+    }
+   ],
+   "markers": [
+    {
+     "id": "mall",
+     "label": "Town Centre Mall",
+     "category": "retail",
+     "point": [
+      62,
+      69
+     ],
+     "info": {
+      "title": "Town Centre Mall",
+      "description": "Anchor supermarket, fashion, a family entertainment centre and a cinema.",
+      "rows": [
+       {
+        "label": "Shops",
+        "value": "120+"
+       }
+      ],
+      "subtitle": "Retail & dining",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/shopping.svg"
+    },
+    {
+     "id": "souq",
+     "label": "Souq & Dining Quarter",
+     "category": "retail",
+     "point": [
+      75,
+      73
+     ],
+     "info": {
+      "title": "Souq & Dining Quarter",
+      "description": "Courtyard restaurants and cafés around a traditional souq.",
+      "subtitle": "Retail & dining",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/shopping.svg"
+    },
+    {
+     "id": "medical",
+     "label": "Al Metlaa Medical Centre",
+     "category": "health",
+     "point": [
+      52,
+      56
+     ],
+     "info": {
+      "title": "Al Metlaa Medical Centre",
+      "description": "Specialist outpatient clinics, diagnostics and urgent care.",
+      "rows": [
+       {
+        "label": "Hours",
+        "value": "24 / 7 urgent care"
+       }
+      ],
+      "subtitle": "Health",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/clinic.svg"
+    },
+    {
+     "id": "town-mosque",
+     "label": "Town Mosque",
+     "category": "community",
+     "point": [
+      30,
+      51
+     ],
+     "info": {
+      "title": "Town Mosque",
+      "description": "The main Friday mosque of the community.",
+      "subtitle": "Community",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/mosque.svg"
+    },
+    {
+     "id": "transit",
+     "label": "Bus Interchange",
+     "category": "transport",
+     "point": [
+      36,
+      70
+     ],
+     "info": {
+      "title": "Bus Interchange",
+      "description": "Public bus links to Al Ain city centre, UAE University and the airport.",
+      "rows": [
+       {
+        "label": "To city centre",
+        "value": "15 min"
+       }
+      ],
+      "subtitle": "Transport",
+      "tag": "Phase 1"
+     },
+     "icon": "/projects/uae/icons/bus.svg"
+    }
+   ]
+  },
+  {
+   "id": "lakeside",
+   "parent": "masterplan",
+   "title": "Lakeside District",
+   "image": "/projects/uae/palm-area-city-2.webp",
+   "size": [
+    3221,
+    3840
+   ],
+   "hotspotStyle": "outline",
+   "hotspotColor": "#ffffff",
+   "showLabels": true,
+   "hotspots": [
+    {
+     "id": "zone-c",
+     "label": "Cluster MT05",
+     "link": "cluster-mt05",
+     "points": [
+      [
+       35.68,
+       74.66
+      ],
+      [
+       37.97,
+       75.76
+      ],
+      [
+       39.45,
+       74.13
+      ],
+      [
+       39.85,
+       75.25
+      ],
+      [
+       39.25,
+       75.78
+      ],
+      [
+       39.88,
+       77.43
+      ],
+      [
+       41.95,
+       75.49
+      ],
+      [
+       44.28,
+       76.94
+      ],
+      [
+       45.5,
+       75.41
+      ],
+      [
+       46.12,
+       75.71
+      ],
+      [
+       45.78,
+       76.28
+      ],
+      [
+       46.34,
+       76.54
+      ],
+      [
+       45.97,
+       77.04
+      ],
+      [
+       46.68,
+       77.35
+      ],
+      [
+       47.12,
+       76.85
+      ],
+      [
+       47.56,
+       77.09
+      ],
+      [
+       48.84,
+       75.63
+      ],
+      [
+       49.9,
+       76.04
+      ],
+      [
+       50.96,
+       74.68
+      ],
+      [
+       49.62,
+       74.1
+      ],
+      [
+       49.9,
+       73.79
+      ],
+      [
+       50.43,
+       74.02
+      ],
+      [
+       50.8,
+       73.58
+      ],
+      [
+       51.39,
+       73.89
+      ],
+      [
+       52.12,
+       73.22
+      ],
+      [
+       51.84,
+       72.9
+      ],
+      [
+       52.24,
+       72.46
+      ],
+      [
+       51.11,
+       71.88
+      ],
+      [
+       50.43,
+       71.54
+      ],
+      [
+       49.68,
+       71.33
+      ],
+      [
+       49.12,
+       71.93
+      ],
+      [
+       47.84,
+       71.46
+      ],
+      [
+       50.99,
+       68.19
+      ],
+      [
+       51.46,
+       68.43
+      ],
+      [
+       51.81,
+       67.79
+      ],
+      [
+       50.96,
+       67.51
+      ],
+      [
+       51.52,
+       66.55
+      ],
+      [
+       51.02,
+       66.12
+      ],
+      [
+       51.58,
+       65.77
+      ],
+      [
+       50.46,
+       64.49
+      ],
+      [
+       51.52,
+       64.12
+      ],
+      [
+       50.18,
+       62.16
+      ],
+      [
+       49.72,
+       62.18
+      ],
+      [
+       49.67,
+       59.82
+      ],
+      [
+       48.72,
+       58.67
+      ],
+      [
+       46.61,
+       59.3
+      ],
+      [
+       45.63,
+       58.2
+      ],
+      [
+       42.54,
+       59.07
+      ],
+      [
+       42.57,
+       59.9
+      ],
+      [
+       41.39,
+       59.43
+      ],
+      [
+       41.26,
+       59.04
+      ],
+      [
+       40.61,
+       58.96
+      ],
+      [
+       40.77,
+       58.7
+      ],
+      [
+       39.27,
+       58.15
+      ],
+      [
+       39.52,
+       57.81
+      ],
+      [
+       37.2,
+       57.07
+      ],
+      [
+       35.72,
+       58.38
+      ],
+      [
+       36.29,
+       58.65
+      ],
+      [
+       36.29,
+       59.15
+      ],
+      [
+       34.62,
+       58.54
+      ],
+      [
+       34.77,
+       61.21
+      ],
+      [
+       36.09,
+       61.72
+      ],
+      [
+       35.52,
+       62.16
+      ],
+      [
+       34.52,
+       61.92
+      ],
+      [
+       33.49,
+       63.02
+      ],
+      [
+       34.11,
+       63.23
+      ],
+      [
+       34.02,
+       64.48
+      ],
+      [
+       33.21,
+       64.12
+      ],
+      [
+       31.75,
+       65.48
+      ],
+      [
+       32.18,
+       65.58
+      ],
+      [
+       32.09,
+       66.63
+      ],
+      [
+       31.68,
+       67.0
+      ],
+      [
+       32.55,
+       67.31
+      ],
+      [
+       32.24,
+       67.73
+      ],
+      [
+       33.49,
+       68.01
+      ],
+      [
+       35.64,
+       68.72
+      ],
+      [
+       35.24,
+       71.99
+      ],
+      [
+       37.11,
+       71.68
+      ],
+      [
+       36.99,
+       72.27
+      ],
+      [
+       37.39,
+       72.26
+      ],
+      [
+       37.31,
+       72.99
+      ]
+     ],
+     "info": {
+      "title": "Cluster MT05 · Lakeside Villas",
+      "subtitle": "Cluster MT05",
+      "description": "Villas around the lake and its promenade, with a clubhouse, swimming club and a nursery in the neighbourhood.",
+      "rows": [
+       {
+        "label": "Villa plots",
+        "value": "174"
+       },
+       {
+        "label": "Villa types",
+        "value": "4, 5 & 6 BR"
+       },
+       {
+        "label": "Plot sizes",
+        "value": "800 – 1,022 m²"
+       },
+       {
+        "label": "Starting price",
+        "value": "AED 2.45M"
+       },
+       {
+        "label": "Handover",
+        "value": "Q4 2028"
+       }
+      ]
+     }
+    }
+   ],
+   "focus": [
+    40,
+    72
+   ],
+   "hotspotRings": true,
+   "markers": [
+    {
+     "id": "promenade",
+     "label": "Lakeside Promenade",
+     "category": "leisure",
+     "point": [
+      62,
+      66
+     ],
+     "info": {
+      "title": "Lakeside Promenade",
+      "description": "A shaded waterfront walk with cafés, seating and evening lighting.",
+      "rows": [
+       {
+        "label": "Length",
+        "value": "1.8 km"
+       }
+      ],
+      "subtitle": "Parks & leisure",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/palm.svg"
+    },
+    {
+     "id": "lawn",
+     "label": "Central Lawn",
+     "category": "leisure",
+     "point": [
+      80,
+      80
+     ],
+     "info": {
+      "title": "Central Lawn",
+      "description": "Open lawns for picnics, community events and Eid gatherings.",
+      "subtitle": "Parks & leisure",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/park.svg"
+    },
+    {
+     "id": "lake-club",
+     "label": "Lakeside Clubhouse",
+     "category": "community",
+     "point": [
+      46,
+      58
+     ],
+     "info": {
+      "title": "Lakeside Clubhouse",
+      "description": "Residents' clubhouse with a gym, majlis and kids' club.",
+      "subtitle": "Community",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/clubhouse.svg"
+    },
+    {
+     "id": "swim",
+     "label": "Swimming Club",
+     "category": "leisure",
+     "point": [
+      29,
+      56
+     ],
+     "info": {
+      "title": "Swimming Club",
+      "description": "Family and lap pools with a separate ladies' pool.",
+      "subtitle": "Parks & leisure",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/pool.svg"
+    },
+    {
+     "id": "fountain",
+     "label": "Fountain Plaza",
+     "category": "leisure",
+     "point": [
+      52,
+      90
+     ],
+     "info": {
+      "title": "Fountain Plaza",
+      "description": "An evening meeting point with a musical fountain.",
+      "subtitle": "Parks & leisure",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/fountain.svg"
+    },
+    {
+     "id": "lake-mosque",
+     "label": "Neighbourhood Mosque",
+     "category": "community",
+     "point": [
+      38,
+      25
+     ],
+     "info": {
+      "title": "Neighbourhood Mosque",
+      "description": "Daily prayers within a 5-minute walk.",
+      "subtitle": "Community",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/mosque.svg"
+    }
+   ]
+  },
+  {
+   "id": "garden-district",
+   "parent": "masterplan",
+   "title": "Garden District",
+   "image": "/projects/uae/palm-area-city-3.webp",
+   "size": [
+    3840,
+    2550
+   ],
+   "hotspotStyle": "outline",
+   "hotspotColor": "#ffffff",
+   "showLabels": true,
+   "hotspots": [
+    {
+     "id": "zone-d",
+     "label": "Cluster MT07",
+     "link": "cluster-mt07",
+     "points": [
+      [
+       73.57,
+       50.24
+      ],
+      [
+       74.81,
+       54.56
+      ],
+      [
+       81.94,
+       56.31
+      ],
+      [
+       84.81,
+       56.43
+      ],
+      [
+       83.57,
+       51.29
+      ],
+      [
+       80.93,
+       49.78
+      ]
+     ],
+     "info": {
+      "title": "Cluster MT07 · Garden Villas",
+      "subtitle": "Cluster MT07",
+      "description": "Large-plot villas on quiet tree-lined streets, next to the central park, sports field and a primary school.",
+      "rows": [
+       {
+        "label": "Villa plots",
+        "value": "205"
+       },
+       {
+        "label": "Villa types",
+        "value": "3, 4, 5 & 6 BR"
+       },
+       {
+        "label": "Plot sizes",
+        "value": "800 – 1,000 m²"
+       },
+       {
+        "label": "Starting price",
+        "value": "AED 3.60M"
+       },
+       {
+        "label": "Handover",
+        "value": "Q4 2028"
+       }
+      ]
+     }
+    }
+   ],
+   "focus": [
+    50,
+    64
+   ],
+   "hotspotRings": true
+  },
+  {
+   "id": "ncr",
+   "parent": "masterplan",
+   "title": "NCR",
+   "image": "/projects/uae/ncr.webp",
+   "size": [
+    768,
+    768
+   ],
+   "hotspotStyle": "outline",
+   "hotspots": [
+    {
+     "id": "zone-01",
+     "label": "A-001",
+     "points": [
+      [
+       40.69,
+       34.57
+      ],
+      [
+       41.08,
+       34.57
+      ],
+      [
+       41.99,
+       35.74
+      ],
+      [
+       42.64,
+       35.87
+      ],
+      [
+       42.38,
+       36.91
+      ],
+      [
+       43.69,
+       36.26
+      ],
+      [
+       44.34,
+       36.78
+      ],
+      [
+       45.64,
+       35.22
+      ],
+      [
+       46.55,
+       34.96
+      ],
+      [
+       47.07,
+       34.96
+      ],
+      [
+       47.33,
+       35.48
+      ],
+      [
+       48.89,
+       35.48
+      ],
+      [
+       49.28,
+       38.22
+      ],
+      [
+       48.37,
+       39.13
+      ],
+      [
+       48.5,
+       39.78
+      ],
+      [
+       47.59,
+       39.78
+      ],
+      [
+       46.81,
+       40.95
+      ],
+      [
+       46.29,
+       41.08
+      ],
+      [
+       46.55,
+       41.86
+      ],
+      [
+       47.33,
+       42.51
+      ],
+      [
+       47.2,
+       43.16
+      ],
+      [
+       45.77,
+       43.03
+      ],
+      [
+       45.12,
+       43.82
+      ],
+      [
+       43.95,
+       44.08
+      ],
+      [
+       43.42,
+       44.08
+      ],
+      [
+       42.77,
+       43.42
+      ],
+      [
+       42.64,
+       45.51
+      ],
+      [
+       43.29,
+       46.03
+      ],
+      [
+       43.16,
+       46.68
+      ],
+      [
+       41.47,
+       46.16
+      ],
+      [
+       40.17,
+       44.86
+      ],
+      [
+       38.87,
+       45.64
+      ],
+      [
+       37.17,
+       44.86
+      ],
+      [
+       36.13,
+       44.86
+      ],
+      [
+       36.26,
+       44.21
+      ],
+      [
+       35.74,
+       43.82
+      ],
+      [
+       34.7,
+       43.82
+      ],
+      [
+       34.31,
+       44.6
+      ],
+      [
+       33.66,
+       44.21
+      ],
+      [
+       32.75,
+       44.73
+      ],
+      [
+       31.97,
+       44.6
+      ],
+      [
+       31.84,
+       43.16
+      ],
+      [
+       32.75,
+       43.29
+      ],
+      [
+       33.01,
+       43.03
+      ],
+      [
+       33.53,
+       40.3
+      ],
+      [
+       34.83,
+       40.56
+      ],
+      [
+       34.83,
+       41.73
+      ],
+      [
+       35.22,
+       41.86
+      ],
+      [
+       35.61,
+       40.43
+      ],
+      [
+       36.13,
+       40.43
+      ],
+      [
+       36.39,
+       39.65
+      ],
+      [
+       36.91,
+       40.04
+      ],
+      [
+       37.17,
+       39.91
+      ],
+      [
+       37.17,
+       38.87
+      ],
+      [
+       36.52,
+       39.26
+      ],
+      [
+       35.87,
+       38.74
+      ],
+      [
+       35.22,
+       38.09
+      ],
+      [
+       35.22,
+       37.31
+      ],
+      [
+       38.09,
+       36.91
+      ],
+      [
+       39.26,
+       37.17
+      ],
+      [
+       39.65,
+       36.78
+      ],
+      [
+       39.78,
+       36
+      ],
+      [
+       40.82,
+       35.48
+      ]
+     ],
+     "link": "cluster-mt05"
+    },
+    {
+     "id": "zone-02",
+     "label": "Sonipat",
+     "points": [
+      [
+       39.13,
+       23.11
+      ],
+      [
+       40.43,
+       23.11
+      ],
+      [
+       41.47,
+       23.63
+      ],
+      [
+       42.38,
+       23.5
+      ],
+      [
+       42.9,
+       23.89
+      ],
+      [
+       44.6,
+       23.24
+      ],
+      [
+       44.99,
+       24.41
+      ],
+      [
+       46.81,
+       25.46
+      ],
+      [
+       47.33,
+       24.94
+      ],
+      [
+       48.5,
+       24.81
+      ],
+      [
+       49.41,
+       25.46
+      ],
+      [
+       52.15,
+       25.85
+      ],
+      [
+       52.67,
+       26.24
+      ],
+      [
+       53.58,
+       26.11
+      ],
+      [
+       53.71,
+       27.54
+      ],
+      [
+       53.45,
+       28.06
+      ],
+      [
+       54.1,
+       28.45
+      ],
+      [
+       54.1,
+       29.1
+      ],
+      [
+       54.75,
+       29.62
+      ],
+      [
+       55.01,
+       30.27
+      ],
+      [
+       54.88,
+       31.84
+      ],
+      [
+       55.27,
+       32.36
+      ],
+      [
+       55.79,
+       32.36
+      ],
+      [
+       55.79,
+       33.01
+      ],
+      [
+       55.01,
+       33.14
+      ],
+      [
+       54.88,
+       33.92
+      ],
+      [
+       54.1,
+       34.44
+      ],
+      [
+       53.45,
+       33.79
+      ],
+      [
+       52.15,
+       33.53
+      ],
+      [
+       51.11,
+       34.57
+      ],
+      [
+       50.07,
+       34.44
+      ],
+      [
+       48.89,
+       35.35
+      ],
+      [
+       47.33,
+       35.48
+      ],
+      [
+       46.68,
+       34.96
+      ],
+      [
+       46.16,
+       33.92
+      ],
+      [
+       45.25,
+       33.79
+      ],
+      [
+       45.64,
+       32.49
+      ],
+      [
+       45.25,
+       32.1
+      ],
+      [
+       44.6,
+       32.23
+      ],
+      [
+       43.82,
+       31.19
+      ],
+      [
+       43.16,
+       31.19
+      ],
+      [
+       43.29,
+       30.4
+      ],
+      [
+       42.51,
+       29.49
+      ],
+      [
+       40.69,
+       28.84
+      ],
+      [
+       39.13,
+       28.84
+      ],
+      [
+       38.48,
+       27.93
+      ],
+      [
+       37.57,
+       28.32
+      ],
+      [
+       36.78,
+       28.19
+      ],
+      [
+       36.78,
+       27.54
+      ],
+      [
+       37.44,
+       26.24
+      ],
+      [
+       36.78,
+       24.28
+      ],
+      [
+       37.31,
+       24.28
+      ],
+      [
+       38.61,
+       25.07
+      ],
+      [
+       39,
+       24.54
+      ],
+      [
+       38.74,
+       23.37
+      ]
+     ],
+     "link": "city-2"
+    },
+    {
+     "id": "zone-04",
+     "label": "A-003",
+     "points": [
+      [
+       61.39,
+       32.23
+      ],
+      [
+       61.78,
+       32.23
+      ],
+      [
+       62.17,
+       32.88
+      ],
+      [
+       63.61,
+       33.27
+      ],
+      [
+       66.99,
+       33.4
+      ],
+      [
+       67.77,
+       34.05
+      ],
+      [
+       68.16,
+       35.61
+      ],
+      [
+       67.38,
+       36.39
+      ],
+      [
+       67.51,
+       37.04
+      ],
+      [
+       67.25,
+       37.31
+      ],
+      [
+       66.47,
+       37.31
+      ],
+      [
+       64.13,
+       38.35
+      ],
+      [
+       64.26,
+       39.26
+      ],
+      [
+       64,
+       39.39
+      ],
+      [
+       62.83,
+       39.39
+      ],
+      [
+       62.31,
+       39.78
+      ],
+      [
+       61.26,
+       39.91
+      ],
+      [
+       59.7,
+       39.65
+      ],
+      [
+       58.79,
+       40.17
+      ],
+      [
+       58.27,
+       39.78
+      ],
+      [
+       58.4,
+       37.83
+      ],
+      [
+       57.49,
+       37.83
+      ],
+      [
+       55.79,
+       35.87
+      ],
+      [
+       55.27,
+       35.74
+      ],
+      [
+       55.27,
+       35.35
+      ],
+      [
+       55.92,
+       34.83
+      ],
+      [
+       57.23,
+       34.7
+      ],
+      [
+       57.75,
+       35.48
+      ],
+      [
+       59.05,
+       35.48
+      ],
+      [
+       59.7,
+       35.87
+      ],
+      [
+       59.83,
+       36.65
+      ],
+      [
+       60.22,
+       36.78
+      ],
+      [
+       60.22,
+       34.57
+      ]
+     ],
+     "link": "city"
+    },
+    {
+     "id": "zone-05",
+     "label": "A-005",
+     "points": [
+      [
+       49.67,
+       42.51
+      ],
+      [
+       50.46,
+       42.9
+      ],
+      [
+       50.59,
+       42.51
+      ],
+      [
+       51.76,
+       42.9
+      ],
+      [
+       52.28,
+       42.77
+      ],
+      [
+       52.93,
+       43.29
+      ],
+      [
+       53.19,
+       44.6
+      ],
+      [
+       54.23,
+       45.12
+      ],
+      [
+       54.23,
+       45.77
+      ],
+      [
+       53.97,
+       45.9
+      ],
+      [
+       54.1,
+       47.72
+      ],
+      [
+       56.19,
+       48.63
+      ],
+      [
+       54.88,
+       49.81
+      ],
+      [
+       55.14,
+       50.46
+      ],
+      [
+       53.58,
+       50.07
+      ],
+      [
+       51.5,
+       50.2
+      ],
+      [
+       50.59,
+       49.54
+      ],
+      [
+       50.46,
+       48.63
+      ],
+      [
+       49.81,
+       48.63
+      ],
+      [
+       49.81,
+       47.72
+      ],
+      [
+       49.54,
+       47.46
+      ],
+      [
+       49.15,
+       47.46
+      ],
+      [
+       47.72,
+       49.28
+      ],
+      [
+       46.81,
+       49.28
+      ],
+      [
+       46.42,
+       49.67
+      ],
+      [
+       44.86,
+       49.41
+      ],
+      [
+       44.6,
+       50.07
+      ],
+      [
+       42.9,
+       49.15
+      ],
+      [
+       41.86,
+       49.02
+      ],
+      [
+       41.99,
+       47.98
+      ],
+      [
+       41.73,
+       47.72
+      ],
+      [
+       41.21,
+       47.85
+      ],
+      [
+       41.47,
+       46.16
+      ],
+      [
+       42.64,
+       46.68
+      ],
+      [
+       43.29,
+       46.42
+      ],
+      [
+       42.77,
+       45.77
+      ],
+      [
+       42.77,
+       43.42
+      ],
+      [
+       43.82,
+       44.08
+      ],
+      [
+       44.08,
+       43.82
+      ],
+      [
+       44.99,
+       43.82
+      ],
+      [
+       45.77,
+       43.03
+      ],
+      [
+       49.15,
+       42.9
+      ]
+     ]
+    },
+    {
+     "id": "zone-06",
+     "label": "A-006",
+     "points": [
+      [
+       58.4,
+       43.16
+      ],
+      [
+       59.18,
+       43.16
+      ],
+      [
+       59.7,
+       43.95
+      ],
+      [
+       61,
+       44.47
+      ],
+      [
+       62.7,
+       46.42
+      ],
+      [
+       62.17,
+       47.59
+      ],
+      [
+       62.83,
+       48.24
+      ],
+      [
+       62.57,
+       49.15
+      ],
+      [
+       62.96,
+       49.41
+      ],
+      [
+       62.96,
+       49.94
+      ],
+      [
+       61.65,
+       50.85
+      ],
+      [
+       59.83,
+       50.33
+      ],
+      [
+       59.57,
+       49.81
+      ],
+      [
+       58.66,
+       49.67
+      ],
+      [
+       57.36,
+       48.89
+      ],
+      [
+       56.32,
+       49.15
+      ],
+      [
+       56.06,
+       48.5
+      ],
+      [
+       55.14,
+       48.37
+      ],
+      [
+       53.97,
+       47.59
+      ],
+      [
+       53.97,
+       47.07
+      ],
+      [
+       54.36,
+       46.81
+      ],
+      [
+       53.97,
+       45.9
+      ],
+      [
+       54.49,
+       45.51
+      ],
+      [
+       55.79,
+       45.51
+      ],
+      [
+       56.45,
+       44.99
+      ],
+      [
+       56.06,
+       44.34
+      ],
+      [
+       56.19,
+       43.82
+      ],
+      [
+       57.1,
+       43.42
+      ],
+      [
+       58.01,
+       43.56
+      ]
+     ]
+    },
+    {
+     "id": "zone-07",
+     "label": "A-007",
+     "points": [
+      [
+       62.57,
+       39.52
+      ],
+      [
+       63.87,
+       39.52
+      ],
+      [
+       64.13,
+       39.91
+      ],
+      [
+       65.69,
+       39.78
+      ],
+      [
+       66.34,
+       40.69
+      ],
+      [
+       66.99,
+       40.82
+      ],
+      [
+       67.64,
+       41.86
+      ],
+      [
+       67.51,
+       42.64
+      ],
+      [
+       66.21,
+       43.69
+      ],
+      [
+       66.21,
+       44.73
+      ],
+      [
+       67.25,
+       44.99
+      ],
+      [
+       66.99,
+       46.29
+      ],
+      [
+       66.08,
+       46.29
+      ],
+      [
+       65.69,
+       46.68
+      ],
+      [
+       65.82,
+       46.94
+      ],
+      [
+       66.47,
+       46.81
+      ],
+      [
+       66.47,
+       47.33
+      ],
+      [
+       65.95,
+       47.46
+      ],
+      [
+       65.82,
+       47.85
+      ],
+      [
+       66.21,
+       48.63
+      ],
+      [
+       66.86,
+       48.63
+      ],
+      [
+       66.6,
+       49.28
+      ],
+      [
+       67.25,
+       49.41
+      ],
+      [
+       66.86,
+       50.85
+      ],
+      [
+       67.64,
+       51.63
+      ],
+      [
+       67.25,
+       52.93
+      ],
+      [
+       66.47,
+       53.19
+      ],
+      [
+       65.3,
+       53.06
+      ],
+      [
+       64.65,
+       53.58
+      ],
+      [
+       62.7,
+       53.71
+      ],
+      [
+       63.09,
+       52.93
+      ],
+      [
+       62.96,
+       51.89
+      ],
+      [
+       63.61,
+       51.76
+      ],
+      [
+       64.13,
+       51.24
+      ],
+      [
+       63.61,
+       50.33
+      ],
+      [
+       64,
+       49.54
+      ],
+      [
+       62.83,
+       49.15
+      ],
+      [
+       62.96,
+       47.98
+      ],
+      [
+       62.57,
+       47.2
+      ],
+      [
+       62.96,
+       46.81
+      ],
+      [
+       62.96,
+       46.29
+      ],
+      [
+       62.44,
+       45.9
+      ],
+      [
+       62.31,
+       45.25
+      ],
+      [
+       61.26,
+       44.6
+      ],
+      [
+       60.87,
+       43.82
+      ],
+      [
+       59.7,
+       43.69
+      ],
+      [
+       59.18,
+       43.03
+      ],
+      [
+       58.53,
+       42.9
+      ],
+      [
+       57.75,
+       41.73
+      ],
+      [
+       57.88,
+       40.95
+      ],
+      [
+       59.57,
+       39.65
+      ],
+      [
+       61.39,
+       39.91
+      ]
+     ]
+    },
+    {
+     "id": "zone-03",
+     "label": "A-008",
+     "points": [
+      [
+       52.28,
+       33.66
+      ],
+      [
+       53.71,
+       33.92
+      ],
+      [
+       53.84,
+       34.44
+      ],
+      [
+       55.53,
+       33.92
+      ],
+      [
+       55.66,
+       34.96
+      ],
+      [
+       55.14,
+       35.22
+      ],
+      [
+       55.27,
+       35.74
+      ],
+      [
+       56.84,
+       37.17
+      ],
+      [
+       57.23,
+       37.17
+      ],
+      [
+       57.62,
+       37.96
+      ],
+      [
+       58.27,
+       37.7
+      ],
+      [
+       58.01,
+       39.52
+      ],
+      [
+       58.66,
+       40.17
+      ],
+      [
+       57.75,
+       41.08
+      ],
+      [
+       57.62,
+       41.6
+      ],
+      [
+       58.4,
+       42.38
+      ],
+      [
+       58.53,
+       43.03
+      ],
+      [
+       58.27,
+       43.42
+      ],
+      [
+       57.36,
+       43.29
+      ],
+      [
+       56.06,
+       43.82
+      ],
+      [
+       55.92,
+       44.21
+      ],
+      [
+       56.32,
+       44.99
+      ],
+      [
+       55.66,
+       45.51
+      ],
+      [
+       54.36,
+       45.51
+      ],
+      [
+       54.23,
+       45.12
+      ],
+      [
+       53.32,
+       44.73
+      ],
+      [
+       52.93,
+       44.08
+      ],
+      [
+       53.06,
+       43.29
+      ],
+      [
+       52.15,
+       42.64
+      ],
+      [
+       51.63,
+       42.77
+      ],
+      [
+       50.46,
+       42.12
+      ],
+      [
+       50.33,
+       42.51
+      ],
+      [
+       49.41,
+       42.51
+      ],
+      [
+       49.15,
+       42.9
+      ],
+      [
+       48.76,
+       42.64
+      ],
+      [
+       47.59,
+       42.77
+      ],
+      [
+       46.42,
+       41.73
+      ],
+      [
+       46.55,
+       40.95
+      ],
+      [
+       47.46,
+       39.91
+      ],
+      [
+       48.76,
+       39.78
+      ],
+      [
+       48.5,
+       38.87
+      ],
+      [
+       49.02,
+       38.87
+      ],
+      [
+       49.28,
+       38.09
+      ],
+      [
+       49.02,
+       35.09
+      ],
+      [
+       50.33,
+       34.44
+      ],
+      [
+       51.11,
+       34.7
+      ],
+      [
+       51.5,
+       33.92
+      ]
+     ],
+     "link": "cluster-mt07"
+    }
+   ],
+   "hotspotRings": true,
+   "hotspotColor": "#ffffff"
+  },
+  {
+   "id": "city",
+   "parent": "ncr",
+   "title": "city",
+   "image": "/projects/uae/city.webp",
+   "size": [
+    992,
+    558
+   ],
+   "hotspotStyle": "outline",
+   "hotspots": [
+    {
+     "id": "c1-A-005",
+     "label": "A-005",
+     "points": [
+      [
+       8.73,
+       56.67
+      ],
+      [
+       10.8,
+       82.67
+      ],
+      [
+       16.77,
+       90.02
+      ],
+      [
+       17.08,
+       93.29
+      ],
+      [
+       25.11,
+       87.16
+      ],
+      [
+       22.82,
+       58.98
+      ],
+      [
+       21.21,
+       56.13
+      ],
+      [
+       19.83,
+       57.08
+      ],
+      [
+       19.75,
+       53.13
+      ],
+      [
+       16.62,
+       49.86
+      ],
+      [
+       11.87,
+       52.59
+      ],
+      [
+       12.1,
+       54.63
+      ]
+     ],
+     "link": "residences"
+    }
+   ],
+   "hotspotRings": true,
+   "hotspotColor": "#ffffff"
+  },
+  {
+   "id": "cluster-mt07",
+   "parent": "ncr",
+   "title": "Cluster MT07 · Garden Villas",
+   "image": "/projects/uae/city-4-town.webp",
+   "size": [
+    5280,
+    3956
+   ],
+   "focus": [
+    57,
+    64
+   ],
+   "hotspotStyle": "fill",
+   "hotspotBlink": true,
+   "hotspots": [
+    {
+     "id": "MT07-V6-020",
+     "label": "MT07-V6-020",
+     "link": "villa-6bed",
+     "points": [
+      [
+       53.81,
+       78.96
+      ],
+      [
+       54.07,
+       75.68
+      ],
+      [
+       56.36,
+       74.21
+      ],
+      [
+       58.56,
+       76.24
+      ],
+      [
+       58.31,
+       79.86
+      ],
+      [
+       56.1,
+       78.17
+      ]
+     ],
+     "categories": {
+      "status": "available",
+      "typology": "villa-6br"
+     },
+     "values": {
+      "area": 1000,
+      "gfa": 685.4,
+      "price": 3720000
+     },
+     "info": {
+      "title": "MT07-V6-020",
+      "subtitle": "Villa 6BR · Façade Type 3 · Cluster MT07",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "6"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT07-V6-021",
+     "label": "MT07-V6-021",
+     "link": "villa-6bed",
+     "points": [
+      [
+       55.14,
+       70.81
+      ],
+      [
+       54.91,
+       73.68
+      ],
+      [
+       56.83,
+       72.55
+      ],
+      [
+       58.7,
+       74.21
+      ],
+      [
+       58.92,
+       70.66
+      ],
+      [
+       57.17,
+       69.38
+      ]
+     ],
+     "categories": {
+      "status": "sold",
+      "typology": "villa-6br"
+     },
+     "values": {
+      "area": 1000,
+      "gfa": 685.4,
+      "price": 3745000
+     },
+     "info": {
+      "title": "MT07-V6-021",
+      "subtitle": "Villa 6BR · Façade Type 3 · Cluster MT07",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "6"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT07-V6-102",
+     "label": "MT07-V6-102",
+     "link": "villa-6bed",
+     "points": [
+      [
+       51.76,
+       66.72
+      ],
+      [
+       51.69,
+       68.48
+      ],
+      [
+       51.99,
+       67.97
+      ],
+      [
+       52.93,
+       68.93
+      ],
+      [
+       55.49,
+       69.18
+      ],
+      [
+       57.3,
+       68.07
+      ],
+      [
+       58.96,
+       69.43
+      ],
+      [
+       59.22,
+       67.02
+      ],
+      [
+       57.87,
+       65.56
+      ],
+      [
+       55.53,
+       66.31
+      ],
+      [
+       55.42,
+       67.07
+      ]
+     ],
+     "categories": {
+      "status": "booked",
+      "typology": "villa-6br"
+     },
+     "values": {
+      "area": 1000,
+      "gfa": 685.4,
+      "price": 3770000
+     },
+     "info": {
+      "title": "MT07-V6-102",
+      "subtitle": "Villa 6BR · Façade Type 3 · Cluster MT07",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "6"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT07-V6-022",
+     "label": "MT07-V6-022",
+     "link": "villa-6bed",
+     "points": [
+      [
+       51.27,
+       63.85
+      ],
+      [
+       51.43,
+       62.64
+      ],
+      [
+       53.87,
+       62.85
+      ],
+      [
+       53.95,
+       62.04
+      ],
+      [
+       55.61,
+       62.29
+      ],
+      [
+       55.61,
+       61.09
+      ],
+      [
+       56.44,
+       60.68
+      ],
+      [
+       57.34,
+       61.44
+      ],
+      [
+       58.24,
+       61.14
+      ],
+      [
+       59.6,
+       62.39
+      ],
+      [
+       59.22,
+       65.11
+      ],
+      [
+       57.72,
+       63.8
+      ],
+      [
+       57.49,
+       64.3
+      ],
+      [
+       54.14,
+       63.9
+      ]
+     ],
+     "categories": {
+      "status": "available",
+      "typology": "villa-6br"
+     },
+     "values": {
+      "area": 1000,
+      "gfa": 685.4,
+      "price": 3720000
+     },
+     "info": {
+      "title": "MT07-V6-022",
+      "subtitle": "Villa 6BR · Façade Type 3 · Cluster MT07",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "6"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT07-V6-023",
+     "label": "MT07-V6-023",
+     "link": "villa-6bed",
+     "points": [
+      [
+       56.85,
+       56.91
+      ],
+      [
+       57,
+       55.81
+      ],
+      [
+       57.6,
+       55.81
+      ],
+      [
+       59.45,
+       54.45
+      ],
+      [
+       60.62,
+       55.71
+      ],
+      [
+       60.24,
+       57.32
+      ],
+      [
+       59.26,
+       56.06
+      ],
+      [
+       57.6,
+       57.21
+      ]
+     ],
+     "categories": {
+      "status": "blocked",
+      "typology": "villa-6br"
+     },
+     "values": {
+      "area": 999.99,
+      "gfa": 685.4,
+      "price": 3745000
+     },
+     "info": {
+      "title": "MT07-V6-023",
+      "subtitle": "Villa 6BR · Façade Type 3 · Cluster MT07",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "6"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT07-V6-026",
+     "label": "MT07-V6-026",
+     "link": "villa-6bed",
+     "points": [
+      [
+       59.64,
+       48.77
+      ],
+      [
+       59.41,
+       50.18
+      ],
+      [
+       60.58,
+       49.17
+      ],
+      [
+       61.52,
+       50.38
+      ],
+      [
+       61.9,
+       48.92
+      ],
+      [
+       60.96,
+       47.81
+      ]
+     ],
+     "categories": {
+      "status": "available",
+      "typology": "villa-6br"
+     },
+     "values": {
+      "area": 1000,
+      "gfa": 685.4,
+      "price": 3770000
+     },
+     "info": {
+      "title": "MT07-V6-026",
+      "subtitle": "Villa 6BR · Façade Type 3 · Cluster MT07",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "6"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    }
+   ],
+   "colorBy": "status",
+   "palette": {
+    "status": {
+     "available": "#00e5a0"
+    }
+   },
+   "filters": {
+    "categories": [
+     "status",
+     "typology"
+    ],
+    "ranges": [
+     "price"
+    ],
+    "search": true
+   },
+   "markers": [
+    {
+     "id": "sports-complex",
+     "label": "Sports Complex",
+     "category": "leisure",
+     "point": [
+      41,
+      28
+     ],
+     "info": {
+      "title": "Sports Complex",
+      "description": "Indoor sports hall, gym and swimming pool.",
+      "subtitle": "Parks & leisure",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/sports.svg"
+    },
+    {
+     "id": "mt07-school",
+     "label": "Primary School",
+     "category": "education",
+     "point": [
+      69,
+      33
+     ],
+     "info": {
+      "title": "Primary School",
+      "description": "A primary school a short walk from every villa in the cluster.",
+      "rows": [
+       {
+        "label": "Grades",
+        "value": "KG – Grade 6"
+       }
+      ],
+      "subtitle": "Education",
+      "tag": "Planned"
+     },
+     "icon": "/projects/uae/icons/school.svg"
+    },
+    {
+     "id": "central-park",
+     "label": "Central Park & Sports Field",
+     "category": "leisure",
+     "point": [
+      87,
+      29
+     ],
+     "info": {
+      "title": "Central Park & Sports Field",
+      "description": "Football field, running track, playgrounds and shaded seating.",
+      "subtitle": "Parks & leisure",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/park.svg"
+    },
+    {
+     "id": "n-mall",
+     "label": "Neighbourhood Mall",
+     "category": "retail",
+     "point": [
+      17,
+      44
+     ],
+     "info": {
+      "title": "Neighbourhood Mall",
+      "description": "Supermarket, pharmacy, bank and cafés.",
+      "subtitle": "Retail & dining",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/shopping.svg"
+    },
+    {
+     "id": "town-square",
+     "label": "Town Square & Mosque",
+     "category": "community",
+     "point": [
+      27,
+      52
+     ],
+     "info": {
+      "title": "Town Square & Mosque",
+      "description": "The neighbourhood square with a mosque and weekend market.",
+      "subtitle": "Community",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/mosque.svg"
+    },
+    {
+     "id": "mt07-clinic",
+     "label": "Family Clinic",
+     "category": "health",
+     "point": [
+      19,
+      57
+     ],
+     "info": {
+      "title": "Family Clinic",
+      "description": "General practice and paediatrics.",
+      "subtitle": "Health",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/clinic.svg"
+    },
+    {
+     "id": "lake-park",
+     "label": "Lake Park",
+     "category": "leisure",
+     "point": [
+      42,
+      10
+     ],
+     "info": {
+      "title": "Lake Park",
+      "description": "Wetland park and birdwatching trail by the lake.",
+      "subtitle": "Parks & leisure",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/lake.svg"
+    }
+   ]
+  },
+  {
+   "id": "villa-6bed",
+   "parent": "cluster-mt07",
+   "title": "6-Bedroom Villa",
+   "image": "/projects/uae/villa/villa-photo.webp",
+   "size": [
+    1920,
+    1080
+   ],
+   "focus": [
+    50,
+    62
+   ],
+   "hotspotStyle": "invisible",
+   "details": {
+    "title": "MT07-V6-102",
+    "subtitle": [
+     "Villa 6BR",
+     "Façade Type 3"
+    ],
+    "status": "booked",
+    "image": "/projects/uae/villa/villa-photo.webp",
+    "stats": [
+     {
+      "label": "Bedrooms",
+      "value": 6
+     },
+     {
+      "label": "Plot area",
+      "value": 1000,
+      "unit": "m²"
+     },
+     {
+      "label": "GFA",
+      "value": 685.4,
+      "unit": "m²"
+     },
+     {
+      "label": "Parking",
+      "value": 2
+     },
+     {
+      "label": "Price",
+      "value": 3770000,
+      "unit": "AED"
+     }
+    ],
+    "specs": [
+     {
+      "label": "Unit",
+      "value": "Villa 102"
+     },
+     {
+      "label": "Plot ID",
+      "value": "MT07-V6-102"
+     },
+     {
+      "label": "Unit type",
+      "value": "Standalone villa"
+     },
+     {
+      "label": "Typology",
+      "value": "Villa 6BR"
+     },
+     {
+      "label": "Façade",
+      "value": "Type 3"
+     },
+     {
+      "label": "Status",
+      "value": "Booked"
+     },
+     {
+      "label": "Finish",
+      "value": "Fully finished"
+     },
+     {
+      "label": "Allowed expansion",
+      "value": "70 m²"
+     }
+    ],
+    "location": [
+     {
+      "label": "City",
+      "value": "Al Ain City"
+     },
+     {
+      "label": "Zone",
+      "value": "Al Nabbagh"
+     },
+     {
+      "label": "Sector",
+      "value": "Al Nabbagh2"
+     },
+     {
+      "label": "Cluster",
+      "value": "MT07"
+     }
+    ],
+    "plan": "/projects/uae/plans/villa-6bed-64f799fe.webp",
+    "planScene": "plan-villa-6bed",
+    "cutsheet": "/projects/uae/villa/cutsheet-mt07-v6-102.pdf",
+    "interior": [
+     "/projects/uae/villa/interior/living-1.webp",
+     "/projects/uae/villa/interior/kitchen-1.webp",
+     "/projects/uae/villa/interior/bedroom-1.webp",
+     "/projects/uae/villa/interior/living-2.webp",
+     "/projects/uae/villa/interior/bedroom-2.webp",
+     "/projects/uae/villa/interior/kitchen-2.webp",
+     "/projects/uae/villa/interior/living-3.webp",
+     "/projects/uae/villa/interior/bedroom-3.webp"
+    ],
+    "gallery": [
+     "/projects/uae/villa/villa-photo.webp",
+     "/projects/uae/villa/gallery/facade-type3.webp",
+     "/projects/uae/villa/gallery/facade-type1.webp",
+     "/projects/uae/villa/gallery/facade-type2.webp",
+     "/projects/uae/villa/gallery/facade-type4.webp"
+    ],
+    "demo": true
+   },
+   "hotspots": [
+    {
+     "id": "villa",
+     "label": "View floor plan",
+     "link": "plan-villa-6bed",
+     "points": [
+      [
+       7.6,
+       51
+      ],
+      [
+       10.2,
+       47.8
+      ],
+      [
+       44.7,
+       51.2
+      ],
+      [
+       75.5,
+       44.8
+      ],
+      [
+       92.2,
+       49.7
+      ],
+      [
+       92.2,
+       71.8
+      ],
+      [
+       75.5,
+       79.8
+      ],
+      [
+       75.3,
+       76.5
+      ],
+      [
+       45,
+       73.5
+      ],
+      [
+       14.8,
+       75.6
+      ],
+      [
+       10.4,
+       76.7
+      ],
+      [
+       7.6,
+       74.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "plan-villa-6bed",
+   "parent": "villa-6bed",
+   "title": "Floor plan · 6-bedroom villa",
+   "image": "/projects/uae/plans/villa-6bed-64f799fe.webp",
+   "size": [
+    3780,
+    2835
+   ],
+   "focus": [
+    49,
+    45
+   ],
+   "hotspotStyle": "outline",
+   "showLabels": true,
+   "hotspots": [
+    {
+     "id": "ground-floor",
+     "label": "Ground Floor",
+     "points": [
+      [
+       10.53,
+       22.65
+      ],
+      [
+       43.54,
+       22.65
+      ],
+      [
+       43.54,
+       51.99
+      ],
+      [
+       10.53,
+       51.99
+      ]
+     ],
+     "info": {
+      "title": "Ground Floor",
+      "subtitle": "Villa 6BR · Façade Type 3",
+      "description": "Guest bedroom with bathroom and dressing, female majlis, living and dining rooms, kitchen, pantry, laundry, maid's room, male majlis with its own entry, driver's room, water tank room, a two-car garage and the central courtyard garden."
+     }
+    },
+    {
+     "id": "first-floor",
+     "label": "First Floor",
+     "points": [
+      [
+       58.41,
+       22.65
+      ],
+      [
+       91.43,
+       22.65
+      ],
+      [
+       91.43,
+       51.99
+      ],
+      [
+       58.41,
+       51.99
+      ]
+     ],
+     "info": {
+      "title": "First Floor",
+      "subtitle": "Villa 6BR · Façade Type 3",
+      "description": "Master bedroom with bathroom, dressing and balcony, and bedrooms 2 to 5, each with its own bathroom and dressing; lift and stairs."
+     }
+    }
+   ],
+   "fit": "contain"
+  },
+  {
+   "id": "cluster-mt05",
+   "parent": "ncr",
+   "title": "Cluster MT05 · Lakeside Villas",
+   "image": "/projects/uae/city-5-0b5fb5ad.webp",
+   "size": [
+    3000,
+    1875
+   ],
+   "hotspotStyle": "fill",
+   "hotspots": [
+    {
+     "id": "MT05-V4-067",
+     "label": "MT05-V4-067",
+     "points": [
+      [
+       56.7,
+       46.81
+      ],
+      [
+       56.27,
+       35.48
+      ],
+      [
+       60.35,
+       32.64
+      ],
+      [
+       67.89,
+       33.0
+      ],
+      [
+       68.1,
+       44.15
+      ],
+      [
+       68.1,
+       44.15
+      ],
+      [
+       68.66,
+       52.65
+      ],
+      [
+       64.11,
+       55.48
+      ],
+      [
+       59.92,
+       55.12
+      ],
+      [
+       59.25,
+       45.75
+      ]
+     ],
+     "link": "villa-4bed",
+     "categories": {
+      "status": "sold",
+      "typology": "villa-4br"
+     },
+     "values": {
+      "area": 800,
+      "gfa": 532.9,
+      "price": 2545000
+     },
+     "info": {
+      "title": "MT05-V4-067",
+      "subtitle": "Villa 4BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "105 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V4-076",
+     "label": "MT05-V4-076",
+     "points": [
+      [
+       61.94,
+       32.23
+      ],
+      [
+       65.41,
+       29.88
+      ],
+      [
+       72.05,
+       30.58
+      ],
+      [
+       72.93,
+       30.82
+      ],
+      [
+       72.86,
+       41.33
+      ],
+      [
+       72.86,
+       49.93
+      ],
+      [
+       68.66,
+       52.65
+      ],
+      [
+       67.89,
+       33.0
+      ]
+     ],
+     "link": "villa-4bed",
+     "categories": {
+      "status": "booked",
+      "typology": "villa-4br"
+     },
+     "values": {
+      "area": 800,
+      "gfa": 532.9,
+      "price": 2570000
+     },
+     "info": {
+      "title": "MT05-V4-076",
+      "subtitle": "Villa 4BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "105 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V4-085",
+     "label": "MT05-V4-085",
+     "points": [
+      [
+       43.95,
+       66.62
+      ],
+      [
+       44.02,
+       56.71
+      ],
+      [
+       51.25,
+       54.23
+      ],
+      [
+       51.47,
+       63.31
+      ]
+     ],
+     "link": "villa-4bed",
+     "categories": {
+      "status": "available",
+      "typology": "villa-4br"
+     },
+     "values": {
+      "area": 800,
+      "gfa": 532.9,
+      "price": 2595000
+     },
+     "info": {
+      "title": "MT05-V4-085",
+      "subtitle": "Villa 4BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "105 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V4-086",
+     "label": "MT05-V4-086",
+     "points": [
+      [
+       51.25,
+       54.23
+      ],
+      [
+       59.44,
+       51.04
+      ],
+      [
+       59.5,
+       58.36
+      ],
+      [
+       55.6,
+       60.84
+      ],
+      [
+       51.47,
+       63.31
+      ],
+      [
+       51.47,
+       63.31
+      ]
+     ],
+     "link": "villa-4bed",
+     "categories": {
+      "status": "booked",
+      "typology": "villa-4br"
+     },
+     "values": {
+      "area": 800,
+      "gfa": 532.9,
+      "price": 2545000
+     },
+     "info": {
+      "title": "MT05-V4-086",
+      "subtitle": "Villa 4BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "105 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V4-091",
+     "label": "MT05-V4-091",
+     "points": [
+      [
+       24.18,
+       67.44
+      ],
+      [
+       23.66,
+       57.07
+      ],
+      [
+       34.21,
+       58.36
+      ],
+      [
+       33.84,
+       55.53
+      ],
+      [
+       35.47,
+       55.77
+      ],
+      [
+       35.54,
+       68.5
+      ],
+      [
+       35.7,
+       69.8
+      ],
+      [
+       34.29,
+       70.16
+      ],
+      [
+       24.11,
+       69.58
+      ]
+     ],
+     "link": "villa-4bed",
+     "categories": {
+      "status": "available",
+      "typology": "villa-4br"
+     },
+     "values": {
+      "area": 800,
+      "gfa": 532.9,
+      "price": 2570000
+     },
+     "info": {
+      "title": "MT05-V4-091",
+      "subtitle": "Villa 4BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "105 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V4-092",
+     "label": "MT05-V4-092",
+     "points": [
+      [
+       39.23,
+       38.41
+      ],
+      [
+       39.15,
+       32.17
+      ],
+      [
+       39.6,
+       31.23
+      ],
+      [
+       42.62,
+       31.33
+      ],
+      [
+       43.95,
+       30.99
+      ],
+      [
+       44.75,
+       31.93
+      ],
+      [
+       44.69,
+       37.47
+      ],
+      [
+       42.99,
+       38.77
+      ]
+     ],
+     "link": "villa-4bed",
+     "categories": {
+      "status": "available",
+      "typology": "villa-4br"
+     },
+     "values": {
+      "area": 800,
+      "gfa": 532.9,
+      "price": 2595000
+     },
+     "info": {
+      "title": "MT05-V4-092",
+      "subtitle": "Villa 4BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "105 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    }
+   ],
+   "colorBy": "status",
+   "filters": {
+    "categories": [
+     "status",
+     "typology"
+    ],
+    "ranges": [
+     "price"
+    ],
+    "search": true
+   },
+   "markers": [
+    {
+     "id": "lake-promenade",
+     "label": "Lakeside Promenade",
+     "category": "leisure",
+     "point": [
+      85,
+      52
+     ],
+     "info": {
+      "title": "Lakeside Promenade",
+      "description": "Boardwalk, kayak launch and a lakeside café.",
+      "subtitle": "Parks & leisure",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/lake.svg"
+    },
+    {
+     "id": "island-park",
+     "label": "Island Park",
+     "category": "leisure",
+     "point": [
+      22,
+      88
+     ],
+     "info": {
+      "title": "Island Park",
+      "description": "A nature park on the island, reached by footbridge.",
+      "subtitle": "Parks & leisure",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/palm.svg"
+    },
+    {
+     "id": "mt05-club",
+     "label": "Community Clubhouse",
+     "category": "community",
+     "point": [
+      39,
+      53
+     ],
+     "info": {
+      "title": "Community Clubhouse",
+      "description": "A solar-powered clubhouse with a gym, pool and event hall.",
+      "subtitle": "Community",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/clubhouse.svg"
+    },
+    {
+     "id": "grocery",
+     "label": "Grocery & Pharmacy",
+     "category": "retail",
+     "point": [
+      16,
+      66
+     ],
+     "info": {
+      "title": "Grocery & Pharmacy",
+      "description": "Everyday shopping within a 5-minute walk.",
+      "subtitle": "Retail & dining",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/shopping.svg"
+    },
+    {
+     "id": "nursery",
+     "label": "Nursery",
+     "category": "education",
+     "point": [
+      30,
+      44
+     ],
+     "info": {
+      "title": "Nursery",
+      "description": "Early-years nursery for ages 1 – 4.",
+      "rows": [
+       {
+        "label": "Ages",
+        "value": "1 – 4"
+       }
+      ],
+      "subtitle": "Education",
+      "tag": "Planned"
+     },
+     "icon": "/projects/uae/icons/nursery.svg"
+    },
+    {
+     "id": "mt05-mosque",
+     "label": "Neighbourhood Mosque",
+     "category": "community",
+     "point": [
+      70,
+      19
+     ],
+     "info": {
+      "title": "Neighbourhood Mosque",
+      "description": "Daily prayers within a short walk.",
+      "subtitle": "Community",
+      "tag": "Opening Q4 2028"
+     },
+     "icon": "/projects/uae/icons/mosque.svg"
+    }
+   ]
+  },
+  {
+   "id": "city-2",
+   "parent": "ncr",
+   "title": "CITY2",
+   "image": "/projects/uae/city-2.webp",
+   "size": [
+    3992,
+    2992
+   ],
+   "fit": "contain"
+  },
+  {
+   "id": "residences",
+   "parent": "city",
+   "title": "Al Metlaa Residences",
+   "image": "/projects/uae/building-4cf0b963.webp",
+   "size": [
+    5400,
+    3375
+   ],
+   "hotspotStyle": "fill",
+   "hotspots": [
+    {
+     "id": "apt-1001",
+     "label": "Apartment 1001",
+     "points": [
+      [
+       24.91,
+       30.04
+      ],
+      [
+       30.87,
+       29.27
+      ],
+      [
+       30.87,
+       35.38
+      ],
+      [
+       24.91,
+       35.79
+      ]
+     ],
+     "link": "plan-apartment-3br",
+     "categories": {
+      "status": "available",
+      "apartment": "3br"
+     },
+     "values": {
+      "floor": 10,
+      "sellable": 177,
+      "price": 2345000
+     },
+     "info": {
+      "title": "Apartment 1001",
+      "subtitle": "3-bedroom apartment · Floor 10",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Town centre"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-1002",
+     "label": "Apartment 1002",
+     "points": [
+      [
+       30.87,
+       30.37
+      ],
+      [
+       33.98,
+       30.01
+      ],
+      [
+       33.98,
+       34.16
+      ],
+      [
+       30.87,
+       34.4
+      ]
+     ],
+     "link": "plan-apartment-1br",
+     "categories": {
+      "status": "available",
+      "apartment": "1br"
+     },
+     "values": {
+      "floor": 10,
+      "sellable": 79,
+      "price": 1085000
+     },
+     "info": {
+      "title": "Apartment 1002",
+      "subtitle": "1-bedroom apartment · Floor 10",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "2"
+       },
+       {
+        "label": "Parking",
+        "value": "1"
+       },
+       {
+        "label": "View",
+        "value": "Town centre"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-1003",
+     "label": "Apartment 1003",
+     "points": [
+      [
+       33.98,
+       28.68
+      ],
+      [
+       40.74,
+       27.73
+      ],
+      [
+       40.74,
+       33.69
+      ],
+      [
+       33.98,
+       34.25
+      ]
+     ],
+     "link": "plan-apartment-2br",
+     "categories": {
+      "status": "sold",
+      "apartment": "2br"
+     },
+     "values": {
+      "floor": 10,
+      "sellable": 126,
+      "price": 1705000
+     },
+     "info": {
+      "title": "Apartment 1003",
+      "subtitle": "2-bedroom apartment · Floor 10",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "3"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Community & park"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-1004",
+     "label": "Apartment 1004",
+     "points": [
+      [
+       47.41,
+       26.7
+      ],
+      [
+       55.56,
+       25.75
+      ],
+      [
+       55.56,
+       33.54
+      ],
+      [
+       47.41,
+       34.07
+      ]
+     ],
+     "link": "plan-apartment-2br",
+     "categories": {
+      "status": "available",
+      "apartment": "2br"
+     },
+     "values": {
+      "floor": 10,
+      "sellable": 120,
+      "price": 1620000
+     },
+     "info": {
+      "title": "Apartment 1004",
+      "subtitle": "2-bedroom apartment · Floor 10",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "3"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Community & park"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-1006",
+     "label": "Apartment 1006",
+     "points": [
+      [
+       64.96,
+       24.8
+      ],
+      [
+       75,
+       23.53
+      ],
+      [
+       75,
+       32.3
+      ],
+      [
+       64.96,
+       32.98
+      ]
+     ],
+     "link": "plan-apartment-3br",
+     "categories": {
+      "status": "available",
+      "apartment": "3br"
+     },
+     "values": {
+      "floor": 10,
+      "sellable": 174,
+      "price": 2305000
+     },
+     "info": {
+      "title": "Apartment 1006",
+      "subtitle": "3-bedroom apartment · Floor 10",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Boulevard & lake"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-901",
+     "label": "Apartment 901",
+     "points": [
+      [
+       24.91,
+       35.79
+      ],
+      [
+       30.87,
+       35.38
+      ],
+      [
+       30.87,
+       40.47
+      ],
+      [
+       24.91,
+       40.65
+      ]
+     ],
+     "link": "plan-apartment-3br",
+     "categories": {
+      "status": "booked",
+      "apartment": "3br"
+     },
+     "values": {
+      "floor": 9,
+      "sellable": 176,
+      "price": 2290000
+     },
+     "info": {
+      "title": "Apartment 901",
+      "subtitle": "3-bedroom apartment · Floor 9",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Town centre"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-902",
+     "label": "Apartment 902",
+     "points": [
+      [
+       30.87,
+       34.4
+      ],
+      [
+       33.98,
+       34.16
+      ],
+      [
+       33.98,
+       40.5
+      ],
+      [
+       30.87,
+       40.56
+      ]
+     ],
+     "link": "plan-apartment-1br",
+     "categories": {
+      "status": "available",
+      "apartment": "1br"
+     },
+     "values": {
+      "floor": 9,
+      "sellable": 79,
+      "price": 1065000
+     },
+     "info": {
+      "title": "Apartment 902",
+      "subtitle": "1-bedroom apartment · Floor 9",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "2"
+       },
+       {
+        "label": "Parking",
+        "value": "1"
+       },
+       {
+        "label": "View",
+        "value": "Town centre"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-903",
+     "label": "Apartment 903",
+     "points": [
+      [
+       33.98,
+       34.25
+      ],
+      [
+       40.74,
+       33.69
+      ],
+      [
+       40.74,
+       39.67
+      ],
+      [
+       33.98,
+       39.91
+      ]
+     ],
+     "link": "plan-apartment-2br",
+     "categories": {
+      "status": "available",
+      "apartment": "2br"
+     },
+     "values": {
+      "floor": 9,
+      "sellable": 120,
+      "price": 1595000
+     },
+     "info": {
+      "title": "Apartment 903",
+      "subtitle": "2-bedroom apartment · Floor 9",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "3"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Community & park"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-904",
+     "label": "Apartment 904",
+     "points": [
+      [
+       47.41,
+       34.07
+      ],
+      [
+       55.56,
+       33.54
+      ],
+      [
+       55.56,
+       39.17
+      ],
+      [
+       47.41,
+       39.41
+      ]
+     ],
+     "link": "plan-apartment-2br",
+     "categories": {
+      "status": "available",
+      "apartment": "2br"
+     },
+     "values": {
+      "floor": 9,
+      "sellable": 122,
+      "price": 1620000
+     },
+     "info": {
+      "title": "Apartment 904",
+      "subtitle": "2-bedroom apartment · Floor 9",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "3"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Community & park"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-905",
+     "label": "Apartment 905",
+     "points": [
+      [
+       56.63,
+       33.51
+      ],
+      [
+       64.96,
+       32.92
+      ],
+      [
+       64.96,
+       39.76
+      ],
+      [
+       56.63,
+       39.94
+      ]
+     ],
+     "link": "plan-apartment-studio",
+     "categories": {
+      "status": "available",
+      "apartment": "studio"
+     },
+     "values": {
+      "floor": 9,
+      "sellable": 45,
+      "price": 625000
+     },
+     "info": {
+      "title": "Apartment 905",
+      "subtitle": "Studio · Floor 9",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "1"
+       },
+       {
+        "label": "Parking",
+        "value": "1"
+       },
+       {
+        "label": "View",
+        "value": "Boulevard"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-906",
+     "label": "Apartment 906",
+     "points": [
+      [
+       64.96,
+       32.98
+      ],
+      [
+       75,
+       32.3
+      ],
+      [
+       75,
+       38.79
+      ],
+      [
+       64.96,
+       39.08
+      ]
+     ],
+     "link": "plan-apartment-3br",
+     "categories": {
+      "status": "sold",
+      "apartment": "3br"
+     },
+     "values": {
+      "floor": 9,
+      "sellable": 167,
+      "price": 2175000
+     },
+     "info": {
+      "title": "Apartment 906",
+      "subtitle": "3-bedroom apartment · Floor 9",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Boulevard & lake"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-801",
+     "label": "Apartment 801",
+     "points": [
+      [
+       24.91,
+       40.65
+      ],
+      [
+       30.87,
+       40.47
+      ],
+      [
+       30.87,
+       45.69
+      ],
+      [
+       24.91,
+       45.6
+      ]
+     ],
+     "link": "plan-apartment-3br",
+     "categories": {
+      "status": "sold",
+      "apartment": "3br"
+     },
+     "values": {
+      "floor": 8,
+      "sellable": 176,
+      "price": 2250000
+     },
+     "info": {
+      "title": "Apartment 801",
+      "subtitle": "3-bedroom apartment · Floor 8",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Town centre"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-802",
+     "label": "Apartment 802",
+     "points": [
+      [
+       30.87,
+       40.56
+      ],
+      [
+       33.98,
+       40.5
+      ],
+      [
+       33.98,
+       45.78
+      ],
+      [
+       30.87,
+       45.72
+      ]
+     ],
+     "link": "plan-apartment-1br",
+     "categories": {
+      "status": "available",
+      "apartment": "1br"
+     },
+     "values": {
+      "floor": 8,
+      "sellable": 77,
+      "price": 1020000
+     },
+     "info": {
+      "title": "Apartment 802",
+      "subtitle": "1-bedroom apartment · Floor 8",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "2"
+       },
+       {
+        "label": "Parking",
+        "value": "1"
+       },
+       {
+        "label": "View",
+        "value": "Town centre"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-803",
+     "label": "Apartment 803",
+     "points": [
+      [
+       33.98,
+       39.91
+      ],
+      [
+       40.74,
+       39.67
+      ],
+      [
+       40.74,
+       45.51
+      ],
+      [
+       33.98,
+       45.36
+      ]
+     ],
+     "link": "plan-apartment-2br",
+     "categories": {
+      "status": "booked",
+      "apartment": "2br"
+     },
+     "values": {
+      "floor": 8,
+      "sellable": 129,
+      "price": 1685000
+     },
+     "info": {
+      "title": "Apartment 803",
+      "subtitle": "2-bedroom apartment · Floor 8",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "3"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Community & park"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-804",
+     "label": "Apartment 804",
+     "points": [
+      [
+       47.41,
+       39.41
+      ],
+      [
+       55.56,
+       39.17
+      ],
+      [
+       55.56,
+       46.4
+      ],
+      [
+       47.41,
+       46.25
+      ]
+     ],
+     "link": "plan-apartment-2br",
+     "categories": {
+      "status": "available",
+      "apartment": "2br"
+     },
+     "values": {
+      "floor": 8,
+      "sellable": 120,
+      "price": 1565000
+     },
+     "info": {
+      "title": "Apartment 804",
+      "subtitle": "2-bedroom apartment · Floor 8",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "3"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Community & park"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-805",
+     "label": "Apartment 805",
+     "points": [
+      [
+       56.63,
+       39.94
+      ],
+      [
+       64.96,
+       39.76
+      ],
+      [
+       64.96,
+       45.96
+      ],
+      [
+       56.63,
+       45.78
+      ]
+     ],
+     "link": "plan-apartment-studio",
+     "categories": {
+      "status": "sold",
+      "apartment": "studio"
+     },
+     "values": {
+      "floor": 8,
+      "sellable": 45,
+      "price": 615000
+     },
+     "info": {
+      "title": "Apartment 805",
+      "subtitle": "Studio · Floor 8",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "1"
+       },
+       {
+        "label": "Parking",
+        "value": "1"
+       },
+       {
+        "label": "View",
+        "value": "Boulevard"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-806",
+     "label": "Apartment 806",
+     "points": [
+      [
+       64.96,
+       39.08
+      ],
+      [
+       75,
+       38.79
+      ],
+      [
+       75,
+       46.9
+      ],
+      [
+       64.96,
+       46.67
+      ]
+     ],
+     "link": "plan-apartment-3br",
+     "categories": {
+      "status": "sold",
+      "apartment": "3br"
+     },
+     "values": {
+      "floor": 8,
+      "sellable": 173,
+      "price": 2215000
+     },
+     "info": {
+      "title": "Apartment 806",
+      "subtitle": "3-bedroom apartment · Floor 8",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Boulevard & lake"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-701",
+     "label": "Apartment 701",
+     "points": [
+      [
+       24.91,
+       45.6
+      ],
+      [
+       30.87,
+       45.69
+      ],
+      [
+       30.87,
+       50.37
+      ],
+      [
+       24.91,
+       50.04
+      ]
+     ],
+     "link": "plan-apartment-3br",
+     "categories": {
+      "status": "booked",
+      "apartment": "3br"
+     },
+     "values": {
+      "floor": 7,
+      "sellable": 174,
+      "price": 2185000
+     },
+     "info": {
+      "title": "Apartment 701",
+      "subtitle": "3-bedroom apartment · Floor 7",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Town centre"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-702",
+     "label": "Apartment 702",
+     "points": [
+      [
+       30.87,
+       45.72
+      ],
+      [
+       33.98,
+       45.78
+      ],
+      [
+       33.98,
+       51.05
+      ],
+      [
+       30.87,
+       50.81
+      ]
+     ],
+     "link": "plan-apartment-1br",
+     "categories": {
+      "status": "booked",
+      "apartment": "1br"
+     },
+     "values": {
+      "floor": 7,
+      "sellable": 81,
+      "price": 1055000
+     },
+     "info": {
+      "title": "Apartment 702",
+      "subtitle": "1-bedroom apartment · Floor 7",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "2"
+       },
+       {
+        "label": "Parking",
+        "value": "1"
+       },
+       {
+        "label": "View",
+        "value": "Town centre"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-703",
+     "label": "Apartment 703",
+     "points": [
+      [
+       33.98,
+       45.36
+      ],
+      [
+       40.74,
+       45.51
+      ],
+      [
+       40.74,
+       51.23
+      ],
+      [
+       33.98,
+       50.76
+      ]
+     ],
+     "link": "plan-apartment-2br",
+     "categories": {
+      "status": "available",
+      "apartment": "2br"
+     },
+     "values": {
+      "floor": 7,
+      "sellable": 123,
+      "price": 1580000
+     },
+     "info": {
+      "title": "Apartment 703",
+      "subtitle": "2-bedroom apartment · Floor 7",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "3"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Community & park"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-704",
+     "label": "Apartment 704",
+     "points": [
+      [
+       47.41,
+       46.25
+      ],
+      [
+       55.56,
+       46.4
+      ],
+      [
+       55.56,
+       52.86
+      ],
+      [
+       47.41,
+       52.33
+      ]
+     ],
+     "link": "plan-apartment-2br",
+     "categories": {
+      "status": "available",
+      "apartment": "2br"
+     },
+     "values": {
+      "floor": 7,
+      "sellable": 126,
+      "price": 1615000
+     },
+     "info": {
+      "title": "Apartment 704",
+      "subtitle": "2-bedroom apartment · Floor 7",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "3"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Community & park"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-705",
+     "label": "Apartment 705",
+     "points": [
+      [
+       56.63,
+       45.78
+      ],
+      [
+       64.96,
+       45.96
+      ],
+      [
+       64.96,
+       53.39
+      ],
+      [
+       56.63,
+       52.83
+      ]
+     ],
+     "link": "plan-apartment-studio",
+     "categories": {
+      "status": "available",
+      "apartment": "studio"
+     },
+     "values": {
+      "floor": 7,
+      "sellable": 47,
+      "price": 630000
+     },
+     "info": {
+      "title": "Apartment 705",
+      "subtitle": "Studio · Floor 7",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "1"
+       },
+       {
+        "label": "Parking",
+        "value": "1"
+       },
+       {
+        "label": "View",
+        "value": "Boulevard"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-706",
+     "label": "Apartment 706",
+     "points": [
+      [
+       64.96,
+       46.67
+      ],
+      [
+       75,
+       46.9
+      ],
+      [
+       75,
+       54.16
+      ],
+      [
+       64.96,
+       53.45
+      ]
+     ],
+     "link": "plan-apartment-3br",
+     "categories": {
+      "status": "available",
+      "apartment": "3br"
+     },
+     "values": {
+      "floor": 7,
+      "sellable": 165,
+      "price": 2075000
+     },
+     "info": {
+      "title": "Apartment 706",
+      "subtitle": "3-bedroom apartment · Floor 7",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Boulevard & lake"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-601",
+     "label": "Apartment 601",
+     "points": [
+      [
+       24.91,
+       50.04
+      ],
+      [
+       30.87,
+       50.37
+      ],
+      [
+       30.87,
+       55.94
+      ],
+      [
+       24.91,
+       55.29
+      ]
+     ],
+     "link": "plan-apartment-3br",
+     "categories": {
+      "status": "available",
+      "apartment": "3br"
+     },
+     "values": {
+      "floor": 6,
+      "sellable": 176,
+      "price": 2170000
+     },
+     "info": {
+      "title": "Apartment 601",
+      "subtitle": "3-bedroom apartment · Floor 6",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Town centre"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-602",
+     "label": "Apartment 602",
+     "points": [
+      [
+       30.87,
+       50.81
+      ],
+      [
+       33.98,
+       51.05
+      ],
+      [
+       33.98,
+       55.97
+      ],
+      [
+       30.87,
+       55.61
+      ]
+     ],
+     "link": "plan-apartment-1br",
+     "categories": {
+      "status": "sold",
+      "apartment": "1br"
+     },
+     "values": {
+      "floor": 6,
+      "sellable": 82,
+      "price": 1050000
+     },
+     "info": {
+      "title": "Apartment 602",
+      "subtitle": "1-bedroom apartment · Floor 6",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "2"
+       },
+       {
+        "label": "Parking",
+        "value": "1"
+       },
+       {
+        "label": "View",
+        "value": "Town centre"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-603",
+     "label": "Apartment 603",
+     "points": [
+      [
+       33.98,
+       50.76
+      ],
+      [
+       40.74,
+       51.23
+      ],
+      [
+       40.74,
+       57.21
+      ],
+      [
+       33.98,
+       56.36
+      ]
+     ],
+     "link": "plan-apartment-2br",
+     "categories": {
+      "status": "available",
+      "apartment": "2br"
+     },
+     "values": {
+      "floor": 6,
+      "sellable": 129,
+      "price": 1625000
+     },
+     "info": {
+      "title": "Apartment 603",
+      "subtitle": "2-bedroom apartment · Floor 6",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "3"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Community & park"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-604",
+     "label": "Apartment 604",
+     "points": [
+      [
+       47.41,
+       52.33
+      ],
+      [
+       55.56,
+       52.86
+      ],
+      [
+       55.56,
+       59.32
+      ],
+      [
+       47.41,
+       58.43
+      ]
+     ],
+     "link": "plan-apartment-2br",
+     "categories": {
+      "status": "sold",
+      "apartment": "2br"
+     },
+     "values": {
+      "floor": 6,
+      "sellable": 120,
+      "price": 1510000
+     },
+     "info": {
+      "title": "Apartment 604",
+      "subtitle": "2-bedroom apartment · Floor 6",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "3"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Community & park"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-605",
+     "label": "Apartment 605",
+     "points": [
+      [
+       56.63,
+       52.83
+      ],
+      [
+       64.96,
+       53.39
+      ],
+      [
+       64.96,
+       60.15
+      ],
+      [
+       56.63,
+       59.2
+      ]
+     ],
+     "link": "plan-apartment-studio",
+     "categories": {
+      "status": "available",
+      "apartment": "studio"
+     },
+     "values": {
+      "floor": 6,
+      "sellable": 48,
+      "price": 630000
+     },
+     "info": {
+      "title": "Apartment 605",
+      "subtitle": "Studio · Floor 6",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "1"
+       },
+       {
+        "label": "Parking",
+        "value": "1"
+       },
+       {
+        "label": "View",
+        "value": "Boulevard"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-606",
+     "label": "Apartment 606",
+     "points": [
+      [
+       64.96,
+       53.45
+      ],
+      [
+       75,
+       54.16
+      ],
+      [
+       75,
+       61.42
+      ],
+      [
+       64.96,
+       60.3
+      ]
+     ],
+     "link": "plan-apartment-3br",
+     "categories": {
+      "status": "available",
+      "apartment": "3br"
+     },
+     "values": {
+      "floor": 6,
+      "sellable": 176,
+      "price": 2170000
+     },
+     "info": {
+      "title": "Apartment 606",
+      "subtitle": "3-bedroom apartment · Floor 6",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Boulevard & lake"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-501",
+     "label": "Apartment 501",
+     "points": [
+      [
+       24.91,
+       55.29
+      ],
+      [
+       30.87,
+       55.94
+      ],
+      [
+       30.87,
+       61.13
+      ],
+      [
+       24.91,
+       60.21
+      ]
+     ],
+     "link": "plan-apartment-3br",
+     "categories": {
+      "status": "booked",
+      "apartment": "3br"
+     },
+     "values": {
+      "floor": 5,
+      "sellable": 173,
+      "price": 2095000
+     },
+     "info": {
+      "title": "Apartment 501",
+      "subtitle": "3-bedroom apartment · Floor 5",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Town centre"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-502",
+     "label": "Apartment 502",
+     "points": [
+      [
+       30.87,
+       55.61
+      ],
+      [
+       33.98,
+       55.97
+      ],
+      [
+       33.98,
+       61.66
+      ],
+      [
+       30.87,
+       61.13
+      ]
+     ],
+     "link": "plan-apartment-1br",
+     "categories": {
+      "status": "available",
+      "apartment": "1br"
+     },
+     "values": {
+      "floor": 5,
+      "sellable": 79,
+      "price": 990000
+     },
+     "info": {
+      "title": "Apartment 502",
+      "subtitle": "1-bedroom apartment · Floor 5",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "2"
+       },
+       {
+        "label": "Parking",
+        "value": "1"
+       },
+       {
+        "label": "View",
+        "value": "Town centre"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-503",
+     "label": "Apartment 503",
+     "points": [
+      [
+       33.98,
+       56.36
+      ],
+      [
+       40.74,
+       57.21
+      ],
+      [
+       40.74,
+       62.84
+      ],
+      [
+       33.98,
+       61.66
+      ]
+     ],
+     "link": "plan-apartment-2br",
+     "categories": {
+      "status": "available",
+      "apartment": "2br"
+     },
+     "values": {
+      "floor": 5,
+      "sellable": 121,
+      "price": 1495000
+     },
+     "info": {
+      "title": "Apartment 503",
+      "subtitle": "2-bedroom apartment · Floor 5",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "3"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Community & park"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-504",
+     "label": "Apartment 504",
+     "points": [
+      [
+       47.41,
+       58.43
+      ],
+      [
+       55.56,
+       59.32
+      ],
+      [
+       55.56,
+       65.51
+      ],
+      [
+       47.41,
+       64.3
+      ]
+     ],
+     "link": "plan-apartment-2br",
+     "categories": {
+      "status": "available",
+      "apartment": "2br"
+     },
+     "values": {
+      "floor": 5,
+      "sellable": 127,
+      "price": 1570000
+     },
+     "info": {
+      "title": "Apartment 504",
+      "subtitle": "2-bedroom apartment · Floor 5",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "3"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Community & park"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-505",
+     "label": "Apartment 505",
+     "points": [
+      [
+       56.63,
+       59.2
+      ],
+      [
+       64.96,
+       60.15
+      ],
+      [
+       64.96,
+       66.99
+      ],
+      [
+       56.63,
+       65.66
+      ]
+     ],
+     "link": "plan-apartment-studio",
+     "categories": {
+      "status": "sold",
+      "apartment": "studio"
+     },
+     "values": {
+      "floor": 5,
+      "sellable": 45,
+      "price": 580000
+     },
+     "info": {
+      "title": "Apartment 505",
+      "subtitle": "Studio · Floor 5",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "1"
+       },
+       {
+        "label": "Parking",
+        "value": "1"
+       },
+       {
+        "label": "View",
+        "value": "Boulevard"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-506",
+     "label": "Apartment 506",
+     "points": [
+      [
+       64.96,
+       60.3
+      ],
+      [
+       75,
+       61.42
+      ],
+      [
+       75,
+       68.39
+      ],
+      [
+       64.96,
+       66.79
+      ]
+     ],
+     "link": "plan-apartment-3br",
+     "categories": {
+      "status": "booked",
+      "apartment": "3br"
+     },
+     "values": {
+      "floor": 5,
+      "sellable": 175,
+      "price": 2120000
+     },
+     "info": {
+      "title": "Apartment 506",
+      "subtitle": "3-bedroom apartment · Floor 5",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Boulevard & lake"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-401",
+     "label": "Apartment 401",
+     "points": [
+      [
+       24.91,
+       60.21
+      ],
+      [
+       30.87,
+       61.13
+      ],
+      [
+       30.87,
+       66.34
+      ],
+      [
+       24.91,
+       65.19
+      ]
+     ],
+     "link": "plan-apartment-3br",
+     "categories": {
+      "status": "available",
+      "apartment": "3br"
+     },
+     "values": {
+      "floor": 4,
+      "sellable": 174,
+      "price": 2070000
+     },
+     "info": {
+      "title": "Apartment 401",
+      "subtitle": "3-bedroom apartment · Floor 4",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Town centre"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-402",
+     "label": "Apartment 402",
+     "points": [
+      [
+       30.87,
+       61.13
+      ],
+      [
+       33.98,
+       61.66
+      ],
+      [
+       33.98,
+       66.99
+      ],
+      [
+       30.87,
+       66.34
+      ]
+     ],
+     "link": "plan-apartment-1br",
+     "categories": {
+      "status": "sold",
+      "apartment": "1br"
+     },
+     "values": {
+      "floor": 4,
+      "sellable": 83,
+      "price": 1025000
+     },
+     "info": {
+      "title": "Apartment 402",
+      "subtitle": "1-bedroom apartment · Floor 4",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "2"
+       },
+       {
+        "label": "Parking",
+        "value": "1"
+       },
+       {
+        "label": "View",
+        "value": "Town centre"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-403",
+     "label": "Apartment 403",
+     "points": [
+      [
+       33.98,
+       61.66
+      ],
+      [
+       40.74,
+       62.84
+      ],
+      [
+       40.74,
+       68.68
+      ],
+      [
+       33.98,
+       67.14
+      ]
+     ],
+     "link": "plan-apartment-2br",
+     "categories": {
+      "status": "sold",
+      "apartment": "2br"
+     },
+     "values": {
+      "floor": 4,
+      "sellable": 127,
+      "price": 1540000
+     },
+     "info": {
+      "title": "Apartment 403",
+      "subtitle": "2-bedroom apartment · Floor 4",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "3"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Community & park"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-404",
+     "label": "Apartment 404",
+     "points": [
+      [
+       47.41,
+       64.3
+      ],
+      [
+       55.56,
+       65.51
+      ],
+      [
+       55.56,
+       72.21
+      ],
+      [
+       47.41,
+       70.61
+      ]
+     ],
+     "link": "plan-apartment-2br",
+     "categories": {
+      "status": "sold",
+      "apartment": "2br"
+     },
+     "values": {
+      "floor": 4,
+      "sellable": 124,
+      "price": 1505000
+     },
+     "info": {
+      "title": "Apartment 404",
+      "subtitle": "2-bedroom apartment · Floor 4",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "3"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Community & park"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-405",
+     "label": "Apartment 405",
+     "points": [
+      [
+       56.63,
+       65.66
+      ],
+      [
+       64.96,
+       66.99
+      ],
+      [
+       64.96,
+       73.54
+      ],
+      [
+       56.63,
+       71.79
+      ]
+     ],
+     "link": "plan-apartment-studio",
+     "categories": {
+      "status": "available",
+      "apartment": "studio"
+     },
+     "values": {
+      "floor": 4,
+      "sellable": 45,
+      "price": 570000
+     },
+     "info": {
+      "title": "Apartment 405",
+      "subtitle": "Studio · Floor 4",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "1"
+       },
+       {
+        "label": "Parking",
+        "value": "1"
+       },
+       {
+        "label": "View",
+        "value": "Boulevard"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-406",
+     "label": "Apartment 406",
+     "points": [
+      [
+       64.96,
+       66.79
+      ],
+      [
+       75,
+       68.39
+      ],
+      [
+       75,
+       76
+      ],
+      [
+       64.96,
+       73.93
+      ]
+     ],
+     "link": "plan-apartment-3br",
+     "categories": {
+      "status": "sold",
+      "apartment": "3br"
+     },
+     "values": {
+      "floor": 4,
+      "sellable": 167,
+      "price": 1985000
+     },
+     "info": {
+      "title": "Apartment 406",
+      "subtitle": "3-bedroom apartment · Floor 4",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Boulevard & lake"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-301",
+     "label": "Apartment 301",
+     "points": [
+      [
+       24.91,
+       65.19
+      ],
+      [
+       30.87,
+       66.34
+      ],
+      [
+       30.87,
+       71.44
+      ],
+      [
+       24.91,
+       70.01
+      ]
+     ],
+     "link": "plan-apartment-3br",
+     "categories": {
+      "status": "available",
+      "apartment": "3br"
+     },
+     "values": {
+      "floor": 3,
+      "sellable": 174,
+      "price": 2030000
+     },
+     "info": {
+      "title": "Apartment 301",
+      "subtitle": "3-bedroom apartment · Floor 3",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Town centre"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-302",
+     "label": "Apartment 302",
+     "points": [
+      [
+       30.87,
+       66.34
+      ],
+      [
+       33.98,
+       66.99
+      ],
+      [
+       33.98,
+       72.47
+      ],
+      [
+       30.87,
+       71.64
+      ]
+     ],
+     "link": "plan-apartment-1br",
+     "categories": {
+      "status": "sold",
+      "apartment": "1br"
+     },
+     "values": {
+      "floor": 3,
+      "sellable": 78,
+      "price": 945000
+     },
+     "info": {
+      "title": "Apartment 302",
+      "subtitle": "1-bedroom apartment · Floor 3",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "2"
+       },
+       {
+        "label": "Parking",
+        "value": "1"
+       },
+       {
+        "label": "View",
+        "value": "Town centre"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-303",
+     "label": "Apartment 303",
+     "points": [
+      [
+       33.98,
+       67.14
+      ],
+      [
+       40.74,
+       68.68
+      ],
+      [
+       40.74,
+       74.93
+      ],
+      [
+       33.98,
+       73.04
+      ]
+     ],
+     "link": "plan-apartment-2br",
+     "categories": {
+      "status": "available",
+      "apartment": "2br"
+     },
+     "values": {
+      "floor": 3,
+      "sellable": 121,
+      "price": 1440000
+     },
+     "info": {
+      "title": "Apartment 303",
+      "subtitle": "2-bedroom apartment · Floor 3",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "3"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Community & park"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-304",
+     "label": "Apartment 304",
+     "points": [
+      [
+       47.41,
+       70.61
+      ],
+      [
+       55.56,
+       72.21
+      ],
+      [
+       55.56,
+       78.79
+      ],
+      [
+       47.41,
+       76.83
+      ]
+     ],
+     "link": "plan-apartment-2br",
+     "categories": {
+      "status": "available",
+      "apartment": "2br"
+     },
+     "values": {
+      "floor": 3,
+      "sellable": 127,
+      "price": 1515000
+     },
+     "info": {
+      "title": "Apartment 304",
+      "subtitle": "2-bedroom apartment · Floor 3",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "3"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Community & park"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-305",
+     "label": "Apartment 305",
+     "points": [
+      [
+       56.63,
+       71.79
+      ],
+      [
+       64.96,
+       73.54
+      ],
+      [
+       64.96,
+       80.68
+      ],
+      [
+       56.63,
+       78.52
+      ]
+     ],
+     "link": "plan-apartment-studio",
+     "categories": {
+      "status": "sold",
+      "apartment": "studio"
+     },
+     "values": {
+      "floor": 3,
+      "sellable": 45,
+      "price": 560000
+     },
+     "info": {
+      "title": "Apartment 305",
+      "subtitle": "Studio · Floor 3",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "1"
+       },
+       {
+        "label": "Parking",
+        "value": "1"
+       },
+       {
+        "label": "View",
+        "value": "Boulevard"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-306",
+     "label": "Apartment 306",
+     "points": [
+      [
+       64.96,
+       73.93
+      ],
+      [
+       75,
+       76
+      ],
+      [
+       75,
+       83.35
+      ],
+      [
+       64.96,
+       80.8
+      ]
+     ],
+     "link": "plan-apartment-3br",
+     "categories": {
+      "status": "sold",
+      "apartment": "3br"
+     },
+     "values": {
+      "floor": 3,
+      "sellable": 169,
+      "price": 1970000
+     },
+     "info": {
+      "title": "Apartment 306",
+      "subtitle": "3-bedroom apartment · Floor 3",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Boulevard & lake"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-201",
+     "label": "Apartment 201",
+     "points": [
+      [
+       24.91,
+       70.01
+      ],
+      [
+       30.87,
+       71.44
+      ],
+      [
+       30.87,
+       76.77
+      ],
+      [
+       24.91,
+       75.08
+      ]
+     ],
+     "link": "plan-apartment-3br",
+     "categories": {
+      "status": "available",
+      "apartment": "3br"
+     },
+     "values": {
+      "floor": 2,
+      "sellable": 169,
+      "price": 1935000
+     },
+     "info": {
+      "title": "Apartment 201",
+      "subtitle": "3-bedroom apartment · Floor 2",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Town centre"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-202",
+     "label": "Apartment 202",
+     "points": [
+      [
+       30.87,
+       71.64
+      ],
+      [
+       33.98,
+       72.47
+      ],
+      [
+       33.98,
+       77.81
+      ],
+      [
+       30.87,
+       76.83
+      ]
+     ],
+     "link": "plan-apartment-1br",
+     "categories": {
+      "status": "blocked",
+      "apartment": "1br"
+     },
+     "values": {
+      "floor": 2,
+      "sellable": 83,
+      "price": 985000
+     },
+     "info": {
+      "title": "Apartment 202",
+      "subtitle": "1-bedroom apartment · Floor 2",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "2"
+       },
+       {
+        "label": "Parking",
+        "value": "1"
+       },
+       {
+        "label": "View",
+        "value": "Town centre"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-203",
+     "label": "Apartment 203",
+     "points": [
+      [
+       33.98,
+       73.04
+      ],
+      [
+       40.74,
+       74.93
+      ],
+      [
+       40.74,
+       80.56
+      ],
+      [
+       33.98,
+       78.28
+      ]
+     ],
+     "link": "plan-apartment-2br",
+     "categories": {
+      "status": "available",
+      "apartment": "2br"
+     },
+     "values": {
+      "floor": 2,
+      "sellable": 126,
+      "price": 1470000
+     },
+     "info": {
+      "title": "Apartment 203",
+      "subtitle": "2-bedroom apartment · Floor 2",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "3"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Community & park"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-204",
+     "label": "Apartment 204",
+     "points": [
+      [
+       47.41,
+       76.83
+      ],
+      [
+       55.56,
+       78.79
+      ],
+      [
+       55.56,
+       85.39
+      ],
+      [
+       47.41,
+       83.05
+      ]
+     ],
+     "link": "plan-apartment-2br",
+     "categories": {
+      "status": "available",
+      "apartment": "2br"
+     },
+     "values": {
+      "floor": 2,
+      "sellable": 121,
+      "price": 1415000
+     },
+     "info": {
+      "title": "Apartment 204",
+      "subtitle": "2-bedroom apartment · Floor 2",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "3"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Community & park"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-205",
+     "label": "Apartment 205",
+     "points": [
+      [
+       56.63,
+       78.52
+      ],
+      [
+       64.96,
+       80.68
+      ],
+      [
+       64.96,
+       87.47
+      ],
+      [
+       56.63,
+       84.92
+      ]
+     ],
+     "link": "plan-apartment-studio",
+     "categories": {
+      "status": "available",
+      "apartment": "studio"
+     },
+     "values": {
+      "floor": 2,
+      "sellable": 48,
+      "price": 585000
+     },
+     "info": {
+      "title": "Apartment 205",
+      "subtitle": "Studio · Floor 2",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "1"
+       },
+       {
+        "label": "Parking",
+        "value": "1"
+       },
+       {
+        "label": "View",
+        "value": "Boulevard"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-206",
+     "label": "Apartment 206",
+     "points": [
+      [
+       64.96,
+       80.8
+      ],
+      [
+       75,
+       83.35
+      ],
+      [
+       75,
+       90.52
+      ],
+      [
+       64.96,
+       87.56
+      ]
+     ],
+     "link": "plan-apartment-3br",
+     "categories": {
+      "status": "available",
+      "apartment": "3br"
+     },
+     "values": {
+      "floor": 2,
+      "sellable": 170,
+      "price": 1945000
+     },
+     "info": {
+      "title": "Apartment 206",
+      "subtitle": "3-bedroom apartment · Floor 2",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Boulevard & lake"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-101",
+     "label": "Apartment 101",
+     "points": [
+      [
+       24.91,
+       75.08
+      ],
+      [
+       30.87,
+       76.77
+      ],
+      [
+       30.87,
+       81.99
+      ],
+      [
+       24.91,
+       80.03
+      ]
+     ],
+     "link": "plan-apartment-3br",
+     "categories": {
+      "status": "sold",
+      "apartment": "3br"
+     },
+     "values": {
+      "floor": 1,
+      "sellable": 169,
+      "price": 1895000
+     },
+     "info": {
+      "title": "Apartment 101",
+      "subtitle": "3-bedroom apartment · Floor 1",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Town centre"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-102",
+     "label": "Apartment 102",
+     "points": [
+      [
+       30.87,
+       76.83
+      ],
+      [
+       33.98,
+       77.81
+      ],
+      [
+       33.98,
+       83.2
+      ],
+      [
+       30.87,
+       82.07
+      ]
+     ],
+     "link": "plan-apartment-1br",
+     "categories": {
+      "status": "booked",
+      "apartment": "1br"
+     },
+     "values": {
+      "floor": 1,
+      "sellable": 81,
+      "price": 940000
+     },
+     "info": {
+      "title": "Apartment 102",
+      "subtitle": "1-bedroom apartment · Floor 1",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "2"
+       },
+       {
+        "label": "Parking",
+        "value": "1"
+       },
+       {
+        "label": "View",
+        "value": "Town centre"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-103",
+     "label": "Apartment 103",
+     "points": [
+      [
+       33.98,
+       78.28
+      ],
+      [
+       40.74,
+       80.56
+      ],
+      [
+       40.74,
+       86.49
+      ],
+      [
+       33.98,
+       83.85
+      ]
+     ],
+     "link": "plan-apartment-2br",
+     "categories": {
+      "status": "sold",
+      "apartment": "2br"
+     },
+     "values": {
+      "floor": 1,
+      "sellable": 126,
+      "price": 1445000
+     },
+     "info": {
+      "title": "Apartment 103",
+      "subtitle": "2-bedroom apartment · Floor 1",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "3"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Community & park"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-104",
+     "label": "Apartment 104",
+     "points": [
+      [
+       47.41,
+       83.05
+      ],
+      [
+       55.56,
+       85.39
+      ],
+      [
+       55.56,
+       92
+      ],
+      [
+       47.41,
+       89.27
+      ]
+     ],
+     "link": "plan-apartment-2br",
+     "categories": {
+      "status": "sold",
+      "apartment": "2br"
+     },
+     "values": {
+      "floor": 1,
+      "sellable": 119,
+      "price": 1365000
+     },
+     "info": {
+      "title": "Apartment 104",
+      "subtitle": "2-bedroom apartment · Floor 1",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "3"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Community & park"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-105",
+     "label": "Apartment 105",
+     "points": [
+      [
+       56.63,
+       84.92
+      ],
+      [
+       64.96,
+       87.47
+      ],
+      [
+       64.96,
+       94.43
+      ],
+      [
+       56.63,
+       91.5
+      ]
+     ],
+     "link": "plan-apartment-studio",
+     "categories": {
+      "status": "sold",
+      "apartment": "studio"
+     },
+     "values": {
+      "floor": 1,
+      "sellable": 46,
+      "price": 550000
+     },
+     "info": {
+      "title": "Apartment 105",
+      "subtitle": "Studio · Floor 1",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "1"
+       },
+       {
+        "label": "Parking",
+        "value": "1"
+       },
+       {
+        "label": "View",
+        "value": "Boulevard"
+       }
+      ]
+     }
+    },
+    {
+     "id": "apt-106",
+     "label": "Apartment 106",
+     "points": [
+      [
+       64.96,
+       87.56
+      ],
+      [
+       75,
+       90.52
+      ],
+      [
+       75,
+       97.81
+      ],
+      [
+       64.96,
+       94.34
+      ]
+     ],
+     "link": "plan-apartment-3br",
+     "categories": {
+      "status": "booked",
+      "apartment": "3br"
+     },
+     "values": {
+      "floor": 1,
+      "sellable": 178,
+      "price": 1995000
+     },
+     "info": {
+      "title": "Apartment 106",
+      "subtitle": "3-bedroom apartment · Floor 1",
+      "rows": [
+       {
+        "label": "Bathrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "View",
+        "value": "Boulevard & lake"
+       }
+      ]
+     }
+    }
+   ],
+   "colorBy": "status",
+   "filters": {
+    "categories": [
+     "status",
+     "apartment"
+    ],
+    "ranges": [
+     "floor",
+     "sellable",
+     "price"
+    ],
+    "search": true
+   },
+   "hotspotOpacity": {
+    "rest": 0.42,
+    "lit": 0.72,
+    "stroke": 1
+   }
+  },
+  {
+   "id": "plan-apartment-studio",
+   "parent": "residences",
+   "title": "Floor plan · Studio",
+   "image": "/projects/uae/plans/apartment-studio.webp",
+   "size": [
+    2000,
+    1318
+   ],
+   "fit": "contain"
+  },
+  {
+   "id": "plan-apartment-1br",
+   "parent": "residences",
+   "title": "Floor plan · 1-bedroom apartment",
+   "image": "/projects/uae/plans/apartment-1br.webp",
+   "size": [
+    2000,
+    1318
+   ],
+   "fit": "contain"
+  },
+  {
+   "id": "plan-apartment-2br",
+   "parent": "residences",
+   "title": "Floor plan · 2-bedroom apartment",
+   "image": "/projects/uae/plans/apartment-2br.webp",
+   "size": [
+    2000,
+    1408
+   ],
+   "fit": "contain"
+  },
+  {
+   "id": "plan-apartment-3br",
+   "parent": "residences",
+   "title": "Floor plan · 3-bedroom apartment",
+   "image": "/projects/uae/plans/apartment-3br.webp",
+   "size": [
+    2000,
+    961
+   ],
+   "fit": "contain"
+  },
+  {
+   "id": "villa-4bed",
+   "parent": "cluster-mt05",
+   "title": "4-Bedroom Villa",
+   "image": "/projects/uae/villa-1.webp",
+   "size": [
+    3901,
+    2926
+   ],
+   "hotspotStyle": "invisible",
+   "hotspots": [
+    {
+     "id": "villa",
+     "label": "View floor plan",
+     "link": "plan-villa-4bed",
+     "points": [
+      [
+       2.82,
+       67.99
+      ],
+      [
+       3.47,
+       45.91
+      ],
+      [
+       5.89,
+       41.44
+      ],
+      [
+       45.81,
+       45.78
+      ],
+      [
+       45.81,
+       47.89
+      ],
+      [
+       55.77,
+       46.28
+      ],
+      [
+       87.13,
+       49.01
+      ],
+      [
+       82.66,
+       49.75
+      ],
+      [
+       76.71,
+       51.12
+      ],
+      [
+       76.71,
+       66
+      ],
+      [
+       4.87,
+       70.47
+      ]
+     ]
+    }
+   ],
+   "details": {
+    "title": "MT05-V4-125",
+    "subtitle": [
+     "Villa 4BR",
+     "Façade Type 2"
+    ],
+    "status": "available",
+    "image": "/projects/uae/villa-1.webp",
+    "stats": [
+     {
+      "label": "Bedrooms",
+      "value": 4
+     },
+     {
+      "label": "Plot area",
+      "value": 800,
+      "unit": "m²"
+     },
+     {
+      "label": "GFA",
+      "value": 532.9,
+      "unit": "m²"
+     },
+     {
+      "label": "Parking",
+      "value": 2
+     },
+     {
+      "label": "Price",
+      "value": 2595000,
+      "unit": "AED"
+     }
+    ],
+    "specs": [
+     {
+      "label": "Plot ID",
+      "value": "MT05-V4-125"
+     },
+     {
+      "label": "Unit type",
+      "value": "Standalone villa"
+     },
+     {
+      "label": "Typology",
+      "value": "Villa 4BR"
+     },
+     {
+      "label": "Façade",
+      "value": "Type 2"
+     },
+     {
+      "label": "Status",
+      "value": "Available"
+     },
+     {
+      "label": "Finish",
+      "value": "Fully finished"
+     },
+     {
+      "label": "Allowed expansion",
+      "value": "105 m²"
+     },
+     {
+      "label": "Handover",
+      "value": "Q4 2028"
+     }
+    ],
+    "location": [
+     {
+      "label": "City",
+      "value": "Al Ain City"
+     },
+     {
+      "label": "Zone",
+      "value": "Al Nabbagh"
+     },
+     {
+      "label": "Sector",
+      "value": "Al Nabbagh2"
+     },
+     {
+      "label": "Cluster",
+      "value": "MT05"
+     }
+    ],
+    "plan": "/projects/uae/plans/villa-layout-4bed.webp",
+    "planScene": "plan-villa-4bed",
+    "interior": [
+     "/projects/uae/villa/interior/living-2.webp",
+     "/projects/uae/villa/interior/kitchen-2.webp",
+     "/projects/uae/villa/interior/bedroom-2.webp",
+     "/projects/uae/villa/interior/living-1.webp",
+     "/projects/uae/villa/interior/bedroom-1.webp",
+     "/projects/uae/villa/interior/kitchen-1.webp",
+     "/projects/uae/villa/interior/living-3.webp",
+     "/projects/uae/villa/interior/bedroom-3.webp"
+    ],
+    "gallery": [
+     "/projects/uae/villa-1.webp",
+     "/projects/uae/villa/gallery/facade-type2.webp",
+     "/projects/uae/villa/gallery/facade-type1.webp",
+     "/projects/uae/villa/gallery/facade-type3.webp",
+     "/projects/uae/villa/gallery/facade-type4.webp"
+    ],
+    "demo": true
+   }
+  },
+  {
+   "id": "plan-villa-4bed",
+   "parent": "villa-4bed",
+   "title": "Floor plan · 4-bedroom villa",
+   "image": "/projects/uae/plans/villa-layout-4bed.webp",
+   "size": [
+    3780,
+    2835
+   ],
+   "hotspotStyle": "outline",
+   "showLabels": true,
+   "hotspots": [
+    {
+     "id": "ground-floor",
+     "label": "Ground Floor",
+     "points": [
+      [
+       7.5,
+       15
+      ],
+      [
+       44.5,
+       15
+      ],
+      [
+       44.5,
+       77
+      ],
+      [
+       7.5,
+       77
+      ]
+     ],
+     "info": {
+      "title": "Ground Floor",
+      "subtitle": "Villa 4BR",
+      "description": "Guest bedroom with en-suite, female majlis, living and dining rooms, kitchen, pantry, laundry, maid's room, male majlis with its own entry, driver's room and a two-car garage around a central courtyard garden."
+     }
+    },
+    {
+     "id": "first-floor",
+     "label": "First Floor",
+     "points": [
+      [
+       53.5,
+       15
+      ],
+      [
+       89.5,
+       15
+      ],
+      [
+       89.5,
+       77
+      ],
+      [
+       53.5,
+       77
+      ]
+     ],
+     "info": {
+      "title": "First Floor",
+      "subtitle": "Villa 4BR",
+      "description": "Master suite with dressing room and balcony, and bedrooms 2 and 3, each with its own bathroom and dressing; lift and stairs."
+     }
+    }
+   ],
+   "fit": "contain"
+  }
+ ],
+ "theme": {
+  "brand": "#8b5e34"
+ },
+ "about": {
+  "demo": true,
+  "developer": "Appinventiv",
+  "location": "Al Nabbagh & Al Tiwayya, Al Ain, Abu Dhabi",
+  "tagline": "Curated community living in the Garden City",
+  "description": "A master-planned villa community in Al Ain by Appinventiv: 2,268 villa plots in 12 clusters, with a town centre, lakeside and garden districts, schools, mosques, parks and retail within walking distance. Choose a district, then a cluster, to see every plot by status, filter by type, size and price, and open each villa's façade, floor plan and details.",
+  "facts": [
+   {
+    "label": "Villa plots",
+    "value": "2,268 in 12 clusters (MT01–MT12)"
+   },
+   {
+    "label": "Villa types",
+    "value": "3 BR (40), 4 BR (308), 5 BR (1,174), 6 BR (746)"
+   },
+   {
+    "label": "Plot sizes",
+    "value": "750 – 1,108 m²"
+   },
+   {
+    "label": "Built-up area (GFA)",
+    "value": "483 – 685 m²"
+   },
+   {
+    "label": "Façade options",
+    "value": "4 styles (Type 1 – 4)"
+   },
+   {
+    "label": "Starting price",
+    "value": "AED 2.15M (3 BR villa)"
+   },
+   {
+    "label": "Handover",
+    "value": "Q4 2028 (phase 1)"
+   },
+   {
+    "label": "Ownership",
+    "value": "Freehold for UAE & GCC nationals"
+   }
+  ]
+ },
+ "contact": {
+  "phone": "+971 0 000 0000",
+  "whatsapp": "+971 0 000 0000",
+  "email": "sales@example.com"
+ },
+ "gallery": [
+  {
+   "type": "image",
+   "label": "Villa with pool",
+   "src": "/projects/uae/villa/villa-photo.webp"
+  },
+  {
+   "type": "image",
+   "label": "Façade Type 1",
+   "src": "/projects/uae/villa/gallery/facade-type1.webp"
+  },
+  {
+   "type": "image",
+   "label": "Façade Type 2",
+   "src": "/projects/uae/villa/gallery/facade-type2.webp"
+  },
+  {
+   "type": "image",
+   "label": "Façade Type 3",
+   "src": "/projects/uae/villa/gallery/facade-type3.webp"
+  },
+  {
+   "type": "image",
+   "label": "Façade Type 4",
+   "src": "/projects/uae/villa/gallery/facade-type4.webp"
+  },
+  {
+   "type": "image",
+   "label": "Living room",
+   "src": "/projects/uae/villa/interior/living-1.webp"
+  },
+  {
+   "type": "image",
+   "label": "Kitchen",
+   "src": "/projects/uae/villa/interior/kitchen-1.webp"
+  },
+  {
+   "type": "image",
+   "label": "Master bedroom",
+   "src": "/projects/uae/villa/interior/bedroom-1.webp"
+  },
+  {
+   "type": "image",
+   "label": "6-bedroom villa layout",
+   "src": "/projects/uae/plans/villa-layout-6bed.webp"
+  }
+ ],
+ "paymentPlans": [
+  {
+   "name": "Standard",
+   "steps": [
+    {
+     "label": "Booking",
+     "value": "10%"
+    },
+    {
+     "label": "During construction",
+     "value": "50% (5 instalments of 10%)"
+    },
+    {
+     "label": "On handover",
+     "value": "40%"
+    },
+    {
+     "label": "Total",
+     "value": "100%"
+    }
+   ]
+  },
+  {
+   "name": "Post-handover",
+   "steps": [
+    {
+     "label": "Booking",
+     "value": "10%"
+    },
+    {
+     "label": "During construction",
+     "value": "30% (3 instalments of 10%)"
+    },
+    {
+     "label": "After handover",
+     "value": "60% over 36 months"
+    },
+    {
+     "label": "Total",
+     "value": "100%"
+    }
+   ]
+  }
+ ],
+ "nearby": [
+  {
+   "label": "Brighton College Al Ain",
+   "distance": "10 min",
+   "category": "School"
+  },
+  {
+   "label": "UAE University",
+   "distance": "15 min",
+   "category": "University"
+  },
+  {
+   "label": "Al Jimi Mall",
+   "distance": "15 min",
+   "category": "Shopping"
+  },
+  {
+   "label": "Al Ain Oasis (UNESCO)",
+   "distance": "18 min",
+   "category": "Heritage"
+  },
+  {
+   "label": "Al Ain Zoo",
+   "distance": "20 min",
+   "category": "Family"
+  },
+  {
+   "label": "Al Ain International Airport",
+   "distance": "25 min",
+   "category": "Transport"
+  },
+  {
+   "label": "Jebel Hafeet & Green Mubazzarah",
+   "distance": "35 min",
+   "category": "Nature"
+  },
+  {
+   "label": "Dubai",
+   "distance": "1 h 30 min",
+   "category": "City"
+  },
+  {
+   "label": "Abu Dhabi",
+   "distance": "1 h 40 min",
+   "category": "City"
+  }
+ ],
+ "markerCategories": {
+  "city": {
+   "label": "Cities",
+   "color": "#0f172a",
+   "landmark": true,
+   "icon": "/projects/uae/icons/city.svg"
+  },
+  "community": {
+   "label": "Community",
+   "color": "#8b5e34",
+   "landmark": true,
+   "icon": "/projects/uae/icons/clubhouse.svg"
+  },
+  "education": {
+   "label": "Education",
+   "color": "#2563eb",
+   "landmark": true,
+   "icon": "/projects/uae/icons/school.svg"
+  },
+  "health": {
+   "label": "Health",
+   "color": "#e11d48",
+   "landmark": true,
+   "icon": "/projects/uae/icons/clinic.svg"
+  },
+  "leisure": {
+   "label": "Parks & leisure",
+   "color": "#16a34a",
+   "landmark": true,
+   "icon": "/projects/uae/icons/park.svg"
+  },
+  "retail": {
+   "label": "Retail & dining",
+   "color": "#d97706",
+   "landmark": true,
+   "icon": "/projects/uae/icons/shopping.svg"
+  },
+  "transport": {
+   "label": "Transport",
+   "color": "#475569",
+   "landmark": true,
+   "icon": "/projects/uae/icons/bus.svg"
+  },
+  "project": {
+   "label": "Masterplan",
+   "color": "#f59e0b",
+   "landmark": true,
+   "icon": "/projects/uae/icons/palm.svg"
+  }
+ }
+}

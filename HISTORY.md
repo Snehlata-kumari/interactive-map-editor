@@ -3,6 +3,22 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-17 — The four POC projects, imported next to the hand-made copies
+
+UAE, Coral Bay Residences, Lumen Ridge and Maserati Island from the POC repo
+(`interactive-map-poc/data/pocs/<slug>/project.json`, branch `contract-v1`),
+imported with `npm run import-poc` as `data/projects/poc-<slug>/project.json`,
+byte for byte the POC's files, with the images and videos the editor draws on
+in `public/projects/<slug>/` (165 MB, mostly Lumen Ridge's façade clips and
+Maserati's orbit video; same paths as on the POC site). Open them from
+Projects ▾. The hand-made copies (`data/project.json`, `data/projects/*.json`)
+stay for now and are removed once work on them is finished; their titles are
+the same, so the hosted editor's one-time copy of the site's projects (which
+skips titles a browser already has) offers whichever it finds first.
+
+Files: `data/projects/poc-{uae,coral-bay,lumen-ridge,maserati-island}/project.json`,
+`public/projects/`.
+
 ## 2026-12-17 — The editor opens and saves POC projects in their own format
 
 The POC site's format is now a versioned **project contract**, owned by the POC
