@@ -1,6 +1,6 @@
 "use client";
 
-import { ImageUp, Layers, Plus, Table2, Trash2, X } from "lucide-react";
+import { ImageUp, Layers, Plus, RotateCw, Table2, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { IDENTITY } from "@/lib/affine";
 import { imageUrl } from "@/lib/browser-store";
@@ -8,7 +8,7 @@ import type { Category, Project, Scene } from "@/lib/types";
 import { Spinner } from "@/components/atoms/spinner";
 import { BUTTON, INPUT, LABEL, ROW } from "@/components/atoms/styles";
 import { Field } from "@/components/molecules/field";
-import { slugify, uploadImage } from "@/lib/scene-image";
+import { slugify, uploadImage, uploadOrbitVideo } from "@/lib/scene-image";
 import { IconPicker } from "./icon-picker";
 import { PlotDetails } from "./plot-details";
 import { PlotLook } from "./plot-look";
@@ -42,20 +42,32 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStat
   const setScene = (patch: Partial<Scene>) =>
     onChange({ ...project, scenes: project.scenes.map((s) => (s.id === sceneId ? { ...s, ...patch } : s)) });
 
-  const addScene = async (file: File) => {
+  /** A new scene from an image, or from a turning-building video (`turning`). */
+  const addScene = async (file: File, turning = false) => {
     setUploading(true);
     try {
-      const { src, width, height } = await uploadImage(file);
       let id = slugify(file.name);
       while (project.scenes.some((s) => s.id === id)) id += "-2";
       const title = file.name.replace(/\.[^.]+$/, "");
+      let added: Scene;
+      if (turning) {
+        const { video, frames, image, width, height } = await uploadOrbitVideo(file);
+        added = { id, title, image, width, height, orbit: { video, frames }, shapes: [] };
+      } else {
+        const { src, width, height } = await uploadImage(file);
+        added = { id, title, image: src, width, height, shapes: [] };
+      }
       onChange({
         ...project,
         startScene: project.scenes.some((s) => s.id === project.startScene) ? project.startScene : id,
-        scenes: [...project.scenes, { id, title, image: src, width, height, shapes: [] }],
+        scenes: [...project.scenes, added],
       });
       onSelectScene(id);
-      onStatus(`Scene "${title}" added — link to it from a shape's "Opens scene"`);
+      onStatus(
+        turning
+          ? `Turning scene "${title}" added — turn it with the bar on the map and draw floors / units on any frame`
+          : `Scene "${title}" added — link to it from a shape's "Opens scene"`,
+      );
     } catch (e) {
       onStatus((e as Error).message, true);
     } finally {
@@ -211,6 +223,11 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStat
           {uploading ? <><Spinner className="size-3.5" />Uploading…</> : <><Plus className="size-3.5" aria-hidden />Add scene (image)</>}
           <input type="file" accept="image/*" hidden disabled={uploading} onChange={(e) => e.target.files?.[0] && addScene(e.target.files[0]).finally(() => (e.target.value = ""))} />
         </label>
+        <label className={`${BUTTON} w-full border-dashed ${uploading ? "opacity-60" : ""}`} title="A video circling a building or villa: visitors turn it by dragging">
+          <RotateCw className="size-3.5" aria-hidden />
+          Add scene (turning video)
+          <input type="file" accept="video/mp4,video/webm" hidden disabled={uploading} onChange={(e) => e.target.files?.[0] && addScene(e.target.files[0], true).finally(() => (e.target.value = ""))} />
+        </label>
       </section>
 
       {scene && (
@@ -221,11 +238,8 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStat
             <p className="truncate text-[11px] text-ink-48" title={scene.image}>
               {scene.width}×{scene.height}px · {scene.image}
             </p>
-            {scene.orbit ? (
-              <OrbitField orbit={scene.orbit} units={scene.shapes.filter((s) => s.slot).length} onChange={(orbit) => setScene({ orbit })} onStatus={onStatus} />
-            ) : (
-              <SceneVideoField video={scene.video} onChange={(video) => setScene({ video })} onStatus={onStatus} />
-            )}
+            {!scene.orbit && <SceneVideoField video={scene.video} onChange={(video) => setScene({ video })} onStatus={onStatus} />}
+            <OrbitField scene={scene} onChange={setScene} onStatus={onStatus} />
             <div className="flex gap-2">
               <label className={`${BUTTON} flex-1`}>
                 <ImageUp className="size-3.5" aria-hidden />

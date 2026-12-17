@@ -46,6 +46,12 @@ export interface Shape {
    *  two angles round it). Drawn there on every frame, so `points` are only
    *  its outline on the first frame it shows. */
   slot?: OrbitSlot;
+  /** Orbit scenes without a measured building: the outline drawn on some
+   *  frames (keys, by frame). Frames between two keys move smoothly from one
+   *  to the other when both have the same number of points; a key without
+   *  points hides the shape from that frame on (lib/orbit-shapes.ts). Then
+   *  `points` is a copy of its first outline, for still images and lists. */
+  keys?: ShapeKey[];
   /** Look of this one shape — overrides scene / category / project styles. */
   style?: PlotStyle;
 }
@@ -198,10 +204,17 @@ export interface OrbitSlot {
   to: number;
 }
 
+/** A shape's outline on one frame of an orbit scene; no `points` = hidden
+ *  from this frame until the next key. */
+export interface ShapeKey {
+  frame: number;
+  points?: Point[];
+}
+
 /** Same format as the POC site's orbit scenes (interactive-map-platform). */
 export interface Orbit {
   video: string;
-  /** Frames in the video. */
+  /** Frames in the video (with no `tower`: the steps it turns in, set in the editor). */
   frames: number;
   /** The building as filmed (lib/orbit.mjs), a stack of `floors` floors
    *  thinning downwards by `spacing`, measured at key frames (percent).
@@ -209,8 +222,9 @@ export interface Orbit {
    *  at frame f = turn[0] + turn[1] × f (degrees), and per key the top and
    *  bottom slab and [y, left, right] edges. "faces" (a boxy building): per
    *  key the `corners` [x, top, bottom] of its faces, left to right. Measured
-   *  on the video's frames, not in the editor. */
-  tower: {
+   *  on the video's frames, not in the editor. Only units with a `slot` use
+   *  it; without it, shapes are drawn frame by frame in the editor (`keys`). */
+  tower?: {
     shape?: "oval" | "faces";
     floors: number;
     ratio?: number;

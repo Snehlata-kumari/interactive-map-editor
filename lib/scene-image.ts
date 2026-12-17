@@ -38,3 +38,42 @@ const measure = (url: string) =>
 
 export const slugify = (s: string) =>
   s.toLowerCase().replace(/\.[a-z0-9]+$/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "scene";
+
+/** Steps a new orbit video turns in: about 24 a second, at most this many. */
+const MAX_ORBIT_FRAMES = 360;
+
+/**
+ * A turning-building video (orbit scene, no measured building): uploads it and
+ * its first frame (as shown at frame 0, the scene image shapes are traced on).
+ * The video is read in this browser, so it never leaves it unless uploaded.
+ */
+export async function uploadOrbitVideo(file: File): Promise<{ video: string; frames: number; image: string; width: number; height: number }> {
+  if (!/^video\/(mp4|webm)$/.test(file.type)) throw new Error("Use an MP4 or WebM video");
+  const url = URL.createObjectURL(file);
+  try {
+    const v = document.createElement("video");
+    v.muted = true;
+    v.playsInline = true;
+    v.preload = "auto";
+    v.src = url;
+    await new Promise<void>((resolve, reject) => {
+      v.addEventListener("loadeddata", () => resolve(), { once: true });
+      v.addEventListener("error", () => reject(new Error("This browser can't read that video")), { once: true });
+    });
+    const frames = Math.min(MAX_ORBIT_FRAMES, Math.max(2, Math.round(v.duration * 24)));
+    // Frame 0 as OrbitVideo shows it (the middle of the first step).
+    await new Promise<void>((resolve) => {
+      v.addEventListener("seeked", () => resolve(), { once: true });
+      v.currentTime = (0.5 / frames) * v.duration;
+    });
+    const canvas = Object.assign(document.createElement("canvas"), { width: v.videoWidth, height: v.videoHeight });
+    canvas.getContext("2d")!.drawImage(v, 0, 0);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
+    if (!blob) throw new Error("Couldn't take the video's first frame");
+    const name = file.name.replace(/\.[^.]+$/, "") + "-frame-0.jpg";
+    const [video, still] = await Promise.all([uploadVideo(file), uploadImage(new File([blob], name, { type: "image/jpeg" }))]);
+    return { video, frames, image: still.src, width: still.width, height: still.height };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}

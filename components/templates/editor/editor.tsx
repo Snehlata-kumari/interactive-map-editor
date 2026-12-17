@@ -23,7 +23,7 @@ import { Select } from "@/components/molecules/select";
 import { BUTTON, PRIMARY_BUTTON, SEGMENT, SEGMENTED, SEGMENT_ON } from "@/components/atoms/styles";
 import { OrbitTurn } from "@/components/molecules/orbit-turn";
 import { OrbitVideo } from "@/components/molecules/orbit-video";
-import { placeOnOrbit } from "@/lib/orbit-shapes";
+import { combineTurning, outlineAt, placeOnOrbit, setOutline } from "@/lib/orbit-shapes";
 import { type AligningState, type AlignState, type Detection, EditorCanvas, type ImageView, plottingSource, type Rect, sceneSource, type Tool } from "@/components/organisms/editor/canvas";
 import { JsonEditor, type JsonScope } from "@/components/organisms/editor/json-editor";
 import { ReferencePanel } from "@/components/organisms/editor/reference-panel";
@@ -88,7 +88,8 @@ export function Editor({ initialProject, initialSceneId }: { initialProject: Pro
   );
   const scene = project.scenes.find((s) => s.id === sceneId) ?? project.scenes[0];
   // Orbit scenes: the frame asked for (turn bar) and the one on screen; units
-  // with a slot are drawn where the building shows them on that frame.
+  // with a slot are drawn where the building shows them on that frame, other
+  // shapes at their outline for it (keys) — and edits become that outline.
   const [orbitAt, setOrbitAt] = useState({ scene: "", want: 0, shown: 0 });
   const orbitWant = orbitAt.scene === scene?.id ? orbitAt.want : 0;
   const orbitShown = orbitAt.scene === scene?.id ? orbitAt.shown : 0;
@@ -185,14 +186,21 @@ export function Editor({ initialProject, initialSceneId }: { initialProject: Pro
     [updateScene],
   );
 
+  /** A shape with new points: on an orbit scene, its outline on the frame on screen. */
+  const turning = !!scene?.orbit;
+  const reshape = useCallback(
+    (sh: Shape, points: Point[]): Shape => (turning && !sh.slot ? setOutline(sh, orbitShown, points) : { ...sh, points }),
+    [turning, orbitShown],
+  );
+
   const createShape = useCallback(
     (kind: ShapeKind, points: Point[]) => {
       if (!scene) return;
       const id = idSupply(scene, numbering)();
-      addShapes([{ id, label: id, kind, points }]);
-      say(`Added ${id}`);
+      addShapes([turning ? { id, label: id, kind, points, keys: [{ frame: orbitShown, points }] } : { id, label: id, kind, points }]);
+      say(turning ? `Added ${id} on frame ${orbitShown + 1} — turn the building and move it to where it is on other frames` : `Added ${id}`);
     },
-    [scene, numbering, addShapes, say],
+    [scene, numbering, addShapes, say, turning, orbitShown],
   );
 
   const deleteSelected = useCallback(() => {
@@ -201,6 +209,17 @@ export function Editor({ initialProject, initialSceneId }: { initialProject: Pro
     say(`Deleted ${selectedIds.length} shape${selectedIds.length > 1 ? "s" : ""}`);
     setSelectedIds([]);
   }, [selectedIds, updateScene, say]);
+
+  /** Turning scenes: the selected shapes (one per stretch of frames) as one shape — one undo step. */
+  const combineSelected = () => {
+    if (!scene) return;
+    const result = combineTurning(scene.shapes.filter((s) => selectedIds.includes(s.id)));
+    if ("error" in result) return say(result.error, true);
+    const { shape, removed } = result;
+    updateScene((s) => ({ ...s, shapes: s.shapes.flatMap((sh) => (sh.id === shape.id ? [shape] : removed.includes(sh.id) ? [] : [sh])) }));
+    setSelectedIds([shape.id]);
+    say(`Combined into ${shape.id}, drawn on ${shape.keys!.filter((k) => k.points).length} frames — removed ${removed.join(", ")}`);
+  };
 
   const renameShape = (oldId: string, newId: string) => {
     if (!newId || newId === oldId) return;
@@ -466,7 +485,9 @@ export function Editor({ initialProject, initialSceneId }: { initialProject: Pro
     // Find the shape by its points array, not its id: during a fast sweep the
     // id may already have changed (a swap) in an update not yet rendered.
     updateScene((s) => {
-      const current = s.shapes.find((sh) => sh.points === target.points);
+      const current =
+        s.shapes.find((sh) => sh.points === target.points || sh.keys?.some((k) => k.points === target.points)) ??
+        s.shapes.find((sh) => sh.id === target.id); // a turning scene's in-between outline
       return current ? { ...s, shapes: renameWithSwap(s.shapes, current.id, id, numbering.setLabel) } : s;
     });
     setSelectedIds([]);
@@ -695,9 +716,9 @@ export function Editor({ initialProject, initialSceneId }: { initialProject: Pro
   };
 
   // ---- Keyboard shortcuts ----
-  const keyState = useRef({ save, selectedIds, scene, updateShapes, deleteSelected, history });
+  const keyState = useRef({ save, selectedIds, scene, updateScene, reshape, frame: orbitShown, deleteSelected, history });
   useEffect(() => {
-    keyState.current = { save, selectedIds, scene, updateShapes, deleteSelected, history };
+    keyState.current = { save, selectedIds, scene, updateScene, reshape, frame: orbitShown, deleteSelected, history };
   });
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
@@ -739,8 +760,14 @@ export function Editor({ initialProject, initialSceneId }: { initialProject: Pro
         const step = e.shiftKey ? 1 : 0.1;
         const dx = key === "arrowleft" ? -step : key === "arrowright" ? step : 0;
         const dy = key === "arrowup" ? -step : key === "arrowdown" ? step : 0;
-        s.updateShapes(s.selectedIds, (sh) => ({
-          points: sh.points.map(([x, y]) => [Math.round((x + dx) * 100) / 100, Math.round((y + dy) * 100) / 100]),
+        s.updateScene((sc) => ({
+          ...sc,
+          shapes: sc.shapes.map((sh) => {
+            if (!s.selectedIds.includes(sh.id)) return sh;
+            // On a turning scene, the outline on screen (hidden there = left alone).
+            const shown = sc.orbit && sh.keys?.length ? outlineAt(sh.keys, s.frame) : sh.points;
+            return shown ? s.reshape(sh, shown.map(([x, y]) => [Math.round((x + dx) * 100) / 100, Math.round((y + dy) * 100) / 100])) : sh;
+          }),
         }));
       } else {
         const t = TOOLS.find((t) => t.key.toLowerCase() === key);
@@ -1148,7 +1175,7 @@ export function Editor({ initialProject, initialSceneId }: { initialProject: Pro
                 onSelect={select}
                 onCreate={createShape}
                 onEditShapes={(edits) =>
-                  updateScene((s) => ({ ...s, shapes: s.shapes.map((sh) => (edits[sh.id] ? { ...sh, points: edits[sh.id] } : sh)) }), false)
+                  updateScene((s) => ({ ...s, shapes: s.shapes.map((sh) => (edits[sh.id] ? reshape(sh, edits[sh.id]) : sh)) }), false)
                 }
                 onCheckpoint={history.checkpoint}
                 onAlignBox={(box) => setAlign((a) => (a ? { ...a, box } : a))}
@@ -1177,7 +1204,13 @@ export function Editor({ initialProject, initialSceneId }: { initialProject: Pro
                 caption={plotting && sideBySide ? "Your image" : undefined}
               />
               {scene.orbit && (
-                <OrbitTurn frame={orbitWant} frames={scene.orbit.frames} onFrame={turnTo} className="absolute bottom-4 left-4 z-10" />
+                <OrbitTurn
+                  frame={orbitWant}
+                  frames={scene.orbit.frames}
+                  onFrame={turnTo}
+                  marks={selectedShapes.length === 1 ? selectedShapes[0].keys?.map((k) => k.frame) : undefined}
+                  className="absolute bottom-4 left-4 z-10"
+                />
               )}
             </div>
           </div>
@@ -1202,7 +1235,10 @@ export function Editor({ initialProject, initialSceneId }: { initialProject: Pro
           onRename={(id) => selectedShapes.length === 1 && renameShape(selectedShapes[0].id, id)}
           onReplacePrefix={replacePrefix}
           onDelete={deleteSelected}
+          onCombine={combineSelected}
           onClearSelection={() => setSelectedIds([])}
+          frame={orbitShown}
+          onFrame={turnTo}
         />
       </div>
       </div>

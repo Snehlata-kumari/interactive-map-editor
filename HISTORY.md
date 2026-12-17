@@ -3,6 +3,32 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-17 — Draw floors and units on a turning building in the editor
+
+A scene can be made a turning building from a video (drone orbit, 360° render
+of a villa / block): *Add scene (turning video)* or *Scene → Turning building*.
+The video's first frame becomes the scene image; the number of steps comes from
+its length and can be changed. Before, orbit scenes only worked with a building
+measured outside the editor (`orbit.tower` + unit `slot`s), and could not be
+made or drawn on here.
+
+Shapes on a turning scene are now drawn frame by frame: drawing, dragging or
+nudging an outline saves it as that frame's (`shape.keys`); frames in between
+move smoothly from one drawn outline to the next; *Hide from here* / *Show from
+here* hide a unit where it turns out of view; a shape shows from its first
+drawn frame on (not before, so per-frame outlines don't pile up on frame 1).
+Several shapes drawn for one unit, each on its own stretch of frames, can be
+merged with *Combine into one turning shape* (multi-selection in the
+Inspector): one ID, the same look on every frame (`combineTurning`). The Inspector shows the frame's
+state and the drawn frames, and the turn bar ticks them. The viewer draws them
+the same way. `orbit.tower` is now optional; measured units still work.
+
+Files: `lib/types.ts` (`Shape.keys`, `ShapeKey`, optional `Orbit.tower`),
+`lib/orbit-shapes.ts`, `lib/scene-image.ts` (`uploadOrbitVideo`),
+`components/organisms/editor/orbit-field.tsx`, `orbit-keys.tsx` (new),
+`shape-panel.tsx`, `project-panel.tsx`, `components/molecules/orbit-turn.tsx`,
+`components/templates/editor/editor.tsx`, `README.md`.
+
 ## 2026-12-16 — Hosted editor: switching projects no longer loses the site's project
 
 On a first visit the hosted editor showed the site's own project (UAE) without
