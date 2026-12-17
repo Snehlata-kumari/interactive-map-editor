@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * The project contract (contract/) and the templates built on it (templates/)
- * are owned by the POC repo (interactive-map-poc) and copied here unchanged;
- * they are never edited in this repo. Repos stay independent: nothing imports
+ * The project contract (contract/) is owned by the POC repo (interactive-map-poc)
+ * and copied here unchanged; it is never edited in this repo. (The templates,
+ * templates/, are this repo's own.) Repos stay independent: nothing imports
  * across them.
  *
- *   npm run contract:sync                    # copy ../interactive-map-poc/{contract,templates} here
+ *   npm run contract:sync                    # copy ../interactive-map-poc/contract here
  *   npm run contract:sync -- --from <dir>    # another checkout of the POC repo
- *   npm run contract:sync -- --check         # fail if either folder differs from the source (no writes)
+ *   npm run contract:sync -- --check         # fail if contract/ differs from the source (no writes)
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -19,10 +19,7 @@ const repo = path.resolve(at >= 0 ? args[at + 1] : path.join(ROOT, "..", "intera
 const check = args.includes("--check");
 
 // The folders copied, each with a file that must be there.
-const FOLDERS = [
-  ["contract", "schema.ts"],
-  ["templates", "README.md"],
-];
+const FOLDERS = [["contract", "schema.ts"]];
 
 /** Every file under dir, as paths relative to it. */
 const files = (dir) =>
@@ -62,6 +59,6 @@ for (const [folder, marker] of FOLDERS) {
   console.log(`✔ ${folder}/ synced from ${path.relative(ROOT, from)}: ${changed.length} copied, ${extra.length} removed, ${source.length} files`);
 }
 if (failed) {
-  console.log("Run npm run contract:sync (never edit these folders here: change them in the POC repo).");
+  console.log("Run npm run contract:sync (never edit contract/ here: change it in the POC repo).");
   process.exit(1);
 }

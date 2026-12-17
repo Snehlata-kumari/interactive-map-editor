@@ -1,40 +1,529 @@
 {
  "id": "orbit-tower",
- "version": "1.0.0",
+ "version": "1.1.0",
+ "format": "1.1",
  "name": "Orbit tower",
  "description": "Buildings in a drone orbit the visitor turns, units outlined on the façade as it turns, then floor plans and the unit card with plan, photos, videos, 3D model and VR.",
+ "status": "registered",
+ "cover": "/projects/maserati-island/location/marina.webp",
  "basedOn": "maserati-island",
+ "example": "data/projects/poc-maserati-island/project.json",
  "levels": [
-  { "type": "site", "label": "Island", "scene": "aerial", "optional": true },
-  { "type": "building", "label": "Building", "scene": "orbit", "shape": "hotspot" },
-  { "type": "floor", "label": "Floor", "scene": "floorplan" },
-  { "type": "unit", "label": "Unit", "shape": "slot" }
+  {
+   "type": "site",
+   "label": "Island",
+   "scene": "aerial",
+   "optional": true
+  },
+  {
+   "type": "building",
+   "label": "Building",
+   "scene": "orbit",
+   "shape": "hotspot"
+  },
+  {
+   "type": "floor",
+   "label": "Floor",
+   "scene": "floorplan"
+  },
+  {
+   "type": "unit",
+   "label": "Unit",
+   "shape": "slot"
+  }
  ],
- "features": ["markers", "callout-labels", "blink", "filters", "search", "floor-picker", "explore-plan", "films", "orbit", "tour", "model", "payment-plans", "gallery"],
+ "features": [
+  "markers",
+  "callout-labels",
+  "blink",
+  "filters",
+  "search",
+  "floor-picker",
+  "explore-plan",
+  "films",
+  "orbit",
+  "tour",
+  "model",
+  "payment-plans",
+  "gallery"
+ ],
  "fields": {
   "unit": [
-   { "id": "type", "kind": "category", "label": "Unit type", "required": true },
-   { "id": "status", "kind": "category", "label": "Status", "required": true },
-   { "id": "area", "kind": "value", "label": "Total floor area", "required": true, "min": 1 },
-   { "id": "bedrooms", "kind": "value", "label": "Bedrooms", "min": 0, "integer": true },
-   { "id": "floor", "kind": "value", "label": "Floor", "integer": true },
-   { "id": "price", "kind": "value", "label": "Price", "min": 0 }
+   {
+    "id": "type",
+    "kind": "category",
+    "label": "Unit type",
+    "required": true,
+    "options": [
+     {
+      "value": "suite",
+      "label": "Suite",
+      "color": "#e0b860"
+     },
+     {
+      "value": "1br",
+      "label": "1 Bedroom",
+      "color": "#9ccc65"
+     },
+     {
+      "value": "2br",
+      "label": "2 Bedroom",
+      "color": "#4db6ac"
+     },
+     {
+      "value": "3br",
+      "label": "3 Bedroom",
+      "color": "#5c8fd6"
+     },
+     {
+      "value": "4br",
+      "label": "4 Bedroom",
+      "color": "#9575cd"
+     },
+     {
+      "value": "villa",
+      "label": "Villa",
+      "color": "#e57373"
+     }
+    ]
+   },
+   {
+    "id": "status",
+    "kind": "category",
+    "label": "Status",
+    "required": true,
+    "options": [
+     {
+      "value": "available",
+      "label": "Available",
+      "color": "#22c55e"
+     },
+     {
+      "value": "reserved",
+      "label": "Reserved",
+      "color": "#f59e0b"
+     },
+     {
+      "value": "sold",
+      "label": "Sold",
+      "color": "#ef4444"
+     }
+    ]
+   },
+   {
+    "id": "area",
+    "kind": "value",
+    "label": "Total floor area",
+    "required": true,
+    "min": 1,
+    "unit": "sq ft"
+   },
+   {
+    "id": "bedrooms",
+    "kind": "value",
+    "label": "Bedrooms",
+    "min": 0,
+    "integer": true
+   },
+   {
+    "id": "floor",
+    "kind": "value",
+    "label": "Floor",
+    "integer": true
+   },
+   {
+    "id": "price",
+    "kind": "value",
+    "label": "Price",
+    "min": 0,
+    "prefix": "AED"
+   }
   ]
  },
  "slots": {
   "unit": [
-   { "id": "plan", "kind": "plan", "label": "Unit plan", "required": true },
-   { "id": "balcony-view", "kind": "view", "label": "Balcony view" },
-   { "id": "explore", "kind": "tour", "label": "Explore unit" },
-   { "id": "photos", "kind": "gallery", "label": "Photos" },
-   { "id": "videos", "kind": "videos", "label": "Videos" },
-   { "id": "model", "kind": "model", "label": "3D model" },
-   { "id": "tour", "kind": "tour", "label": "Enter VR" }
+   {
+    "id": "plan",
+    "kind": "plan",
+    "label": "Unit plan",
+    "required": true
+   },
+   {
+    "id": "balcony-view",
+    "kind": "view",
+    "label": "Balcony view"
+   },
+   {
+    "id": "explore",
+    "kind": "tour",
+    "label": "Explore unit"
+   },
+   {
+    "id": "photos",
+    "kind": "gallery",
+    "label": "Photos"
+   },
+   {
+    "id": "videos",
+    "kind": "videos",
+    "label": "Videos"
+   },
+   {
+    "id": "model",
+    "kind": "model",
+    "label": "3D model"
+   },
+   {
+    "id": "tour",
+    "kind": "tour",
+    "label": "Enter VR"
+   }
   ]
  },
  "assets": [
-  { "level": "building", "id": "orbit", "label": "Drone orbit video", "mime": ["video/mp4"], "required": true, "spec": "One full turn round the building at constant speed and height, no cuts, 1080p or better (we measure the floors on it)" },
-  { "level": "floor", "id": "plan", "label": "Floor plans", "mime": ["image/webp", "image/png", "image/svg+xml"], "required": true, "spec": "One per floor band" },
-  { "level": "unit", "id": "media", "label": "Per type: plan, photos, videos, model, panoramas, balcony view", "mime": ["image/webp", "image/jpeg", "video/mp4", "model/gltf-binary"], "spec": "Plan at least 2400 px; photos at least 1920 px; MP4 1080p; GLB up to 20 MB (FBX accepted); 2:1 panoramas" }
+  {
+   "level": "building",
+   "id": "orbit",
+   "label": "Drone orbit video",
+   "mime": [
+    "video/mp4"
+   ],
+   "required": true,
+   "spec": "One full turn round the building at constant speed and height, no cuts, 1080p or better (we measure the floors on it)",
+   "use": "orbit-video",
+   "maxBytes": 314572800
+  },
+  {
+   "level": "floor",
+   "id": "plan",
+   "label": "Floor plans",
+   "mime": [
+    "image/webp",
+    "image/png",
+    "image/svg+xml"
+   ],
+   "required": true,
+   "spec": "One per floor band",
+   "use": "scene-image",
+   "maxBytes": 26214400,
+   "multiple": true,
+   "reusable": true
+  },
+  {
+   "level": "unit",
+   "id": "plan",
+   "label": "Unit plan",
+   "mime": [
+    "image/webp",
+    "image/png",
+    "image/svg+xml",
+    "application/pdf"
+   ],
+   "required": true,
+   "spec": "Plan at least 2400 px; photos at least 1920 px; MP4 1080p; GLB up to 20 MB (FBX accepted); 2:1 panoramas",
+   "use": "resource",
+   "kind": "plan",
+   "multiple": true,
+   "reusable": true,
+   "maxBytes": 26214400,
+   "minWidth": 2400
+  },
+  {
+   "level": "unit",
+   "id": "balcony-view",
+   "label": "Balcony view",
+   "mime": [
+    "image/webp",
+    "image/jpeg"
+   ],
+   "spec": "Plan at least 2400 px; photos at least 1920 px; MP4 1080p; GLB up to 20 MB (FBX accepted); 2:1 panoramas",
+   "use": "resource",
+   "kind": "view",
+   "multiple": true,
+   "reusable": true,
+   "maxBytes": 26214400,
+   "minWidth": 2400
+  },
+  {
+   "level": "unit",
+   "id": "explore",
+   "label": "Explore unit",
+   "mime": [
+    "image/jpeg",
+    "image/webp"
+   ],
+   "spec": "Plan at least 2400 px; photos at least 1920 px; MP4 1080p; GLB up to 20 MB (FBX accepted); 2:1 panoramas",
+   "use": "resource",
+   "kind": "tour",
+   "multiple": true,
+   "reusable": true,
+   "maxBytes": 26214400,
+   "minWidth": 6000,
+   "aspect": "2:1"
+  },
+  {
+   "level": "unit",
+   "id": "photos",
+   "label": "Photos",
+   "mime": [
+    "image/webp",
+    "image/jpeg"
+   ],
+   "spec": "Plan at least 2400 px; photos at least 1920 px; MP4 1080p; GLB up to 20 MB (FBX accepted); 2:1 panoramas",
+   "use": "resource",
+   "kind": "gallery",
+   "multiple": true,
+   "reusable": true,
+   "maxBytes": 26214400,
+   "minWidth": 2400
+  },
+  {
+   "level": "unit",
+   "id": "videos",
+   "label": "Videos",
+   "mime": [
+    "video/mp4"
+   ],
+   "spec": "Plan at least 2400 px; photos at least 1920 px; MP4 1080p; GLB up to 20 MB (FBX accepted); 2:1 panoramas",
+   "use": "resource",
+   "kind": "videos",
+   "multiple": true,
+   "reusable": true,
+   "maxBytes": 314572800,
+   "minWidth": 2400
+  },
+  {
+   "level": "unit",
+   "id": "model",
+   "label": "3D model",
+   "mime": [
+    "model/gltf-binary"
+   ],
+   "spec": "Plan at least 2400 px; photos at least 1920 px; MP4 1080p; GLB up to 20 MB (FBX accepted); 2:1 panoramas",
+   "use": "resource",
+   "kind": "model",
+   "multiple": true,
+   "reusable": true,
+   "maxBytes": 52428800,
+   "minWidth": 2400
+  },
+  {
+   "level": "unit",
+   "id": "tour",
+   "label": "Enter VR",
+   "mime": [
+    "image/jpeg",
+    "image/webp"
+   ],
+   "spec": "Plan at least 2400 px; photos at least 1920 px; MP4 1080p; GLB up to 20 MB (FBX accepted); 2:1 panoramas",
+   "use": "resource",
+   "kind": "tour",
+   "multiple": true,
+   "reusable": true,
+   "maxBytes": 26214400,
+   "minWidth": 6000,
+   "aspect": "2:1"
+  },
+  {
+   "level": "project",
+   "id": "gallery",
+   "label": "Project gallery",
+   "mime": [
+    "image/webp",
+    "image/jpeg"
+   ],
+   "spec": "Renders and photos of the project, at least 1920 px wide",
+   "use": "gallery",
+   "multiple": true,
+   "maxBytes": 26214400,
+   "minWidth": 1920
+  },
+  {
+   "level": "project",
+   "id": "brochure",
+   "label": "Brochure",
+   "mime": [
+    "application/pdf"
+   ],
+   "spec": "The sales brochure (PDF)",
+   "use": "brochure",
+   "maxBytes": 52428800
+  }
+ ],
+ "resources": [
+  {
+   "kind": "plan",
+   "label": "Unit plan",
+   "scopes": [
+    "project",
+    "building",
+    "unit"
+   ],
+   "items": [
+    "image"
+   ]
+  },
+  {
+   "kind": "view",
+   "label": "Balcony view",
+   "scopes": [
+    "project",
+    "building",
+    "unit"
+   ],
+   "items": [
+    "image"
+   ]
+  },
+  {
+   "kind": "tour",
+   "label": "Explore unit",
+   "scopes": [
+    "project",
+    "building",
+    "unit"
+   ],
+   "items": [
+    "tour"
+   ]
+  },
+  {
+   "kind": "gallery",
+   "label": "Photos",
+   "scopes": [
+    "project",
+    "building",
+    "unit"
+   ],
+   "items": [
+    "image"
+   ]
+  },
+  {
+   "kind": "videos",
+   "label": "Videos",
+   "scopes": [
+    "project",
+    "building",
+    "unit"
+   ],
+   "items": [
+    "video"
+   ]
+  },
+  {
+   "kind": "model",
+   "label": "3D model",
+   "scopes": [
+    "project",
+    "building",
+    "unit"
+   ],
+   "items": [
+    "model"
+   ]
+  }
+ ],
+ "project": [
+  {
+   "id": "name",
+   "kind": "text",
+   "label": "Project name",
+   "required": true,
+   "target": "name",
+   "section": "Basic project information"
+  },
+  {
+   "id": "developer",
+   "kind": "text",
+   "label": "Developer",
+   "required": true,
+   "target": "about.developer",
+   "section": "Basic project information"
+  },
+  {
+   "id": "location",
+   "kind": "text",
+   "label": "Location",
+   "required": true,
+   "target": "about.location",
+   "section": "Basic project information"
+  },
+  {
+   "id": "tagline",
+   "kind": "text",
+   "label": "Tagline",
+   "target": "about.tagline",
+   "section": "Basic project information"
+  },
+  {
+   "id": "description",
+   "kind": "longtext",
+   "label": "Description",
+   "target": "about.description",
+   "section": "Basic project information"
+  },
+  {
+   "id": "facts",
+   "kind": "rows",
+   "label": "Key facts",
+   "target": "about.facts",
+   "section": "Basic project information",
+   "help": "Label and value per row, e.g. Completion · Q4 2027"
+  },
+  {
+   "id": "website",
+   "kind": "url",
+   "label": "Website",
+   "target": "about.website",
+   "section": "Basic project information"
+  },
+  {
+   "id": "phone",
+   "kind": "tel",
+   "label": "Phone",
+   "target": "contact.phone",
+   "section": "Contact"
+  },
+  {
+   "id": "whatsapp",
+   "kind": "tel",
+   "label": "WhatsApp",
+   "target": "contact.whatsapp",
+   "section": "Contact"
+  },
+  {
+   "id": "email",
+   "kind": "email",
+   "label": "Email",
+   "target": "contact.email",
+   "section": "Contact",
+   "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+  },
+  {
+   "id": "payment-plans",
+   "kind": "json",
+   "label": "Payment plans",
+   "target": "paymentPlans",
+   "section": "Sales",
+   "help": "[{ \"name\": \"60/40\", \"steps\": [{ \"label\": \"On booking\", \"value\": \"20%\" }] }]"
+  },
+  {
+   "id": "demo",
+   "kind": "boolean",
+   "label": "Demo project (shows a demo note)",
+   "target": "about.demo",
+   "section": "Basic project information"
+  }
+ ],
+ "branding": [
+  {
+   "id": "brand",
+   "kind": "color",
+   "label": "Brand colour",
+   "target": "theme.brand",
+   "default": "#0f4c5c",
+   "section": "Branding"
+  }
  ]
 }

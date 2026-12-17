@@ -3,7 +3,7 @@
 The JSON format shared by the POC site, the editor (`interactive-map-editor`)
 and, later, the backend: one project file = one client project. This folder is
 the master copy. It has no imports from the app, so it can be copied as-is
-into the editor repo (planned for when the editor starts reading the contract).
+into the editor repo (`npm run contract:sync` there).
 
 | File | What |
 |---|---|
@@ -11,14 +11,16 @@ into the editor repo (planned for when the editor starts reading the contract).
 | `resolve.ts` | `resolveProject(project)`: the file as the viewer reads it (slots expanded, `asset:` refs → paths). The site runs every file through it (`toProject`, `lib/project.ts`). No zod: safe in the browser. |
 | `validate.ts` | `validateProject(json)`: a list of issues, each with a severity, a path built from ids (`scenes[mistral].hotspots[mis-4001].link`) and a message. |
 | `version.ts` | `CONTRACT_VERSION`, `migrate(json)`: brings an older file up to date, in memory. |
-| `template.ts` | Template manifests (`templates/<id>/template.json`): the schema, the viewer `FEATURES` and how each is detected, `validateTemplate(json)` and `validateAgainstTemplate(project, manifest)`. |
-| `json-schema.ts`, `project.schema.json`, `template.schema.json` | The same formats as JSON Schema (draft 2020-12), for tools that don't run TypeScript. Generated, don't edit. |
+| `json-schema.ts`, `project.schema.json` | The format as JSON Schema (draft 2020-12), for tools that don't run TypeScript. Generated, don't edit. |
+
+Templates (what kind of project a file is, and what a new one needs) are the
+editor repo's (`templates/`, `lib/templates/manifest.ts` there); a project file
+only names the one it's built on (`template`).
 | `examples/` | Valid example files. `coral-one-floor-4.v1.json` uses the v1 additions on real Coral Bay files and units (sample prices and statuses). |
 
 ```bash
-npm run contract:check    # every template, every project file (POCs against their template) + the examples;
-                          # fails on any error or a stale *.schema.json
-npm run contract:schema   # rewrite the *.schema.json files after changing schema.ts / template.ts
+npm run contract:check    # every project file + the examples; fails on any error or a stale project.schema.json
+npm run contract:schema   # rewrite project.schema.json after changing schema.ts
 npm run contract:normalize -- data/pocs/coral-bay/project.json --by type --out /tmp/coral-bay.v1.json
                           # copied media → shared resources (below); writes only with --out, never over its input
 ```

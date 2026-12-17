@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { ContractTemplate } from "@/contract/template.ts";
+import type { ContractTemplate } from "@/lib/templates/manifest";
 import type { ContractProject } from "@/contract/schema.ts";
 import { isContractProject } from "./contract-adapter";
 import { editorStorage } from "./browser-store";

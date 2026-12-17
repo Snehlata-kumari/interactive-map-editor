@@ -3,10 +3,15 @@
 A template is a kind of project, described as data: `<id>/template.json`. The
 viewer is the same for every template; a manifest says which levels a visitor
 walks through, which data and shared media each level needs, which viewer
-features the project may use, and which files a client must supply. No code
-branches on a template id: the editor builds its panels from the manifest, the
-client data request is derived from it, and `npm run contract:check` checks
-each POC (its `template` in `data/pocs/pocs.json`) against it.
+features the project may use, which files a client must supply (with upload
+rules), and the project-level data and branding a new project is created
+from. No code branches on a template id: the editor builds its panels and its
+New project form from the manifest, and `npm run templates:check` checks each
+manifest and its example project (`example`) against it.
+
+Templates are the editor's own (they moved here from the POC repo). The POC
+site doesn't know them: it renders one project, in the project contract's
+format (`contract/`, synced from the POC repo), as configured here.
 
 | Template | From | Levels |
 |---|---|---|
@@ -15,13 +20,12 @@ each POC (its `template` in `data/pocs/pocs.json`) against it.
 | `facade-video` | Lumen Ridge | city view → tower (façade clip) → floor → unit |
 | `orbit-tower` | Maserati Island | island → building (drone orbit) → floor → unit (orbit slot) |
 
-Verdes by Haven has no template: it is built as its own pages
-(`app/poc/verdes-by-haven/`, `components/dubai/`).
+Verdes by Haven has no template (it is built as its own pages in the POC repo).
 
 ## A manifest
 
-The schema is `TemplateManifest` in `contract/template.ts` (JSON Schema:
-`contract/template.schema.json`).
+The schema is `TemplateManifest` in `lib/templates/manifest.ts`. Format 1.1
+(`"format": "1.1"`) adds the fields marked 1.1; a 1.0 manifest stays valid.
 
 | Field | What |
 |---|---|
@@ -30,7 +34,11 @@ The schema is `TemplateManifest` in `contract/template.ts` (JSON Schema:
 | `features` | Viewer features the template offers (`FEATURE_IDS`). A project using one that isn't listed fails the check. |
 | `fields` | Per level: `{ id, kind: category \| value, label, required?, min?, max?, integer?, unit? }`. `id` is the project's category / value id; units come from the project (m², sq ft, AED…). |
 | `slots` | Per level: `{ id, kind, label, required? }`: the shared media it takes (`{ "use": id }` in a media list), filled by a resource of that `kind`. `label` is what the viewer shows the items under. |
-| `assets` | Files a client supplies, per level, with MIME types and a plain-English spec (goes into the data request). |
+| `assets` | Files a client supplies, per level (or `project`), with MIME types and a plain-English spec (goes into the data request). 1.1: `maxBytes`, `minWidth`, `minHeight`, `aspect` ("2:1"), `multiple`, `reusable`, `use` (what the file becomes: `scene-image`, `scene-video`, `orbit-video`, `gallery`, `brochure`, `resource` + its `kind`). |
+| `fields` kinds (1.1) | Level fields are unit data (`category`, `value`); a category's `options` (with colours) become a new project's definition, a value's `unit` / `prefix` too. |
+| `project`, `branding`, `settings` (1.1) | Fields for the project as a whole, each with a `target`: where its value goes in the project file (`about.tagline`, `contact.email`, `theme.brand`, `paymentPlans`). Kinds: `text`, `longtext`, `url`, `email`, `tel`, `color`, `number`, `select`, `multi`, `rows` (label · value), `json`, `boolean`; `section`, `default`, `pattern`, `help`, `options`. |
+| `resources` (1.1) | The kinds of shared media a project may have: `{ kind, label, scopes, items }`. `scopes` = `project` and / or level types a resource may belong to (its units inherit it). |
+| `status`, `cover`, `example` (1.1) | `draft` templates aren't offered for new projects; `cover` is the New project card's picture; `example` a project made on it, checked by `npm run templates:check`. |
 
 What the check reports against a template: features the project uses that
 the template doesn't offer; template fields the project doesn't define (or
@@ -41,10 +49,13 @@ lists the template doesn't name (warning).
 
 ## Adding or changing one
 
-- New template: a folder with `template.json`, then point a POC's
-  `template` at it and run `npm run contract:check`.
+- New template: a folder with `template.json` (status `draft` until it
+  passes), with an `example` project, then `npm run templates:check`.
 - Adding fields, slots, features or optional levels is a minor version;
   removing or renaming any of them is a major version (projects pinned to the
   old major then fail the check until migrated).
-- A new viewer feature is added to `FEATURES` in `contract/template.ts` with
-  how it's detected, and to the templates that offer it.
+- A new viewer feature is added to `FEATURES` in `lib/templates/manifest.ts`
+  with how it's detected, and to the templates that offer it.
+- The four templates were filled to 1.1 from their POCs' own data
+  (options and colours, units, brand colour, cover); their `example` is the
+  imported POC (`data/projects/poc-<slug>/project.json`).

@@ -3,6 +3,41 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-17 — Templates belong to the editor; template format 1.1
+
+Templates (`templates/<id>/template.json`) are now this repo's own: the POC
+site only reads the project contract and renders the project configured
+here. Their schema and checks moved to `lib/templates/manifest.ts` (from the
+POC repo's `contract/template.ts`, which is gone, as are its `templates/` and
+template checks); `npm run contract:sync` copies only `contract/` again.
+
+Format 1.1, for creating projects from a template: project, branding and
+settings fields, each with a `target` (where its value goes in the project
+file: `about.tagline`, `contact.email`, `theme.brand`, `paymentPlans`…) and
+more kinds (text, long text, URL, email, phone, colour, number, select,
+multi-select, label · value rows, JSON, yes/no); category options with
+colours and value units / prefixes for unit data; upload rules on client files
+(largest size, smallest width / height, aspect, several files, reusable, what
+the file becomes: a scene image, video, orbit video, the gallery, the
+brochure or shared media of a kind); the kinds of shared media and the levels
+they may belong to; `status` (draft / registered), `cover`, `example`. The
+checks reject a project field without a target, a choice without options,
+non-unit-data at a level, a file making an undeclared kind of media and a
+media kind scoped to an unknown level. A 1.0 manifest stays valid.
+
+The four templates are at 1.1.0, filled from their POCs' own data (options and
+colours, units, brand colour, cover picture, upload rules from their specs,
+mixed "unit media" split into one file entry per slot). New
+`npm run templates:check` checks each template and its example project (the
+imported POC): all four pass. Verdes by Haven has no template, as before.
+
+Files: `lib/templates/manifest.ts` (new), `scripts/templates-check.mts` (new),
+`templates/*/template.json`, `templates/README.md`, `scripts/contract-sync.mjs`,
+`contract/` (synced: `template.ts`, `template.schema.json` gone),
+`lib/template-data.ts`, `lib/use-templates.ts`, `app/api/templates/route.ts`,
+`components/organisms/editor/{template-section,unit-data}.tsx`, `package.json`,
+`app/documentation/page.tsx`, `README.md`, `CLAUDE.md`.
+
 ## 2026-12-17 — Template panels: pick a POC project's template, edit unit data by it
 
 The POC repo's templates are copied into `templates/` by `npm run contract:sync`

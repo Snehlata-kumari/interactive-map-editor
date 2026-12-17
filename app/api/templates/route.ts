@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { TemplateManifest, validateTemplate, type ContractTemplate } from "@/contract/template.ts";
+import { TemplateManifest, validateTemplate, type ContractTemplate } from "@/lib/templates/manifest";
 
 const DIR = path.join(process.cwd(), "templates");
 
 /**
  * GET /api/templates — the project templates (templates/<id>/template.json,
- * copied from the POC repo by `npm run contract:sync`), valid ones only,
+ * this repo's own; lib/templates/manifest.ts), valid ones only,
  * sorted by name. Read-only, also hosted. The editor's template panels read it.
  */
 export async function GET() {

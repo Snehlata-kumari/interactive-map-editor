@@ -1,6 +1,6 @@
 /**
  * What the template panels show and edit, worked out from the project's
- * template (templates/<id>/template.json, synced from the POC repo) — no
+ * template (templates/<id>/template.json, the editor's own) — no
  * template is named in code. Only for projects in the POC site's format
  * (`project.contract`, lib/contract-adapter.ts).
  *
@@ -12,7 +12,7 @@
  */
 import { toContract } from "./contract-adapter";
 import { validateProject, type Issue } from "@/contract/validate.ts";
-import { validateAgainstTemplate, type ContractTemplate } from "@/contract/template.ts";
+import { validateAgainstTemplate, type ContractTemplate } from "@/lib/templates/manifest";
 import { lineage, pickResource, type Owner } from "@/contract/resolve.ts";
 import type { ContractProject } from "@/contract/schema.ts";
 import type { Project, Scene, Shape, ShapeData } from "./types";

@@ -1,39 +1,425 @@
 {
  "id": "floors-first",
- "version": "1.0.0",
+ "version": "1.1.0",
+ "format": "1.1",
  "name": "Floors first",
  "description": "Residential buildings where every floor is a band on the façade: a click opens the floor plan with each residence by type and status, then the residence card (plan, photos, VR) and its full page.",
+ "status": "registered",
+ "cover": "/projects/coral-bay/buildings/coral-one.webp",
  "basedOn": "coral-bay",
+ "example": "data/projects/poc-coral-bay/project.json",
  "levels": [
-  { "type": "location", "label": "Location", "scene": "map", "optional": true },
-  { "type": "building", "label": "Building", "scene": "facade", "shape": "marker" },
-  { "type": "floor", "label": "Floor", "scene": "floorplan", "shape": "hotspot" },
-  { "type": "unit", "label": "Residence", "scene": "page", "shape": "hotspot" }
+  {
+   "type": "location",
+   "label": "Location",
+   "scene": "map",
+   "optional": true
+  },
+  {
+   "type": "building",
+   "label": "Building",
+   "scene": "facade",
+   "shape": "marker"
+  },
+  {
+   "type": "floor",
+   "label": "Floor",
+   "scene": "floorplan",
+   "shape": "hotspot"
+  },
+  {
+   "type": "unit",
+   "label": "Residence",
+   "scene": "page",
+   "shape": "hotspot"
+  }
  ],
- "features": ["markers", "marker-callouts", "filters", "search", "floor-picker", "explore-plan", "unit-page", "tour", "payment-plans", "gallery", "nearby"],
+ "features": [
+  "markers",
+  "marker-callouts",
+  "filters",
+  "search",
+  "floor-picker",
+  "explore-plan",
+  "unit-page",
+  "tour",
+  "payment-plans",
+  "gallery",
+  "nearby"
+ ],
  "fields": {
   "unit": [
-   { "id": "type", "kind": "category", "label": "Residence type", "required": true },
-   { "id": "status", "kind": "category", "label": "Status", "required": true },
-   { "id": "area", "kind": "value", "label": "Total area", "required": true, "min": 1 },
-   { "id": "interior", "kind": "value", "label": "Interior", "min": 0 },
-   { "id": "balcony", "kind": "value", "label": "Balcony / terrace", "min": 0 },
-   { "id": "price", "kind": "value", "label": "Price", "min": 0 }
+   {
+    "id": "type",
+    "kind": "category",
+    "label": "Residence type",
+    "required": true,
+    "options": [
+     {
+      "value": "studio",
+      "label": "Studio",
+      "color": "#38bdf8"
+     },
+     {
+      "value": "1br",
+      "label": "1 Bedroom",
+      "color": "#a78bfa"
+     },
+     {
+      "value": "2br",
+      "label": "2 Bedroom",
+      "color": "#34d399"
+     },
+     {
+      "value": "3br",
+      "label": "3 Bedroom",
+      "color": "#fbbf24"
+     },
+     {
+      "value": "penthouse",
+      "label": "Penthouse",
+      "color": "#f472b6"
+     }
+    ]
+   },
+   {
+    "id": "status",
+    "kind": "category",
+    "label": "Status",
+    "required": true,
+    "options": [
+     {
+      "value": "available",
+      "label": "Available",
+      "color": "#22c55e"
+     },
+     {
+      "value": "reserved",
+      "label": "Reserved",
+      "color": "#f59e0b"
+     },
+     {
+      "value": "sold",
+      "label": "Sold",
+      "color": "#ef4444"
+     }
+    ]
+   },
+   {
+    "id": "area",
+    "kind": "value",
+    "label": "Total area",
+    "required": true,
+    "min": 1,
+    "unit": "m²"
+   },
+   {
+    "id": "interior",
+    "kind": "value",
+    "label": "Interior",
+    "min": 0,
+    "unit": "m²"
+   },
+   {
+    "id": "balcony",
+    "kind": "value",
+    "label": "Balcony / terrace",
+    "min": 0,
+    "unit": "m²"
+   },
+   {
+    "id": "price",
+    "kind": "value",
+    "label": "Price",
+    "min": 0,
+    "prefix": "AED"
+   }
   ],
   "floor": [
-   { "id": "floor", "kind": "value", "label": "Floor", "required": true, "integer": true }
+   {
+    "id": "floor",
+    "kind": "value",
+    "label": "Floor",
+    "required": true,
+    "integer": true
+   }
   ]
  },
  "slots": {
   "unit": [
-   { "id": "plan", "kind": "plan", "label": "Unit plan", "required": true },
-   { "id": "photos", "kind": "gallery", "label": "Photos" },
-   { "id": "tour", "kind": "tour", "label": "Enter VR" }
+   {
+    "id": "plan",
+    "kind": "plan",
+    "label": "Unit plan",
+    "required": true
+   },
+   {
+    "id": "photos",
+    "kind": "gallery",
+    "label": "Photos"
+   },
+   {
+    "id": "tour",
+    "kind": "tour",
+    "label": "Enter VR"
+   }
   ]
  },
  "assets": [
-  { "level": "building", "id": "facade", "label": "Building render", "mime": ["image/webp", "image/jpeg"], "required": true, "spec": "Straight-on render of the whole building, every floor visible (we draw the floor bands on it)" },
-  { "level": "floor", "id": "plan", "label": "Floor plan", "mime": ["image/webp", "image/png", "image/svg+xml"], "required": true, "spec": "One per floor, or one typical plan shared by floors; unit outlines must be readable" },
-  { "level": "unit", "id": "media", "label": "Per layout: plan, cutsheet, photos, panoramas", "mime": ["image/webp", "image/jpeg", "application/pdf"], "spec": "Per unit type: a plan of at least 2400 px, a cutsheet PDF, interior photos of at least 1920 px, 2:1 panoramas per room of at least 6000 × 3000" }
+  {
+   "level": "building",
+   "id": "facade",
+   "label": "Building render",
+   "mime": [
+    "image/webp",
+    "image/jpeg"
+   ],
+   "required": true,
+   "spec": "Straight-on render of the whole building, every floor visible (we draw the floor bands on it)",
+   "use": "scene-image",
+   "maxBytes": 26214400,
+   "multiple": true
+  },
+  {
+   "level": "floor",
+   "id": "plan",
+   "label": "Floor plan",
+   "mime": [
+    "image/webp",
+    "image/png",
+    "image/svg+xml"
+   ],
+   "required": true,
+   "spec": "One per floor, or one typical plan shared by floors; unit outlines must be readable",
+   "use": "scene-image",
+   "maxBytes": 26214400,
+   "multiple": true,
+   "reusable": true
+  },
+  {
+   "level": "unit",
+   "id": "plan",
+   "label": "Unit plan",
+   "mime": [
+    "image/webp",
+    "image/png",
+    "image/svg+xml",
+    "application/pdf"
+   ],
+   "required": true,
+   "spec": "Per unit type: a plan of at least 2400 px, a cutsheet PDF, interior photos of at least 1920 px, 2:1 panoramas per room of at least 6000 × 3000",
+   "use": "resource",
+   "kind": "plan",
+   "multiple": true,
+   "reusable": true,
+   "maxBytes": 26214400,
+   "minWidth": 2400
+  },
+  {
+   "level": "unit",
+   "id": "photos",
+   "label": "Photos",
+   "mime": [
+    "image/webp",
+    "image/jpeg"
+   ],
+   "spec": "Per unit type: a plan of at least 2400 px, a cutsheet PDF, interior photos of at least 1920 px, 2:1 panoramas per room of at least 6000 × 3000",
+   "use": "resource",
+   "kind": "gallery",
+   "multiple": true,
+   "reusable": true,
+   "maxBytes": 26214400,
+   "minWidth": 2400
+  },
+  {
+   "level": "unit",
+   "id": "tour",
+   "label": "Enter VR",
+   "mime": [
+    "image/jpeg",
+    "image/webp"
+   ],
+   "spec": "Per unit type: a plan of at least 2400 px, a cutsheet PDF, interior photos of at least 1920 px, 2:1 panoramas per room of at least 6000 × 3000",
+   "use": "resource",
+   "kind": "tour",
+   "multiple": true,
+   "reusable": true,
+   "maxBytes": 26214400,
+   "minWidth": 6000,
+   "aspect": "2:1"
+  },
+  {
+   "level": "project",
+   "id": "gallery",
+   "label": "Project gallery",
+   "mime": [
+    "image/webp",
+    "image/jpeg"
+   ],
+   "spec": "Renders and photos of the project, at least 1920 px wide",
+   "use": "gallery",
+   "multiple": true,
+   "maxBytes": 26214400,
+   "minWidth": 1920
+  },
+  {
+   "level": "project",
+   "id": "brochure",
+   "label": "Brochure",
+   "mime": [
+    "application/pdf"
+   ],
+   "spec": "The sales brochure (PDF)",
+   "use": "brochure",
+   "maxBytes": 52428800
+  }
+ ],
+ "resources": [
+  {
+   "kind": "plan",
+   "label": "Unit plan",
+   "scopes": [
+    "project",
+    "building",
+    "unit"
+   ],
+   "items": [
+    "image"
+   ]
+  },
+  {
+   "kind": "gallery",
+   "label": "Photos",
+   "scopes": [
+    "project",
+    "building",
+    "unit"
+   ],
+   "items": [
+    "image"
+   ]
+  },
+  {
+   "kind": "tour",
+   "label": "Enter VR",
+   "scopes": [
+    "project",
+    "building",
+    "unit"
+   ],
+   "items": [
+    "tour"
+   ]
+  }
+ ],
+ "project": [
+  {
+   "id": "name",
+   "kind": "text",
+   "label": "Project name",
+   "required": true,
+   "target": "name",
+   "section": "Basic project information"
+  },
+  {
+   "id": "developer",
+   "kind": "text",
+   "label": "Developer",
+   "required": true,
+   "target": "about.developer",
+   "section": "Basic project information"
+  },
+  {
+   "id": "location",
+   "kind": "text",
+   "label": "Location",
+   "required": true,
+   "target": "about.location",
+   "section": "Basic project information"
+  },
+  {
+   "id": "tagline",
+   "kind": "text",
+   "label": "Tagline",
+   "target": "about.tagline",
+   "section": "Basic project information"
+  },
+  {
+   "id": "description",
+   "kind": "longtext",
+   "label": "Description",
+   "target": "about.description",
+   "section": "Basic project information"
+  },
+  {
+   "id": "facts",
+   "kind": "rows",
+   "label": "Key facts",
+   "target": "about.facts",
+   "section": "Basic project information",
+   "help": "Label and value per row, e.g. Completion · Q4 2027"
+  },
+  {
+   "id": "website",
+   "kind": "url",
+   "label": "Website",
+   "target": "about.website",
+   "section": "Basic project information"
+  },
+  {
+   "id": "phone",
+   "kind": "tel",
+   "label": "Phone",
+   "target": "contact.phone",
+   "section": "Contact"
+  },
+  {
+   "id": "whatsapp",
+   "kind": "tel",
+   "label": "WhatsApp",
+   "target": "contact.whatsapp",
+   "section": "Contact"
+  },
+  {
+   "id": "email",
+   "kind": "email",
+   "label": "Email",
+   "target": "contact.email",
+   "section": "Contact",
+   "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+  },
+  {
+   "id": "payment-plans",
+   "kind": "json",
+   "label": "Payment plans",
+   "target": "paymentPlans",
+   "section": "Sales",
+   "help": "[{ \"name\": \"60/40\", \"steps\": [{ \"label\": \"On booking\", \"value\": \"20%\" }] }]"
+  },
+  {
+   "id": "nearby",
+   "kind": "json",
+   "label": "Nearby places",
+   "target": "nearby",
+   "section": "Sales",
+   "help": "[{ \"label\": \"Dubai Mall\", \"distance\": \"10 min\" }]"
+  },
+  {
+   "id": "demo",
+   "kind": "boolean",
+   "label": "Demo project (shows a demo note)",
+   "target": "about.demo",
+   "section": "Basic project information"
+  }
+ ],
+ "branding": [
+  {
+   "id": "brand",
+   "kind": "color",
+   "label": "Brand colour",
+   "target": "theme.brand",
+   "default": "#0e7490",
+   "section": "Branding"
+  }
  ]
 }

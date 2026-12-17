@@ -4,7 +4,7 @@ import { useState } from "react";
 import { fieldPatch, fieldProblem, fieldValue, guessLevel, levelOf, outlineLevels, slotChoice, slotPatch, templateOf } from "@/lib/template-data";
 import { useTemplates } from "@/lib/use-templates";
 import type { Project, Scene, Shape } from "@/lib/types";
-import type { ContractTemplate } from "@/contract/template.ts";
+import type { ContractTemplate } from "@/lib/templates/manifest";
 import { HINT, LABEL, ROW } from "@/components/atoms/styles";
 import { Field } from "@/components/molecules/field";
 import { Section } from "@/components/molecules/section";

@@ -59,7 +59,12 @@ There is no test suite. Verify with lint + type-check, the generators'
   (editor-only data in its `editor` field). `FileStore` does this for any
   stored file in that format, so `getProject()` / `/api/project` always give
   the editor's format. `npm run import-poc` brings a POC project in.
-  `templates/` is copied with it (same script). In the editor, a contract
+  `templates/` is **this repo's own** (moved from the POC repo, which now
+  only knows the contract): schema `lib/templates/manifest.ts` (format 1.1:
+  project / branding / settings fields with a `target` path in the project
+  file, upload rules, shared-media kinds, `status`, `cover`, `example`),
+  checked with each template's example project by `npm run templates:check`.
+  In the editor, a contract
   project carries `project.contract` (template, category / value definitions,
   entities, resources, `use`) and each outline `shape.data` (its categories
   except the scene's colour one, which stays `shape.category`; values,

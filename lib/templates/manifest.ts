@@ -1,15 +1,21 @@
 /**
  * Templates: what kind of project a file is, as data (templates/<id>/template.json).
+ * Owned by the editor: the POC site only knows the project contract (contract/,
+ * synced from the POC repo) and renders the project the editor configures.
+ *
  * A manifest lists the levels a visitor walks through, the data each level
- * needs (fields), the shared media it takes (slots), the viewer features it
- * may use and the files a client supplies. The editor builds its panels from
- * it, the data request is derived from it, and validateAgainstTemplate checks
- * a project against it. Nothing in the apps branches on a template id.
+ * needs (fields), the shared media it takes (slots, resources), the viewer
+ * features it may use, the files a client supplies (assets, with upload
+ * rules) and, from format 1.1, the project-level data, branding and settings
+ * a new project is created from (each field says where its value goes in the
+ * project file: `target`). The editor builds its panels and the New project
+ * form from it; validateAgainstTemplate checks a project against it. Nothing
+ * branches on a template id.
  */
 import { z } from "zod";
-import { isSlot, pickResource } from "./resolve.ts";
-import type { ContractMediaEntry, ContractProject } from "./schema.ts";
-import type { Issue } from "./validate.ts";
+import { isSlot, pickResource } from "../../contract/resolve.ts";
+import type { ContractMediaEntry, ContractProject } from "../../contract/schema.ts";
+import type { Issue } from "../../contract/validate.ts";
 
 const Kebab = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "use lower-case words joined by hyphens");
 const SemVer = z.string().regex(/^\d+\.\d+\.\d+$/, "use MAJOR.MINOR.PATCH, e.g. 1.0.0");
@@ -87,10 +93,19 @@ export const Level = z.strictObject({
   optional: z.boolean().optional(),
 });
 
-/** A piece of data a level needs, by its category / value id. */
+/** The kinds of field a form can ask for. `category` / `value` are a unit's
+ *  data (categories.<id> / values.<id>); the rest are written where `target` says. */
+export const FIELD_KINDS = ["category", "value", "text", "longtext", "url", "email", "tel", "color", "number", "select", "multi", "rows", "json", "boolean"] as const;
+export type FieldKind = (typeof FIELD_KINDS)[number];
+
+/** An option of a category / select field; a category's options become the
+ *  new project's category definition (with their colours). */
+export const OptionSpec = z.strictObject({ value: z.string().min(1), label: z.string(), color: z.string().optional() });
+
+/** A piece of data a level (or the project) needs, by its category / value id. */
 export const FieldSpec = z.strictObject({
   id: z.string().min(1),
-  kind: z.enum(["category", "value"]),
+  kind: z.enum(FIELD_KINDS),
   label: z.string(),
   required: z.boolean().optional(),
   /** value fields: unit shown and limits checked on import. */
@@ -98,6 +113,21 @@ export const FieldSpec = z.strictObject({
   min: z.number().optional(),
   max: z.number().optional(),
   integer: z.boolean().optional(),
+  /** 1.1: the value's place in the project file, as a dotted path
+   *  ("about.tagline", "theme.brand", "paymentPlans"). Level fields default
+   *  to categories.<id> / values.<id> on the entity. */
+  target: z.string().regex(/^[a-zA-Z][\w]*(\.[a-zA-Z][\w]*)*$/, "a dotted path, e.g. about.tagline").optional(),
+  /** 1.1: the form section it shows in (else the level's / the list's own). */
+  section: z.string().optional(),
+  /** 1.1: category / select / multi options. */
+  options: z.array(OptionSpec).optional(),
+  /** 1.1: shown in an empty field / used when left empty. */
+  default: z.union([z.string(), z.number(), z.boolean()]).optional(),
+  /** 1.1: text fields: a regular expression the value must match. */
+  pattern: z.string().optional(),
+  help: z.string().optional(),
+  /** 1.1: value fields: the unit / prefix the viewer shows (values.<id>). */
+  prefix: z.string().optional(),
 });
 
 /** Shared media a level takes, filled from a resource (`{ use: id }`). */
@@ -118,20 +148,58 @@ export const AssetSpec = z.strictObject({
   mime: z.array(z.string().regex(/^[a-z]+\/[a-z0-9.+*-]+$/)).min(1),
   required: z.boolean().optional(),
   spec: z.string(),
+  /** 1.1 upload rules: largest file, smallest size in pixels, width:height. */
+  maxBytes: z.number().int().positive().optional(),
+  minWidth: z.number().int().positive().optional(),
+  minHeight: z.number().int().positive().optional(),
+  aspect: z.string().regex(/^\d+(\.\d+)?:\d+(\.\d+)?$/, "width:height, e.g. 16:9").optional(),
+  /** 1.1: several files (a gallery, one plan per floor). */
+  multiple: z.boolean().optional(),
+  /** 1.1: one file may serve several entities (a typical floor plan). */
+  reusable: z.boolean().optional(),
+  /** 1.1: what the file becomes: the level's scene image / video / orbit
+   *  video, the project gallery, or the items of a shared resource kind. */
+  use: z.enum(["scene-image", "scene-video", "orbit-video", "gallery", "resource", "brochure"]).optional(),
+  /** 1.1: with use "resource", the resource kind its files make. */
+  kind: Kebab.optional(),
+});
+
+/** 1.1: a kind of shared media (resources[].kind), with the levels it may be scoped to. */
+export const ResourceKindSpec = z.strictObject({
+  kind: Kebab,
+  label: z.string(),
+  /** "project" and / or level types. */
+  scopes: z.array(Kebab).min(1),
+  /** The media types its items are (image, tour, video, model…). */
+  items: z.array(Kebab).min(1),
 });
 
 export const TemplateManifest = z.strictObject({
   id: Kebab,
   version: SemVer,
+  /** The manifest format: 1.0 (absent) or 1.1 (project fields, uploads, resources). */
+  format: z.enum(["1.0", "1.1"]).optional(),
   name: z.string(),
   description: z.string(),
-  /** The POC it was taken from (data/pocs/<slug>). */
+  /** 1.1: draft templates aren't offered for new projects. */
+  status: z.enum(["draft", "registered"]).optional(),
+  /** 1.1: picture for the New project card (a path under public/). */
+  cover: z.string().optional(),
+  /** The POC it was taken from. */
   basedOn: z.string().optional(),
+  /** 1.1: a project made on it (a path in this repo), checked against it by npm run templates:check. */
+  example: z.string().optional(),
   levels: z.array(Level).min(1),
   features: z.array(z.enum(FEATURE_IDS)),
   fields: z.record(Kebab, z.array(FieldSpec)),
   slots: z.record(Kebab, z.array(SlotSpec)),
   assets: z.array(AssetSpec),
+  /** 1.1: project-level data (about, contact, payment plans…), branding and template settings. */
+  project: z.array(FieldSpec).optional(),
+  branding: z.array(FieldSpec).optional(),
+  settings: z.array(FieldSpec).optional(),
+  /** 1.1: the kinds of shared media a project on it may have. */
+  resources: z.array(ResourceKindSpec).optional(),
   /** A starter project.json next to the manifest (milestone 8). */
   starter: z.string().optional(),
 });
@@ -157,7 +225,26 @@ export function validateTemplate(json: unknown): Issue[] {
       const ids = list.map((x) => x.id);
       if (new Set(ids).size !== ids.length) out.push({ severity: "error", path: `${what}.${level}`, message: "an id is listed twice" });
     }
-  for (const a of t.assets) if (!levels.has(a.level)) out.push({ severity: "error", path: `assets.${a.id}`, message: `level "${a.level}" is not one of the levels` });
+  for (const a of t.assets) if (!levels.has(a.level) && a.level !== "project") out.push({ severity: "error", path: `assets.${a.id}`, message: `level "${a.level}" is not one of the levels` });
+
+  // 1.1: where values go, options, and resource kinds.
+  for (const [level, list] of Object.entries(t.fields))
+    for (const f of list)
+      if (f.kind !== "category" && f.kind !== "value") out.push({ severity: "error", path: `fields.${level}.${f.id}`, message: `a ${level} field is unit data: "category" or "value", not "${f.kind}"` });
+  for (const what of ["project", "branding", "settings"] as const)
+    for (const f of t[what] ?? []) {
+      if (!f.target) out.push({ severity: "error", path: `${what}.${f.id}`, message: "needs a target: where its value goes in the project file" });
+      if ((f.kind === "select" || f.kind === "multi") && !f.options?.length) out.push({ severity: "error", path: `${what}.${f.id}`, message: `a ${f.kind} field needs options` });
+    }
+  const kinds = new Set((t.resources ?? []).map((r) => r.kind));
+  for (const r of t.resources ?? [])
+    for (const scope of r.scopes)
+      if (scope !== "project" && !levels.has(scope)) out.push({ severity: "error", path: `resources.${r.kind}`, message: `scope "${scope}" is not "project" or one of the levels` });
+  for (const a of t.assets)
+    if (a.use === "resource" && (!a.kind || !kinds.has(a.kind))) out.push({ severity: "error", path: `assets.${a.id}`, message: `makes shared media of kind "${a.kind ?? "?"}", which isn't in resources` });
+  for (const list of Object.values(t.slots))
+    for (const s of list)
+      if (t.resources && !kinds.has(s.kind)) out.push({ severity: "warning", path: `slots.${s.id}`, message: `takes "${s.kind}", which isn't in resources` });
   return out;
 }
 

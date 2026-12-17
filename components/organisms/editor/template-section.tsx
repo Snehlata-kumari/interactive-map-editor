@@ -6,7 +6,7 @@ import { checkProject, gaps, issueTarget, outlineLevels, templateOf } from "@/li
 import { useStoredContract, useTemplates } from "@/lib/use-templates";
 import type { ContractProject } from "@/contract/schema.ts";
 import type { Project } from "@/lib/types";
-import { validateAgainstTemplate, type ContractTemplate } from "@/contract/template.ts";
+import { validateAgainstTemplate, type ContractTemplate } from "@/lib/templates/manifest";
 import { HINT, LABEL, LINK } from "@/components/atoms/styles";
 import { Badge } from "@/components/atoms/badge";
 import { Section } from "@/components/molecules/section";

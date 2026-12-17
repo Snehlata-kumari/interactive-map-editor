@@ -1,39 +1,425 @@
 {
  "id": "masterplan-villas",
- "version": "1.0.0",
+ "version": "1.1.0",
+ "format": "1.1",
  "name": "Masterplan and villas",
  "description": "A community masterplan: zones and districts on an aerial, clusters of villa plots coloured by status, then a villa's façade, details page and floor plans. Apartments, if any, as a building outlined unit by unit.",
+ "status": "registered",
+ "cover": "/projects/uae/villa/villa-photo.webp",
  "basedOn": "uae",
+ "example": "data/projects/poc-uae/project.json",
  "levels": [
-  { "type": "site", "label": "Masterplan", "scene": "aerial" },
-  { "type": "district", "label": "District", "scene": "aerial", "shape": "marker", "optional": true },
-  { "type": "cluster", "label": "Cluster", "scene": "aerial", "shape": "hotspot" },
-  { "type": "villa", "label": "Villa plot", "scene": "page", "shape": "hotspot" },
-  { "type": "building", "label": "Apartment building", "scene": "facade", "shape": "hotspot", "optional": true },
-  { "type": "unit", "label": "Apartment", "scene": "floorplan", "shape": "hotspot", "optional": true }
+  {
+   "type": "site",
+   "label": "Masterplan",
+   "scene": "aerial"
+  },
+  {
+   "type": "district",
+   "label": "District",
+   "scene": "aerial",
+   "shape": "marker",
+   "optional": true
+  },
+  {
+   "type": "cluster",
+   "label": "Cluster",
+   "scene": "aerial",
+   "shape": "hotspot"
+  },
+  {
+   "type": "villa",
+   "label": "Villa plot",
+   "scene": "page",
+   "shape": "hotspot"
+  },
+  {
+   "type": "building",
+   "label": "Apartment building",
+   "scene": "facade",
+   "shape": "hotspot",
+   "optional": true
+  },
+  {
+   "type": "unit",
+   "label": "Apartment",
+   "scene": "floorplan",
+   "shape": "hotspot",
+   "optional": true
+  }
  ],
- "features": ["markers", "callout-labels", "blink", "palette", "filters", "search", "unit-page", "payment-plans", "gallery", "nearby"],
+ "features": [
+  "markers",
+  "callout-labels",
+  "blink",
+  "palette",
+  "filters",
+  "search",
+  "unit-page",
+  "payment-plans",
+  "gallery",
+  "nearby"
+ ],
  "fields": {
   "villa": [
-   { "id": "status", "kind": "category", "label": "Status", "required": true },
-   { "id": "typology", "kind": "category", "label": "Typology", "required": true },
-   { "id": "area", "kind": "value", "label": "Plot area", "required": true, "min": 1 },
-   { "id": "gfa", "kind": "value", "label": "GFA", "min": 1 },
-   { "id": "price", "kind": "value", "label": "Price", "min": 0 }
+   {
+    "id": "status",
+    "kind": "category",
+    "label": "Status",
+    "required": true,
+    "options": [
+     {
+      "value": "available",
+      "label": "Available",
+      "color": "#2E9E6E"
+     },
+     {
+      "value": "booked",
+      "label": "Booked",
+      "color": "#E2A93B"
+     },
+     {
+      "value": "blocked",
+      "label": "Blocked",
+      "color": "#6B7785"
+     },
+     {
+      "value": "sold",
+      "label": "Sold",
+      "color": "#C2405A"
+     },
+     {
+      "value": "unassigned",
+      "label": "Unassigned",
+      "color": "#CBD2DB"
+     }
+    ]
+   },
+   {
+    "id": "typology",
+    "kind": "category",
+    "label": "Typology",
+    "required": true,
+    "options": [
+     {
+      "value": "villa-3br",
+      "label": "Villa 3BR",
+      "color": "#38bdf8"
+     },
+     {
+      "value": "villa-4br",
+      "label": "Villa 4BR",
+      "color": "#34d399"
+     },
+     {
+      "value": "villa-5br",
+      "label": "Villa 5BR",
+      "color": "#fbbf24"
+     },
+     {
+      "value": "villa-6br",
+      "label": "Villa 6BR",
+      "color": "#f472b6"
+     }
+    ]
+   },
+   {
+    "id": "area",
+    "kind": "value",
+    "label": "Plot area",
+    "required": true,
+    "min": 1,
+    "unit": "m²"
+   },
+   {
+    "id": "gfa",
+    "kind": "value",
+    "label": "GFA",
+    "min": 1,
+    "unit": "m²"
+   },
+   {
+    "id": "price",
+    "kind": "value",
+    "label": "Price",
+    "min": 0,
+    "prefix": "AED"
+   }
   ],
   "unit": [
-   { "id": "status", "kind": "category", "label": "Status", "required": true },
-   { "id": "apartment", "kind": "category", "label": "Apartment type" },
-   { "id": "sellable", "kind": "value", "label": "Sellable area", "min": 1 },
-   { "id": "floor", "kind": "value", "label": "Floor", "integer": true },
-   { "id": "price", "kind": "value", "label": "Price", "min": 0 }
+   {
+    "id": "status",
+    "kind": "category",
+    "label": "Status",
+    "required": true,
+    "options": [
+     {
+      "value": "available",
+      "label": "Available",
+      "color": "#2E9E6E"
+     },
+     {
+      "value": "booked",
+      "label": "Booked",
+      "color": "#E2A93B"
+     },
+     {
+      "value": "blocked",
+      "label": "Blocked",
+      "color": "#6B7785"
+     },
+     {
+      "value": "sold",
+      "label": "Sold",
+      "color": "#C2405A"
+     },
+     {
+      "value": "unassigned",
+      "label": "Unassigned",
+      "color": "#CBD2DB"
+     }
+    ]
+   },
+   {
+    "id": "apartment",
+    "kind": "category",
+    "label": "Apartment type",
+    "options": [
+     {
+      "value": "studio",
+      "label": "Studio",
+      "color": "#5FB3C4"
+     },
+     {
+      "value": "1br",
+      "label": "1 BR",
+      "color": "#4F86C6"
+     },
+     {
+      "value": "2br",
+      "label": "2 BR",
+      "color": "#6E6BC4"
+     },
+     {
+      "value": "3br",
+      "label": "3 BR",
+      "color": "#9461B5"
+     }
+    ]
+   },
+   {
+    "id": "sellable",
+    "kind": "value",
+    "label": "Sellable area",
+    "min": 1,
+    "unit": "m²"
+   },
+   {
+    "id": "floor",
+    "kind": "value",
+    "label": "Floor",
+    "integer": true
+   },
+   {
+    "id": "price",
+    "kind": "value",
+    "label": "Price",
+    "min": 0,
+    "prefix": "AED"
+   }
   ]
  },
  "slots": {},
  "assets": [
-  { "level": "site", "id": "aerial", "label": "Masterplan aerial", "mime": ["image/webp", "image/jpeg", "image/png"], "required": true, "spec": "Top-down aerial of the whole community, at least 6000 px wide, north up" },
-  { "level": "cluster", "id": "aerial", "label": "Cluster photo or render", "mime": ["image/webp", "image/jpeg"], "required": true, "spec": "One image per cluster in which every plot is visible, at least 4000 px wide" },
-  { "level": "villa", "id": "facade", "label": "Villa façade, plans, cutsheet and interiors", "mime": ["image/webp", "image/jpeg", "application/pdf"], "required": true, "spec": "Per typology: a façade render, floor plans per level, a cutsheet PDF and interior images" },
-  { "level": "site", "id": "landmark-icons", "label": "Landmark icons", "mime": ["image/svg+xml"], "spec": "One SVG per landmark shown on the map" }
+  {
+   "level": "site",
+   "id": "aerial",
+   "label": "Masterplan aerial",
+   "mime": [
+    "image/webp",
+    "image/jpeg",
+    "image/png"
+   ],
+   "required": true,
+   "spec": "Top-down aerial of the whole community, at least 6000 px wide, north up",
+   "use": "scene-image",
+   "maxBytes": 26214400,
+   "minWidth": 6000
+  },
+  {
+   "level": "cluster",
+   "id": "aerial",
+   "label": "Cluster photo or render",
+   "mime": [
+    "image/webp",
+    "image/jpeg"
+   ],
+   "required": true,
+   "spec": "One image per cluster in which every plot is visible, at least 4000 px wide",
+   "use": "scene-image",
+   "maxBytes": 26214400,
+   "minWidth": 4000,
+   "multiple": true
+  },
+  {
+   "level": "villa",
+   "id": "facade",
+   "label": "Villa façade, plans, cutsheet and interiors",
+   "mime": [
+    "image/webp",
+    "image/jpeg",
+    "application/pdf"
+   ],
+   "required": true,
+   "spec": "Per typology: a façade render, floor plans per level, a cutsheet PDF and interior images",
+   "use": "scene-image",
+   "maxBytes": 26214400,
+   "multiple": true
+  },
+  {
+   "level": "site",
+   "id": "landmark-icons",
+   "label": "Landmark icons",
+   "mime": [
+    "image/svg+xml"
+   ],
+   "spec": "One SVG per landmark shown on the map",
+   "maxBytes": 26214400
+  },
+  {
+   "level": "project",
+   "id": "gallery",
+   "label": "Project gallery",
+   "mime": [
+    "image/webp",
+    "image/jpeg"
+   ],
+   "spec": "Renders and photos of the project, at least 1920 px wide",
+   "use": "gallery",
+   "multiple": true,
+   "maxBytes": 26214400,
+   "minWidth": 1920
+  },
+  {
+   "level": "project",
+   "id": "brochure",
+   "label": "Brochure",
+   "mime": [
+    "application/pdf"
+   ],
+   "spec": "The sales brochure (PDF)",
+   "use": "brochure",
+   "maxBytes": 52428800
+  }
+ ],
+ "project": [
+  {
+   "id": "name",
+   "kind": "text",
+   "label": "Project name",
+   "required": true,
+   "target": "name",
+   "section": "Basic project information"
+  },
+  {
+   "id": "developer",
+   "kind": "text",
+   "label": "Developer",
+   "required": true,
+   "target": "about.developer",
+   "section": "Basic project information"
+  },
+  {
+   "id": "location",
+   "kind": "text",
+   "label": "Location",
+   "required": true,
+   "target": "about.location",
+   "section": "Basic project information"
+  },
+  {
+   "id": "tagline",
+   "kind": "text",
+   "label": "Tagline",
+   "target": "about.tagline",
+   "section": "Basic project information"
+  },
+  {
+   "id": "description",
+   "kind": "longtext",
+   "label": "Description",
+   "target": "about.description",
+   "section": "Basic project information"
+  },
+  {
+   "id": "facts",
+   "kind": "rows",
+   "label": "Key facts",
+   "target": "about.facts",
+   "section": "Basic project information",
+   "help": "Label and value per row, e.g. Completion · Q4 2027"
+  },
+  {
+   "id": "website",
+   "kind": "url",
+   "label": "Website",
+   "target": "about.website",
+   "section": "Basic project information"
+  },
+  {
+   "id": "phone",
+   "kind": "tel",
+   "label": "Phone",
+   "target": "contact.phone",
+   "section": "Contact"
+  },
+  {
+   "id": "whatsapp",
+   "kind": "tel",
+   "label": "WhatsApp",
+   "target": "contact.whatsapp",
+   "section": "Contact"
+  },
+  {
+   "id": "email",
+   "kind": "email",
+   "label": "Email",
+   "target": "contact.email",
+   "section": "Contact",
+   "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+  },
+  {
+   "id": "payment-plans",
+   "kind": "json",
+   "label": "Payment plans",
+   "target": "paymentPlans",
+   "section": "Sales",
+   "help": "[{ \"name\": \"60/40\", \"steps\": [{ \"label\": \"On booking\", \"value\": \"20%\" }] }]"
+  },
+  {
+   "id": "nearby",
+   "kind": "json",
+   "label": "Nearby places",
+   "target": "nearby",
+   "section": "Sales",
+   "help": "[{ \"label\": \"Dubai Mall\", \"distance\": \"10 min\" }]"
+  },
+  {
+   "id": "demo",
+   "kind": "boolean",
+   "label": "Demo project (shows a demo note)",
+   "target": "about.demo",
+   "section": "Basic project information"
+  }
+ ],
+ "branding": [
+  {
+   "id": "brand",
+   "kind": "color",
+   "label": "Brand colour",
+   "target": "theme.brand",
+   "default": "#8b5e34",
+   "section": "Branding"
+  }
  ]
 }

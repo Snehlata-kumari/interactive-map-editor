@@ -1,36 +1,349 @@
 {
  "id": "facade-video",
- "version": "1.0.0",
+ "version": "1.1.0",
+ "format": "1.1",
  "name": "Façade video",
  "description": "Towers on a city photo, each opening as a fixed-camera façade clip with every unit outlined (Change View between angles), then floor plans with a floor picker, the unit card and a 360° tour.",
+ "status": "registered",
+ "cover": "/projects/lumen-ridge/location/city-aerial.webp",
  "basedOn": "lumen-ridge",
+ "example": "data/projects/poc-lumen-ridge/project.json",
  "levels": [
-  { "type": "city", "label": "City view", "scene": "aerial" },
-  { "type": "building", "label": "Tower", "scene": "facade-video", "shape": "hotspot" },
-  { "type": "floor", "label": "Floor", "scene": "floorplan", "shape": "hotspot" },
-  { "type": "unit", "label": "Unit", "shape": "hotspot" }
+  {
+   "type": "city",
+   "label": "City view",
+   "scene": "aerial"
+  },
+  {
+   "type": "building",
+   "label": "Tower",
+   "scene": "facade-video",
+   "shape": "hotspot"
+  },
+  {
+   "type": "floor",
+   "label": "Floor",
+   "scene": "floorplan",
+   "shape": "hotspot"
+  },
+  {
+   "type": "unit",
+   "label": "Unit",
+   "shape": "hotspot"
+  }
  ],
- "features": ["markers", "callout-labels", "blink", "filters", "floor-picker", "explore-plan", "angles", "scene-video", "audio", "tour", "gallery"],
+ "features": [
+  "markers",
+  "callout-labels",
+  "blink",
+  "filters",
+  "floor-picker",
+  "explore-plan",
+  "angles",
+  "scene-video",
+  "audio",
+  "tour",
+  "gallery"
+ ],
  "fields": {
   "unit": [
-   { "id": "type", "kind": "category", "label": "Type", "required": true },
-   { "id": "status", "kind": "category", "label": "Status", "required": true },
-   { "id": "area", "kind": "value", "label": "Total area", "required": true, "min": 1 },
-   { "id": "interior", "kind": "value", "label": "Interior", "min": 0 },
-   { "id": "balcony", "kind": "value", "label": "Balcony", "min": 0 },
-   { "id": "price", "kind": "value", "label": "Price", "min": 0 }
+   {
+    "id": "type",
+    "kind": "category",
+    "label": "Type",
+    "required": true,
+    "options": [
+     {
+      "value": "studio",
+      "label": "Studio",
+      "color": "#8ecae6"
+     },
+     {
+      "value": "1br",
+      "label": "1 Bedroom",
+      "color": "#e0457b"
+     },
+     {
+      "value": "2br",
+      "label": "2 Bedroom",
+      "color": "#52b788"
+     },
+     {
+      "value": "3br",
+      "label": "3 Bedroom",
+      "color": "#f4a261"
+     },
+     {
+      "value": "penthouse",
+      "label": "Penthouse",
+      "color": "#9d4edd"
+     }
+    ]
+   },
+   {
+    "id": "status",
+    "kind": "category",
+    "label": "Status",
+    "required": true,
+    "options": [
+     {
+      "value": "available",
+      "label": "Available",
+      "color": "#22c55e"
+     },
+     {
+      "value": "reserved",
+      "label": "Reserved",
+      "color": "#f59e0b"
+     },
+     {
+      "value": "sold",
+      "label": "Sold",
+      "color": "#ef4444"
+     }
+    ]
+   },
+   {
+    "id": "area",
+    "kind": "value",
+    "label": "Total area",
+    "required": true,
+    "min": 1,
+    "unit": "sq m"
+   },
+   {
+    "id": "interior",
+    "kind": "value",
+    "label": "Interior",
+    "min": 0,
+    "unit": "sq m"
+   },
+   {
+    "id": "balcony",
+    "kind": "value",
+    "label": "Balcony",
+    "min": 0,
+    "unit": "sq m"
+   },
+   {
+    "id": "price",
+    "kind": "value",
+    "label": "Price",
+    "min": 0,
+    "prefix": "$"
+   }
   ]
  },
  "slots": {
   "unit": [
-   { "id": "tour", "kind": "tour", "label": "Enter VR" }
+   {
+    "id": "tour",
+    "kind": "tour",
+    "label": "Enter VR"
+   }
   ]
  },
  "assets": [
-  { "level": "building", "id": "facade-video", "label": "Façade clip per view", "mime": ["video/mp4"], "required": true, "spec": "Fixed camera, no cuts, 1080p or better, 10–30 s; two views per tower; its first frame becomes the poster" },
-  { "level": "city", "id": "aerial", "label": "Day and night aerials", "mime": ["image/webp", "image/jpeg"], "required": true, "spec": "City or district photo with every tower visible, at least 4000 px wide" },
-  { "level": "city", "id": "audio", "label": "Ambient sound", "mime": ["audio/mpeg"], "spec": "Optional loop, under 2 MB" },
-  { "level": "floor", "id": "plan", "label": "Typical floor plate", "mime": ["image/webp", "image/png"], "required": true, "spec": "One per tower, apartments readable" },
-  { "level": "unit", "id": "panoramas", "label": "Panoramas per bedroom count", "mime": ["image/webp", "image/jpeg"], "spec": "2:1 equirectangular, at least 6000 × 3000, one per room" }
+  {
+   "level": "building",
+   "id": "facade-video",
+   "label": "Façade clip per view",
+   "mime": [
+    "video/mp4"
+   ],
+   "required": true,
+   "spec": "Fixed camera, no cuts, 1080p or better, 10–30 s; two views per tower; its first frame becomes the poster",
+   "use": "scene-video",
+   "maxBytes": 314572800
+  },
+  {
+   "level": "city",
+   "id": "aerial",
+   "label": "Day and night aerials",
+   "mime": [
+    "image/webp",
+    "image/jpeg"
+   ],
+   "required": true,
+   "spec": "City or district photo with every tower visible, at least 4000 px wide",
+   "use": "scene-image",
+   "maxBytes": 26214400,
+   "minWidth": 4000
+  },
+  {
+   "level": "city",
+   "id": "audio",
+   "label": "Ambient sound",
+   "mime": [
+    "audio/mpeg"
+   ],
+   "spec": "Optional loop, under 2 MB",
+   "maxBytes": 2097152
+  },
+  {
+   "level": "floor",
+   "id": "plan",
+   "label": "Typical floor plate",
+   "mime": [
+    "image/webp",
+    "image/png"
+   ],
+   "required": true,
+   "spec": "One per tower, apartments readable",
+   "use": "scene-image",
+   "maxBytes": 26214400,
+   "multiple": true,
+   "reusable": true
+  },
+  {
+   "level": "unit",
+   "id": "tour",
+   "label": "Enter VR",
+   "mime": [
+    "image/jpeg",
+    "image/webp"
+   ],
+   "spec": "2:1 equirectangular, at least 6000 × 3000, one per room",
+   "use": "resource",
+   "kind": "tour",
+   "multiple": true,
+   "reusable": true,
+   "maxBytes": 26214400,
+   "minWidth": 6000,
+   "aspect": "2:1"
+  },
+  {
+   "level": "project",
+   "id": "gallery",
+   "label": "Project gallery",
+   "mime": [
+    "image/webp",
+    "image/jpeg"
+   ],
+   "spec": "Renders and photos of the project, at least 1920 px wide",
+   "use": "gallery",
+   "multiple": true,
+   "maxBytes": 26214400,
+   "minWidth": 1920
+  },
+  {
+   "level": "project",
+   "id": "brochure",
+   "label": "Brochure",
+   "mime": [
+    "application/pdf"
+   ],
+   "spec": "The sales brochure (PDF)",
+   "use": "brochure",
+   "maxBytes": 52428800
+  }
+ ],
+ "resources": [
+  {
+   "kind": "tour",
+   "label": "Enter VR",
+   "scopes": [
+    "project",
+    "building",
+    "unit"
+   ],
+   "items": [
+    "tour"
+   ]
+  }
+ ],
+ "project": [
+  {
+   "id": "name",
+   "kind": "text",
+   "label": "Project name",
+   "required": true,
+   "target": "name",
+   "section": "Basic project information"
+  },
+  {
+   "id": "developer",
+   "kind": "text",
+   "label": "Developer",
+   "required": true,
+   "target": "about.developer",
+   "section": "Basic project information"
+  },
+  {
+   "id": "location",
+   "kind": "text",
+   "label": "Location",
+   "required": true,
+   "target": "about.location",
+   "section": "Basic project information"
+  },
+  {
+   "id": "tagline",
+   "kind": "text",
+   "label": "Tagline",
+   "target": "about.tagline",
+   "section": "Basic project information"
+  },
+  {
+   "id": "description",
+   "kind": "longtext",
+   "label": "Description",
+   "target": "about.description",
+   "section": "Basic project information"
+  },
+  {
+   "id": "facts",
+   "kind": "rows",
+   "label": "Key facts",
+   "target": "about.facts",
+   "section": "Basic project information",
+   "help": "Label and value per row, e.g. Completion · Q4 2027"
+  },
+  {
+   "id": "website",
+   "kind": "url",
+   "label": "Website",
+   "target": "about.website",
+   "section": "Basic project information"
+  },
+  {
+   "id": "phone",
+   "kind": "tel",
+   "label": "Phone",
+   "target": "contact.phone",
+   "section": "Contact"
+  },
+  {
+   "id": "whatsapp",
+   "kind": "tel",
+   "label": "WhatsApp",
+   "target": "contact.whatsapp",
+   "section": "Contact"
+  },
+  {
+   "id": "email",
+   "kind": "email",
+   "label": "Email",
+   "target": "contact.email",
+   "section": "Contact",
+   "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+  },
+  {
+   "id": "demo",
+   "kind": "boolean",
+   "label": "Demo project (shows a demo note)",
+   "target": "about.demo",
+   "section": "Basic project information"
+  }
+ ],
+ "branding": [
+  {
+   "id": "brand",
+   "kind": "color",
+   "label": "Brand colour",
+   "target": "theme.brand",
+   "default": "#1d6f6b",
+   "section": "Branding"
+  }
  ]
 }

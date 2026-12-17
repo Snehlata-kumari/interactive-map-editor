@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "type-check": "tsc --noEmit",
     "contract:sync": "node scripts/contract-sync.mjs",
+    "templates:check": "node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/templates-check.mts",
     "import-poc": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/import-poc.mts",
     "plots:from-reference": "node --max-old-space-size=8192 scripts/plots-from-reference.mjs",
     "areas:from-reference": "node scripts/areas-from-reference.mjs",
