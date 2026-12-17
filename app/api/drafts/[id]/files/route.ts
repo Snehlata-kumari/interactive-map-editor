@@ -8,7 +8,7 @@ import { loadTemplate } from "@/lib/templates/registry";
 
 /**
  * Uploads for a draft (public/drafts/<id>/<asset>/<name>). Dev only.
- * POST form { file, asset: "<level>/<asset id>", entity? } → the DraftFile
+ * POST form { file, asset: "<level>/<asset id>", entity? | resource? } → the DraftFile
  *   (refused if the template's rules for that asset aren't met: format, size,
  *   pixels, aspect). The form adds it to the draft and saves.
  * DELETE ?src=<its URL> → removes the file (after the form dropped it).
@@ -29,10 +29,13 @@ export async function POST(request: Request, { params }: Ctx) {
   const file = form.get("file");
   const key = String(form.get("asset") ?? "");
   const entity = form.get("entity") ? String(form.get("entity")) : undefined;
+  const resource = form.get("resource") ? String(form.get("resource")) : undefined;
   const asset = template?.assets.find((a) => `${a.level}/${a.id}` === key);
   if (!(file instanceof File) || !asset) return Response.json({ error: "A file and the asset it is for are needed" }, { status: 400 });
   if (entity && !draft.entities.some((e) => e.id === entity && e.type === asset.level))
     return Response.json({ error: `No ${asset.level} "${entity}" in this draft` }, { status: 400 });
+  if (resource && !draft.resources?.some((r) => r.id === resource && r.kind === asset.kind && asset.use === "resource"))
+    return Response.json({ error: `No shared ${asset.kind ?? "media"} "${resource}" in this draft` }, { status: 400 });
 
   const data = Buffer.from(await file.arrayBuffer());
   // The type is read from the bytes where we can (a browser's or curl's guess
@@ -46,11 +49,11 @@ export async function POST(request: Request, { params }: Ctx) {
   const problem = fileIssue(asset, { mime, bytes: data.length, width, height });
   if (problem) return Response.json({ error: `${asset.label}: ${problem}` }, { status: 400 });
 
-  const folder = entity ? `${asset.id}-${entity}` : asset.id;
+  const folder = resource ? `shared-${resource}` : entity ? `${asset.id}-${entity}` : asset.id;
   const { file: target, src } = draftStore.uploadPath(id, folder, file.name);
   await mkdir(/*turbopackIgnore: true*/ path.dirname(target), { recursive: true });
   await writeFile(/*turbopackIgnore: true*/ target, data);
-  const out: DraftFile = { id: `file-${randomBytes(4).toString("hex")}`, asset: key, entity, src, name: file.name, mime, bytes: data.length, width, height };
+  const out: DraftFile = { id: `file-${randomBytes(4).toString("hex")}`, asset: key, entity, resource, src, name: file.name, mime, bytes: data.length, width, height };
   return Response.json(out, { status: 201 });
 }
 

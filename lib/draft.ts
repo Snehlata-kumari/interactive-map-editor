@@ -2,11 +2,15 @@
  * A new project being filled in from a template, before it exists: the
  * values of the template's project / branding / settings fields, the
  * hierarchy (entities by level, each with a stable id and its level's data)
- * and the files uploaded for it. Saved as data/drafts/<id>.json
+ * the files uploaded for it, and the shared media (resources: a plan, photo
+ * set or tour made once and given to many units, in the contract's own
+ * `resources` / `use` shape, resolved by its `pickResource`). Saved as data/drafts/<id>.json
  * (lib/store/draft-store.ts) so it can be left and resumed; step 3 turns a
  * complete draft into a project. Pure: used by the form, the routes and tests.
  */
 import type { Issue } from "@/contract/validate.ts";
+import type { ContractEntity, ContractResourceRule, ContractResourceUse } from "@/contract/schema.ts";
+import { pickResource } from "@/contract/resolve.ts";
 import type { ContractTemplate } from "./templates/manifest";
 
 type Field = ContractTemplate["fields"][string][number];
@@ -25,14 +29,29 @@ export interface DraftEntity {
   parent?: string;
   categories?: Record<string, string>;
   values?: Record<string, number>;
+  /** Shared media for this entity and everything in it, by slot (as the contract's `use`). */
+  use?: ContractResourceUse;
+}
+
+/** Shared media made once (a 2-bedroom plan), given to units by `use`. */
+export interface DraftResource {
+  /** Stable, like an entity's. */
+  id: string;
+  /** A kind the template declares in `resources`. */
+  kind: string;
+  label: string;
+  /** "project", or the entity whose units may use it. */
+  scope: string;
 }
 
 export interface DraftFile {
   id: string;
   /** The template's asset it is for: "<level>/<asset id>". */
   asset: string;
-  /** The entity it belongs to (none for project files). */
+  /** The entity it belongs to (none for project files and shared media). */
   entity?: string;
+  /** The shared media it is an item of. */
+  resource?: string;
   /** Where it is served from (public/drafts/<draft>/…). */
   src: string;
   name: string;
@@ -51,6 +70,34 @@ export interface Draft {
   values: Record<string, FieldInput>;
   entities: DraftEntity[];
   files: DraftFile[];
+  resources?: DraftResource[];
+  /** Project-wide assignments by slot: rules on the units' data ("type = 2br → this plan"). */
+  use?: ContractResourceUse;
+}
+
+/** A template's shared-media slots: per level, `{ id, kind, label, required }`. */
+export function slotsOf(t: ContractTemplate): { level: string; id: string; kind: string; label: string; required?: boolean }[] {
+  return Object.entries(t.slots ?? {}).flatMap(([level, list]) => list.map((x) => ({ level, ...x })));
+}
+
+/** The resource a slot gives this entity (nearest assignment wins; see contract/resolve.ts). */
+export function resourceFor(d: Draft, entityId: string, slot: string) {
+  const entities: Record<string, ContractEntity> = Object.fromEntries(d.entities.map((e) => [e.id, { type: e.type, label: e.label, parent: e.parent, categories: e.categories, values: e.values, use: e.use }]));
+  return pickResource({ name: "", rootScene: "", scenes: [], entities, use: d.use }, { entity: entityId }, slot);
+}
+
+/** Sets (or with `resource` undefined, clears) one entity's own choice for a slot. */
+export function setEntityUse(e: DraftEntity, slot: string, resource: string | undefined): DraftEntity {
+  const use = { ...e.use };
+  if (resource) use[slot] = resource;
+  else delete use[slot];
+  return { ...e, use: Object.keys(use).length ? use : undefined };
+}
+
+/** The project's rules for a slot, as a list (a plain id = one rule for all). */
+export function rulesFor(d: Draft, slot: string): ContractResourceRule[] {
+  const choice = d.use?.[slot];
+  return choice === undefined ? [] : typeof choice === "string" ? [{ resource: choice }] : choice;
 }
 
 export const assetKey = (a: Pick<Asset, "level" | "id">) => `${a.level}/${a.id}`;
@@ -171,7 +218,7 @@ export function checkDraft(t: ContractTemplate, d: Draft): Issue[] {
 
   const byId = new Map(d.entities.map((e) => [e.id, e]));
   for (const l of t.levels)
-    if (!l.optional && !d.entities.some((e) => e.type === l.type)) error(`levels.${l.type}`, `Add at least one ${l.label.toLowerCase()}`);
+    if (!l.optional && !d.entities.some((e) => e.type === l.type)) error(`levels.${l.type}`, `Add at least one ${lower(l.label)}`);
   for (const e of d.entities) {
     const at = `entities.${e.id}`;
     const level = t.levels.find((l) => l.type === e.type);
@@ -179,12 +226,12 @@ export function checkDraft(t: ContractTemplate, d: Draft): Issue[] {
       error(at, `"${e.type}" is not a level of this template`);
       continue;
     }
-    if (!e.label.trim()) error(at, `A ${level.label.toLowerCase()} needs a name`);
+    if (!e.label.trim()) error(at, `A ${lower(level.label)} needs a name`);
     const parent = e.parent ? byId.get(e.parent) : undefined;
     if (e.parent && !parent) error(at, `${e.label}: its parent is gone`);
     else if (!e.parent || parent) {
       // Only where the form can add it: the next level, or past optional ones.
-      if (!childLevels(t, parent?.type).some((l) => l.type === e.type)) error(at, parent ? `A ${level.label.toLowerCase()} can't be directly under ${parent.label}` : `A ${level.label.toLowerCase()} needs to be inside another item`);
+      if (!childLevels(t, parent?.type).some((l) => l.type === e.type)) error(at, parent ? `A ${lower(level.label)} can't be directly under ${parent.label}` : `A ${lower(level.label)} needs to be inside another item`);
     }
     for (const f of t.fields[e.type] ?? []) {
       const v = f.kind === "category" ? e.categories?.[f.id] : e.values?.[f.id];
@@ -207,5 +254,60 @@ export function checkDraft(t: ContractTemplate, d: Draft): Issue[] {
     for (const e of d.entities.filter((x) => x.type === a.level))
       if (!files.some((f) => f.entity === e.id)) error(`files.${assetKey(a)}.${e.id}`, `${e.label} · ${a.label}: required`);
   }
+
+  // Shared media: each one well placed and filled, each slot answered.
+  const resources = new Map((d.resources ?? []).map((r) => [r.id, r]));
+  for (const r of resources.values()) {
+    const at = `resources.${r.id}`;
+    const kind = t.resources?.find((k) => k.kind === r.kind);
+    if (!kind) {
+      error(at, `“${r.label}”: this template has no shared media of kind "${r.kind}"`);
+      continue;
+    }
+    if (!r.label.trim()) error(at, `A ${lower(kind.label)} needs a name`);
+    const scope = r.scope === "project" ? undefined : byId.get(r.scope);
+    if (r.scope !== "project" && !scope) error(at, `${r.label}: what it belongs to is gone`);
+    else if (!kind.scopes.includes(scope?.type ?? "project")) error(at, `${r.label}: a ${lower(kind.label)} can't belong to ${scope ? `a ${scope.type}` : "the whole project"}`);
+    const asset = resourceAsset(t, r.kind);
+    const files = d.files.filter((f) => f.resource === r.id);
+    if (!files.length) error(at, `${r.label}: no files yet`);
+    if (asset) for (const f of files) {
+      const problem = fileIssue(asset, f);
+      if (problem) error(`files.${f.id}`, `${r.label} “${f.name}”: ${problem}`);
+    }
+  }
+  const inside = (e: DraftEntity, ancestor: string) => {
+    for (let at: DraftEntity | undefined = e; at; at = at.parent ? byId.get(at.parent) : undefined) if (at.id === ancestor) return true;
+    return false;
+  };
+  for (const slot of slotsOf(t)) {
+    const units = d.entities.filter((e) => e.type === slot.level);
+    let missing = 0;
+    for (const e of units) {
+      const pick = resourceFor(d, e.id, slot.id);
+      const at = `use.${slot.id}.${e.id}`;
+      if (pick.conflict) error(at, `${e.label} · ${slot.label}: two rules match equally (${pick.conflict.map((id) => resources.get(id)?.label ?? id).join(", ")})`);
+      else if (!pick.resource) missing++;
+      else {
+        const r = resources.get(pick.resource);
+        if (!r) error(at, `${e.label} · ${slot.label}: uses something deleted`);
+        else if (r.kind !== slot.kind) error(at, `${e.label} · ${slot.label}: “${r.label}” is not a ${lower(slot.label)}`);
+        else if (r.scope !== "project" && !inside(e, r.scope)) error(at, `${e.label} · ${slot.label}: “${r.label}” belongs to another part of the project`);
+      }
+    }
+    if (slot.required && missing) error(`use.${slot.id}`, `${slot.label}: ${missing} of ${units.length} ${plural(t.levels.find((l) => l.type === slot.level)?.label ?? slot.level, units.length)} have none`);
+  }
   return out;
 }
+
+/** A label in a sentence: lower case, except words in capitals ("Enter VR" → "enter VR"). */
+export const lower = (label: string) => label.replace(/\b\w+\b/g, (w) => (w.length > 1 && w === w.toUpperCase() ? w : w.toLowerCase()));
+
+/** "residence" → "residences" (labels are short English nouns). */
+export const plural = (label: string, n: number) => {
+  const s = lower(label);
+  return n === 1 ? s : /(s|x|ch|sh)$/.test(s) ? `${s}es` : /[^aeiou]y$/.test(s) ? `${s.slice(0, -1)}ies` : `${s}s`;
+};
+
+/** The template asset that says what files a kind of shared media takes. */
+export const resourceAsset = (t: ContractTemplate, kind: string) => t.assets.find((a) => a.use === "resource" && a.kind === kind);

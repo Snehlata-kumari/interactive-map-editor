@@ -73,6 +73,9 @@ There is no test suite. Verify with lint + type-check, the generators'
   `public/drafts/<id>/`, version check), `app/api/drafts` (dev only), form
   `app/editor/drafts/[id]` + `components/organisms/new-project/`. Entity ids
   are made once from the first name under the parent's id and never change.
+  Shared media in a draft use the contract's own `resources` / `use` shape and
+  `pickResource`; spreadsheet import is `lib/draft-import.ts` (pure, previewed
+  in the form; `/api/drafts/<id>/sheet` only reads the file with `lib/sheet.ts`).
   In the editor, a contract
   project carries `project.contract` (template, category / value definitions,
   entities, resources, `use`) and each outline `shape.data` (its categories

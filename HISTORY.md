@@ -3,6 +3,39 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-17 — New project form: spreadsheet import and shared media
+
+**From a spreadsheet** in the form's hierarchy: a blank sheet to download
+(a column per level, then per field; a field named like its level becomes
+"Floor number"), and an import of the filled .xlsx / .csv. Rows are placed by
+their level columns: an item with the same name in the same place is
+updated, otherwise added with the usual stable id; choices match by label or
+value, numbers accept "1,250"; only filled cells change anything. The form
+shows what will be added / updated and each problem (row and cell) before
+**Apply**, which runs against the draft as it is then. The server only reads
+the file (`lib/sheet.ts`); matching is `lib/draft-import.ts`.
+
+**Shared media**: per kind the template declares (unit plan, photos, VR
+tour), items made once with a name, what they belong to (the project or a
+building…) and their files, given by rules: every unit, or units where a
+choice matches. An item's card can pick another (a building's choice goes to
+all its units); it shows what the rules give it. Stored as the contract's own
+`resources` / `use` and resolved with its `pickResource`, so the form shows
+what the viewer will. Checks: every unit has its required media, no ties
+between rules, no media of the wrong kind or from another building, none
+without files; the per-kind line shows how many units are covered.
+
+Also: an upload first saves pending changes (an item added a moment ago
+exists on the server); the form tracks its latest draft in a ref, so that
+save can't miss a change; labels in sentences keep capitals ("enter VR") and
+counts are plural.
+
+Files: `lib/draft-import.ts`, `app/api/drafts/[id]/sheet/route.ts`,
+`components/organisms/new-project/{shared-media,sheet-import}.tsx` (new);
+`lib/draft.ts`, `app/api/drafts/[id]/files/route.ts`,
+`components/organisms/new-project/{project-form,hierarchy-editor,file-slot}.tsx`,
+`app/documentation/page.tsx`, `README.md`, `CLAUDE.md`.
+
 ## 2026-12-17 — New project form, saved as a draft
 
 A template's page now has **Start filling it in**: it makes a draft and opens

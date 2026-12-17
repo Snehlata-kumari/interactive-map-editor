@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { checkDraft, formAssets, type Draft, type DraftEntity, type DraftFile, type FieldInput as Value } from "@/lib/draft";
+import { checkDraft, formAssets, plural, type Draft, type DraftEntity, type DraftFile, type FieldInput as Value } from "@/lib/draft";
 import type { ContractTemplate } from "@/lib/templates/manifest";
 import { HINT, SURFACE } from "@/components/atoms/styles";
 import { Spinner } from "@/components/atoms/spinner";
@@ -10,6 +10,8 @@ import { Step } from "@/components/molecules/step";
 import { FieldInput } from "./field-input";
 import { FileSlot } from "./file-slot";
 import { HierarchyEditor } from "./hierarchy-editor";
+import { SharedMedia } from "./shared-media";
+import { SheetImport } from "./sheet-import";
 
 type Field = ContractTemplate["fields"][string][number];
 type SaveState = { kind: "saved" | "saving" | "dirty" } | { kind: "error"; message: string };
@@ -26,6 +28,7 @@ const SAVE_AFTER_MS = 800;
  */
 export function ProjectForm({ template, initial }: { template: ContractTemplate; initial: Draft }) {
   const [draft, setDraft] = useState(initial);
+  const latest = useRef(initial);
   const [save, setSave] = useState<SaveState>({ kind: "saved" });
   const version = useRef(initial.updated);
   const pending = useRef<Draft | null>(null);
@@ -58,11 +61,11 @@ export function ProjectForm({ template, initial }: { template: ContractTemplate;
 
   const update = useCallback(
     (change: (d: Draft) => Draft) => {
-      setDraft((d) => {
-        const next = change(d);
-        pending.current = next;
-        return next;
-      });
+      // From a ref, not a state updater: a save right after (before an upload) must see it.
+      const next = change(latest.current);
+      latest.current = next;
+      pending.current = next;
+      setDraft(next);
       setSave({ kind: "dirty" });
       clearTimeout(timer.current);
       timer.current = setTimeout(() => void flush(), SAVE_AFTER_MS);
@@ -95,7 +98,7 @@ export function ProjectForm({ template, initial }: { template: ContractTemplate;
   const removeFile = (f: DraftFile) => {
     update((d) => ({ ...d, files: d.files.filter((x) => x.id !== f.id) }));
     // The upload itself goes only when nothing else uses it (a reused plan).
-    if (!draft.files.some((x) => x.id !== f.id && x.src === f.src)) void fetch(`/api/drafts/${draft.id}/files?src=${encodeURIComponent(f.src)}`, { method: "DELETE" });
+    if (!latest.current.files.some((x) => x.src === f.src)) void fetch(`/api/drafts/${draft.id}/files?src=${encodeURIComponent(f.src)}`, { method: "DELETE" });
   };
   const setEntities = (entities: DraftEntity[], files?: DraftFile[]) => update((d) => ({ ...d, entities, files: files ?? d.files }));
 
@@ -105,7 +108,10 @@ export function ProjectForm({ template, initial }: { template: ContractTemplate;
   if (template.branding?.length) groups.set("Branding", template.branding);
   if (template.settings?.length) groups.set("Settings", template.settings);
   const projectAssets = formAssets(template).filter((a) => a.level === "project");
-  const counts = template.levels.map((l) => `${draft.entities.filter((e) => e.type === l.type).length} ${l.label.toLowerCase()}`).join(" · ");
+  const counts = template.levels
+    .map((l) => [draft.entities.filter((e) => e.type === l.type).length, l.label] as const)
+    .map(([n, label]) => `${n} ${plural(label, n)}`)
+    .join(" · ");
   let n = 0;
 
   return (
@@ -129,7 +135,7 @@ export function ProjectForm({ template, initial }: { template: ContractTemplate;
             <Step n={++n} title="Project files">
               <div className="grid gap-4 sm:grid-cols-2">
                 {projectAssets.map((a) => (
-                  <FileSlot key={a.id} draftId={draft.id} asset={a} files={draft.files} onAdd={addFile} onRemove={removeFile} />
+                  <FileSlot key={a.id} draftId={draft.id} asset={a} files={draft.files} onAdd={addFile} onRemove={removeFile} beforeUpload={flush} />
                 ))}
               </div>
             </Step>
@@ -138,12 +144,24 @@ export function ProjectForm({ template, initial }: { template: ContractTemplate;
         <section className={`${SURFACE} p-4`}>
           <Step n={++n} title="Hierarchy" hint={counts}>
             <p className={HINT}>
-              Add the {template.levels.map((l) => l.label.toLowerCase()).join(", ")} of the project, with each one&apos;s data and files. Each gets a fixed id from its first name; renaming
+              Add the {template.levels.map((l) => plural(l.label, 2)).join(", ")} of the project, with each one&apos;s data and files. Each gets a fixed id from its first name; renaming
               it later keeps the id, so outlines and the client&apos;s data stay linked.
             </p>
-            <HierarchyEditor template={template} draft={draft} problems={problems} onEntities={setEntities} onAddFile={addFile} onRemoveFile={removeFile} />
+            <SheetImport template={template} draft={draft} onApply={(entities) => setEntities(entities)} />
+            <HierarchyEditor template={template} draft={draft} problems={problems} onEntities={setEntities} onAddFile={addFile} onRemoveFile={removeFile} beforeUpload={flush} />
           </Step>
         </section>
+        {!!template.resources?.length && (
+          <section className={`${SURFACE} p-4`}>
+            <Step n={++n} title="Shared media">
+              <p className={HINT}>
+                Made once and given to many: a plan per unit type, a photo set, a VR tour. Give each to every unit, or to units by their data; a unit (or a building, for all its
+                units) can still choose another in its own card.
+              </p>
+              <SharedMedia template={template} draft={draft} problems={problems} update={update} onAddFile={addFile} onRemoveFile={removeFile} beforeUpload={flush} />
+            </Step>
+          </section>
+        )}
       </div>
 
       <aside className={`${SURFACE} sticky top-6 space-y-3 p-4`}>

@@ -2,9 +2,10 @@
 
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { childLevels, entityId, formAssets, type Draft, type DraftEntity, type DraftFile, type FieldInput as Value } from "@/lib/draft";
+import { childLevels, entityId, formAssets, lower, plural, resourceFor, setEntityUse, slotsOf, type Draft, type DraftEntity, type DraftFile, type FieldInput as Value } from "@/lib/draft";
 import type { ContractTemplate } from "@/lib/templates/manifest";
-import { BUTTON, INPUT } from "@/components/atoms/styles";
+import { BUTTON, INPUT, LABEL } from "@/components/atoms/styles";
+import { Select } from "@/components/molecules/select";
 import { Badge } from "@/components/atoms/badge";
 import { FieldInput } from "./field-input";
 import { FileSlot } from "./file-slot";
@@ -19,6 +20,8 @@ interface Props {
   onEntities: (entities: DraftEntity[], files?: DraftFile[]) => void;
   onAddFile: (f: DraftFile) => void;
   onRemoveFile: (f: DraftFile) => void;
+  /** Saves the draft before an upload (the server checks the item exists). */
+  beforeUpload: () => Promise<void>;
 }
 
 /**
@@ -57,19 +60,20 @@ function AddButtons({ levels, parent, draft, onEntities }: Props & { levels: Lev
   };
   return (
     <span className="flex flex-wrap items-center gap-1.5">
+      <span className="text-[11px] text-ink-48">Add</span>
       <input
         type="number"
         min={1}
         max={200}
         value={count}
         aria-label="How many to add"
-        className={`${INPUT} w-14`}
+        className={`${INPUT} !w-16 shrink-0`}
         onChange={(e) => setCount(Math.max(1, Math.min(200, Math.round(Number(e.target.value)) || 1)))}
       />
       {levels.map((l) => (
-        <button key={l.type} type="button" className={BUTTON} onClick={() => add(l)}>
+        <button key={l.type} type="button" className={BUTTON} aria-label={`Add ${count > 1 ? `${count} ${plural(l.label, count)}` : lower(l.label)}`} onClick={() => add(l)}>
           <Plus className="size-3.5" aria-hidden />
-          Add {l.label.toLowerCase()}
+          {lower(l.label)}
           {l.optional && <span className="text-ink-48"> (optional)</span>}
         </button>
       ))}
@@ -78,7 +82,7 @@ function AddButtons({ levels, parent, draft, onEntities }: Props & { levels: Lev
 }
 
 function EntityCard(props: Props & { entity: DraftEntity }) {
-  const { entity: e, template, draft, problems, onEntities, onAddFile, onRemoveFile } = props;
+  const { entity: e, template, draft, problems, onEntities, onAddFile, onRemoveFile, beforeUpload } = props;
   const level = template.levels.find((l) => l.type === e.type);
   const children = draft.entities.filter((c) => c.parent === e.id);
   const fields = template.fields[e.type] ?? [];
@@ -141,10 +145,11 @@ function EntityCard(props: Props & { entity: DraftEntity }) {
         {assets.length > 0 && (
           <div className="grid gap-3 sm:grid-cols-2">
             {assets.map((a) => (
-              <FileSlot key={a.id} draftId={draft.id} asset={a} entity={e.id} files={draft.files} onAdd={onAddFile} onRemove={onRemoveFile} />
+              <FileSlot key={a.id} draftId={draft.id} asset={a} entity={e.id} files={draft.files} onAdd={onAddFile} onRemove={onRemoveFile} beforeUpload={beforeUpload} />
             ))}
           </div>
         )}
+        <OwnMedia {...props} />
         {(children.length > 0 || childLevels(template, e.type).length > 0) && (
           <div className="space-y-2 border-l-2 border-hairline pl-3">
             {children.map((c) => (
@@ -155,5 +160,48 @@ function EntityCard(props: Props & { entity: DraftEntity }) {
         )}
       </div>
     </details>
+  );
+}
+
+/**
+ * This item's own choice of shared media, per slot of its level or a level
+ * below (a building's choice goes to all its units): "As the rules say" keeps
+ * what the project's rules give it.
+ */
+function OwnMedia({ entity: e, template, draft, problems, onEntities }: Props & { entity: DraftEntity }) {
+  const index = template.levels.findIndex((l) => l.type === e.type);
+  const slots = slotsOf(template).filter((s) => template.levels.findIndex((l) => l.type === s.level) >= index);
+  if (!slots.length || !draft.resources?.length) return null;
+  const ancestors = new Set<string>();
+  for (let at: DraftEntity | undefined = e; at; at = draft.entities.find((x) => x.id === at!.parent)) ancestors.add(at.id);
+  const own = e.use;
+  return (
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {slots.map((s) => {
+        const choices = draft.resources!.filter((r) => r.kind === s.kind && (r.scope === "project" || ancestors.has(r.scope)));
+        if (!choices.length) return null;
+        const chosen = typeof own?.[s.id] === "string" ? (own[s.id] as string) : "";
+        // What it gets without its own choice: from a parent or the project's rules.
+        const inherited = resourceFor({ ...draft, entities: draft.entities.map((x) => (x.id === e.id ? setEntityUse(x, s.id, undefined) : x)) }, e.id, s.id);
+        const from = inherited.resource ? draft.resources!.find((r) => r.id === inherited.resource)?.label : inherited.conflict ? "two rules match" : "none";
+        const level = plural(template.levels.find((l) => l.type === s.level)?.label ?? s.level, 2);
+        const problem = problems.get(`use.${s.id}.${e.id}`);
+        return (
+          <div key={s.id} className="space-y-1">
+            <span className={LABEL}>
+              {s.label}
+              {s.level !== e.type && ` (for all its ${level})`}
+            </span>
+            <Select
+              value={chosen}
+              onChange={(v) => onEntities(draft.entities.map((x) => (x.id === e.id ? setEntityUse(x, s.id, v || undefined) : x)))}
+              options={[{ value: "", label: `As the rules say (${from})` }, ...choices.map((r) => ({ value: r.id, label: r.label }))]}
+              aria-label={`${e.label}: ${s.label}`}
+            />
+            {problem && <span className="block text-[11px] text-danger">{problem.replace(/^.*?: /, "")}</span>}
+          </div>
+        );
+      })}
+    </div>
   );
 }

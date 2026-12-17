@@ -20,18 +20,24 @@ const short = (m: string) => (m === "image/svg+xml" ? "SVG" : m === "model/gltf-
  * reusable asset (a typical floor plan) can take a file already uploaded for
  * another entity.
  */
-export function FileSlot({ draftId, asset, entity, files, onAdd, onRemove }: {
+export function FileSlot({ draftId, asset, entity, resource, label, files, onAdd, onRemove, beforeUpload }: {
   draftId: string;
   asset: Asset;
   entity?: string;
+  /** For the items of a shared media (instead of an entity). */
+  resource?: string;
+  /** Instead of the asset's label. */
+  label?: string;
+  /** Saves the draft first: the server checks the entity / resource exists. */
+  beforeUpload?: () => Promise<void>;
   /** Every file of the draft. */
   files: DraftFile[];
   onAdd: (file: DraftFile) => void;
   onRemove: (file: DraftFile) => void;
 }) {
   const key = assetKey(asset);
-  const mine = files.filter((f) => f.asset === key && f.entity === entity);
-  const others = asset.reusable ? files.filter((f) => f.asset === key && f.entity !== entity && !mine.some((m) => m.src === f.src)) : [];
+  const mine = files.filter((f) => f.asset === key && f.entity === entity && f.resource === resource);
+  const others = asset.reusable && !resource ? files.filter((f) => f.asset === key && !f.resource && f.entity !== entity && !mine.some((m) => m.src === f.src)) : [];
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const input = useRef<HTMLInputElement>(null);
@@ -43,6 +49,7 @@ export function FileSlot({ draftId, asset, entity, files, onAdd, onRemove }: {
     setBusy(true);
     setError(undefined);
     try {
+      await beforeUpload?.();
       for (const file of [...list].slice(0, asset.multiple ? undefined : 1)) {
         const early = fileIssue(asset, { mime: file.type || "application/octet-stream", bytes: file.size });
         if (early) throw new Error(`“${file.name}”: ${early}`);
@@ -50,6 +57,7 @@ export function FileSlot({ draftId, asset, entity, files, onAdd, onRemove }: {
         body.append("file", file);
         body.append("asset", key);
         if (entity) body.append("entity", entity);
+        if (resource) body.append("resource", resource);
         const res = await fetch(`/api/drafts/${draftId}/files`, { method: "POST", body });
         const data = (await res.json()) as DraftFile & { error?: string };
         if (!res.ok) throw new Error(data.error ?? `Upload failed (${res.status})`);
@@ -67,8 +75,8 @@ export function FileSlot({ draftId, asset, entity, files, onAdd, onRemove }: {
   return (
     <div className="space-y-1.5">
       <span className={LABEL} id={id}>
-        {asset.label}
-        {asset.required && <span className="text-danger"> *</span>}
+        {label ?? asset.label}
+        {asset.required && !resource && <span className="text-danger"> *</span>}
       </span>
       {mine.length > 0 && (
         <ul className="space-y-1">

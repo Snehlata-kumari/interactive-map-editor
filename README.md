@@ -31,7 +31,15 @@ Everything the site shows lives in one file: `data/project.json`.
    reusable file (a typical floor plan) can be picked for several items. Every
    change is saved as a draft (`data/drafts/`, uploads in `public/drafts/`,
    both git-ignored), listed under **Continue a draft**; the side list shows
-   what is still missing. Creating the project from a draft is the next step. The bin (on hover) deletes a waiting project
+   what is still missing. **From a spreadsheet** fills the hierarchy from the
+   client's .xlsx / .csv (download the **Blank sheet** for the headers: a
+   column per level to place each row, a column per field; choices by label
+   or value): it shows what it adds, updates and skips before **Apply**, and
+   only filled cells change anything. **Shared media** (plans per unit type,
+   photo sets, VR tours) are made once, belong to the project or a building,
+   and are given by rules ("every residence", "Residence type is 2 Bedroom");
+   an item's card can choose another (a building's choice goes to all its
+   units). Creating the project from a draft is the next step. The bin (on hover) deletes a waiting project
    (its file or folder in `data/projects/`; its images stay in `public/`;
    never the open one). Only one project is open at a time — it is
    `data/project.json`, the one the viewer shows.
