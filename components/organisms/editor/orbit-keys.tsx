@@ -33,7 +33,7 @@ export function OrbitKeys({ shape, frame, onChange, onFrame }: {
         <RotateCw className="size-3.5 text-ink-48" aria-hidden />
         Frame {frame + 1}
       </span>
-      <p className="text-[11px] leading-snug text-ink-48">
+      <p className="text-[12px] leading-snug text-ink-48">
         {keys.length ? STATE_TEXT[state] : "Not drawn on any frame yet: it stays put while the building turns. Turn it and move the outline to where the unit is."}
       </p>
       <div className="flex gap-2">
@@ -50,7 +50,7 @@ export function OrbitKeys({ shape, frame, onChange, onFrame }: {
       </div>
       {keys.length > 0 && (
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-[11px] text-ink-48">Drawn on</span>
+          <span className="text-[12px] text-ink-48">Drawn on</span>
           {keys.map((k) => (
             <button
               key={k.frame}

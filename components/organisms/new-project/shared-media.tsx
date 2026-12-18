@@ -5,10 +5,12 @@ import { useState } from "react";
 import { lower, plural, slug, resourceAsset, resourceFor, rulesFor, slotsOf, type Draft, type DraftFile, type DraftResource } from "@/lib/draft";
 import type { ContractResourceRule } from "@/contract/schema.ts";
 import type { ContractTemplate } from "@/lib/templates/manifest";
-import { BUTTON, HINT, INPUT, LABEL, LINK_MUTED } from "@/components/atoms/styles";
+import { BUTTON, HINT, LABEL, LINK_MUTED } from "@/components/atoms/styles";
 import { Badge } from "@/components/atoms/badge";
+import { ConfirmButton } from "@/components/molecules/confirm-button";
 import { Select } from "@/components/molecules/select";
 import { FileSlot } from "./file-slot";
+import { FORM_INPUT } from "./form-ui";
 
 type Kind = NonNullable<ContractTemplate["resources"]>[number];
 type Slot = ReturnType<typeof slotsOf>[number];
@@ -80,7 +82,7 @@ function Coverage({ slot, named, template, draft }: Props & { slot: Slot; named:
   const have = units.filter((e) => resourceFor(draft, e.id, slot.id).resource).length;
   const level = plural(template.levels.find((l) => l.type === slot.level)?.label ?? slot.level, units.length);
   return (
-    <span className={`text-[11px] ${slot.required && have < units.length ? "text-danger" : "text-ink-48"}`}>
+    <span className={`text-[12px] ${slot.required && have < units.length ? "text-danger" : "text-ink-48"}`}>
       {named && `${slot.label}: `}
       {have} of {units.length} {level} have one
     </span>
@@ -112,19 +114,19 @@ function ResourceCard({ resource: r, kind, slots, template, draft, problems, upd
   ];
   const problem = problems.get(`resources.${r.id}`);
   return (
-    <div className="space-y-3 rounded-lg border border-hairline bg-surface p-3">
+    <div data-path={`resources.${r.id}`} className="space-y-3 rounded-lg border border-hairline bg-surface p-3">
       <div className="flex items-center gap-2">
         <Badge>{kind.label}</Badge>
-        <input aria-label="Name" className={`${INPUT} max-w-64`} value={r.label} onChange={(e) => set({ label: e.target.value })} />
+        <input aria-label="Name" placeholder={`e.g. ${kind.label} A`} className={`${FORM_INPUT} max-w-64`} value={r.label} onChange={(e) => set({ label: e.target.value })} />
         <span className="flex-1" />
-        <span className="text-[11px] text-ink-48" title="Stable id">
+        <span className="text-[12px] text-ink-48" title="Stable id">
           {r.id}
         </span>
-        <button type="button" aria-label={`Remove ${r.label}`} className="text-ink-48 hover:text-danger" onClick={remove}>
-          <Trash2 className="size-3.5" />
-        </button>
+        <ConfirmButton label={`Remove ${r.label}`} confirmText={`Delete ${lower(kind.label)} and its files?`} onConfirm={remove}>
+          <Trash2 className="size-3.5" aria-hidden />
+        </ConfirmButton>
       </div>
-      {problem && <p className="text-[11px] text-danger">{problem.replace(/^.*?: /, "")}</p>}
+      {problem && <p className="text-[12px] text-danger">{problem.replace(/^.*?: /, "")}</p>}
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
           <span className={LABEL}>Belongs to</span>
@@ -176,7 +178,7 @@ function Rules({ slot, resource, template, draft, update }: { slot: Slot; resour
       {mine.length === 0 && !adding && <span className={`block ${HINT}`}>Nothing yet (or chosen in each {level}&apos;s card).</span>}
       <span className="flex flex-wrap gap-1">
         {mine.map((rule, i) => (
-          <span key={i} className="inline-flex items-center gap-1 rounded bg-parchment px-1.5 py-0.5 text-[11px] text-ink-80">
+          <span key={i} className="inline-flex items-center gap-1 rounded bg-parchment px-1.5 py-0.5 text-[12px] text-ink-80">
             {describe(rule)}
             <button type="button" aria-label={`Stop giving it to: ${describe(rule)}`} className="text-ink-48 hover:text-danger" onClick={() => setRules((rules) => rules.filter((x) => !same(x, rule)))}>
               <X className="size-3" />

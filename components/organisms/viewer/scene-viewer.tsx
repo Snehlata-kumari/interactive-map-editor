@@ -15,10 +15,13 @@ import { ancestry } from "@/lib/scene-tree";
 import { categoryColor, resolveStyle } from "@/lib/style";
 import type { Project, Shape } from "@/lib/types";
 import { usePanZoom } from "@/lib/use-pan-zoom";
-import { ArrowLeft, Maximize, Minus, Plus } from "lucide-react";
-import { ICON_BUTTON, PILL, SURFACE } from "@/components/atoms/styles";
+import { ArrowLeft, Maximize, Minus, Pencil, Plus } from "lucide-react";
+import { BUTTON_LG, SURFACE } from "@/components/atoms/styles";
 import { DetailsCard } from "./details-card";
 import { ShapeLayer } from "./shape-layer";
+import { ViewerSearch } from "./viewer-search";
+
+const ZOOM_BUTTON = "flex size-10 cursor-pointer items-center justify-center hover:bg-black/5";
 
 interface Props {
   project: Project;
@@ -62,6 +65,8 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
   const [selected, setSelected] = useState<Shape | null>(null);
   const [hovered, setHovered] = useState<{ shape: Shape; x: number; y: number } | null>(null);
   const [hiddenCategories, setHiddenCategories] = useState<Set<string>>(new Set());
+  // The one-line "how to use this" goes at the first touch of the map.
+  const [hintGone, setHintGone] = useState(false);
 
   const sceneCategories = useMemo(
     () => project.categories.filter((c) => scene.shapes.some((s) => s.category === c.id && !s.hidden)),
@@ -150,16 +155,38 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
 
   const parent = trail.length > 1 ? trail[trail.length - 2] : undefined;
 
+  /** What "Find" lists: the places on this view, then the other views. */
+  const findable = [
+    ...visibleShapes.map((shape) => {
+      const category = project.categories.find((c) => c.id === shape.category);
+      return {
+        id: `shape-${shape.id}`,
+        label: shape.label || shape.id,
+        detail: category?.label,
+        color: category && categoryColor(project, category),
+        run: () => {
+          const [cx, cy] = centroid(shape.points);
+          setHintGone(true);
+          void animateTo({ cx, cy, k: 3 }, reducedMotion() ? 0 : 0.6);
+          setSelected(shape);
+        },
+      };
+    }),
+    ...project.scenes.filter((s) => s.id !== sceneId).map((s) => ({ id: `scene-${s.id}`, label: s.title, detail: "View", run: () => leave(s.id) })),
+  ];
+
   return (
     // tabIndex -1: clicking the map focuses it, so its keyboard shortcuts
     // apply to this map only when it's embedded in a bigger page.
-    <div ref={rootRef} tabIndex={-1} className="relative h-full w-full overflow-hidden bg-tile outline-none select-none">
+    <div ref={rootRef} tabIndex={-1} className="viewer-ui relative h-full w-full overflow-hidden bg-tile outline-none select-none">
       <h2 className="sr-only">{scene.title}</h2>
 
       <div ref={frameRef} className="absolute inset-0">
         <div
           ref={containerRef}
           {...handlers}
+          onPointerDownCapture={() => setHintGone(true)}
+          onWheelCapture={() => setHintGone(true)}
           className="absolute inset-0 touch-none cursor-grab active:cursor-grabbing"
         >
           <div
@@ -200,6 +227,7 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
               zoom={view.k}
               overlay={overlay}
               selectedId={selected?.id}
+              stage={{ width: fit.width * view.k, height: fit.height * view.k }}
               onActivate={(s) => !wasDrag() && activate(s)}
               onHover={(shape, x, y) => setHovered(shape ? { shape, x, y } : null)}
             />
@@ -228,20 +256,21 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
       )}
 
       {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className={`absolute top-4 left-4 ${PILL} max-w-[calc(100%-2rem)]`}>
+      <nav aria-label="Breadcrumb" className={`absolute top-4 left-4 flex h-10 max-w-[calc(100%-8rem)] items-center gap-1 pr-3 text-sm ${parent ? "pl-1" : "pl-3"} ${SURFACE}`}>
         {parent && (
-          <button type="button" onClick={() => leave(parent.id)} className="cursor-pointer pr-1" aria-label={`Back to ${parent.title}`}>
+          <button type="button" onClick={() => leave(parent.id)} className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg hover:bg-black/5" aria-label={`Back to ${parent.title}`}>
             <ArrowLeft className="size-4" aria-hidden />
           </button>
         )}
-        <ol className="flex min-w-0 items-center gap-1.5 truncate">
+        <ol className="flex min-w-0 items-center gap-1.5">
           {trail.map((s, i) => (
-            <li key={s.id} className="flex items-center gap-1.5">
-              {i > 0 && <span className="text-ink-48">/</span>}
+            // A phone has room for where you are; the arrow goes back.
+            <li key={s.id} className={`min-w-0 items-center gap-1.5 ${i === trail.length - 1 ? "flex" : "hidden sm:flex"}`}>
+              {i > 0 && <span className="hidden text-ink-48 sm:inline" aria-hidden>/</span>}
               {i === trail.length - 1 ? (
-                <span aria-current="page" className="font-medium">{s.title}</span>
+                <span aria-current="page" className="truncate font-semibold">{s.title}</span>
               ) : (
-                <button type="button" className="cursor-pointer text-ink-48 hover:underline" onClick={() => leave(s.id)}>
+                <button type="button" className="cursor-pointer truncate rounded text-ink-48 hover:text-ink hover:underline" onClick={() => leave(s.id)}>
                   {s.title}
                 </button>
               )}
@@ -250,54 +279,68 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
         </ol>
       </nav>
 
-      {editorHref && (
-        <button
-          type="button"
-          onClick={() => {
-            // Opened by the editor's Preview: close this tab and go back to it.
-            if (window.opener && !window.opener.closed) {
-              window.opener.focus();
-              window.close();
-            } else window.location.href = editorHref;
-          }}
-          className={`absolute top-4 right-4 cursor-pointer ${PILL} hover:bg-parchment`}
-        >
-          <ArrowLeft className="size-4" aria-hidden /> Back to editor
-        </button>
-      )}
+      <div className="absolute top-4 right-4 z-20 flex gap-2">
+        {editorHref && (
+          <button
+            type="button"
+            onClick={() => {
+              // Opened by the editor's Preview: close this tab and go back to it.
+              if (window.opener && !window.opener.closed) {
+                window.opener.focus();
+                window.close();
+              } else window.location.href = editorHref;
+            }}
+            className={BUTTON_LG}
+            aria-label="Back to editor"
+          >
+            <Pencil className="size-4" aria-hidden /> <span className="hidden sm:inline">Back to editor</span>
+          </button>
+        )}
+        {findable.length > 6 && <ViewerSearch key={sceneId} items={findable} />}
+      </div>
+
       {editorHref && loaded && !scene.shapes.some((s) => !s.hidden) && (
         <div className={`absolute bottom-20 left-1/2 max-w-md -translate-x-1/2 px-4 py-3 text-center text-sm ${SURFACE}`}>
           <b>No plots on this scene yet.</b> In the editor: Auto-detect → <b>Add … shapes</b> (or draw them), then <b>Save</b>.
         </div>
       )}
 
-      {/* Legend + filter */}
+      {!hintGone && loaded && !failed && !selected && visibleShapes.length > 0 && (
+        <p className="pointer-events-none absolute top-16 left-1/2 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-full bg-tile/90 px-4 py-2 text-center text-xs text-white">
+          Choose a marked place for details · drag to move · scroll or pinch to zoom
+        </p>
+      )}
+
       {scene.orbit && (
         <OrbitTurn frame={orbitWant} frames={scene.orbit.frames} onFrame={turnTo} className="absolute bottom-4 left-1/2 -translate-x-1/2" />
       )}
 
+      {/* Legend + filter: each chip shows or hides one kind of place. */}
       {sceneCategories.length > 0 && (
-        <div className={`absolute bottom-4 left-4 ${SURFACE} p-2 text-sm`}>
+        <div role="group" aria-label="Show on the map" className={`absolute left-4 flex max-w-[calc(100%-5.5rem)] flex-wrap gap-1.5 ${scene.orbit ? "bottom-20" : "bottom-4"}`}>
           {sceneCategories.map((c) => {
             const off = hiddenCategories.has(c.id);
+            const color = categoryColor(project, c);
             return (
-              <label key={c.id} className="flex cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 hover:bg-black/5 focus-within:bg-black/5">
-                <input
-                  type="checkbox"
-                  checked={!off}
-                  onChange={() =>
-                    setHiddenCategories((prev) => {
-                      const next = new Set(prev);
-                      if (off) next.delete(c.id);
-                      else next.add(c.id);
-                      return next;
-                    })
-                  }
-                  className="sr-only"
-                />
-                <span className="h-3 w-3 rounded-sm" style={{ background: off ? "transparent" : categoryColor(project, c), outline: `2px solid ${categoryColor(project, c)}` }} />
-                <span className={off ? "text-ink-48 line-through" : ""}>{c.label}</span>
-              </label>
+              <button
+                key={c.id}
+                type="button"
+                aria-pressed={!off}
+                title={off ? `Show ${c.label}` : `Hide ${c.label}`}
+                onClick={() =>
+                  setHiddenCategories((prev) => {
+                    const next = new Set(prev);
+                    if (off) next.delete(c.id);
+                    else next.add(c.id);
+                    return next;
+                  })
+                }
+                className={`flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3 text-sm font-medium shadow-[0_2px_8px_rgba(0,0,0,0.12)] ${off ? "border-hairline bg-surface/70 text-ink-48" : "border-hairline-strong bg-surface text-ink hover:bg-parchment"}`}
+              >
+                <span className="size-3 rounded-full border-2" style={{ borderColor: color, background: off ? "transparent" : color }} aria-hidden />
+                <span className={off ? "line-through" : ""}>{c.label}</span>
+                <span className="text-xs text-ink-48">{scene.shapes.filter((s) => s.category === c.id && !s.hidden).length}</span>
+              </button>
             );
           })}
         </div>
@@ -305,9 +348,9 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
 
       {/* Zoom controls */}
       <div className={`absolute right-4 bottom-4 flex flex-col overflow-hidden ${SURFACE}`}>
-        <button type="button" className={ICON_BUTTON} onClick={() => zoomAt(1.4)} aria-label="Zoom in"><Plus className="size-4" aria-hidden /></button>
-        <button type="button" className={ICON_BUTTON} onClick={() => zoomAt(1 / 1.4)} aria-label="Zoom out"><Minus className="size-4" aria-hidden /></button>
-        <button type="button" className={`${ICON_BUTTON} text-sm`} onClick={reset} aria-label="Reset zoom"><Maximize className="size-4" aria-hidden /></button>
+        <button type="button" className={ZOOM_BUTTON} onClick={() => zoomAt(1.4)} aria-label="Zoom in" title="Zoom in (+)"><Plus className="size-4" aria-hidden /></button>
+        <button type="button" className={ZOOM_BUTTON} onClick={() => zoomAt(1 / 1.4)} aria-label="Zoom out" title="Zoom out (−)"><Minus className="size-4" aria-hidden /></button>
+        <button type="button" className={ZOOM_BUTTON} onClick={reset} aria-label="Reset zoom" title="Fit to screen (0)"><Maximize className="size-4" aria-hidden /></button>
       </div>
 
       {/* Tooltip */}

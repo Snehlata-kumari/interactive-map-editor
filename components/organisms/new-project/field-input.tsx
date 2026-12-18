@@ -1,11 +1,12 @@
 "use client";
 
 import { Plus, X } from "lucide-react";
-import { useState } from "react";
+import { useContext, useId, useState } from "react";
 import type { FieldInput as Value } from "@/lib/draft";
 import type { ContractTemplate } from "@/lib/templates/manifest";
-import { INPUT, LABEL, LINK_MUTED } from "@/components/atoms/styles";
+import { ICON_ACTION_DANGER, LABEL, LINK_MUTED } from "@/components/atoms/styles";
 import { Select } from "@/components/molecules/select";
+import { FORM_INPUT, placeholderFor, ShowMissing } from "./form-ui";
 
 type Field = ContractTemplate["fields"][string][number];
 
@@ -16,25 +17,53 @@ type Field = ContractTemplate["fields"][string][number];
  * typing doesn't save on every key. Remount (`key`) when what it edits changes.
  */
 export function FieldInput({ field, value, problem, onChange }: { field: Field; value: Value | undefined; problem?: string; onChange: (v: Value | undefined) => void }) {
-  const label = (
-    <span className={LABEL}>
+  const id = useId();
+  const noteId = `${id}-note`;
+  const [left, setLeft] = useState(false);
+  const showMissing = useContext(ShowMissing);
+  // "Required" waits until the field has been visited or the user asked what is missing.
+  const shown = problem === "Required" && !left && !showMissing ? undefined : problem;
+  const text = (
+    <>
       {field.label}
-      {field.required && <span className="text-danger"> *</span>}
+      {field.required && <span className="text-danger" aria-hidden> *</span>}
       {(field.unit || field.prefix) && <span> ({field.prefix ?? field.unit})</span>}
+    </>
+  );
+  const note = (shown || field.help) && (
+    <span id={noteId} className={`block text-[12px] leading-snug ${shown ? "text-danger" : "text-ink-48"}`}>
+      {shown ?? field.help}
     </span>
   );
-  const note = (problem || field.help) && <span className={`block text-[11px] leading-snug ${problem ? "text-danger" : "text-ink-48"}`}>{problem ?? field.help}</span>;
+  const control = <Control id={id} describedBy={note ? noteId : undefined} field={field} value={value} invalid={!!shown} onChange={onChange} />;
   return (
-    <div className="space-y-1">
-      {label}
-      <Control field={field} value={value} invalid={!!problem} onChange={onChange} />
+    <div className="space-y-1" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setLeft(true)}>
+      {field.kind === "boolean" ? (
+        <label htmlFor={id} className="flex min-h-8 cursor-pointer items-center gap-2 text-xs">
+          {control}
+          <span>{text}</span>
+        </label>
+      ) : (
+        <>
+          {/* Choices, ticks and rows are groups: they name themselves. */}
+          {["category", "select", "multi", "rows"].includes(field.kind) ? (
+            <span className={`block ${LABEL}`}>{text}</span>
+          ) : (
+            <label htmlFor={id} className={`block ${LABEL}`}>
+              {text}
+            </label>
+          )}
+          {control}
+        </>
+      )}
       {note}
     </div>
   );
 }
 
-function Control({ field, value, invalid, onChange }: { field: Field; value: Value | undefined; invalid: boolean; onChange: (v: Value | undefined) => void }) {
-  const border = invalid ? "ring-1 ring-danger/60" : "";
+function Control({ id, describedBy, field, value, invalid, onChange }: { id: string; describedBy?: string; field: Field; value: Value | undefined; invalid: boolean; onChange: (v: Value | undefined) => void }) {
+  const border = invalid ? "!border-danger" : "";
+  const a11y = { id, "aria-describedby": describedBy, "aria-invalid": invalid || undefined, "aria-required": field.required || undefined };
   switch (field.kind) {
     case "category":
     case "select":
@@ -42,7 +71,7 @@ function Control({ field, value, invalid, onChange }: { field: Field; value: Val
         <Select
           value={typeof value === "string" ? value : ""}
           onChange={(v) => onChange(v || undefined)}
-          options={[{ value: "", label: field.required ? "Select…" : "— none —" }, ...(field.options ?? []).map((o) => ({ value: o.value, label: o.label }))]}
+          options={[{ value: "", label: field.required ? `Choose ${field.label.toLowerCase()}…` : "— none —" }, ...(field.options ?? []).map((o) => ({ value: o.value, label: o.label }))]}
           aria-label={field.label}
         />
       );
@@ -69,23 +98,23 @@ function Control({ field, value, invalid, onChange }: { field: Field; value: Val
       );
     }
     case "boolean":
-      return <input type="checkbox" aria-label={field.label} checked={value === true} onChange={(e) => onChange(e.target.checked || undefined)} />;
+      return <input {...a11y} type="checkbox" checked={value === true} onChange={(e) => onChange(e.target.checked || undefined)} />;
     case "color":
       return (
         <span className="flex items-center gap-2">
-          <input type="color" aria-label={field.label} value={typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value : "#000000"} onChange={(e) => onChange(e.target.value)} className="h-7 w-10 cursor-pointer rounded border border-hairline" />
-          <Text aria-label={`${field.label} (hex)`} value={typeof value === "string" ? value : ""} className={`${INPUT} ${border} font-mono`} onCommit={(v) => onChange(v || undefined)} placeholder="#0f4c5c" />
+          <input type="color" aria-label={`${field.label} (picker)`} value={typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value : "#000000"} onChange={(e) => onChange(e.target.value)} className="h-8 w-10 cursor-pointer rounded border border-hairline" />
+          <Text {...a11y} value={typeof value === "string" ? value : ""} className={`${FORM_INPUT} ${border} font-mono`} onCommit={(v) => onChange(v || undefined)} placeholder={placeholderFor(field)} />
         </span>
       );
     case "value":
     case "number":
       return (
         <Text
-          aria-label={field.label}
+          {...a11y}
           value={value === undefined ? "" : String(value)}
           inputMode="decimal"
-          className={`${INPUT} ${border}`}
-          placeholder={field.min !== undefined ? `at least ${field.min}` : undefined}
+          className={`${FORM_INPUT} ${border}`}
+          placeholder={field.min ? `at least ${field.min}` : placeholderFor(field)}
           onCommit={(v) => {
             const n = Number(v.replace(",", "."));
             onChange(v.trim() === "" ? undefined : Number.isFinite(n) ? n : v);
@@ -99,21 +128,21 @@ function Control({ field, value, invalid, onChange }: { field: Field; value: Val
       return (
         <Text
           multiline
-          aria-label={field.label}
+          {...a11y}
           value={typeof value === "string" ? value : ""}
-          className={`${INPUT} ${border} min-h-20 py-1.5 ${field.kind === "json" ? "font-mono text-[11px]" : ""}`}
-          placeholder={field.kind === "json" ? field.help : undefined}
+          className={`${FORM_INPUT} ${border} !h-auto min-h-20 py-1.5 ${field.kind === "json" ? "font-mono text-[12px]" : ""}`}
+          placeholder={placeholderFor(field)}
           onCommit={(v) => onChange(v.trim() ? v : undefined)}
         />
       );
     default:
       return (
         <Text
-          aria-label={field.label}
+          {...a11y}
           value={typeof value === "string" ? value : value === undefined ? "" : String(value)}
           type={field.kind === "email" ? "email" : field.kind === "url" ? "url" : field.kind === "tel" ? "tel" : "text"}
-          className={`${INPUT} ${border}`}
-          placeholder={field.kind === "url" ? "https://…" : typeof field.default === "string" ? field.default : undefined}
+          className={`${FORM_INPUT} ${border}`}
+          placeholder={placeholderFor(field)}
           onCommit={(v) => onChange(v.trim() ? v.trim() : undefined)}
         />
       );
@@ -121,7 +150,7 @@ function Control({ field, value, invalid, onChange }: { field: Field; value: Val
 }
 
 /** A text input / area that commits on blur (and Enter for one line). */
-function Text({ value, onCommit, multiline, className, ...rest }: { value: string; onCommit: (v: string) => void; multiline?: boolean; className: string; placeholder?: string; type?: string; inputMode?: "decimal"; "aria-label"?: string }) {
+function Text({ value, onCommit, multiline, className, ...rest }: { value: string; onCommit: (v: string) => void; multiline?: boolean; className: string; placeholder?: string; type?: string; inputMode?: "decimal"; id?: string; "aria-label"?: string; "aria-describedby"?: string; "aria-invalid"?: boolean; "aria-required"?: boolean }) {
   const [draft, setDraft] = useState(value);
   const [prev, setPrev] = useState(value);
   if (prev !== value) {
@@ -129,7 +158,7 @@ function Text({ value, onCommit, multiline, className, ...rest }: { value: strin
     setDraft(value);
   }
   const commit = () => draft !== value && onCommit(draft);
-  if (multiline) return <textarea className={className} value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={commit} placeholder={rest.placeholder} aria-label={rest["aria-label"]} />;
+  if (multiline) return <textarea className={className} value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={commit} {...rest} />;
   return <input className={className} value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={commit} onKeyDown={(e) => e.key === "Enter" && commit()} {...rest} />;
 }
 
@@ -140,9 +169,9 @@ function Rows({ value, onChange }: { value: { label: string; value: string }[]; 
     <span className="block space-y-1">
       {value.map((r, i) => (
         <span key={i} className="flex items-center gap-1.5">
-          <Text aria-label="Label" value={r.label} className={INPUT} placeholder="Label" onCommit={(v) => set(i, { label: v })} />
-          <Text aria-label="Value" value={r.value} className={INPUT} placeholder="Value" onCommit={(v) => set(i, { value: v })} />
-          <button type="button" aria-label="Remove row" className="text-ink-48 hover:text-danger" onClick={() => onChange(value.filter((_, n) => n !== i))}>
+          <Text aria-label="Label" value={r.label} className={FORM_INPUT} placeholder="e.g. Completion" onCommit={(v) => set(i, { label: v })} />
+          <Text aria-label="Value" value={r.value} className={FORM_INPUT} placeholder="e.g. Q4 2027" onCommit={(v) => set(i, { value: v })} />
+          <button type="button" aria-label="Remove row" className={ICON_ACTION_DANGER} onClick={() => onChange(value.filter((_, n) => n !== i))}>
             <X className="size-3.5" />
           </button>
         </span>

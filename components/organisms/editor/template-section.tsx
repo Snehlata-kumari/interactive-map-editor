@@ -162,7 +162,7 @@ function Checks({ project, template, base, onShow }: { project: Project; templat
           {[...errors, ...warnings].slice(0, 50).map((i, n) => {
             const target = issueTarget(i.path);
             return (
-              <li key={n} className="text-[11px] leading-snug">
+              <li key={n} className="text-[12px] leading-snug">
                 <span className={i.severity === "error" ? "text-danger" : "text-warning"}>●</span>{" "}
                 {target ? (
                   <button type="button" className={LINK} onClick={() => onShow(target.scene, target.shape)}>
@@ -182,7 +182,7 @@ function Checks({ project, template, base, onShow }: { project: Project; templat
         <div className="space-y-1">
           <span className={LABEL}>Required data missing</span>
           {missing.map((g) => (
-            <p key={`${g.level}/${g.field.id}`} className="text-[11px] leading-snug">
+            <p key={`${g.level}/${g.field.id}`} className="text-[12px] leading-snug">
               <span className="font-medium text-ink">{g.field.label}</span>{" "}
               <span className="text-ink-48">
                 on {g.missing.length} of {g.of} {levelLabel(g.level)} outlines

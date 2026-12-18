@@ -19,12 +19,15 @@ const ALIGN = { center: "left-1/2 -translate-x-1/2", start: "left-0", end: "righ
 export function Tip({
   label,
   keys,
+  detail,
   side = "bottom",
   align = "center",
   children,
 }: {
   label: string;
   keys?: string;
+  /** A second, quieter line saying what the control does. */
+  detail?: string;
   side?: keyof typeof SIDE;
   align?: keyof typeof ALIGN;
   children: ReactNode;
@@ -36,7 +39,10 @@ export function Tip({
         role="tooltip" aria-hidden="true"
         className={`pointer-events-none absolute z-[60] flex items-center gap-2 rounded-lg bg-tile px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-white opacity-0 shadow-[0_6px_20px_rgba(0,0,0,0.25)] transition-[opacity,transform] duration-150 ${side === "top" || side === "bottom" ? ALIGN[align] : ""} ${SIDE[side]} ${side === "top" ? "translate-y-1" : side === "bottom" ? "-translate-y-1" : ""} group-focus-within/tip:opacity-100 group-hover/tip:opacity-100 group-hover/tip:delay-500 group-hover/tip:translate-y-0 group-focus-within/tip:translate-y-0`}
       >
-        {label}
+        <span>
+          {label}
+          {detail && <span className="block font-normal text-white/70">{detail}</span>}
+        </span>
         {keys && <Kbd tone="inverse">{keys}</Kbd>}
       </span>
     </span>

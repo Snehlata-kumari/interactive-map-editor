@@ -21,6 +21,11 @@ export function ancestry(project: Project, sceneId: string): Scene[] {
   return chain;
 }
 
+/** A scene's name in lists: its title, with the id when another scene has the same title. */
+export function sceneName(scenes: Scene[], scene: Scene) {
+  return scenes.some((s) => s.id !== scene.id && s.title === scene.title) ? `${scene.title} (${scene.id})` : scene.title;
+}
+
 export const sceneHref = (id: string) => `/scene/${encodeURIComponent(id)}`;
 
 /** Fill colour for a shape: its own colour, else its category's, else neutral. */

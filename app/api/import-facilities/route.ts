@@ -5,12 +5,12 @@ import { del } from "@vercel/blob";
 import { blobUrlsIn, runScript, uploadedBytes } from "@/lib/run-script";
 
 /**
- * Editor "Projects ▾ → Import from GIS files…": receives the facilities
+ * Editor "Projects (top bar) → Import from GIS files…": receives the facilities
  * spreadsheet, the GIS map (GeoPDF), the masterplan image and the phase images
  * with their world files, and runs scripts/import-facilities.mjs on them.
  *
  * - `npm run dev`: the script reads the PDF with poppler and the result is
- *   saved as a new project in data/projects/ (open it from Projects ▾).
+ *   saved as a new project in data/projects/ (open it from Projects (top bar)).
  * - Hosted editor (lib/gis-import.ts): the browser has already read the PDF
  *   (`page` = the page rendered, `words` = its labels) and big files come as
  *   Vercel Blob URLs. Nothing is saved: the project goes back to the browser,

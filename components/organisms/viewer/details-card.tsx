@@ -1,10 +1,10 @@
 "use client";
 
-import gsap from "gsap";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import { useEffect, useRef } from "react";
 import type { Category, Shape } from "@/lib/types";
 import { CloseButton } from "@/components/atoms/close-button";
-import { SURFACE } from "@/components/atoms/styles";
+import { BUTTON_LG, PRIMARY_BUTTON_LG, SURFACE } from "@/components/atoms/styles";
 
 interface Props {
   shape: Shape;
@@ -23,9 +23,6 @@ export function DetailsCard({ shape, category, linkTitle, onClose, onEnter }: Pr
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     ref.current?.focus();
-    if (ref.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      gsap.from(ref.current, { y: 16, opacity: 0, duration: 0.25, ease: "power2.out" });
-    }
     return () => opener?.focus?.();
   }, [shape.id]);
 
@@ -37,7 +34,7 @@ export function DetailsCard({ shape, category, linkTitle, onClose, onEnter }: Pr
       role="dialog"
       aria-label={shape.label || shape.id}
       tabIndex={-1}
-      className={`absolute top-16 right-4 z-30 w-[min(22rem,calc(100%-2rem))] max-h-[calc(100%-5rem)] overflow-y-auto outline-none ${SURFACE}`}
+      className={`animate-pop absolute inset-x-2 bottom-2 z-30 max-h-[70%] overflow-y-auto outline-none sm:inset-x-auto sm:top-16 sm:right-4 sm:bottom-auto sm:max-h-[calc(100%-5rem)] sm:w-[22rem] ${SURFACE}`}
     >
       {shape.image && (
         // eslint-disable-next-line @next/next/no-img-element
@@ -70,16 +67,18 @@ export function DetailsCard({ shape, category, linkTitle, onClose, onEnter }: Pr
           </dl>
         )}
 
-        <div className="flex gap-2 pt-1">
-          {shape.url && (
-            <a href={shape.url} target="_blank" rel="noreferrer" className="flex-1 rounded-lg border border-hairline-strong px-3 py-2 text-center text-sm font-medium hover:bg-parchment">
-              Open link ↗
-            </a>
-          )}
+        <div className="flex flex-wrap gap-2 pt-1 empty:hidden">
           {shape.link && (
-            <button type="button" onClick={onEnter} className="flex-1 cursor-pointer rounded-lg bg-action px-3 py-2 text-sm font-medium text-white hover:bg-action-focus">
-              {linkTitle ? `View ${linkTitle} →` : "View →"}
+            <button type="button" onClick={onEnter} className={`${PRIMARY_BUTTON_LG} flex-1`}>
+              {linkTitle ? `View ${linkTitle}` : "View"}
+              <ArrowRight className="size-4" aria-hidden />
             </button>
+          )}
+          {shape.url && (
+            <a href={shape.url} target="_blank" rel="noreferrer" className={`${BUTTON_LG} flex-1`}>
+              Open link
+              <ExternalLink className="size-4" aria-hidden />
+            </a>
           )}
         </div>
       </div>

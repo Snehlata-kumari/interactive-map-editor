@@ -4,7 +4,7 @@ export function Kbd({ children, tone = "light" }: { children: React.ReactNode; t
     <kbd
       className={
         tone === "inverse"
-          ? "rounded bg-white/15 px-1.5 py-px font-sans text-[11px] text-white/80"
+          ? "rounded bg-white/15 px-1.5 py-px font-sans text-[12px] text-white/80"
           : "rounded border border-b-2 border-hairline bg-parchment px-1.5 py-px font-mono text-xs text-ink-80"
       }
     >

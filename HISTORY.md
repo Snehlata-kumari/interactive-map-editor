@@ -3,6 +3,143 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-18 — New font and larger small text
+
+The typography was not liked: Inter, with much of the interface at 10–12px.
+
+- Font is now **Plus Jakarta Sans** (Figtree was tried first); ids and code use **Geist Mono**.
+- Small text is 1px larger everywhere (13px in panels, 12px hints).
+
+The Shapes list now shortens the label before the id, and the top bar is more
+compact below 1280px so Save stays on screen (`top-bar.tsx`, `shape-panel.tsx`).
+
+Files: `app/layout.tsx`, `app/globals.css`, and the components that set 10 or
+11px text.
+
+## 2026-12-18 — Creating a project is easy to find, and done in steps
+
+Making a project was hidden in a closed section at the bottom of the Project
+tab, and the template form was one long page.
+
+- Top bar: **New project** button, and the project's name opens **Projects**
+  (new, open, delete, GIS import). The Project tab has a button to it too.
+- New project page: a blank project from a name, or a template started with one
+  click; template cards are shorter ("What you'll need" has the details).
+- The template form is in steps with Back / Next: required details, the
+  structure, shared media, optional extras, then **Review and create**.
+- **How it works**: four steps shown on the first visit, and under **Help**
+  with the shortcuts and documentation.
+- Removed the unused `new-template-card.tsx` (now a link on the page).
+
+Files: `components/organisms/editor/` (`top-bar.tsx`, `projects-dialog.tsx`,
+`guide-dialog.tsx`, `project-switcher.tsx`, `project-panel.tsx`),
+`components/templates/editor/editor.tsx`, `components/organisms/new-project/`
+(`project-form.tsx`, `template-card.tsx`, `blank-project.tsx`,
+`draft-actions.tsx`), `app/editor/new/page.tsx`,
+`app/documentation/page.tsx`, `README.md`.
+
+## 2026-12-18 — Viewer makeover, form placeholders, one set of button styles
+
+Viewer:
+- **Find**: search the places on a view and jump to other views.
+- Legend filters are chips that are plainly on or off, with a count each.
+- On phones the details card is a bottom sheet and the breadcrumb shows where
+  you are; a pin name that would cover another becomes a dot.
+- Shape names show on keyboard focus too; a one-line hint until the first touch.
+- Fixed: the details card could stay half faded (its fade-in ran twice in dev).
+
+Forms: every text field in the New project form and the editor has an example
+as its placeholder.
+
+Actions: `components/atoms/styles.ts` now says which button to use when
+(primary, secondary, ghost, danger, link, icon, and large ones for visitors);
+hand-styled buttons use these.
+
+Files: `components/organisms/viewer/` (`scene-viewer.tsx`, `shape-layer.tsx`,
+`details-card.tsx`, `viewer-search.tsx`), `components/atoms/styles.ts`,
+`app/globals.css`, `components/organisms/editor/` (`project-panel.tsx`,
+`shape-panel.tsx`, `tool-panels.tsx`, `orbit-field.tsx`, `plot-look.tsx`,
+`project-switcher.tsx`, `reference-panel.tsx`),
+`components/organisms/new-project/` (`form-ui.ts`, `field-input.tsx`,
+`hierarchy-editor.tsx`, `shared-media.tsx`),
+`components/templates/editor/editor.tsx`.
+
+## 2026-12-18 — New project form makeover
+
+- A section list beside the form shows what is left in each part, with a
+  progress bar; click a section to go to it.
+- "Still to do" items are buttons: they scroll to the field, open the card it
+  is in and put the cursor there.
+- "Required" shows only after a field has been visited, or once a "Still to do"
+  item is clicked, so a new form isn't all red.
+- Files can be dragged onto an upload area; upload errors no longer replace the
+  file rules.
+- Labels are tied to their fields, fields are outlined, the yes / no tick sits
+  by its label, and the screens use the editor's type and focus ring.
+- Starting or deleting a draft now says so when it fails.
+
+Files: `components/organisms/new-project/` (`form-ui.ts`, `project-form.tsx`,
+`field-input.tsx`, `file-slot.tsx`, `hierarchy-editor.tsx`,
+`shared-media.tsx`, `draft-actions.tsx`),
+`components/templates/new-project-shell.tsx`.
+
+## 2026-12-18 — Editor makeover: search, clearer menus, forms
+
+Borrowed from Figma and Linear, to make the editor easier to find things in.
+
+- **⌘K / Ctrl K** (and a Search box in the top bar) finds scenes, shapes of the
+  open scene, tools and actions.
+- **?** (and a keyboard button) opens a sheet of all shortcuts, written with ⌘
+  on a Mac.
+- **⌘D / Ctrl D** duplicates the selected shapes (one undo step).
+- A reload keeps the open scene (`?scene=` in the address).
+- Top bar: "Align SVG" and "Facilities" are now under **Import**; "JSON" is now
+  **File**. Menus close on Escape and on a click outside. Saved / Unsaved shows
+  at every width. Docs and README use the new names.
+- One **Add scene** menu (image or turning video) instead of two buttons.
+- Tool tooltips say what each tool does; the hint over the canvas is a row of
+  short key → result chips. The turn-building bar moved to the top left, clear
+  of the tool bar.
+- Forms: a number field says when text isn't a number instead of dropping it;
+  id pattern, id list and order fields are labelled; the shapes search says
+  when nothing matches.
+
+Files: `components/molecules/` (`menu.tsx`, `tooltip.tsx`),
+`components/organisms/editor/` (`command-palette.tsx`, `shortcuts-dialog.tsx`,
+`top-bar.tsx`, `tool-panels.tsx`, `floating-tools.tsx`, `canvas.tsx`,
+`project-panel.tsx`, `shape-panel.tsx`, `unit-data.tsx`, `plot-look.tsx`,
+`scene-facilities.tsx`), `components/templates/editor/editor.tsx`,
+`lib/use-mod-key.ts`, `lib/types.ts`, `app/documentation/page.tsx`,
+`app/api/import-facilities/route.ts`, `README.md`.
+
+## 2026-12-18 — The audit's five "Fix first" items
+
+- "Back to editor" (and the editor hint on an empty scene) showed to every
+  visitor of `/scene/<id>`; now only under `npm run dev`.
+- Deleting a building, shared media or uploaded file in the New project form
+  took one click with no undo. It now takes two, and the button says what
+  goes ("Delete building and 3 inside?"). New `ConfirmButton` molecule.
+- Dropdowns announce the highlighted option to screen readers.
+- Error messages in the editor stay until dismissed.
+- Scene list: a search box above 8 scenes; scenes sharing a title show their
+  id, in the list and in the "Start scene" / "Opens scene" dropdowns.
+
+Files: `app/scene/[id]/page.tsx`, `components/molecules/confirm-button.tsx`,
+`components/molecules/select.tsx`, `components/organisms/new-project/`
+(`hierarchy-editor.tsx`, `shared-media.tsx`, `file-slot.tsx`),
+`components/organisms/editor/` (`project-panel.tsx`, `shape-panel.tsx`),
+`components/templates/editor/editor.tsx`, `lib/scene-tree.ts`,
+`docs/ui-audit.md`.
+
+## 2026-12-18 — UI audit, and the skill used for it
+
+Installed Vercel's `web-design-guidelines` skill in the project (rules bundled
+with it, pinned to one upstream commit) and audited the UI against it, to plan
+work on consistency and ease of use. Findings only; no UI code changed.
+
+Files: `.claude/skills/web-design-guidelines/`, `skills-lock.json`,
+`docs/ui-audit.md`.
+
 ## 2026-12-17 — New project: choose the starting view
 
 Making a project with several items at the top that have their own view

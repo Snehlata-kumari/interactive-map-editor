@@ -6,6 +6,7 @@ import { assetKey, fileIssue, type DraftFile } from "@/lib/draft";
 import type { ContractTemplate } from "@/lib/templates/manifest";
 import { BUTTON, HINT, LABEL } from "@/components/atoms/styles";
 import { Spinner } from "@/components/atoms/spinner";
+import { ConfirmButton } from "@/components/molecules/confirm-button";
 import { Select } from "@/components/molecules/select";
 
 type Asset = ContractTemplate["assets"][number];
@@ -40,6 +41,7 @@ export function FileSlot({ draftId, asset, entity, resource, label, files, onAdd
   const others = asset.reusable && !resource ? files.filter((f) => f.asset === key && !f.resource && f.entity !== entity && !mine.some((m) => m.src === f.src)) : [];
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const [over, setOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const id = useId();
   const full = !asset.multiple && mine.length > 0;
@@ -73,7 +75,7 @@ export function FileSlot({ draftId, asset, entity, resource, label, files, onAdd
 
   const rules = [asset.mime.map(short).join(" / "), asset.maxBytes && `up to ${mb(asset.maxBytes)}`, asset.minWidth && `at least ${asset.minWidth} px wide`, asset.aspect].filter(Boolean).join(" · ");
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-1.5" data-path={entity ? `files.${key}.${entity}` : resource ? undefined : `files.${key}`}>
       <span className={LABEL} id={id}>
         {label ?? asset.label}
         {asset.required && !resource && <span className="text-danger"> *</span>}
@@ -81,7 +83,7 @@ export function FileSlot({ draftId, asset, entity, resource, label, files, onAdd
       {mine.length > 0 && (
         <ul className="space-y-1">
           {mine.map((f) => (
-            <li key={f.id} className="flex items-center gap-2 rounded-md bg-parchment px-2 py-1 text-xs">
+            <li key={f.id} data-path={`files.${f.id}`} className="flex items-center gap-2 rounded-md bg-parchment px-2 py-1 text-xs">
               {f.mime.startsWith("image/") ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={f.src} alt="" className="size-8 shrink-0 rounded object-cover" />
@@ -91,24 +93,38 @@ export function FileSlot({ draftId, asset, entity, resource, label, files, onAdd
               <span className="min-w-0 flex-1 truncate" title={f.name}>
                 {f.name}
               </span>
-              <span className="shrink-0 text-[11px] text-ink-48">
+              <span className="shrink-0 text-[12px] text-ink-48">
                 {f.width ? `${f.width} × ${f.height} · ` : ""}
                 {mb(f.bytes)}
               </span>
-              <button type="button" aria-label={`Remove ${f.name}`} className="text-ink-48 hover:text-danger" onClick={() => onRemove(f)}>
-                <X className="size-3.5" />
-              </button>
+              <ConfirmButton label={`Remove ${f.name}`} confirmText="Delete file?" onConfirm={() => onRemove(f)}>
+                <X className="size-3.5" aria-hidden />
+              </ConfirmButton>
             </li>
           ))}
         </ul>
       )}
       {!full && (
-        <span className="flex flex-wrap items-center gap-2">
+        <div
+          onDragOver={(e) => {
+            if (!e.dataTransfer.types.includes("Files")) return;
+            e.preventDefault();
+            setOver(true);
+          }}
+          onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setOver(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setOver(false);
+            if (!busy) void upload(e.dataTransfer.files);
+          }}
+          className={`flex flex-wrap items-center gap-2 rounded-lg border border-dashed p-2 ${over ? "border-action bg-selected" : "border-hairline-strong"}`}
+        >
           <input ref={input} type="file" className="sr-only" accept={asset.mime.join(",")} multiple={asset.multiple} aria-labelledby={id} onChange={(e) => upload(e.target.files)} />
           <button type="button" className={BUTTON} disabled={busy} onClick={() => input.current?.click()}>
             {busy ? <Spinner className="size-3.5" /> : <Upload className="size-3.5" aria-hidden />}
-            {mine.length ? "Add more" : asset.multiple ? "Upload files" : "Upload"}
+            {busy ? "Uploading…" : mine.length ? "Add more" : asset.multiple ? "Upload files" : "Upload"}
           </button>
+          <span className={HINT}>{over ? "Drop to upload" : `or drop ${asset.multiple ? "files" : "a file"} here`}</span>
           {others.length > 0 && (
             <span className="min-w-40 flex-1">
               <Select
@@ -123,9 +139,14 @@ export function FileSlot({ draftId, asset, entity, resource, label, files, onAdd
               />
             </span>
           )}
+        </div>
+      )}
+      {error && (
+        <span role="alert" className="block text-[12px] leading-snug text-danger">
+          {error}
         </span>
       )}
-      <span className={`block ${HINT}`}>{error ? <span className="text-danger">{error}</span> : `${asset.spec} (${rules})`}</span>
+      <span className={`block ${HINT}`}>{`${asset.spec} (${rules})`}</span>
     </div>
   );
 }

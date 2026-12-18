@@ -26,7 +26,7 @@ interface Props {
  * spreadsheet + its GeoPDF map → every facility on the image outlined, named,
  * filled in and shown with an icon (lib/gis-import.ts `facilitiesForScene`).
  * The scene is found on the map from its plots and phase name, or — exact,
- * and for scenes without plots — from its image's world file (optional). Projects ▾ → Import from GIS files
+ * and for scenes without plots — from its image's world file (optional). Projects (top bar) → Import from GIS files
  * builds a whole new project from the same files instead.
  */
 export function SceneFacilities({ scene, onClose, onAdd }: Props) {

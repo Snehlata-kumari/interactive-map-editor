@@ -2,10 +2,11 @@
 
 import { ArrowRight, Check, Combine, MapPin, MousePointer2, Pentagon, Spline, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { shapeColor } from "@/lib/scene-tree";
+import { sceneName, shapeColor } from "@/lib/scene-tree";
+import { useModKey } from "@/lib/use-mod-key";
 import { shapePath } from "@/lib/svg-export";
 import type { PlotStyle, Project, Scene, Shape } from "@/lib/types";
-import { BUTTON, INPUT, LABEL, LINK, LINK_MUTED, ROW } from "@/components/atoms/styles";
+import { BUTTON, DANGER_BUTTON, INPUT, LABEL, LINK, LINK_MUTED, ROW } from "@/components/atoms/styles";
 import { Field } from "@/components/molecules/field";
 import { Select } from "@/components/molecules/select";
 import { IconPicker } from "./icon-picker";
@@ -62,6 +63,7 @@ const sameStyle = <K extends keyof PlotStyle>(shapes: Shape[], key: K) =>
 /** Right panel: the scene's shape list and the selection's properties. */
 export function ShapePanel({ project, scene, selected, onSelect, onChange, onStyle, onRename, onReplacePrefix, onDelete, onCombine, onClearSelection, frame, onFrame }: Props) {
   const [query, setQuery] = useState("");
+  const mod = useModKey();
   const selectedIds = new Set(selected.map((s) => s.id));
   const shapes = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -92,6 +94,11 @@ export function ShapePanel({ project, scene, selected, onSelect, onChange, onSty
       <div {...tabPanelProps("shapes", "shapes")} className="animate-fade flex min-h-0 flex-1 flex-col gap-2 p-3">
         <input type="search" aria-label="Search shapes by id or label" className={INPUT} placeholder="Search id / label…" value={query} onChange={(e) => setQuery(e.target.value)} />
         <ul className="min-h-0 flex-1 overflow-y-auto">
+          {query && !shapes.length && scene.shapes.length > 0 && (
+            <li role="status" className="px-2 py-3 text-center text-[12px] text-ink-48">
+              No shapes match “{query}”.
+            </li>
+          )}
           {shapes.map((s) => {
             const on = selectedIds.has(s.id);
             const Icon = s.kind === "pin" ? MapPin : s.kind === "line" ? Spline : Pentagon;
@@ -104,8 +111,8 @@ export function ShapePanel({ project, scene, selected, onSelect, onChange, onSty
                   className={`flex h-8 w-full cursor-pointer items-center gap-2 rounded-lg px-2 text-left text-xs ${on ? "bg-selected shadow-[inset_0_0_0_1px_rgba(8,114,201,0.35)]" : "hover:bg-black/5"}`}
                 >
                   <Icon className="size-3.5 shrink-0" style={{ color: shapeColor(project, s) }} aria-label={s.kind} />
-                  <span className={`truncate font-mono text-[11px] ${on ? "font-semibold text-action-focus" : "font-medium text-ink"}`}>{s.id}</span>
-                  {s.label !== s.id && <span className="truncate text-ink-48">{s.label}</span>}
+                  <span className={`max-w-[75%] shrink-0 truncate font-mono text-[12px] ${on ? "font-semibold text-action-focus" : "font-medium text-ink"}`}>{s.id}</span>
+                  {s.label !== s.id && <span className="min-w-0 truncate text-ink-48">{s.label}</span>}
                   {s.link && <ArrowRight className="ml-auto size-3.5 shrink-0 text-action" aria-label={`Opens ${s.link}`} />}
                 </button>
               </li>
@@ -119,7 +126,7 @@ export function ShapePanel({ project, scene, selected, onSelect, onChange, onSty
             </li>
           )}
         </ul>
-        <p className="text-[11px] text-ink-48">Shift or Ctrl + click to select several.</p>
+        <p className="text-[12px] text-ink-48">Shift or {mod} click selects several · {mod} K searches everything</p>
       </div>
       )}
 
@@ -138,7 +145,7 @@ export function ShapePanel({ project, scene, selected, onSelect, onChange, onSty
               {single ? <><span className="capitalize">{single.kind}</span> · {single.points.length} {single.points.length === 1 ? "point" : "points"}</> : `${selected.length} shapes selected`}
             </h2>
             <button type="button" className={LINK_MUTED} onClick={onClearSelection}>
-              deselect
+              Deselect
             </button>
           </div>
           {single && scene.orbit && !(single.slot && scene.orbit.tower) && (
@@ -146,7 +153,7 @@ export function ShapePanel({ project, scene, selected, onSelect, onChange, onSty
           )}
           {!single && scene.orbit && (
             <div className="space-y-2 border-b border-hairline bg-parchment/60 px-3 py-2.5">
-              <p className="text-[11px] leading-snug text-ink-48">
+              <p className="text-[12px] leading-snug text-ink-48">
                 Drawn the same unit as a new shape on each stretch of frames? Combine them into one shape that moves round the building. The one shown first keeps its ID and details; the others are removed.
               </p>
               <button type="button" className={`${BUTTON} w-full`} onClick={onCombine}>
@@ -156,7 +163,7 @@ export function ShapePanel({ project, scene, selected, onSelect, onChange, onSty
             </div>
           )}
           {single?.slot && scene.orbit?.tower && (
-            <p className="border-b border-hairline bg-parchment/60 px-3 py-2 text-[11px] leading-snug text-ink-48">
+            <p className="border-b border-hairline bg-parchment/60 px-3 py-2 text-[12px] leading-snug text-ink-48">
               On the turning building: floor {single.slot.floor}
               {scene.orbit.tower.shape === "faces" ? `, ${single.slot.from}–${single.slot.to} across the faces` : `, ${single.slot.from}°–${single.slot.to}° round it`}. Its outline is placed on every frame, so editing its points has no effect.
             </p>
@@ -165,8 +172,8 @@ export function ShapePanel({ project, scene, selected, onSelect, onChange, onSty
           <Section title="Identity">
           {single && (
             <>
-              <Field label="ID" value={single.id} onCommit={(id) => onRename(id.trim())} hint="Unique in the scene. Or use the Number tool (N)." />
-              <Field label="Label" value={single.label} onCommit={(label) => onChange({ label })} />
+              <Field label="ID" placeholder="e.g. V6-050" value={single.id} onCommit={(id) => onRename(id.trim())} hint="Unique in the scene. Or use the Number tool (N)." />
+              <Field label="Label" placeholder="Name visitors see" value={single.label} onCommit={(label) => onChange({ label })} />
             </>
           )}
 
@@ -235,7 +242,7 @@ export function ShapePanel({ project, scene, selected, onSelect, onChange, onSty
               onChange={(v) => onChange({ link: v || undefined })}
               options={[
                 { value: "", label: single || common(selected, "link") ? "— none —" : "— mixed —" },
-                ...project.scenes.filter((s) => s.id !== scene.id).map((s) => ({ value: s.id, label: s.title })),
+                ...project.scenes.filter((s) => s.id !== scene.id).map((s) => ({ value: s.id, label: sceneName(project.scenes, s) })),
               ]}
             />
           </label>
@@ -244,7 +251,7 @@ export function ShapePanel({ project, scene, selected, onSelect, onChange, onSty
 
           {single && (
             <>
-              <Field label="Description" multiline value={single.description ?? ""} onCommit={(v) => onChange({ description: v || undefined })} />
+              <Field label="Description" placeholder="A few lines for the details card" multiline value={single.description ?? ""} onCommit={(v) => onChange({ description: v || undefined })} />
               <Field
                 label="Details"
                 multiline
@@ -268,9 +275,9 @@ export function ShapePanel({ project, scene, selected, onSelect, onChange, onSty
             Hidden in viewer
           </label>
 
-          <button type="button" className={`${BUTTON} w-full text-danger hover:bg-danger/10`} onClick={onDelete}>
+          <button type="button" className={`${DANGER_BUTTON} w-full`} onClick={onDelete}>
             <Trash2 className="size-3.5" aria-hidden />
-            Delete {single ? "shape" : `${selected.length} shapes`} (Del)
+            Delete {single ? "shape" : `${selected.length} shapes`}
           </button>
           </Section>
         </div>
@@ -381,8 +388,8 @@ function SvgPath({ scene, shape }: { scene: Scene; shape: Shape }) {
           </button>
         </span>
       </div>
-      <textarea readOnly value={d} onFocus={(e) => e.currentTarget.select()} className="h-16 w-full resize-none rounded-md border border-hairline bg-parchment p-1.5 font-mono text-[11px] text-ink-80" />
-      <p className="text-[11px] text-ink-48">
+      <textarea readOnly value={d} onFocus={(e) => e.currentTarget.select()} className="h-16 w-full resize-none rounded-md border border-hairline bg-parchment p-1.5 font-mono text-[12px] text-ink-80" />
+      <p className="text-[12px] text-ink-48">
         In the pixels of the image ({scene.width}×{scene.height}) · {shape.points.length} points{copied && !["path", "points"].includes(copied) ? ` · ${copied}` : ""}
       </p>
     </div>

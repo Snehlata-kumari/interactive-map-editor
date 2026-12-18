@@ -19,7 +19,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 /** The full-screen site: a server component that loads the data and hands it
- *  to the (client) map, one URL per scene. */
+ *  to the (client) map, one URL per scene. The way back to the editor is for
+ *  whoever runs it locally, not for visitors. */
 export default async function ScenePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const sceneId = decodeURIComponent(id);
@@ -29,7 +30,7 @@ export default async function ScenePage({ params }: { params: Promise<{ id: stri
   return (
     <main className="fixed inset-0">
       <h1 className="sr-only">{scene.title}</h1>
-      <InteractiveMap project={project} sceneId={sceneId} navigation="route" editorLink />
+      <InteractiveMap project={project} sceneId={sceneId} navigation="route" editorLink={process.env.NODE_ENV === "development"} />
     </main>
   );
 }

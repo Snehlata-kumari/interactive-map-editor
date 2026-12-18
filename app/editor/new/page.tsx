@@ -4,7 +4,9 @@ import { draftStore } from "@/lib/store/draft-store";
 import { DraftList } from "@/components/organisms/new-project/draft-list";
 import { NewProjectShell } from "@/components/templates/new-project-shell";
 import { TemplateCard } from "@/components/organisms/new-project/template-card";
-import { NewTemplateCard } from "@/components/organisms/new-project/new-template-card";
+import { BlankProject } from "@/components/organisms/new-project/blank-project";
+import Link from "next/link";
+import { LINK } from "@/components/atoms/styles";
 
 export const metadata: Metadata = { title: "New project" };
 export const dynamic = "force-dynamic";
@@ -16,15 +18,24 @@ export default async function NewProjectPage() {
   return (
     <NewProjectShell
       title="New project"
-      intro="Pick the kind of project to make. You then fill in the client's data and files, and the project opens in the editor, ready to trace."
+      intro="Start blank, or pick a template and fill in the client's data step by step."
     >
       <DraftList drafts={drafts} templates={templates} />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {templates.map((t) => (
-          <TemplateCard key={t.id} template={t} href={`/editor/new/${t.id}`} />
-        ))}
-        <NewTemplateCard href="/editor/templates/new" />
-      </div>
+      {process.env.NODE_ENV === "development" && <BlankProject />}
+      <section className="space-y-2">
+        <h2 className="text-sm font-semibold text-ink">Start from a template</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {templates.map((t) => (
+            <TemplateCard key={t.id} template={t} href={`/editor/new/${t.id}`} />
+          ))}
+        </div>
+      </section>
+      <p className="text-xs text-ink-48">
+        None of these fit?{" "}
+        <Link href="/editor/templates/new" className={LINK}>
+          Create a new template
+        </Link>
+      </p>
       {templates.length === 0 && <p className="text-xs text-ink-48">No registered templates in templates/ (npm run templates:check lists what&apos;s wrong).</p>}
     </NewProjectShell>
   );
