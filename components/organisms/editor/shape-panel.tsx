@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, Combine, MapPin, MousePointer2, Pentagon, Spline, Trash2 } from "lucide-react";
+import { ArrowRight, Check, Combine, Layers, MapPin, MousePointer2, Pentagon, Spline, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { sceneName, shapeColor } from "@/lib/scene-tree";
 import { useModKey } from "@/lib/use-mod-key";
@@ -32,6 +32,8 @@ interface Props {
   onDelete: () => void;
   /** Turning scenes: the selected shapes as one, shown in turn. */
   onCombine: () => void;
+  /** Absent when there is nothing to copy or nowhere to copy to. */
+  onCopyFloors?: () => void;
   onClearSelection: () => void;
   /** Orbit scenes: the frame on screen, and turning to another. */
   frame: number;
@@ -61,7 +63,7 @@ const sameStyle = <K extends keyof PlotStyle>(shapes: Shape[], key: K) =>
   shapes.every((s) => s.style?.[key] === shapes[0].style?.[key]) ? shapes[0].style?.[key] : undefined;
 
 /** Right panel: the scene's shape list and the selection's properties. */
-export function ShapePanel({ project, scene, selected, onSelect, onChange, onStyle, onRename, onReplacePrefix, onDelete, onCombine, onClearSelection, frame, onFrame }: Props) {
+export function ShapePanel({ project, scene, selected, onSelect, onChange, onStyle, onRename, onReplacePrefix, onDelete, onCombine, onCopyFloors, onClearSelection, frame, onFrame }: Props) {
   const [query, setQuery] = useState("");
   const mod = useModKey();
   const selectedIds = new Set(selected.map((s) => s.id));
@@ -126,6 +128,12 @@ export function ShapePanel({ project, scene, selected, onSelect, onChange, onSty
             </li>
           )}
         </ul>
+        {onCopyFloors && (
+          <button type="button" className={`${BUTTON} w-full shrink-0`} onClick={onCopyFloors}>
+            <Layers className="size-3.5" aria-hidden />
+            Copy to other floors…
+          </button>
+        )}
         <p className="text-[12px] text-ink-48">Shift or {mod} click selects several · {mod} K searches everything</p>
       </div>
       )}
@@ -148,6 +156,14 @@ export function ShapePanel({ project, scene, selected, onSelect, onChange, onSty
               Deselect
             </button>
           </div>
+          {onCopyFloors && (
+            <div className="border-b border-hairline px-3 py-2.5">
+              <button type="button" className={`${BUTTON} w-full`} onClick={onCopyFloors}>
+                <Layers className="size-3.5" aria-hidden />
+                Copy to other floors…
+              </button>
+            </div>
+          )}
           {single && scene.orbit && !(single.slot && scene.orbit.tower) && (
             <OrbitKeys shape={single} frame={frame} onChange={onChange} onFrame={onFrame} />
           )}

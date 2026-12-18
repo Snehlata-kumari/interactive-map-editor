@@ -16,6 +16,8 @@ interface Entry {
   updated: string;
 }
 
+const editedOn = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
 interface Props {
   title: string;
   /** Unsaved changes: they're saved before switching. */
@@ -40,6 +42,9 @@ export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Pro
   const [refresh, setRefresh] = useState(0);
   const inBrowser = editorStorage() === "browser";
   const router = useRouter();
+  // Projects can share a title (the open one's counts too): those are told apart by their folder name.
+  const repeated = (p: Entry) => p.title === title || !!projects?.some((o) => o.name !== p.name && o.title === p.title);
+  const nameOf = (p: Entry) => (repeated(p) ? `${p.title} (${p.name})` : p.title);
 
   // Mounted only when its section is opened, so the list loads on demand.
   useEffect(() => {
@@ -76,17 +81,17 @@ export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Pro
 
   const remove = async (p: Entry) => {
     if (inBrowser) {
-      if (!window.confirm(`Delete “${p.title}” from this browser? Download a backup first if you may need it.`)) return;
+      if (!window.confirm(`Delete “${nameOf(p)}”, ${p.scenes} scenes, from this browser? Download a backup first if you may need it.`)) return;
       await deleteProject(p.name);
       return setRefresh((n) => n + 1);
     }
-    if (!window.confirm(`Delete “${p.title}” (data/projects/${p.name})? Its images and videos stay in public/. If it was committed, git history still has it.`)) return;
+    if (!window.confirm(`Delete “${p.title}” (data/projects/${p.name}, ${p.scenes} scenes, edited ${editedOn(p.updated)})? Its images and videos stay in public/. If it was committed, git history still has it.`)) return;
     setBusy(true);
     try {
       const res = await fetch("/api/projects", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "delete", name: p.name }) });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) return onStatus(data.error ?? `Failed (${res.status})`, true);
-      onStatus(`“${p.title}” deleted`);
+      onStatus(`“${nameOf(p)}” deleted`);
       setRefresh((n) => n + 1);
     } finally {
       setBusy(false);
@@ -153,22 +158,27 @@ export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Pro
         ) : (
           <ul className="-mx-1 max-h-48 overflow-y-auto">
             {projects.map((p) => (
-              <li key={p.name} className="group flex h-9 items-center gap-2 rounded-lg px-1.5 hover:bg-black/5 focus-within:bg-black/5">
+              <li key={p.name} className="group flex min-h-10 py-1 items-center gap-2 rounded-lg px-1.5 hover:bg-black/5 focus-within:bg-black/5">
                 <Folder className="size-4 shrink-0 text-ink-48" aria-hidden />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-xs font-medium text-ink" title={p.title}>{p.title}</span>
-                  <span className="block text-[12px] leading-none text-ink-48">{p.scenes} scene{p.scenes === 1 ? "" : "s"}</span>
+                  <span className="block truncate text-xs font-medium text-ink" title={p.title}>
+                    {p.title}
+                    {repeated(p) && <span className="ml-1.5 font-mono font-normal text-ink-48">{p.name}</span>}
+                  </span>
+                  <span className="block truncate text-[12px] leading-tight text-ink-48">
+                    {p.scenes} scene{p.scenes === 1 ? "" : "s"} · edited {editedOn(p.updated)}
+                  </span>
                 </span>
                 <button
                   type="button"
                   className={ICON_ACTION_DANGER}
                   disabled={busy}
                   onClick={() => remove(p)}
-                  aria-label={`Delete ${p.title}`}
+                  aria-label={`Delete ${nameOf(p)}`}
                 >
                   <Trash2 className="size-3.5" aria-hidden />
                 </button>
-                <button type="button" className={LINK} disabled={busy} onClick={() => switchTo({ action: "open", name: p.name })}>
+                <button type="button" className={LINK} disabled={busy} aria-label={`Open ${nameOf(p)}`} onClick={() => switchTo({ action: "open", name: p.name })}>
                   Open
                 </button>
               </li>

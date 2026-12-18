@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Compass, Copy, ExternalLink, FilePlus2, FolderOpen, Image as ImageIcon, Keyboard, Maximize2, PanelLeft, PanelRight, Pentagon, Redo2, Save, Tag, Undo2 } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Compass, Copy, ExternalLink, FilePlus2, FolderOpen, Image as ImageIcon, Keyboard, Layers, ListChecks, Maximize2, PanelLeft, PanelRight, Pentagon, Redo2, Save, Tag, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { applyAffine, composeAffine, fitAffine, fromPlacement, IDENTITY, invertAffine, type Placement, toPlacement } from "@/lib/affine";
 import { autoAlign, placementWarning } from "@/lib/auto-align";
@@ -8,6 +8,7 @@ import { backupJson, editorStorage, restoreImages, saveProject } from "@/lib/bro
 import { generateFromReference, type GenerateMode } from "@/lib/generate";
 import { centroid, pointInPolygon, round2 } from "@/lib/geometry";
 import { formatId, parseId, parseIdList, readingOrder } from "@/lib/ids";
+import { copyToFloor, type FloorTarget } from "@/lib/copy-floors";
 import { sceneHref, sceneName, shapeColor } from "@/lib/scene-tree";
 import { sceneSvg, scenePaths } from "@/lib/svg-export";
 import { applyBox, parseSvg } from "@/lib/svg-import";
@@ -37,6 +38,8 @@ import { type Command, CommandPalette } from "@/components/organisms/editor/comm
 import { ShortcutsDialog } from "@/components/organisms/editor/shortcuts-dialog";
 import { useModKey } from "@/lib/use-mod-key";
 import { useRouter } from "next/navigation";
+import { CopyFloorsDialog } from "@/components/organisms/editor/copy-floors-dialog";
+import { ProgressDialog } from "@/components/organisms/editor/progress-dialog";
 import { GuideDialog } from "@/components/organisms/editor/guide-dialog";
 import { ProjectsDialog } from "@/components/organisms/editor/projects-dialog";
 
@@ -158,6 +161,8 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   const [saving, setSaving] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [projectsOpen, setProjectsOpen] = useState(false);
+  const [copyingFloors, setCopyingFloors] = useState(false);
+  const [progressOpen, setProgressOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   // A first visit starts with what the editor is for.
   useEffect(() => {
@@ -264,6 +269,17 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     );
     say(picked.length === 1 ? "Duplicated 1 shape" : `Duplicated ${picked.length} shapes`);
   };
+
+  /** The selection, else every shape, onto other floors: one undo step. */
+  const copyFloors = (targets: FloorTarget[], sourceFloor: number | null, prefix: string) => {
+    if (!scene) return;
+    const shapes = selectedShapes.length ? selectedShapes : scene.shapes;
+    const floors = new Map(targets.map((t) => [t.sceneId, t.floor]));
+    history.set((p) => ({ ...p, scenes: p.scenes.map((s) => (floors.has(s.id) ? copyToFloor(shapes, sourceFloor, s, floors.get(s.id)!, prefix).scene : s)) }));
+    setCopyingFloors(false);
+    say(`Copied to ${targets.length} floor${targets.length === 1 ? "" : "s"} — Save to keep it`);
+  };
+  const canCopyFloors = !!scene && !scene.orbit && scene.shapes.length > 0 && project.scenes.some((s) => s.id !== scene.id && !s.orbit);
 
   /** Turning scenes: the selected shapes (one per stretch of frames) as one shape — one undo step. */
   const combineSelected = () => {
@@ -876,6 +892,13 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     setDetectLimit(null);
   };
 
+  /** A scene, and a shape on it selected and brought into view (checks and Progress point here). */
+  const showAt = (id: string, shape?: string) => {
+    if (id !== scene?.id) openScene(id);
+    setSelectedIds(shape ? [shape] : []);
+    if (shape) setFocusRequest((r) => ({ id: shape, n: (r?.n ?? 0) + 1 }));
+  };
+
   /** What ⌘K finds: actions, tools, this scene's shapes, every scene. */
   const commands = (): Command[] => [
     { id: "new-project", group: "Actions", label: "New project", icon: FilePlus2, run: () => void newProjectFlow() },
@@ -886,6 +909,8 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     { id: "undo", group: "Actions", label: "Undo", keys: `${mod} Z`, icon: Undo2, run: history.undo },
     { id: "redo", group: "Actions", label: "Redo", keys: `${mod} ⇧ Z`, icon: Redo2, run: history.redo },
     ...(selectedIds.length ? [{ id: "duplicate", group: "Actions", label: "Duplicate selected shapes", keys: `${mod} D`, icon: Copy, run: duplicateSelected }] : []),
+    ...(canCopyFloors ? [{ id: "copy-floors", group: "Actions", label: "Copy to other floors", icon: Layers, run: () => setCopyingFloors(true) }] : []),
+    { id: "progress", group: "Actions", label: "Progress: what is left to do", icon: ListChecks, run: () => setProgressOpen(true) },
     { id: "labels", group: "Actions", label: showLabels ? "Hide labels" : "Show labels", icon: Tag, run: () => setShowLabels((on) => !on) },
     { id: "left", group: "Actions", label: leftOpen ? "Hide project panel" : "Show project panel", keys: "[", icon: PanelLeft, run: () => setLeftOpen((o) => !o) },
     { id: "right", group: "Actions", label: rightOpen ? "Hide shapes panel" : "Show shapes panel", keys: "]", icon: PanelRight, run: () => setRightOpen((o) => !o) },
@@ -1042,6 +1067,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
           onToggleRight={() => setRightOpen((o) => !o)}
           showLabels={showLabels}
           onShowLabels={setShowLabels}
+          onProgress={() => setProgressOpen(true)}
           onAlignSvg={loadSvg}
           onFacilities={() => setFacilitiesOpen(true)}
           canUndo={history.canUndo}
@@ -1090,15 +1116,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
         onChange={history.set}
         onStatus={say}
         onProjects={() => setProjectsOpen(true)}
-        onShow={(id, shape) => {
-          if (id !== scene?.id) {
-            setSceneId(id);
-            setAlign(null);
-            clearDetection();
-            setDetectLimit(null);
-          }
-          setSelectedIds(shape ? [shape] : []);
-        }}
+        onShow={showAt}
       />
       </div>
       </div>
@@ -1368,6 +1386,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
           onReplacePrefix={replacePrefix}
           onDelete={deleteSelected}
           onCombine={combineSelected}
+          onCopyFloors={canCopyFloors ? () => setCopyingFloors(true) : undefined}
           onClearSelection={() => setSelectedIds([])}
           frame={orbitShown}
           onFrame={turnTo}
@@ -1411,6 +1430,24 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
       {projectsOpen && (
         <Modal onClose={() => setProjectsOpen(false)}>
           <ProjectsDialog title={project.title} dirty={dirty} onSave={save} onLeave={() => (leaving.current = true)} onStatus={say} onClose={() => setProjectsOpen(false)} />
+        </Modal>
+      )}
+      {copyingFloors && scene && (
+        <Modal onClose={() => setCopyingFloors(false)}>
+          <CopyFloorsDialog project={project} source={scene} shapes={selectedShapes.length ? selectedShapes : scene.shapes} onCopy={copyFloors} onClose={() => setCopyingFloors(false)} />
+        </Modal>
+      )}
+      {progressOpen && (
+        <Modal onClose={() => setProgressOpen(false)}>
+          <ProgressDialog
+            project={project}
+            onClose={() => setProgressOpen(false)}
+            onShow={(id, shape) => {
+              setProgressOpen(false);
+              if (shape) setRightOpen(true);
+              showAt(id, shape);
+            }}
+          />
         </Modal>
       )}
       {guideOpen && (

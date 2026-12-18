@@ -3,6 +3,40 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-18 — Progress dashboard; same-named projects told apart
+
+- **Progress** (top bar, ⌘K): what is left to do before publishing, with a jump
+  to each item. "Fix" (broken links, no start scene, untraced placeholders,
+  template errors and required data) is separate from "check" (empty or
+  unreachable scenes, areas with no category / link / details). The
+  unreachable check is left out for template projects, which also reach scenes
+  through floor lists the editor doesn't hold.
+  In the browser-saved editor the project file checks are skipped (without the
+  stored file they reported errors that aren't there).
+- **Projects list**: each shows when it was edited, and its folder name when
+  another project has the same title (also in the delete confirmation).
+
+Files: `lib/progress.ts` (new), `components/organisms/editor/progress-dialog.tsx`
+(new), `components/organisms/editor/top-bar.tsx`,
+`components/organisms/editor/project-switcher.tsx`,
+`components/templates/editor/editor.tsx`, `README.md`.
+
+## 2026-12-18 — Copy outlines to other floors
+
+Typical floors share one picture (the open project has 56 floor scenes on 5),
+so a floor traced once can now be copied to the others.
+
+- **Copy to other floors…** (right panel, or ⌘K): the selected shapes, or all of
+  them. Floors with the same picture start ticked; one Undo reverses the copy.
+- A unit the floor already has gets only the new outline (category, details and
+  unit data stay). A missing one is added with the same category and look.
+- Ids follow the floor (`mis-101` → `mis-201`); the floor numbers and what new
+  ids start with can be changed in the dialog. Turning buildings are left out.
+
+Files: `lib/copy-floors.ts` (new), `components/organisms/editor/copy-floors-dialog.tsx`
+(new), `components/organisms/editor/shape-panel.tsx`,
+`components/templates/editor/editor.tsx`, `README.md`.
+
 ## 2026-12-18 — New font and larger small text
 
 The typography was not liked: Inter, with much of the interface at 10–12px.
