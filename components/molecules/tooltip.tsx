@@ -22,6 +22,7 @@ export function Tip({
   detail,
   side = "bottom",
   align = "center",
+  className = "",
   children,
 }: {
   label: string;
@@ -30,18 +31,20 @@ export function Tip({
   detail?: string;
   side?: keyof typeof SIDE;
   align?: keyof typeof ALIGN;
+  /** Extra classes for the wrapper (e.g. `min-w-0` so a long label can truncate). */
+  className?: string;
   children: ReactNode;
 }) {
   return (
-    <span className="group/tip relative inline-flex">
+    <span className={`group/tip relative inline-flex ${className}`}>
       {children}
       <span
         role="tooltip" aria-hidden="true"
-        className={`pointer-events-none absolute z-[60] flex items-center gap-2 rounded-lg bg-tile px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-white opacity-0 shadow-[0_6px_20px_rgba(0,0,0,0.25)] transition-[opacity,transform] duration-150 ${side === "top" || side === "bottom" ? ALIGN[align] : ""} ${SIDE[side]} ${side === "top" ? "translate-y-1" : side === "bottom" ? "-translate-y-1" : ""} group-focus-within/tip:opacity-100 group-hover/tip:opacity-100 group-hover/tip:delay-500 group-hover/tip:translate-y-0 group-focus-within/tip:translate-y-0`}
+        className={`pointer-events-none absolute z-[60] flex w-max items-center gap-2 rounded-lg bg-tile px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-white opacity-0 shadow-[0_6px_20px_rgba(0,0,0,0.25)] transition-[opacity,transform] duration-150 ${side === "top" || side === "bottom" ? ALIGN[align] : ""} ${SIDE[side]} ${side === "top" ? "translate-y-1" : side === "bottom" ? "-translate-y-1" : ""} group-focus-within/tip:opacity-100 group-hover/tip:opacity-100 group-hover/tip:delay-500 group-hover/tip:translate-y-0 group-focus-within/tip:translate-y-0`}
       >
         <span>
           {label}
-          {detail && <span className="block font-normal text-white/70">{detail}</span>}
+          {detail && <span className="block max-w-56 font-normal whitespace-normal text-white/70">{detail}</span>}
         </span>
         {keys && <Kbd tone="inverse">{keys}</Kbd>}
       </span>

@@ -18,20 +18,24 @@ export function SheetImport({ template, draft, onApply }: { template: ContractTe
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
-  const [result, setResult] = useState<ImportResult & { name: string; headers: string[]; rows: string[][] }>();
+  const [file, setFile] = useState<File>();
+  const [result, setResult] = useState<ImportResult & { name: string; headers: string[]; rows: string[][]; sheets: string[]; sheet: string }>();
 
-  const read = async (file: File | undefined) => {
-    if (!file) return;
+  /** Read a file; `sheet` picks one of its sheets (default: the first that is a table). */
+  const read = async (picked: File | undefined, sheet?: string) => {
+    if (!picked) return;
     setBusy(true);
     setError(undefined);
     setResult(undefined);
+    setFile(picked);
     try {
       const body = new FormData();
-      body.append("file", file);
+      body.append("file", picked);
+      if (sheet) body.append("sheet", sheet);
       const res = await fetch(`/api/drafts/${draft.id}/sheet`, { method: "POST", body });
-      const data = (await res.json()) as { headers?: string[]; rows?: string[][]; error?: string };
+      const data = (await res.json()) as { headers?: string[]; rows?: string[][]; sheets?: string[]; sheet?: string; error?: string };
       if (!res.ok || !data.headers || !data.rows) throw new Error(data.error ?? `Couldn't read it (${res.status})`);
-      setResult({ ...applySheet(template, draft, data.headers, data.rows), name: file.name, headers: data.headers, rows: data.rows });
+      setResult({ ...applySheet(template, draft, data.headers, data.rows), name: picked.name, headers: data.headers, rows: data.rows, sheets: data.sheets ?? [], sheet: data.sheet ?? "" });
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -70,8 +74,20 @@ export function SheetImport({ template, draft, onApply }: { template: ContractTe
       {error && <Notice tone="error">{error}</Notice>}
       {result && (
         <div className="space-y-2">
+          {result.sheets.length > 1 && (
+            <label className="flex items-center gap-2 text-xs text-ink-80">
+              Sheet
+              <select className="rounded-md border border-hairline bg-surface px-2 py-1 text-xs" value={result.sheet} onChange={(e) => read(file, e.target.value)}>
+                {result.sheets.map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </select>
+              <span className={HINT}>{result.sheets.length} sheets in this file; only one is read at a time.</span>
+            </label>
+          )}
           <Notice tone={result.problems.length ? "warn" : "info"}>
-            {result.name}: {result.added} new, {result.updated} updated
+            {result.name}
+            {result.sheets.length > 1 && ` › ${result.sheet}`}: {result.added} new, {result.updated} updated
             {result.problems.length > 0 && `, ${result.problems.length} problem${result.problems.length > 1 ? "s" : ""} (those cells are skipped)`}
             {result.ignored.length > 0 && `. Columns not used: ${result.ignored.join(", ")}`}.
           </Notice>

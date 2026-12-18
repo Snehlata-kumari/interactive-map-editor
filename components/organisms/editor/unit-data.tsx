@@ -5,8 +5,9 @@ import { fieldPatch, fieldProblem, fieldValue, guessLevel, levelOf, outlineLevel
 import { useTemplates } from "@/lib/use-templates";
 import type { Project, Scene, Shape } from "@/lib/types";
 import type { ContractTemplate } from "@/lib/templates/manifest";
-import { HINT, LABEL, ROW } from "@/components/atoms/styles";
+import { HINT, ROW } from "@/components/atoms/styles";
 import { Field } from "@/components/molecules/field";
+import { LabelTip } from "@/components/molecules/label-tip";
 import { Section } from "@/components/molecules/section";
 import { Select } from "@/components/molecules/select";
 
@@ -47,13 +48,13 @@ export function UnitData({ project, scene, shape, onChange }: Props) {
     <Section title={`${level.label} data`}>
       {levels.length > 1 && (
         <label className={ROW}>
-          <span className={LABEL}>Is a</span>
+          <LabelTip label="Is a" help="What kind of thing this outline is. It decides which details are asked for." />
           <Select value={level.type} onChange={setChosen} options={levels.map((l) => ({ value: l.type, label: l.label }))} aria-label="Level" />
         </label>
       )}
       {entities.length > 0 && (
         <label className={ROW}>
-          <span className={LABEL}>Entity</span>
+          <LabelTip label="Entity" help="The named item this outline stands for. Its own details and media are used for it." />
           <Select
             value={shape.data?.entity ?? ""}
             onChange={(id) => onChange({ data: { ...shape.data, entity: id || undefined } })}
@@ -72,7 +73,7 @@ export function UnitData({ project, scene, shape, onChange }: Props) {
       )}
       {slots.length > 0 && Object.keys(project.contract.resources ?? {}).length > 0 && (
         <div className="space-y-2 pt-1">
-          <span className={LABEL}>Shared media</span>
+          <LabelTip label="Shared media" help="Pictures, plans and tours kept once for the whole project. Inherit uses the one set higher up; or pick another." />
           {slots.map((s) => (
             <SlotRow key={s.id} project={project} scene={scene} shape={shape} slot={s} onChange={onChange} />
           ))}
@@ -82,11 +83,21 @@ export function UnitData({ project, scene, shape, onChange }: Props) {
   );
 }
 
+/** The template's own help for a field, else a plain line from its kind. */
+function fieldHelp(field: FieldSpec): string {
+  if (field.help) return field.help;
+  const required = field.required ? " Required." : "";
+  if (field.kind === "category") return `Pick one option for “${field.label}”. It can set this outline’s colour on the map. Leave empty to inherit.${required}`;
+  const range = field.min !== undefined && field.max !== undefined ? ` between ${field.min} and ${field.max}` : field.min !== undefined ? ` from ${field.min}` : field.max !== undefined ? ` up to ${field.max}` : "";
+  return `A number${field.unit ? ` in ${field.unit}` : ""}${range}, shown on the details card. Leave empty to inherit.${required}`;
+}
+
 function FieldRow({ project, scene, shape, field, onChange }: Omit<Props, "shape"> & { shape: Shape; field: FieldSpec }) {
   const { own, inherited } = fieldValue(project, scene, shape, field);
   const [rejected, setRejected] = useState("");
   const problem = fieldProblem(field, own ?? inherited?.value);
   const label = `${field.label}${field.required ? " *" : ""}`;
+  const help = fieldHelp(field);
   const set = (v: string | number | undefined) => onChange(fieldPatch(project, scene, shape, field, v));
   const note = (problem || inherited) && (
     <span className={`block pl-[72px] text-[12px] leading-snug ${problem ? "text-danger" : "text-ink-48"}`}>
@@ -98,7 +109,7 @@ function FieldRow({ project, scene, shape, field, onChange }: Omit<Props, "shape
     return (
       <div>
         <label className={ROW}>
-          <span className={`${LABEL} truncate`} title={label}>{label}</span>
+          <LabelTip label={label} help={help} truncate />
           <Select
             value={own === undefined ? "" : String(own)}
             onChange={(v) => set(v || undefined)}
@@ -114,6 +125,7 @@ function FieldRow({ project, scene, shape, field, onChange }: Omit<Props, "shape
       <Field
         key={`${shape.id}/${field.id}`}
         label={label}
+        help={help}
         value={own === undefined ? "" : String(own)}
         placeholder={inherited ? `${inherited.value} (inherited)` : field.unit}
         onCommit={(v) => {
@@ -149,7 +161,7 @@ function SlotRow({ project, scene, shape, slot, onChange }: Omit<Props, "shape">
   return (
     <div>
       <label className={ROW}>
-        <span className={`${LABEL} truncate`} title={slot.label}>{slot.label}{slot.required ? " *" : ""}</span>
+        <LabelTip truncate label={`${slot.label}${slot.required ? " *" : ""}`} help={`Which shared ${slot.kind} the viewer shows under “${slot.label}”. Inherit takes the one set higher up.${slot.required ? " Required." : ""}`} />
         {Array.isArray(own) ? (
           <span className="text-xs text-ink-48">Picked by rules (in the file): {name(choice.resource) ?? "nothing"}</span>
         ) : (

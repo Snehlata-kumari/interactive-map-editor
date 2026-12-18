@@ -39,8 +39,12 @@ import { ShortcutsDialog } from "@/components/organisms/editor/shortcuts-dialog"
 import { useModKey } from "@/lib/use-mod-key";
 import { useRouter } from "next/navigation";
 import { CopyFloorsDialog } from "@/components/organisms/editor/copy-floors-dialog";
+import { AreaSheetDialog } from "@/components/organisms/editor/area-sheet-dialog";
 import { ProgressDialog } from "@/components/organisms/editor/progress-dialog";
 import { GuideDialog } from "@/components/organisms/editor/guide-dialog";
+import { NextSteps } from "@/components/organisms/editor/next-steps";
+import type { StepTarget } from "@/lib/next-steps";
+import { useNextSteps } from "@/lib/use-next-steps";
 import { ProjectsDialog } from "@/components/organisms/editor/projects-dialog";
 
 const GUIDE_SEEN = "editor-guide-seen";
@@ -146,6 +150,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   const [replaceExisting, setReplaceExisting] = useState(true);
   const [generateOpen, setGenerateOpen] = useState(false);
   const [facilitiesOpen, setFacilitiesOpen] = useState(false);
+  const [areaSheetOpen, setAreaSheetOpen] = useState(false);
   /** The kinds to generate — several at once is fine (areas + amenity icons…). */
   const [generateModes, setGenerateModes] = useState<GenerateMode[]>(["areas"]);
   const [plotPrefix, setPlotPrefix] = useState("");
@@ -169,6 +174,8 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     const t = setTimeout(() => !localStorage.getItem(GUIDE_SEEN) && setGuideOpen(true), 0);
     return () => clearTimeout(t);
   }, []);
+  const checklist = useNextSteps(project, scene, dirty, initialProject.title);
+  const { markSaved } = checklist;
   const closeGuide = () => {
     localStorage.setItem(GUIDE_SEEN, "1");
     setGuideOpen(false);
@@ -596,6 +603,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
       if (editorStorage() === "browser") {
         await saveProject(project);
         setSavedJson(json);
+        markSaved();
         say("Saved in this browser — Download backup (File menu) to keep a copy");
         return true;
       }
@@ -606,6 +614,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
       if (res.ok) {
         savedVersion.current = answer.version;
         setSavedJson(json);
+        markSaved();
         say("Saved");
         return true;
       }
@@ -622,7 +631,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     } finally {
       setSaving(false);
     }
-  }, [json, project, say]);
+  }, [json, project, say, markSaved]);
 
   /** What "replace" would remove: the scene's earlier results of the same kinds —
    *  its areas (when adding areas / plots), its pins in the amenity types being
@@ -796,6 +805,15 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     updateTrace((t) => ({ ...t, transform: next, points: t.points?.map((q) => ({ ...q, to: applyAffine(d, q.to) })) }));
   };
 
+  const runStep = (to: StepTarget) => {
+    if (to === "project") setLeftOpen(true);
+    else if (to === "preview") {
+      checklist.markPreviewed();
+      void preview();
+    } else if (to === "save") void save();
+    else setTool(to);
+  };
+
   // ---- Keyboard shortcuts ----
   const keyState = useRef({ save, selectedIds, scene, updateScene, reshape, frame: orbitShown, deleteSelected, duplicateSelected, history, openSearch: () => {} });
   useEffect(() => {
@@ -904,6 +922,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     { id: "new-project", group: "Actions", label: "New project", icon: FilePlus2, run: () => void newProjectFlow() },
     { id: "projects", group: "Actions", label: "Open another project", icon: FolderOpen, run: () => setProjectsOpen(true) },
     { id: "guide", group: "Actions", label: "How it works", icon: Compass, run: () => setGuideOpen(true) },
+    { id: "steps", group: "Actions", label: "Show the “What next?” list", icon: ListChecks, run: () => checklist.setShown(true) },
     { id: "save", group: "Actions", label: "Save", keys: `${mod} S`, icon: Save, run: () => void save() },
     { id: "preview", group: "Actions", label: "Preview in the viewer", icon: ExternalLink, run: () => void preview() },
     { id: "undo", group: "Actions", label: "Undo", keys: `${mod} Z`, icon: Undo2, run: history.undo },
@@ -1070,6 +1089,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
           onProgress={() => setProgressOpen(true)}
           onAlignSvg={loadSvg}
           onFacilities={() => setFacilitiesOpen(true)}
+          onAreaSheet={() => setAreaSheetOpen(true)}
           canUndo={history.canUndo}
           canRedo={history.canRedo}
           onUndo={history.undo}
@@ -1080,6 +1100,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
           onProjects={() => setProjectsOpen(true)}
           onNewProject={newProjectFlow}
           onGuide={() => setGuideOpen(true)}
+          onNextSteps={() => checklist.setShown(true)}
           onShortcuts={() => setShortcutsOpen(true)}
           jsonMenu={{
             sceneTitle: scene?.title,
@@ -1199,6 +1220,20 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
             ) : null}
           </div>
         )}
+        {areaSheetOpen && (
+          <Modal onClose={() => setAreaSheetOpen(false)}>
+            <AreaSheetDialog
+              project={project}
+              onClose={() => setAreaSheetOpen(false)}
+              onApply={(next, renamed) => {
+                history.set(() => next);
+                if (renamed[sceneId]) setSceneId(renamed[sceneId]);
+                setAreaSheetOpen(false);
+                say("Area details filled in from the spreadsheet — Save to keep them. Ctrl+Z undoes.");
+              }}
+            />
+          </Modal>
+        )}
         {facilitiesOpen && scene && (
           <Modal onClose={() => setFacilitiesOpen(false)}>
             <SceneFacilities scene={scene} onClose={() => setFacilitiesOpen(false)} onAdd={addFacilities} />
@@ -1219,6 +1254,13 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
         {scene ? (
           <div className="relative flex min-h-0 flex-1">
             <FloatingTools tool={tool} onTool={setTool} />
+            {checklist.shown && !align && (
+              <NextSteps
+                steps={checklist.steps}
+                onStep={runStep}
+                onHide={() => checklist.setShown(false)}
+              />
+            )}
             {/* Side by side: the panel gets its own column, so it covers neither image. */}
             {plotting && sideBySide && toolPanel && <div className="relative w-[21.5rem] shrink-0 bg-parchment">{toolPanel}</div>}
             {plotting && sideBySide && (

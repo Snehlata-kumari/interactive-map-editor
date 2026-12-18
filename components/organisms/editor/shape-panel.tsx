@@ -8,6 +8,7 @@ import { shapePath } from "@/lib/svg-export";
 import type { PlotStyle, Project, Scene, Shape } from "@/lib/types";
 import { BUTTON, DANGER_BUTTON, INPUT, LABEL, LINK, LINK_MUTED, ROW } from "@/components/atoms/styles";
 import { Field } from "@/components/molecules/field";
+import { LabelTip } from "@/components/molecules/label-tip";
 import { Select } from "@/components/molecules/select";
 import { IconPicker } from "./icon-picker";
 import { OrbitKeys } from "./orbit-keys";
@@ -188,13 +189,13 @@ export function ShapePanel({ project, scene, selected, onSelect, onChange, onSty
           <Section title="Identity">
           {single && (
             <>
-              <Field label="ID" placeholder="e.g. V6-050" value={single.id} onCommit={(id) => onRename(id.trim())} hint="Unique in the scene. Or use the Number tool (N)." />
-              <Field label="Label" placeholder="Name visitors see" value={single.label} onCommit={(label) => onChange({ label })} />
+              <Field label="ID" placeholder="e.g. V6-050" value={single.id} onCommit={(id) => onRename(id.trim())} hint="Unique in the scene. Or use the Number tool (N)." help="The place’s ID. Your CRM or Contentful data is matched to the map by this, so don’t change it once data exists." />
+              <Field label="Label" help="The name visitors see when they hover or click this place." placeholder="Name visitors see" value={single.label} onCommit={(label) => onChange({ label })} />
             </>
           )}
 
           <label className={ROW}>
-            <span className={LABEL}>Category</span>
+            <LabelTip label="Category" help="Groups places of one kind. The category gives the colour and the legend entry." />
             <Select
               value={(common(selected, "category") as string) ?? ""}
               onChange={(v) => onChange({ category: v || undefined })}
@@ -227,7 +228,7 @@ export function ShapePanel({ project, scene, selected, onSelect, onChange, onSty
           {selected.some((s) => s.kind !== "pin") && (
             <div className="space-y-1.5">
               <label className={ROW}>
-                <span className={LABEL}>{selected.every((s) => s.kind === "line") ? "Line width" : "Outline"}</span>
+                <LabelTip label={selected.every((s) => s.kind === "line") ? "Line width" : "Outline"} help="Thickness of the edge in screen pixels. Leave empty to use the project’s default." />
                 <input
                   type="number"
                   min={0}
@@ -252,7 +253,7 @@ export function ShapePanel({ project, scene, selected, onSelect, onChange, onSty
 
           <Section title="Link & content">
           <label className={ROW}>
-            <span className={LABEL}>Opens scene</span>
+            <LabelTip label="Opens scene" help="Clicking this place takes visitors to another picture, such as a zoomed-in plan of it." />
             <Select
               value={(common(selected, "link") as string) ?? ""}
               onChange={(v) => onChange({ link: v || undefined })}
@@ -267,17 +268,18 @@ export function ShapePanel({ project, scene, selected, onSelect, onChange, onSty
 
           {single && (
             <>
-              <Field label="Description" placeholder="A few lines for the details card" multiline value={single.description ?? ""} onCommit={(v) => onChange({ description: v || undefined })} />
+              <Field label="Description" help="Text on the details card visitors see after clicking this place." placeholder="A few lines for the details card" multiline value={single.description ?? ""} onCommit={(v) => onChange({ description: v || undefined })} />
               <Field
                 label="Details"
+                help="Facts shown as a table on the details card, such as Area or Bedrooms."
                 multiline
                 value={infoToText(single.info)}
                 onCommit={(v) => onChange({ info: textToInfo(v) })}
                 placeholder={"Area: 450 m²\nBedrooms: 4"}
                 hint="One “Key: Value” per line — shown as a table on the card."
               />
-              <Field label="Image" value={single.image ?? ""} onCommit={(v) => onChange({ image: v || undefined })} placeholder="/scenes/photo.webp or https://…" />
-              <Field label="External link" value={single.url ?? ""} onCommit={(v) => onChange({ url: v || undefined })} placeholder="https://… (brochure, booking)" />
+              <Field label="Image" help="A photo shown at the top of the details card." value={single.image ?? ""} onCommit={(v) => onChange({ image: v || undefined })} placeholder="/scenes/photo.webp or https://…" />
+              <Field label="External link" help="A web address for a button on the card, such as a brochure or booking page." value={single.url ?? ""} onCommit={(v) => onChange({ url: v || undefined })} placeholder="https://… (brochure, booking)" />
             </>
           )}
 

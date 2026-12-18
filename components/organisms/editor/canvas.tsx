@@ -299,7 +299,9 @@ export function EditorCanvas(props: Props) {
     if (!shape) return;
     const [cx, cy] = centroid(shape.points);
     const box = boundingBox(shape.points);
-    animateTo({ cx, cy, k: Math.min(20, Math.max(1.5, 40 / Math.max(box.width, box.height, 0.5))) }, 0.5);
+    // A pin has no size, so fitting it would hit the zoom limit: show it with some surroundings instead.
+    const k = shape.kind === "pin" ? 4 : Math.min(8, Math.max(1.5, 40 / Math.max(box.width, box.height, 0.5)));
+    animateTo({ cx, cy, k }, 0.5);
   }, [props.focusRequest, animateTo]);
 
   // ---- Background click: the active tool's action ----
@@ -956,7 +958,7 @@ export function EditorCanvas(props: Props) {
           <span className="flex items-center gap-3 whitespace-nowrap">
             <b className="font-semibold text-ink">{HINTS[tool][0]}</b>
             {HINTS[tool][1].map(([gesture, result]) => (
-              <span key={gesture} className="flex items-center gap-1">
+              <span key={gesture} className="hidden items-center gap-1 sm:flex">
                 <kbd className="rounded border border-hairline bg-parchment px-1 text-[12px] text-ink">{gesture}</kbd>
                 <span className="text-ink-48">{result}</span>
               </span>

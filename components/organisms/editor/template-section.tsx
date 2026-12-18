@@ -9,6 +9,7 @@ import type { Project } from "@/lib/types";
 import { validateAgainstTemplate, type ContractTemplate } from "@/lib/templates/manifest";
 import { HINT, LABEL, LINK } from "@/components/atoms/styles";
 import { Badge } from "@/components/atoms/badge";
+import { LabelTip } from "@/components/molecules/label-tip";
 import { Section } from "@/components/molecules/section";
 import { Select } from "@/components/molecules/select";
 
@@ -78,7 +79,7 @@ function TemplatePicker({ project, templates, base, onChange }: { project: Proje
   const best = fit && [...fit.entries()].sort((a, b) => a[1] - b[1])[0]?.[0];
   return (
     <label className="block space-y-1">
-      <span className={LABEL}>Built on</span>
+      <LabelTip label="Built on" help="The template this project follows. It decides which levels, details and media each outline asks for." />
       <Select
         value={current}
         disabled={!templates}
@@ -109,7 +110,7 @@ function TemplateSummary({ project, template }: { project: Project; template: Co
     <div className="space-y-2.5">
       <p className={HINT}>{template.description}</p>
       <div>
-        <span className={LABEL}>Levels</span>
+        <LabelTip label="Levels" help="The steps from the whole site down to one unit. Each level is a picture with outlines that open the next." />
         <ol className="mt-1 space-y-1">
           {template.levels.map((l) => {
             const fields = template.fields[l.type] ?? [];

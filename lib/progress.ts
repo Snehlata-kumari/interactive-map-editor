@@ -26,6 +26,7 @@ export interface FindingGroup {
 /** The small square (or the marker in its middle) a template project puts an item in until it is traced (lib/project-init.ts). */
 function untraced(shape: Shape) {
   const onGrid = (v: number) => Math.abs((v - 1) / 4 - Math.round((v - 1) / 4)) < 0.001;
+  if (!shape.points.length) return false; // a shape with no points is reported as "too few points", not placed
   if (shape.kind === "pin") return onGrid(shape.points[0][0] - 1.5) && onGrid(shape.points[0][1] - 1.5);
   if (shape.kind !== "polygon" || shape.points.length !== 4) return false;
   const [[x, y], b, c, d] = shape.points;
@@ -40,14 +41,34 @@ export function findings(project: Project): FindingGroup[] {
   const todo = group("untraced", "fix", "Still to trace", "These are placeholders in the top left corner: draw them where they belong.");
   const empty = group("empty", "check", "Scenes with nothing marked", "Visitors can't click anything here.");
   const lost = group("unreachable", "check", "Scenes visitors can't reach", "No link leads here from the start scene.");
+  const dupScene = group("dup-scene", "fix", "Scenes sharing a URL name", "Only one of them can be served at that address.");
+  const dupShape = group("dup-shape", "fix", "Shapes sharing an ID in one scene", "An ID is what the client's data is matched on: each shape on a scene needs its own.");
+  const outside = group("outside", "fix", "Shapes outside the picture", "Some points sit beyond the edge of the scene image.");
+  const thin = group("thin", "fix", "Shapes with too few points", "An area needs 3 points, a line 2.");
+  const badCategory = group("category", "fix", "Shapes in a category that doesn't exist", "Delete the category from the shape or add it in the Project tab.");
+  const noImage = group("no-image", "fix", "Scenes without a picture", "Add an image, or the visitor sees an empty scene.");
+  const shared = group("shared-id", "check", "IDs used on more than one scene", "Fine when one hotspot shows on a plan and its floor (they share data); otherwise a copy-paste leftover.");
   const bare = group("bare", "check", "Areas with no category, link or details", "Clicking them tells the visitor nothing.");
 
   if (project.scenes.length && !ids.has(project.startScene)) start.items.push({ scene: project.scenes[0].id });
 
+  const categories = new Set(project.categories.map((c) => c.id));
+  const sceneSeen = new Set<string>();
+  const onScenes = new Map<string, string[]>();
   for (const scene of project.scenes) {
+    if (sceneSeen.has(scene.id)) dupScene.items.push({ scene: scene.id, note: `“${scene.title}” repeats “${scene.id}”` });
+    sceneSeen.add(scene.id);
+    if (!scene.image?.trim() || !(scene.width > 0) || !(scene.height > 0)) noImage.items.push({ scene: scene.id });
     if (!scene.shapes.length) empty.items.push({ scene: scene.id });
+    const inScene = new Set<string>();
     for (const shape of scene.shapes) {
       const at = { scene: scene.id, shape: shape.id };
+      if (inScene.has(shape.id)) dupShape.items.push(at);
+      inScene.add(shape.id);
+      onScenes.set(shape.id, [...(onScenes.get(shape.id) ?? []), scene.id]);
+      if (shape.points.length < (shape.kind === "polygon" ? 3 : shape.kind === "line" ? 2 : 1)) thin.items.push(at);
+      if (shape.points.some(([x, y]) => !(x >= 0 && x <= 100 && y >= 0 && y <= 100))) outside.items.push(at);
+      if (shape.category && !categories.has(shape.category)) badCategory.items.push({ ...at, note: `“${shape.category}”` });
       if (shape.link && !ids.has(shape.link)) broken.items.push({ ...at, note: `opens “${shape.link}”` });
       if (untraced(shape)) todo.items.push(at);
       else if (
@@ -80,5 +101,7 @@ export function findings(project: Project): FindingGroup[] {
     lost.items = project.scenes.filter((s) => !seen.has(s.id)).map((s) => ({ scene: s.id }));
   }
 
-  return [start, broken, todo, empty, lost, bare].filter((g) => g.items.length);
+  for (const [id, scenes] of onScenes) if (scenes.length > 1) shared.items.push({ scene: scenes[0], shape: id, note: `also on ${scenes.slice(1).join(", ")}` });
+
+  return [start, dupScene, dupShape, noImage, broken, outside, thin, badCategory, todo, empty, lost, shared, bare].filter((g) => g.items.length);
 }

@@ -3,6 +3,217 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-18 — Docs: templates, new projects and examples
+
+New "Templates & new projects" section on the documentation page: the four
+templates, starting a project from one (form, spreadsheet, drafts, make),
+the example projects and adding a template.
+
+Files: `app/documentation/page.tsx`.
+
+## 2026-12-18 — Docs: editor tour, "What next?" and Progress
+
+The documentation page gets a "Find your way around" section (panels, top bar,
+hover tips, selecting / zoom, undo, search) and a "Progress & What next?"
+section, with both in the side navigation.
+
+Files: `app/documentation/page.tsx`.
+
+## 2026-12-18 — Cleanup: Field label, checklist step list, docs
+
+`Field` builds its label once; `nextSteps` lists its steps in order instead of
+splicing; `NextSteps` drops an unused argument; CLAUDE.md names `label-tip` and
+`next-steps`. No behaviour change.
+
+Files: `components/molecules/field.tsx`, `lib/next-steps.ts`,
+`components/organisms/editor/next-steps.tsx`, `CLAUDE.md`.
+
+## 2026-12-18 — Editor: smaller checklist, calmer zoom, cleaner screen-reader text
+
+- "What next?" shows only the current step (plus progress); "Show all steps"
+  opens the full list. It covers much less of the map.
+- Selecting a pin from the Shapes list zooms to 4× (it has no size to fit, so it
+  used to hit the 20× limit); other shapes zoom at most 8× (was 20×).
+- A field's help text is now its accessible description (`aria-describedby`),
+  not part of its name, so screen readers say "Label", then the help.
+
+Files: `components/organisms/editor/next-steps.tsx`,
+`components/organisms/editor/canvas.tsx`, `components/molecules/label-tip.tsx`.
+
+## 2026-12-18 — Editor: review fixes for hover tips and the "What next?" list
+
+- Hover tips: the help text is now also read out to screen readers, the label
+  is no longer an extra Tab stop, and long labels truncate again (`Tip` takes a
+  `className` for its wrapper).
+- "What next?": "Connect your pictures" and "Choose where visitors begin" only
+  appear with more than one picture; "Save" is ticked only after a save in this
+  session; "Try it as a visitor" survives a reload (per tab); the collapsed pill
+  is hidden on phones like the list.
+- Label truncation is opt-in (`LabelTip truncate`, used only for template fields
+  and shared-media slots); other labels wrap in their 64px column as before.
+
+Files: `components/molecules/label-tip.tsx`, `components/molecules/tooltip.tsx`,
+`components/organisms/editor/next-steps.tsx`,
+`components/templates/editor/editor.tsx`, `lib/next-steps.ts`,
+`tests/next-steps.test.mts`.
+
+## 2026-12-18 — Editor: hover tips on the reference-image placement
+
+X, Y, Width, Height, Rotation, Skew and Fit in the reference panel now explain
+themselves on hover. `LabelTip` takes an `align` so tips in the right-hand
+column open leftwards and stay inside the panel.
+
+Files: `components/organisms/editor/reference-panel.tsx`,
+`components/molecules/label-tip.tsx`.
+
+## 2026-12-18 — Editor: hover tips on the Project tab
+
+Title, Start scene, scene Title and URL name, Show plots, Plot names, Built on,
+Levels and the turning view's Steps now explain themselves on hover, like the
+Shapes and Unit data panels.
+
+Files: `project-panel.tsx`, `plot-look.tsx`, `template-section.tsx`,
+`orbit-field.tsx`.
+
+## 2026-12-18 — Editor: hover tips in the Unit data panel
+
+Is a, Entity, every template field, Shared media and each media slot now have
+the same dotted-underline tips as the Shapes panel. A field shows its
+template's own `help` text when the manifest has one, else a plain line from
+its kind (options / number with unit and limits).
+
+Files: `components/organisms/editor/unit-data.tsx`.
+
+## 2026-12-18 — Editor: hover tips on the right-panel fields
+
+ID, Label, Category, Opens scene, Outline / Line width, Description, Details,
+Image and External link now explain themselves: the label has a dotted
+underline, and hovering it (or tabbing to it) shows what the field does.
+`Field` takes a `help` prop; other labels use the new `LabelTip`. Tooltip detail
+text now wraps (max 14rem) instead of running on one line.
+
+Files: `components/molecules/label-tip.tsx` (new), `field.tsx`, `tooltip.tsx`,
+`components/organisms/editor/shape-panel.tsx`.
+
+## 2026-12-18 — Editor: "What next?" checklist
+
+A small card over the canvas lists the steps of making a map (mark the places,
+name them, colour them, connect pictures, choose the start picture, preview,
+save). Steps tick themselves from the project; the current one explains itself
+and has a button that starts it (picks the tool, opens the Project panel,
+previews, saves). Collapse it, or hide it with ✕; bring it back from Help →
+"What next? checklist" or ⌘K. Visible by default, the choice is kept in the
+browser. Why: the first-visit guide and shortcuts sheet say what the tools are,
+but not what to do next in the user's own project.
+
+Found while testing in the browser and fixed: the card used `animate-rise`, which
+shifts it 50% left (use `animate-fade`); tooltips now size to their text (`w-max`)
+instead of the 64px label column.
+
+Files: `lib/next-steps.ts` (pure), `tests/next-steps.test.mts`,
+`components/organisms/editor/next-steps.tsx`, `top-bar.tsx`, `editor.tsx`.
+
+## 2026-12-18 — Tests for the geometry and the importers (`npm test`)
+
+First automated tests: 138, using Node's built-in `node:test` (no new
+package). `tests/loader.mjs` is a small module hook so Node can load the app's
+own TypeScript (extensionless imports, the `@/` alias, `server-only`).
+`tests/xlsx.mts` builds real .xlsx files for the reader.
+
+- `geometry`: centroid, bounding box, point in polygon, simplify.
+- `affine` / `warp`: fitting, inverting, composing, placement round trip,
+  rotation / scale about a point, perspective and mesh fits.
+- `ids` / `copy-floors`: id patterns, reading order, floor numbers, copying
+  outlines to other floors (keeps details, never touches the source).
+- `progress`: every check of the Progress dialog.
+- `sheet`: csv and xlsx, several sheets, notes pages, bad names.
+- `areas-import` and `draft-import`: what each sheet changes, rows it
+  refuses, merging without wiping, and that importing twice changes nothing.
+
+The tests found two things, both fixed: a **pin with no points crashed the
+Progress dialog** (`lib/progress.ts`), and the spreadsheet reader returned
+**rows shorter than the header** when trailing cells were empty (now padded,
+`lib/sheet.ts`). `tsconfig.json` includes `tests/**/*.mts`, so they are
+type-checked. Not covered: the React components, `lib/trace.ts` (image
+tracing, browser only), the stores and the API routes.
+
+## 2026-12-18 — Scene settings fit in the left panel
+
+On a laptop-height window the Scene settings were pushed below the fold by a
+tall scene list and two long help blocks (Video, Turning building). The scene
+list is now at most 28 % of the window height (was 40 %), and Video and
+Turning building have their own **Video & turning view** section, closed
+unless the scene already has a video or orbit. Title, URL name, image size and
+Replace image / Delete now show without scrolling at 630 px tall.
+
+Files: `components/organisms/editor/project-panel.tsx`.
+
+## 2026-12-18 — Area details from a spreadsheet (the new-project-data.xlsx format)
+
+**Import ▾ → Area details from a spreadsheet…** reads a workbook with
+**Areas / Columns / Options / Scenes** sheets (`data/new-project-data.xlsx`)
+and fills it onto the outlines already drawn, as one undo step, after a
+preview that lists what changes and every row it skips. It replaces the
+`npm run import-excel` the workbook's own instructions named (that script
+doesn't exist).
+
+- Areas rows are found by **Scene + Area ID** (outlines are never added).
+  Name → label; Description, Image, Enquire URL, Opens (→ link) fill the
+  shape; every other column goes on the details card (`info`) with its unit.
+- **Columns** says filter / range / card; **Options** gives each filter value
+  its label and colour. The first filter column filled on a row (Status in the
+  sample) sets the outline's category, so legend and colours follow; the
+  other filter values appear on the card.
+- **Scenes**: "Rename to" renames a scene (links and start scene follow),
+  Title sets its title. The sheet can be imported again: a scene already
+  renamed is found by its new name, and the result is the same.
+- Not kept, and listed in the dialog: Arabic (AR) columns and Button text
+  (the editor's data model has one language and no button text). Contract
+  (POC) projects are refused: their unit data is edited in the Inspector.
+- `lib/sheet.ts` gained `readWorkbook` (all sheets); new read-only
+  `POST /api/sheet` (also runs hosted: it writes nothing).
+
+Files: `lib/areas-import.ts` (pure), `lib/sheet.ts`, `app/api/sheet/route.ts`,
+`components/organisms/editor/area-sheet-dialog.tsx`, `top-bar.tsx`, `editor.tsx`.
+
+## 2026-12-18 — UI polish: template cards, wizard hint, 404, favicon, phone width
+
+- **Template cards** (New project): the picture now fills its 16:9 box
+  whatever its own shape, so all four cards are the same height (the Orbit
+  tower card used to be taller).
+- **New project form:** next to **Next** it says how many required fields are
+  still empty on the step (navigation stays free).
+- **Quick add** (Hierarchy step): the number box has a tooltip saying it is
+  how many to add at once.
+- **404 page** (`app/not-found.tsx`) and a **favicon** (`app/icon.svg`): the
+  site had neither.
+- **Editor on a phone:** the top bar no longer runs off the screen. Below 768 px
+  the Labels switch, Import, Help, Progress, Preview and New project are hidden;
+  below 640 px also the logo, Undo / Redo and dividers. Save and the panel
+  toggles stay. The tool hint shows only its name (its gestures are mouse ones).
+
+Files: `components/organisms/new-project/{template-card,project-form,hierarchy-editor}.tsx`,
+`components/organisms/editor/{top-bar,canvas}.tsx`, `app/not-found.tsx`, `app/icon.svg`.
+
+## 2026-12-18 — Spreadsheet import reads every sheet; Progress finds more problems
+
+**Import.** A workbook's first sheet was always read, so a file that starts
+with a "How to use" page (`data/new-project-data.xlsx`) imported its
+instructions as if they were rows, and other sheets (`azure-marina-units.xlsx`
+has Units, Layouts, Towers) were silently ignored. `readSheet` now lists every
+sheet and reads the one asked for, else the first that looks like a table
+(skips "How to use" / "Read me" pages). The New project import shows a Sheet
+picker when a file has several. Sheet / relationship tags are parsed by
+attribute, not by their order.
+
+**Progress** (the check panel, `lib/progress.ts`) now also reports: scenes
+sharing a URL name, shapes sharing an id in one scene, points outside the
+picture, areas / lines with too few points, shapes in a category that doesn't
+exist, scenes with no image, and (as a "check") ids used on several scenes.
+
+Files: `lib/sheet.ts`, `app/api/drafts/[id]/sheet/route.ts`,
+`components/organisms/new-project/sheet-import.tsx`, `lib/progress.ts`.
+
 ## 2026-12-18 — Template selector back on new projects
 
 The redesign had dropped the Template choice, so typing a name and pressing

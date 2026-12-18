@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Building2, ChevronDown, CircleHelp, Compass, ExternalLink, FolderOpen, Plus, ImageUp, Import, Keyboard, ListChecks, MapPinned, PanelLeft, PanelRight, Redo2, Search, Tag, Undo2 } from "lucide-react";
+import { BookOpen, Building2, ChevronDown, CircleHelp, Compass, ExternalLink, FileSpreadsheet, FolderOpen, Plus, ImageUp, Import, Keyboard, ListChecks, MapPinned, PanelLeft, PanelRight, Redo2, Search, Tag, Undo2 } from "lucide-react";
 import { type ComponentProps, useRef } from "react";
 import { Spinner } from "@/components/atoms/spinner";
 import { Switch } from "@/components/atoms/switch";
@@ -29,6 +29,7 @@ interface Props {
   /** An SVG file picked for "Align SVG". */
   onAlignSvg: (file: File) => Promise<unknown>;
   onFacilities: () => void;
+  onAreaSheet: () => void;
   canUndo: boolean;
   canRedo: boolean;
   onUndo: () => void;
@@ -43,6 +44,7 @@ interface Props {
   onProjects: () => void;
   onNewProject: () => void;
   onGuide: () => void;
+  onNextSteps: () => void;
 }
 
 /** Icon-only toggle for a side panel. */
@@ -62,15 +64,15 @@ function PanelToggle({ open, onClick, label, hide, show, keys, align, children }
   );
 }
 
-const Divider = () => <div className="mx-1.5 h-4 w-px bg-hairline-strong" aria-hidden />;
+const Divider = () => <div className="mx-1.5 max-sm:hidden h-4 w-px bg-hairline-strong" aria-hidden />;
 
 /** The editor's top bar: brand, panel toggles, project / scene name and save state, then the actions. */
 export function TopBar(p: Props) {
   const svgInput = useRef<HTMLInputElement>(null);
   const mod = useModKey();
   return (
-    <header className="z-30 flex h-12 shrink-0 items-center gap-1 border-b border-hairline bg-surface px-3">
-      <div className="mr-1 flex shrink-0 items-center gap-2 pr-2">
+    <header className="z-30 flex h-12 min-w-0 shrink-0 items-center gap-1 border-b border-hairline bg-surface px-3">
+      <div className="mr-1 flex shrink-0 items-center gap-2 pr-2 max-sm:hidden">
         <span className="flex size-7 items-center justify-center rounded-lg bg-action text-white">
           <MapPinned className="size-4" aria-hidden />
         </span>
@@ -91,7 +93,7 @@ export function TopBar(p: Props) {
           <ChevronDown className="size-3.5 shrink-0 text-ink-48" aria-hidden />
         </button>
       </Tip>
-      <button type="button" onClick={p.onNewProject} aria-label="New project" className={`${BUTTON} ml-1 shrink-0`}>
+      <button type="button" onClick={p.onNewProject} aria-label="New project" className={`${BUTTON} ml-1 shrink-0 max-md:!hidden`}>
         <Plus className="size-3.5" aria-hidden />
         <span className="hidden xl:inline">New project</span>
       </button>
@@ -113,14 +115,16 @@ export function TopBar(p: Props) {
         </button>
       </Tip>
 
-      <Switch checked={p.showLabels} onChange={p.onShowLabels}>
-        <Tag className="size-3.5 text-ink-48" aria-hidden />
-        Labels
-      </Switch>
+      <div className="hidden items-center md:flex">
+        <Switch checked={p.showLabels} onChange={p.onShowLabels}>
+          <Tag className="size-3.5 text-ink-48" aria-hidden />
+          Labels
+        </Switch>
+      </div>
 
       <Menu
         label="Import"
-        triggerClass={`${GHOST} shrink-0`}
+        triggerClass={`${GHOST} shrink-0 max-md:!hidden`}
         trigger={
           <>
             <Import className="size-4" aria-hidden />
@@ -133,6 +137,13 @@ export function TopBar(p: Props) {
           <span>
             <span className="block font-medium">Plots from an SVG…</span>
             <span className="block text-ink-48">Line a designer&apos;s SVG up over this image</span>
+          </span>
+        </button>
+        <button type="button" className={MENU_ITEM} onClick={p.onAreaSheet}>
+          <FileSpreadsheet className="size-4 shrink-0 text-ink-48" aria-hidden />
+          <span>
+            <span className="block font-medium">Area details from a spreadsheet…</span>
+            <span className="block text-ink-48">Names, details, colours and links for the areas you outlined</span>
           </span>
         </button>
         <button type="button" className={MENU_ITEM} disabled={!p.hasScene} onClick={p.onFacilities}>
@@ -155,18 +166,21 @@ export function TopBar(p: Props) {
 
       <div className="flex shrink-0 items-center gap-1">
         <Tip label="Undo" keys={`${mod} Z`}>
-          <button type="button" className={`${GHOST} !w-7 !px-0`} onClick={p.onUndo} disabled={!p.canUndo} aria-label="Undo">
+          <button type="button" className={`${GHOST} !w-7 !px-0 max-sm:!hidden`} onClick={p.onUndo} disabled={!p.canUndo} aria-label="Undo">
             <Undo2 className="size-4" aria-hidden />
           </button>
         </Tip>
         <Tip label="Redo" keys={`${mod} ⇧ Z`}>
-          <button type="button" className={`${GHOST} !w-7 !px-0`} onClick={p.onRedo} disabled={!p.canRedo} aria-label="Redo">
+          <button type="button" className={`${GHOST} !w-7 !px-0 max-sm:!hidden`} onClick={p.onRedo} disabled={!p.canRedo} aria-label="Redo">
             <Redo2 className="size-4" aria-hidden />
           </button>
         </Tip>
-        <Menu label="Help" triggerClass={`${GHOST} shrink-0`} width="w-56" trigger={<><CircleHelp className="size-4" aria-hidden /><span className="hidden 2xl:inline">Help</span></>}>
+        <Menu label="Help" triggerClass={`${GHOST} shrink-0 max-md:!hidden`} width="w-56" trigger={<><CircleHelp className="size-4" aria-hidden /><span className="hidden 2xl:inline">Help</span></>}>
           <button type="button" className={MENU_ITEM} onClick={p.onGuide}>
             <Compass className="size-4 shrink-0 text-ink-48" aria-hidden /> How it works
+          </button>
+          <button type="button" className={MENU_ITEM} onClick={p.onNextSteps}>
+            <ListChecks className="size-4 shrink-0 text-ink-48" aria-hidden /> What next? checklist
           </button>
           <button type="button" className={MENU_ITEM} onClick={p.onShortcuts}>
             <Keyboard className="size-4 shrink-0 text-ink-48" aria-hidden /> Keyboard shortcuts <span className="ml-auto text-ink-48">?</span>
@@ -176,7 +190,7 @@ export function TopBar(p: Props) {
           </a>
         </Menu>
         <Tip label="What is left to do before publishing">
-          <button type="button" onClick={p.onProgress} aria-label="Progress" className={`${GHOST} shrink-0`}>
+          <button type="button" onClick={p.onProgress} aria-label="Progress" className={`${GHOST} shrink-0 max-md:!hidden`}>
             <ListChecks className="size-4" aria-hidden />
             <span className="hidden 2xl:inline">Progress</span>
           </button>
@@ -184,7 +198,7 @@ export function TopBar(p: Props) {
         <FileMenu {...p.jsonMenu} />
         {p.hasScene && (
           <Tip label={p.dirty ? "Saves, then opens the viewer" : "Open the viewer"}>
-            <button type="button" onClick={p.onPreview} aria-label={p.dirty ? "Save & preview" : "Preview"} className={BUTTON}>
+            <button type="button" onClick={p.onPreview} aria-label={p.dirty ? "Save & preview" : "Preview"} className={`${BUTTON} max-md:!hidden`}>
               <span className="hidden xl:inline">{p.dirty ? "Save & preview" : "Preview"}</span>
               <ExternalLink className="size-3.5" aria-hidden />
             </button>

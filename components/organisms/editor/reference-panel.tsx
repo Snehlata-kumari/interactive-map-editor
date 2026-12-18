@@ -6,7 +6,8 @@ import { type Placement, type Sizes, toPlacement } from "@/lib/affine";
 import type { TraceImage, WarpKind } from "@/lib/types";
 import { MIN_POINTS } from "@/lib/warp";
 import { Spinner } from "@/components/atoms/spinner";
-import { BUTTON, ICON_ACTION_DANGER, INPUT, LABEL, LINK, LINK_MUTED, PRIMARY_BUTTON } from "@/components/atoms/styles";
+import { LabelTip } from "@/components/molecules/label-tip";
+import { BUTTON, ICON_ACTION_DANGER, INPUT, LINK, LINK_MUTED, PRIMARY_BUTTON } from "@/components/atoms/styles";
 import { CheckRow } from "@/components/molecules/check-row";
 import { Block } from "@/components/molecules/block";
 import { Hint } from "@/components/atoms/hint";
@@ -73,12 +74,12 @@ export function ReferencePanel(p: Props) {
           Drag <b>✥</b> to move, <b>⟳</b> to rotate (Shift = 15° steps), corners to scale, edge handles to stretch (Alt = from the centre) — or type:
         </Hint>
         <div className="grid grid-cols-2 gap-1.5">
-          <Num label="X (%)" value={place.x} onCommit={(v) => p.onPlacement("x", v)} disabled={p.trace.locked} />
-          <Num label="Y (%)" value={place.y} onCommit={(v) => p.onPlacement("y", v)} disabled={p.trace.locked} />
-          <Num label="Width (%)" value={place.width} onCommit={(v) => p.onPlacement("width", v)} disabled={p.trace.locked} />
-          <Num label="Height (%)" value={place.height} onCommit={(v) => p.onPlacement("height", v)} disabled={p.trace.locked} />
-          <Num label="Rotation (°)" value={place.rotation} onCommit={(v) => p.onPlacement("rotation", v)} disabled={p.trace.locked} />
-          <Num label="Skew" value={place.skew} step={0.01} onCommit={(v) => p.onPlacement("skew", v)} disabled={p.trace.locked} />
+          <Num label="X (%)" help="Where the middle of the reference sits across your image: 0 is the left edge, 100 the right." value={place.x} onCommit={(v) => p.onPlacement("x", v)} disabled={p.trace.locked} />
+          <Num label="Y (%)" align="end" help="Where the middle of the reference sits down your image: 0 is the top edge, 100 the bottom." value={place.y} onCommit={(v) => p.onPlacement("y", v)} disabled={p.trace.locked} />
+          <Num label="Width (%)" help="How wide the reference is, as a percent of your image’s width. 100 spans the whole image." value={place.width} onCommit={(v) => p.onPlacement("width", v)} disabled={p.trace.locked} />
+          <Num label="Height (%)" align="end" help="How tall the reference is, as a percent of your image’s height. 100 spans the whole image." value={place.height} onCommit={(v) => p.onPlacement("height", v)} disabled={p.trace.locked} />
+          <Num label="Rotation (°)" help="Turns the reference around its middle, in degrees. Use it when the plan is not square to the picture." value={place.rotation} onCommit={(v) => p.onPlacement("rotation", v)} disabled={p.trace.locked} />
+          <Num label="Skew" align="end" help="Slants the reference sideways. Leave at 0 unless the plan looks leaning compared with your image." value={place.skew} step={0.01} onCommit={(v) => p.onPlacement("skew", v)} disabled={p.trace.locked} />
         </div>
         <Hint>X / Y = where the reference&apos;s centre sits on your image. Width / height = its size, in % of your image.</Hint>
       </Block>
@@ -89,7 +90,7 @@ export function ReferencePanel(p: Props) {
           blue point later to adjust it.
         </Hint>
         <div className="space-y-1.5">
-          <span className={LABEL}>Fit</span>
+          <LabelTip label="Fit" help="How the matching points bend the reference onto your image. Start with the simplest; use a more flexible one only if plots drift in places." />
           {FITS.map((f) => (
             <CheckRow key={f.id} type="radio" checked={warp === f.id} onChange={() => p.onWarp(f.id)} disabled={p.trace.locked}>
               <b className="font-semibold">{f.label}</b> — <span className="text-ink-48">{f.hint}</span>
@@ -144,7 +145,7 @@ export function ReferencePanel(p: Props) {
 }
 
 /** Number input that applies on Enter / leaving the field (not every keystroke). */
-function Num({ label, value, onCommit, step = 0.1, disabled }: { label: string; value: number; onCommit: (v: number) => void; step?: number; disabled?: boolean }) {
+function Num({ label, help, align, value, onCommit, step = 0.1, disabled }: { label: string; help: string; align?: "start" | "end"; value: number; onCommit: (v: number) => void; step?: number; disabled?: boolean }) {
   const shown = Number(value.toFixed(step < 0.1 ? 3 : 2));
   const [draft, setDraft] = useState(String(shown));
   const [prev, setPrev] = useState(shown);
@@ -160,7 +161,7 @@ function Num({ label, value, onCommit, step = 0.1, disabled }: { label: string; 
   };
   return (
     <label className="block space-y-1">
-      <span className={LABEL}>{label}</span>
+      <LabelTip label={label} help={help} align={align} />
       <input
         type="number"
         step={step}
