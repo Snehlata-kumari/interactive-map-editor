@@ -4,18 +4,29 @@ import { FolderOpen, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Draft } from "@/lib/draft";
+import { editorStorage } from "@/lib/browser-store";
+import { draftHref, makeFromDraft, openMadeProject } from "@/lib/draft-client";
+import type { ContractTemplate } from "@/lib/templates/manifest";
 import { HINT, PRIMARY_BUTTON } from "@/components/atoms/styles";
 import { Spinner } from "@/components/atoms/spinner";
 import { Notice } from "@/components/molecules/notice";
 
 /**
  * Making the project from the draft, once nothing is missing: saves pending
- * changes, then the server copies the files into the project's own folder
- * and writes its file (data/projects/<slug>/). Then: what's left to do in the
- * editor, and opening it there (the open project is filed away first, as
- * when switching projects).
+ * changes, then (lib/draft-client.ts) the server copies the files into the
+ * project's own folder and writes its file (data/projects/<slug>/) — or, on a
+ * deployed site, it is made in this browser and joins its project list. Then:
+ * what's left to do in the editor, and opening it there (the open project is
+ * filed away first, as when switching projects).
  */
-export function MakeProject({ draft, ready, beforeMake, onMade }: { draft: Draft; ready: boolean; beforeMake: () => Promise<void>; onMade: (made: NonNullable<Draft["made"]>, updated: string) => void }) {
+export function MakeProject({ template, draft, ready, beforeMake, onMade }: {
+  template: ContractTemplate;
+  draft: Draft;
+  ready: boolean;
+  beforeMake: () => Promise<void>;
+  onMade: (made: NonNullable<Draft["made"]>, updated: string) => void;
+}) {
+  const inBrowser = editorStorage() === "browser";
   const router = useRouter();
   const [busy, setBusy] = useState<"make" | "open">();
   const [errors, setErrors] = useState<string[]>([]);
@@ -26,11 +37,9 @@ export function MakeProject({ draft, ready, beforeMake, onMade }: { draft: Draft
     setErrors([]);
     try {
       await beforeMake();
-      const res = await fetch(`/api/drafts/${draft.id}/create`, { method: "POST" });
-      const data = (await res.json()) as { slug?: string; notes?: string[]; updated?: string; errors?: string[]; error?: string };
-      if (!res.ok || !data.slug || !data.updated) throw new Error((data.errors ?? [data.error ?? `Couldn't make it (${res.status})`]).join("\n"));
-      setNotes(data.notes ?? []);
-      onMade({ slug: data.slug, at: new Date().toISOString() }, data.updated);
+      const made = await makeFromDraft(template, draft.id);
+      setNotes(made.notes);
+      onMade({ slug: made.slug, at: new Date().toISOString() }, made.updated);
     } catch (e) {
       setErrors((e as Error).message.split("\n"));
     } finally {
@@ -41,10 +50,11 @@ export function MakeProject({ draft, ready, beforeMake, onMade }: { draft: Draft
   const open = async () => {
     if (!draft.made) return;
     setBusy("open");
-    const res = await fetch("/api/projects", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "open", name: draft.made.slug }) });
-    if (res.ok) router.push("/editor");
-    else {
-      setErrors([((await res.json()) as { error?: string }).error ?? `Couldn't open it (${res.status})`]);
+    try {
+      await openMadeProject(draft.made.slug);
+      router.push(draftHref("/editor"));
+    } catch (e) {
+      setErrors([(e as Error).message]);
       setBusy(undefined);
     }
   };
@@ -53,7 +63,7 @@ export function MakeProject({ draft, ready, beforeMake, onMade }: { draft: Draft
     return (
       <div className="space-y-2">
         <Notice tone="success">
-          Made as <strong>{draft.made.slug}</strong> (data/projects/{draft.made.slug}/). Changes here no longer reach it.
+          Made as <strong>{draft.made.slug}</strong> ({inBrowser ? "in this browser's project list" : `data/projects/${draft.made.slug}/`}). Changes here no longer reach it.
         </Notice>
         {notes.length > 0 && (
           <div className="space-y-1">
@@ -80,7 +90,13 @@ export function MakeProject({ draft, ready, beforeMake, onMade }: { draft: Draft
         {busy === "make" ? <Spinner className="size-3.5" /> : <Sparkles className="size-3.5" aria-hidden />}
         Make the project
       </button>
-      <p className={HINT}>{ready ? "Copies the files into the project's own folder and writes its file; the template isn't changed." : "Once everything above is filled in."}</p>
+      <p className={HINT}>
+        {!ready
+          ? "Once everything above is filled in."
+          : inBrowser
+            ? "Makes the project in this browser, where the editor keeps its projects; the template isn't changed."
+            : "Copies the files into the project's own folder and writes its file; the template isn't changed."}
+      </p>
       {errors.length > 0 && (
         <Notice tone="error">
           <ul className="space-y-0.5">

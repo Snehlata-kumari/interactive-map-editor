@@ -56,6 +56,14 @@ Everything the site shows lives in one file: `data/project.json`.
    (its file or folder in `data/projects/`; its images stay in `public/`;
    never the open one). Only one project is open at a time — it is
    `data/project.json`, the one the viewer shows.
+
+   **On the deployed site** (and with `?browser` in dev, e.g.
+   `/editor/new?browser`) all of this works the same, but in the browser, like
+   the hosted editor: drafts and their uploads are kept in that browser
+   (IndexedDB), uploads are checked there, the spreadsheet is read there, and
+   **Make the project** adds the project to that browser's project list. Each
+   person's drafts and projects stay in their own browser: send a project to
+   someone with **File → Download backup**.
 2. Open **http://localhost:3001/editor**.
 3. **Scenes** (left panel) → **+ Add scene (image)** for every image — e.g.
    overview, masterplan, each phase, each unit type. Delete scenes you don't need.

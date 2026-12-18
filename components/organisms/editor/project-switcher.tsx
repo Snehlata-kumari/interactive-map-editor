@@ -8,7 +8,7 @@ import { deleteProject, editorStorage, listProjects, newProject, openProject } f
 import { Spinner } from "@/components/atoms/spinner";
 import { BUTTON, ICON_ACTION_DANGER, INPUT, LABEL, LINK, PRIMARY_BUTTON } from "@/components/atoms/styles";
 import { Select } from "@/components/molecules/select";
-import { createDraft } from "@/components/organisms/new-project/draft-actions";
+import { createDraft, draftHref } from "@/lib/draft-client";
 import { useTemplates } from "@/lib/use-templates";
 import { ImportFacilities } from "./import-facilities";
 
@@ -90,9 +90,11 @@ export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Pro
     setBusy(true);
     try {
       if (dirty && !(await onSave())) return;
-      const id = await createDraft(template, newTitle.trim());
+      const chosen = templates?.find((t) => t.id === template);
+      if (!chosen) return onStatus("That template isn't available", true);
+      const id = await createDraft(chosen, newTitle.trim());
       onLeave();
-      router.push(`/editor/drafts/${id}`);
+      router.push(draftHref(`/editor/drafts/${id}`));
     } catch (e) {
       onStatus((e as Error).message, true);
     } finally {
@@ -137,14 +139,12 @@ export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Pro
         }}
       >
         <span className={LABEL}>New project</span>
-        {!inBrowser && (
-          <Select
-            value={template}
-            onChange={setTemplate}
-            aria-label="Template for the new project"
-            options={[{ value: "", label: "Blank (no template)" }, ...(templates ?? []).map((t) => ({ value: t.id, label: `${t.name} · v${t.version}` }))]}
-          />
-        )}
+        <Select
+          value={template}
+          onChange={setTemplate}
+          aria-label="Template for the new project"
+          options={[{ value: "", label: "Blank (no template)" }, ...(templates ?? []).map((t) => ({ value: t.id, label: `${t.name} · v${t.version}` }))]}
+        />
         <div className="flex gap-1.5">
           <input aria-label="New project name" className={INPUT} value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Name, e.g. Marina Residences" />
           <button type="submit" className={`${PRIMARY_BUTTON} shrink-0`} disabled={busy || !newTitle.trim()}>
@@ -159,22 +159,20 @@ export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Pro
         </p>
       </form>
 
-      {!inBrowser && (
-        // Like switching projects: unsaved changes are saved first.
-        <button
-          type="button"
-          className={`${BUTTON} w-full`}
-          disabled={busy}
-          onClick={async () => {
-            if (dirty && !(await onSave())) return;
-            onLeave();
-            router.push("/editor/new");
-          }}
-        >
-          <LayoutTemplate className="size-3.5" aria-hidden />
-          Templates and drafts…
-        </button>
-      )}
+      {/* Like switching projects: unsaved changes are saved first. */}
+      <button
+        type="button"
+        className={`${BUTTON} w-full`}
+        disabled={busy}
+        onClick={async () => {
+          if (dirty && !(await onSave())) return;
+          onLeave();
+          router.push(draftHref("/editor/new"));
+        }}
+      >
+        <LayoutTemplate className="size-3.5" aria-hidden />
+        Templates and drafts…
+      </button>
 
       <div className="border-t border-hairline pt-3">
         <span className={LABEL}>Open another project</span>

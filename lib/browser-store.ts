@@ -1,3 +1,4 @@
+import type { Draft } from "./draft";
 import type { Project } from "./types";
 
 /**
@@ -8,6 +9,11 @@ import type { Project } from "./types";
  *               in the visitor's own browser, in IndexedDB. Uploaded images
  *               are stored there too and referenced as `local:<id>` — use
  *               imageUrl() wherever an image is loaded.
+ *
+ * Drafts of new projects (lib/draft.ts, the New project form) are kept here
+ * too, their uploads stored like images. A project made from a draft uses
+ * the draft's stored files as they are, so a file is deleted only when no
+ * project and no draft refers to it any more.
  *
  * Browser storage is per device and per browser and can be cleared by the
  * visitor, so the editor offers "Download backup" (images included).
@@ -20,19 +26,29 @@ export const setEditorStorage = (m: EditorStorage) => {
 };
 export const editorStorage = () => mode;
 
+/** Where a page keeps its work, as /editor decides: files in `npm run dev`,
+ *  the browser on a deployed site — or in dev with `?browser` (its value: `browserParam`). */
+export const storageFor = (browserParam: string | undefined): EditorStorage =>
+  process.env.NODE_ENV === "development" && browserParam === undefined ? "files" : "browser";
+
+/** A link that keeps the dev `?browser` switch when `mode` is the browser. */
+export const linkFor = (href: string, mode: EditorStorage) =>
+  mode === "browser" && process.env.NODE_ENV === "development" ? `${href}${href.includes("?") ? "&" : "?"}browser` : href;
+
 export const EMPTY_PROJECT: Project = { title: "New project", startScene: "", categories: [], scenes: [] };
 
 // ---- IndexedDB ----------------------------------------------------------------
 
 const DB = "interactive-map-editor";
-type Store = "projects" | "images" | "meta";
+type Store = "projects" | "images" | "meta" | "drafts";
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 function db() {
   dbPromise ??= new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB, 1);
+    // Version 2 added "drafts"; opening creates whatever store is missing.
+    const req = indexedDB.open(DB, 2);
     req.onupgradeneeded = () => {
-      for (const s of ["projects", "images", "meta"]) if (!req.result.objectStoreNames.contains(s)) req.result.createObjectStore(s);
+      for (const s of ["projects", "images", "meta", "drafts"]) if (!req.result.objectStoreNames.contains(s)) req.result.createObjectStore(s);
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error ?? new Error("This browser can't store data (private window?)"));
@@ -77,15 +93,40 @@ export async function storeImage(file: Blob, name: string): Promise<string> {
   return src;
 }
 
-/** Every browser-stored file the project uses: images, scene and orbit videos. */
-const imagesOf = (p: Project) => p.scenes.flatMap((s) => [s.image, s.trace?.image ?? "", s.video ?? "", s.orbit?.video ?? ""]).filter((src) => src.startsWith(LOCAL_PREFIX));
+/** Every browser-stored file a project or draft refers to, wherever it is:
+ *  scene images and videos, and a template project's gallery, plans, brochure… */
+function localRefs(value: unknown, out = new Set<string>()): Set<string> {
+  if (typeof value === "string") {
+    if (value.startsWith(LOCAL_PREFIX)) out.add(value);
+  } else if (Array.isArray(value)) value.forEach((v) => localRefs(v, out));
+  else if (value && typeof value === "object") Object.values(value).forEach((v) => localRefs(v, out));
+  return out;
+}
+const imagesOf = (p: Project) => [...localRefs(p)];
 
-/** Makes the project's stored images loadable (call before showing it). */
-export async function loadImages(p: Project) {
-  for (const src of imagesOf(p)) {
-    if (urls.has(src)) continue;
+/** Makes stored files loadable by imageUrl() (call before showing them). */
+export async function loadLocal(srcs: Iterable<string>) {
+  for (const src of srcs) {
+    if (!src.startsWith(LOCAL_PREFIX) || urls.has(src)) continue;
     const blob = await get<Blob>("images", src);
     if (blob) urls.set(src, URL.createObjectURL(blob));
+  }
+}
+
+/** Makes the project's stored images loadable (call before showing it). */
+export const loadImages = (p: Project) => loadLocal(imagesOf(p));
+
+/** Deletes those stored files no project and no draft (but `exceptDraft`) refers to. */
+async function dropUnused(srcs: Iterable<string>, exceptDraft?: string) {
+  const used = new Set<string>();
+  for (const k of await keys("projects")) localRefs((await get<{ project: Project }>("projects", k))?.project, used);
+  for (const k of await keys("drafts")) if (k !== exceptDraft) localRefs(await get<Draft>("drafts", k), used);
+  for (const src of srcs) {
+    if (!src.startsWith(LOCAL_PREFIX) || used.has(src)) continue;
+    await del("images", src);
+    const url = urls.get(src);
+    if (url) URL.revokeObjectURL(url);
+    urls.delete(src);
   }
 }
 
@@ -179,18 +220,52 @@ export async function openProject(name: string) {
   await put("meta", "current", name);
 }
 
-/** Deletes a project and the images only it used. */
+/** Deletes a project and the images only it used (not those a draft still has). */
 export async function deleteProject(name: string) {
   const rec = await get<{ project: Project }>("projects", name);
   await del("projects", name);
-  if (!rec) return;
-  const stillUsed = new Set<string>();
-  for (const k of await keys("projects")) {
-    const other = await get<{ project: Project }>("projects", k);
-    if (other) imagesOf(other.project).forEach((s) => stillUsed.add(s));
-  }
-  for (const src of imagesOf(rec.project)) if (!stillUsed.has(src)) await del("images", src);
+  if (rec) await dropUnused(imagesOf(rec.project));
 }
+
+// ---- Drafts of new projects (lib/draft.ts) ---------------------------------------
+
+export class DraftConflict extends Error {
+  constructor() {
+    super("This draft was saved in another tab since you opened it. Reload to get that version.");
+  }
+}
+
+export const getDraft = (id: string) => get<Draft>("drafts", id);
+
+/** Every draft, newest first. */
+export async function listDrafts(): Promise<Draft[]> {
+  const out: Draft[] = [];
+  for (const k of await keys("drafts")) {
+    const d = await get<Draft>("drafts", k);
+    if (d) out.push(d);
+  }
+  return out.sort((a, b) => b.updated.localeCompare(a.updated));
+}
+
+/** Saves a draft; `base` = the `updated` it was loaded with (none: a new one).
+ *  A save from an older copy (another tab) is refused. Returns the new version. */
+export async function saveDraft(draft: Draft, base?: string): Promise<string> {
+  const current = await getDraft(draft.id);
+  if (current && base !== undefined && current.updated !== base) throw new DraftConflict();
+  const updated = new Date(Math.max(Date.now(), current ? Date.parse(current.updated) + 1 : 0)).toISOString();
+  await put("drafts", draft.id, { ...draft, updated });
+  return updated;
+}
+
+/** Deletes a draft and the uploads only it used (a project made from it keeps its own). */
+export async function deleteDraft(id: string) {
+  const d = await getDraft(id);
+  await del("drafts", id);
+  if (d) await dropUnused(localRefs(d));
+}
+
+/** An upload the draft no longer has: deleted unless a project or another draft uses it. */
+export const dropDraftFile = (draftId: string, src: string) => dropUnused([src], draftId);
 
 // ---- Backup: the project with its images inside -------------------------------
 

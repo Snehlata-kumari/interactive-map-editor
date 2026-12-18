@@ -3,6 +3,33 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-18 — New project with a template on the deployed site
+
+Choosing a template, its form, drafts and Make the project worked only in
+`npm run dev`: they save to files on the server, which a deployed site can't
+do, so the Template selector and Start buttons were hidden there. They now
+work on the deployed site too, in the browser, as the hosted editor already
+keeps projects: drafts and uploads in IndexedDB, uploads checked in the
+browser (type from the bytes, size in pixels: the same rules and messages as
+the server), the spreadsheet read in the browser (the parser is now shared
+with the server), and the project made there with the same `buildProject` and
+contract check, then added to the browser's project list and opened in the
+editor. A made project shares its draft's stored files, so deleting the draft
+(or a project) keeps files the other still uses. `npm run dev` is unchanged
+(files); `?browser` on the New project pages tries the browser version in dev.
+Tested on a production build: start with a name and template, import a CSV,
+upload (a too-small aerial refused, right sizes kept), reload, make, open in the
+editor with its pictures, delete the draft (pictures stay); and the dev flow.
+
+Files: `lib/draft-client.ts`, `lib/file-inspect.ts`, `lib/sheet-parse.ts`,
+`lib/sheet-browser.ts` (new), `lib/sheet.ts`, `lib/browser-store.ts`,
+`components/atoms/storage-mode.tsx`, `components/templates/browser-draft.tsx`,
+`components/templates/draft-screen.tsx` (new),
+`components/organisms/new-project/{draft-actions,draft-list,file-slot,make-project,new-project-form,project-form,sheet-import,template-card}.tsx`,
+`components/organisms/editor/project-switcher.tsx`, `app/editor/new/page.tsx`,
+`app/editor/new/[template]/page.tsx`, `app/editor/drafts/[id]/page.tsx`,
+`tests/file-inspect.test.mts` (new), `README.md`, `CLAUDE.md`.
+
 ## 2026-12-18 — README: out-of-date lines
 
 The dev server is on port 3001, not 3000; `npm test` was missing from the

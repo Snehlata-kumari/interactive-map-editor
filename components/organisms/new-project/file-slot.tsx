@@ -3,6 +3,8 @@
 import { FileText, Upload, X } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { assetKey, fileIssue, type DraftFile } from "@/lib/draft";
+import { imageUrl } from "@/lib/browser-store";
+import { uploadDraftFile } from "@/lib/draft-client";
 import type { ContractTemplate } from "@/lib/templates/manifest";
 import { BUTTON, HINT, LABEL } from "@/components/atoms/styles";
 import { Spinner } from "@/components/atoms/spinner";
@@ -17,7 +19,8 @@ const short = (m: string) => (m === "image/svg+xml" ? "SVG" : m === "model/gltf-
 /**
  * The files of one template asset for one entity (or the project): upload,
  * see them, remove them. A file is checked against the asset's rules here
- * (format, size) and by the server (pixels, aspect) before it is kept. A
+ * (format, size), then in full (pixels, aspect) before it is kept: by the
+ * server in dev, here in the browser on a deployed site. A
  * reusable asset (a typical floor plan) can take a file already uploaded for
  * another entity.
  */
@@ -55,15 +58,7 @@ export function FileSlot({ draftId, asset, entity, resource, label, files, onAdd
       for (const file of [...list].slice(0, asset.multiple ? undefined : 1)) {
         const early = fileIssue(asset, { mime: file.type || "application/octet-stream", bytes: file.size });
         if (early) throw new Error(`“${file.name}”: ${early}`);
-        const body = new FormData();
-        body.append("file", file);
-        body.append("asset", key);
-        if (entity) body.append("entity", entity);
-        if (resource) body.append("resource", resource);
-        const res = await fetch(`/api/drafts/${draftId}/files`, { method: "POST", body });
-        const data = (await res.json()) as DraftFile & { error?: string };
-        if (!res.ok) throw new Error(data.error ?? `Upload failed (${res.status})`);
-        onAdd(data);
+        onAdd(await uploadDraftFile(draftId, asset, file, { entity, resource }));
       }
     } catch (e) {
       setError((e as Error).message);
@@ -86,7 +81,7 @@ export function FileSlot({ draftId, asset, entity, resource, label, files, onAdd
             <li key={f.id} data-path={`files.${f.id}`} className="flex items-center gap-2 rounded-md bg-parchment px-2 py-1 text-xs">
               {f.mime.startsWith("image/") ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={f.src} alt="" className="size-8 shrink-0 rounded object-cover" />
+                <img src={imageUrl(f.src)} alt="" className="size-8 shrink-0 rounded object-cover" />
               ) : (
                 <FileText className="size-4 shrink-0 text-ink-48" aria-hidden />
               )}

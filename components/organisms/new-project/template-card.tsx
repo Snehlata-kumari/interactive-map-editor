@@ -1,11 +1,10 @@
 import Link from "next/link";
 import type { ContractTemplate } from "@/lib/templates/manifest";
-import { LINK_MUTED, PRIMARY_BUTTON, SURFACE } from "@/components/atoms/styles";
+import { LINK_MUTED, SURFACE } from "@/components/atoms/styles";
 import { StartDraft } from "./draft-actions";
 
 /** A template on the New project screen: picture, what it is, its levels, and a one-click start. */
 export function TemplateCard({ template, href }: { template: ContractTemplate; href: string }) {
-  const canStart = process.env.NODE_ENV === "development";
   return (
     <article className={`${SURFACE} flex flex-col overflow-hidden`}>
       <div className="relative aspect-[16/9] shrink-0 overflow-hidden bg-parchment">
@@ -31,8 +30,8 @@ export function TemplateCard({ template, href }: { template: ContractTemplate; h
           </p>
         </div>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
-          {canStart && <StartDraft template={template.id} />}
-          <Link href={href} className={canStart ? LINK_MUTED : `${PRIMARY_BUTTON} w-full`}>
+          <StartDraft template={template} />
+          <Link href={href} className={LINK_MUTED}>
             What you&apos;ll need
           </Link>
         </div>

@@ -6,14 +6,15 @@ import { useState } from "react";
 import { PRIMARY_BUTTON } from "@/components/atoms/styles";
 import { Spinner } from "@/components/atoms/spinner";
 import { Select } from "@/components/molecules/select";
-import { createDraft } from "./draft-actions";
+import { createDraft, draftHref, newBlankProject } from "@/lib/draft-client";
+import type { ContractTemplate } from "@/lib/templates/manifest";
 import { FORM_INPUT } from "./form-ui";
 
 /**
  * The quickest start: a name and a template. Blank goes straight into an empty
  * editor; a template opens its form (a draft) with the name filled in.
  */
-export function NewProjectForm({ templates }: { templates: { id: string; name: string; version: string }[] }) {
+export function NewProjectForm({ templates }: { templates: ContractTemplate[] }) {
   const router = useRouter();
   const [title, setTitle] = useState("");
   const [template, setTemplate] = useState("");
@@ -26,11 +27,10 @@ export function NewProjectForm({ templates }: { templates: { id: string; name: s
     setBusy(true);
     setError(undefined);
     try {
-      if (template) return router.push(`/editor/drafts/${await createDraft(template, title.trim())}`);
-      const res = await fetch("/api/projects", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "new", title }) });
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) throw new Error(data.error ?? `Couldn't create it (${res.status})`);
-      router.push("/editor");
+      const chosen = templates.find((t) => t.id === template);
+      if (chosen) return router.push(draftHref(`/editor/drafts/${await createDraft(chosen, title.trim())}`));
+      await newBlankProject(title);
+      router.push(draftHref("/editor"));
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);

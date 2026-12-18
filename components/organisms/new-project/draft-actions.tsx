@@ -5,17 +5,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PRIMARY_BUTTON } from "@/components/atoms/styles";
 import { Spinner } from "@/components/atoms/spinner";
-
-/** Makes an empty draft on a template (name: the project's name field) and returns its id. */
-export async function createDraft(template: string, name?: string) {
-  const res = await fetch("/api/drafts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ template, name }) });
-  const data = (await res.json().catch(() => ({}))) as { id?: string; error?: string };
-  if (!res.ok || !data.id) throw new Error(data.error ?? `Couldn't start (${res.status})`);
-  return data.id;
-}
+import { createDraft, draftHref, removeDraft } from "@/lib/draft-client";
+import type { ContractTemplate } from "@/lib/templates/manifest";
 
 /** Starts a draft on a template and opens its form. */
-export function StartDraft({ template }: { template: string }) {
+export function StartDraft({ template }: { template: ContractTemplate }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
@@ -29,7 +23,7 @@ export function StartDraft({ template }: { template: string }) {
           setBusy(true);
           setError(undefined);
           try {
-            router.push(`/editor/drafts/${await createDraft(template)}`);
+            router.push(draftHref(`/editor/drafts/${await createDraft(template)}`));
           } catch (e) {
             setError((e as Error).message);
             setBusy(false);
@@ -44,8 +38,8 @@ export function StartDraft({ template }: { template: string }) {
   );
 }
 
-/** Deletes a draft and its uploads, after a second click (no browser dialog). */
-export function DeleteDraft({ id, name }: { id: string; name: string }) {
+/** Deletes a draft and its uploads, after a second click (no browser dialog). `onDeleted`: refresh the list (default: the page). */
+export function DeleteDraft({ id, name, onDeleted }: { id: string; name: string; onDeleted?: () => void }) {
   const router = useRouter();
   const [armed, setArmed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -61,8 +55,8 @@ export function DeleteDraft({ id, name }: { id: string; name: string }) {
         if (!armed) return setArmed(true);
         setBusy(true);
         setFailed(false);
-        const ok = await fetch(`/api/drafts/${id}`, { method: "DELETE" }).then((r) => r.ok, () => false);
-        if (ok) router.refresh();
+        const ok = await removeDraft(id).then(() => true, () => false);
+        if (ok) (onDeleted ?? router.refresh)();
         else {
           setFailed(true);
           setArmed(false);

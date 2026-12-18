@@ -3,6 +3,7 @@
 import { Download, FileSpreadsheet } from "lucide-react";
 import { useRef, useState } from "react";
 import { applySheet, blankSheet, type ImportResult } from "@/lib/draft-import";
+import { readDraftSheet } from "@/lib/draft-client";
 import type { Draft, DraftEntity } from "@/lib/draft";
 import type { ContractTemplate } from "@/lib/templates/manifest";
 import { BUTTON, HINT, PRIMARY_BUTTON } from "@/components/atoms/styles";
@@ -29,13 +30,8 @@ export function SheetImport({ template, draft, onApply }: { template: ContractTe
     setResult(undefined);
     setFile(picked);
     try {
-      const body = new FormData();
-      body.append("file", picked);
-      if (sheet) body.append("sheet", sheet);
-      const res = await fetch(`/api/drafts/${draft.id}/sheet`, { method: "POST", body });
-      const data = (await res.json()) as { headers?: string[]; rows?: string[][]; sheets?: string[]; sheet?: string; error?: string };
-      if (!res.ok || !data.headers || !data.rows) throw new Error(data.error ?? `Couldn't read it (${res.status})`);
-      setResult({ ...applySheet(template, draft, data.headers, data.rows), name: picked.name, headers: data.headers, rows: data.rows, sheets: data.sheets ?? [], sheet: data.sheet ?? "" });
+      const data = await readDraftSheet(draft.id, picked, sheet);
+      setResult({ ...applySheet(template, draft, data.headers, data.rows), name: picked.name, headers: data.headers, rows: data.rows, sheets: data.sheets, sheet: data.sheet });
     } catch (e) {
       setError((e as Error).message);
     } finally {

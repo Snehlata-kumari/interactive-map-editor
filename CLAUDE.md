@@ -84,6 +84,14 @@ code. There are no browser tests: verify the UI with the generators'
   Making the project: `lib/project-init.ts` (`buildProject`, pure: draft →
   contract v1 from the template) + `lib/store/project-create.ts` (copies
   files, validates, writes `data/projects/<slug>/`), `/api/drafts/<id>/create`.
+  The form never calls those directly: `lib/draft-client.ts` does, or — on a
+  deployed site / `?browser` (`storageFor`, pages render `StorageMode`) — keeps
+  drafts and uploads in IndexedDB (`lib/browser-store.ts`), checks uploads with
+  `lib/file-inspect.ts`, reads sheets with `lib/sheet-browser.ts` (parsing
+  shared with the server in `lib/sheet-parse.ts`) and makes the project in the
+  browser (same `buildProject` + contract check, then `fromContract`). A made
+  project shares the draft's stored files, so they're deleted only when no
+  project or draft refers to them.
   In the editor, a contract
   project carries `project.contract` (template, category / value definitions,
   entities, resources, `use`) and each outline `shape.data` (its categories

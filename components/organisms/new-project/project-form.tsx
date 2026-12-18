@@ -16,6 +16,7 @@ import { SharedMedia } from "./shared-media";
 import { SheetImport } from "./sheet-import";
 import { MakeProject } from "./make-project";
 import { goToIssue, ShowMissing } from "./form-ui";
+import { dropFile, saveDraftAt } from "@/lib/draft-client";
 
 type Field = ContractTemplate["fields"][string][number];
 type SaveState = { kind: "saved" | "saving" | "dirty" } | { kind: "error"; message: string };
@@ -26,7 +27,8 @@ const SAVE_AFTER_MS = 800;
  * The New project form, generated from the template: the project's data by
  * section, branding, settings, the project's files, then the hierarchy with
  * each entity's data and files. Every change is saved to the draft shortly
- * after (data/drafts/), so it can be left and resumed; a save from an older
+ * after (data/drafts/ in dev, this browser on a deployed site: lib/draft-client.ts),
+ * so it can be left and resumed; a save from an older
  * copy (another tab) is refused rather than overwriting. The list of what is
  * still missing comes from checkDraft, the same check creation will run.
  */
@@ -48,10 +50,7 @@ export function ProjectForm({ template, initial }: { template: ContractTemplate;
     setSave({ kind: "saving" });
     inFlight.current = (async () => {
       try {
-        const res = await fetch(`/api/drafts/${next.id}`, { method: "PUT", headers: { "Content-Type": "application/json", "If-Match": `"${version.current}"` }, body: JSON.stringify(next) });
-        const data = (await res.json()) as { updated?: string; error?: string };
-        if (!res.ok || !data.updated) throw new Error(data.error ?? `Saving failed (${res.status})`);
-        version.current = data.updated;
+        version.current = await saveDraftAt(next, version.current);
         setSave(pending.current ? { kind: "dirty" } : { kind: "saved" });
       } catch (e) {
         pending.current ??= next;
@@ -116,7 +115,7 @@ export function ProjectForm({ template, initial }: { template: ContractTemplate;
   const removeFile = (f: DraftFile) => {
     update((d) => ({ ...d, files: d.files.filter((x) => x.id !== f.id) }));
     // The upload itself goes only when nothing else uses it (a reused plan).
-    if (!latest.current.files.some((x) => x.src === f.src)) void fetch(`/api/drafts/${draft.id}/files?src=${encodeURIComponent(f.src)}`, { method: "DELETE" });
+    if (!latest.current.files.some((x) => x.src === f.src)) void dropFile(draft.id, f.src);
   };
   const setEntities = (entities: DraftEntity[], files?: DraftFile[]) => update((d) => ({ ...d, entities, files: files ?? d.files }));
 
@@ -268,6 +267,7 @@ export function ProjectForm({ template, initial }: { template: ContractTemplate;
             )}
             <div className="max-w-sm">
               <MakeProject
+                template={template}
                 draft={draft}
                 ready={issues.length === 0 && save.kind !== "error"}
                 beforeMake={flush}

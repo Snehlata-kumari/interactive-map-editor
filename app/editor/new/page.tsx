@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { loadTemplates } from "@/lib/templates/registry";
 import { draftStore } from "@/lib/store/draft-store";
+import { linkFor, storageFor } from "@/lib/browser-store";
+import { StorageMode } from "@/components/atoms/storage-mode";
 import { DraftList } from "@/components/organisms/new-project/draft-list";
 import { NewProjectShell } from "@/components/templates/new-project-shell";
 import { TemplateCard } from "@/components/organisms/new-project/template-card";
@@ -11,22 +13,26 @@ import { LINK } from "@/components/atoms/styles";
 export const metadata: Metadata = { title: "New project" };
 export const dynamic = "force-dynamic";
 
-/** New project: one card per registered template (templates/), and the separate way to make a template. */
-export default async function NewProjectPage() {
+/** New project: one card per registered template (templates/), and the separate way to make a template.
+ *  Drafts are files in `npm run dev`; on a deployed site (or with `?browser`) they're kept in the browser. */
+export default async function NewProjectPage({ searchParams }: { searchParams: Promise<{ browser?: string }> }) {
+  const mode = storageFor((await searchParams).browser);
   const templates = await loadTemplates({ registered: true });
-  const drafts = process.env.NODE_ENV === "development" ? await draftStore.list() : [];
+  const drafts = mode === "files" ? await draftStore.list() : [];
   return (
     <NewProjectShell
       title="New project"
       intro="Name it and choose a template, or Blank. A template takes the client's data step by step."
+      back={{ href: linkFor("/editor", mode), label: "Back to the editor" }}
     >
+      <StorageMode mode={mode} />
       <DraftList drafts={drafts} templates={templates} />
-      {process.env.NODE_ENV === "development" && <NewProjectForm templates={templates.map(({ id, name, version }) => ({ id, name, version }))} />}
+      <NewProjectForm templates={templates} />
       <section className="space-y-2">
         <h2 className="text-sm font-semibold text-ink">Start from a template</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {templates.map((t) => (
-            <TemplateCard key={t.id} template={t} href={`/editor/new/${t.id}`} />
+            <TemplateCard key={t.id} template={t} href={linkFor(`/editor/new/${t.id}`, mode)} />
           ))}
         </div>
       </section>
