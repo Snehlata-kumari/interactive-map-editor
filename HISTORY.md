@@ -3,6 +3,14 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-18 — README: out-of-date lines
+
+The dev server is on port 3001, not 3000; `npm test` was missing from the
+commands; the editor also runs when deployed (saving in the browser); and the
+delete button in the Projects list is always shown.
+
+Files: `README.md`.
+
 ## 2026-12-18 — Docs: templates, new projects and examples
 
 New "Templates & new projects" section on the documentation page: the four
