@@ -6,7 +6,8 @@ site plans, buildings, floor plans, campus maps. Any image works.
 - **Viewer** — pan / zoom / pinch, coloured clickable areas, tooltips, a
   details card, a legend that filters, a breadcrumb, and a zoom-in transition
   from one image ("scene") to the next.
-- **Editor** (`/editor`, dev only) — upload images, trace areas (by hand or
+- **Editor** (`/editor`; saves to files in `npm run dev`, to your browser when
+  deployed) — upload images, trace areas (by hand or
   with a one-click magic wand), align an SVG from a designer, fill in the
   details, link scenes together, Save. **No code changes needed.**
 
@@ -51,11 +52,11 @@ Everything the site shows lives in one file: `data/project.json`.
    be traced; the form lists what's left to do. When several items at the top
    have their own view (four city views), choose the **Starting view**: the
    others become markers on it. **Open in the editor** files
-   the open project away and opens the new one. The bin (on hover) deletes a waiting project
+   the open project away and opens the new one. The bin deletes a waiting project
    (its file or folder in `data/projects/`; its images stay in `public/`;
    never the open one). Only one project is open at a time — it is
    `data/project.json`, the one the viewer shows.
-2. Open **http://localhost:3000/editor**.
+2. Open **http://localhost:3001/editor**.
 3. **Scenes** (left panel) → **+ Add scene (image)** for every image — e.g.
    overview, masterplan, each phase, each unit type. Delete scenes you don't need.
 4. **Categories** → e.g. *Available / Reserved / Sold* with colours.
@@ -697,9 +698,10 @@ straight in.
 ### Commands
 
 ```bash
-npm run dev         # viewer + editor at http://localhost:3000
-npm run build       # production build (editor and save API disabled)
+npm run dev         # viewer + editor at http://localhost:3001
+npm run build       # production build (write APIs off; the editor saves in the browser)
 npm run start       # serve the build
 npm run lint
 npm run type-check
+npm test            # geometry, placement, spreadsheet and importer tests
 ```
