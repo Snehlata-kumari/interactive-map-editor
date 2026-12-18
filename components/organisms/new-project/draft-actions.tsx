@@ -6,6 +6,14 @@ import { useState } from "react";
 import { PRIMARY_BUTTON } from "@/components/atoms/styles";
 import { Spinner } from "@/components/atoms/spinner";
 
+/** Makes an empty draft on a template (name: the project's name field) and returns its id. */
+export async function createDraft(template: string, name?: string) {
+  const res = await fetch("/api/drafts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ template, name }) });
+  const data = (await res.json().catch(() => ({}))) as { id?: string; error?: string };
+  if (!res.ok || !data.id) throw new Error(data.error ?? `Couldn't start (${res.status})`);
+  return data.id;
+}
+
 /** Starts a draft on a template and opens its form. */
 export function StartDraft({ template }: { template: string }) {
   const router = useRouter();
@@ -21,10 +29,7 @@ export function StartDraft({ template }: { template: string }) {
           setBusy(true);
           setError(undefined);
           try {
-            const res = await fetch("/api/drafts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ template }) });
-            const data = (await res.json()) as { id?: string; error?: string };
-            if (!res.ok || !data.id) throw new Error(data.error ?? `Couldn't start (${res.status})`);
-            router.push(`/editor/drafts/${data.id}`);
+            router.push(`/editor/drafts/${await createDraft(template)}`);
           } catch (e) {
             setError((e as Error).message);
             setBusy(false);

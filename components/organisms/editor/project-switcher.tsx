@@ -7,6 +7,9 @@ import { useRouter } from "next/navigation";
 import { deleteProject, editorStorage, listProjects, newProject, openProject } from "@/lib/browser-store";
 import { Spinner } from "@/components/atoms/spinner";
 import { BUTTON, ICON_ACTION_DANGER, INPUT, LABEL, LINK, PRIMARY_BUTTON } from "@/components/atoms/styles";
+import { Select } from "@/components/molecules/select";
+import { createDraft } from "@/components/organisms/new-project/draft-actions";
+import { useTemplates } from "@/lib/use-templates";
 import { ImportFacilities } from "./import-facilities";
 
 interface Entry {
@@ -32,16 +35,19 @@ interface Props {
  * New project / open another one. The open project is filed away in
  * data/projects/ (nothing is deleted), then the editor reloads. The bin
  * deletes a waiting project (never the open one), after a confirmation.
- * Projects on a template start on the New project page (app/editor/new).
+ * A new project is blank or on a template (files editor): on a template,
+ * Continue starts its form (a draft, app/editor/drafts) with the name filled in.
  */
 export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Props) {
   const [projects, setProjects] = useState<Entry[] | null>(null);
   const [newTitle, setNewTitle] = useState("");
+  const [template, setTemplate] = useState("");
   const [busy, setBusy] = useState(false);
   const [importing, setImporting] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const inBrowser = editorStorage() === "browser";
   const router = useRouter();
+  const templates = useTemplates()?.filter((t) => t.status !== "draft");
   // Projects can share a title (the open one's counts too): those are told apart by their folder name.
   const repeated = (p: Entry) => p.title === title || !!projects?.some((o) => o.name !== p.name && o.title === p.title);
   const nameOf = (p: Entry) => (repeated(p) ? `${p.title} (${p.name})` : p.title);
@@ -79,6 +85,21 @@ export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Pro
     }
   };
 
+  /** Saves the open project if needed, then starts a draft on the template and opens its form. */
+  const startOnTemplate = async () => {
+    setBusy(true);
+    try {
+      if (dirty && !(await onSave())) return;
+      const id = await createDraft(template, newTitle.trim());
+      onLeave();
+      router.push(`/editor/drafts/${id}`);
+    } catch (e) {
+      onStatus((e as Error).message, true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const remove = async (p: Entry) => {
     if (inBrowser) {
       if (!window.confirm(`Delete “${nameOf(p)}”, ${p.scenes} scenes, from this browser? Download a backup first if you may need it.`)) return;
@@ -106,45 +127,54 @@ export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Pro
         </Modal>
       )}
 
-      {!inBrowser && (
-        // Like switching projects: unsaved changes are saved first.
-        <div className="space-y-1.5">
-          <button
-            type="button"
-            className={`${PRIMARY_BUTTON} w-full`}
-            disabled={busy}
-            onClick={async () => {
-              if (dirty && !(await onSave())) return;
-              onLeave();
-              router.push("/editor/new");
-            }}
-          >
-            <LayoutTemplate className="size-3.5" aria-hidden />
-            New project from a template
-          </button>
-          <p className="text-[12px] text-ink-48">Guided, step by step. Unfinished drafts are there too.</p>
-        </div>
-      )}
-
       <form
         className="space-y-1.5"
         onSubmit={(e) => {
           e.preventDefault();
-          if (newTitle.trim()) void switchTo({ action: "new", title: newTitle });
+          if (!newTitle.trim()) return;
+          if (template) void startOnTemplate();
+          else void switchTo({ action: "new", title: newTitle });
         }}
       >
-        <span className={LABEL}>{inBrowser ? "New project" : "Or a blank project"}</span>
+        <span className={LABEL}>New project</span>
+        {!inBrowser && (
+          <Select
+            value={template}
+            onChange={setTemplate}
+            aria-label="Template for the new project"
+            options={[{ value: "", label: "Blank (no template)" }, ...(templates ?? []).map((t) => ({ value: t.id, label: `${t.name} · v${t.version}` }))]}
+          />
+        )}
         <div className="flex gap-1.5">
           <input aria-label="New project name" className={INPUT} value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Name, e.g. Marina Residences" />
-          <button type="submit" className={`${inBrowser ? PRIMARY_BUTTON : BUTTON} shrink-0`} disabled={busy || !newTitle.trim()}>
+          <button type="submit" className={`${PRIMARY_BUTTON} shrink-0`} disabled={busy || !newTitle.trim()}>
             {busy ? <Spinner className="size-3.5" /> : <Plus className="size-3.5" aria-hidden />}
-            Create
+            {template ? "Continue" : "Create"}
           </button>
         </div>
         <p className="text-[12px] leading-snug text-ink-48">
-          “{title}” is {dirty ? "saved first, then " : ""}kept, so you can open it again.
+          {template
+            ? "Opens the template's form; the project is made from it at the end."
+            : <>“{title}” is {dirty ? "saved first, then " : ""}kept, so you can open it again.</>}
         </p>
       </form>
+
+      {!inBrowser && (
+        // Like switching projects: unsaved changes are saved first.
+        <button
+          type="button"
+          className={`${BUTTON} w-full`}
+          disabled={busy}
+          onClick={async () => {
+            if (dirty && !(await onSave())) return;
+            onLeave();
+            router.push("/editor/new");
+          }}
+        >
+          <LayoutTemplate className="size-3.5" aria-hidden />
+          Templates and drafts…
+        </button>
+      )}
 
       <div className="border-t border-hairline pt-3">
         <span className={LABEL}>Open another project</span>

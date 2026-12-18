@@ -4,7 +4,7 @@ import { draftStore } from "@/lib/store/draft-store";
 import { DraftList } from "@/components/organisms/new-project/draft-list";
 import { NewProjectShell } from "@/components/templates/new-project-shell";
 import { TemplateCard } from "@/components/organisms/new-project/template-card";
-import { BlankProject } from "@/components/organisms/new-project/blank-project";
+import { NewProjectForm } from "@/components/organisms/new-project/new-project-form";
 import Link from "next/link";
 import { LINK } from "@/components/atoms/styles";
 
@@ -18,10 +18,10 @@ export default async function NewProjectPage() {
   return (
     <NewProjectShell
       title="New project"
-      intro="Start blank, or pick a template and fill in the client's data step by step."
+      intro="Name it and choose a template, or Blank. A template takes the client's data step by step."
     >
       <DraftList drafts={drafts} templates={templates} />
-      {process.env.NODE_ENV === "development" && <BlankProject />}
+      {process.env.NODE_ENV === "development" && <NewProjectForm templates={templates.map(({ id, name, version }) => ({ id, name, version }))} />}
       <section className="space-y-2">
         <h2 className="text-sm font-semibold text-ink">Start from a template</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
