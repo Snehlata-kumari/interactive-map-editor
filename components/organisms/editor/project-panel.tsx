@@ -219,7 +219,7 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStat
             {listed.length ? `${listed.length} of ${project.scenes.length} scenes` : "No scenes match"}
           </p>
         )}
-        <ul className="max-h-[min(40vh,360px)] space-y-0.5 overflow-y-auto pr-0.5">
+        <ul className="max-h-[min(28vh,240px)] space-y-0.5 overflow-y-auto pr-0.5">
           {listed.map((s) => {
             const on = s.id === sceneId;
             return (
@@ -280,8 +280,6 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStat
             <p className="truncate text-[12px] text-ink-48" title={scene.image}>
               {scene.width}×{scene.height}px · {scene.image.split("/").pop()}
             </p>
-            {!scene.orbit && <SceneVideoField video={scene.video} onChange={(video) => setScene({ video })} onStatus={onStatus} />}
-            <OrbitField scene={scene} onChange={setScene} onStatus={onStatus} />
             <div className="flex gap-2">
               <label className={`${BUTTON} flex-1`}>
                 <ImageUp className="size-3.5" aria-hidden />
@@ -298,6 +296,11 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStat
                 {confirmDelete ? "Sure?" : "Delete"}
               </button>
             </div>
+          </Section>
+          {/* Rarely needed, and long to explain: closed unless this scene already uses one. */}
+          <Section title="Video & turning view" defaultOpen={!!(scene.video || scene.orbit)}>
+            {!scene.orbit && <SceneVideoField video={scene.video} onChange={(video) => setScene({ video })} onStatus={onStatus} />}
+            <OrbitField scene={scene} onChange={setScene} onStatus={onStatus} />
           </Section>
           <Section title="Tracing & plot data">
             <div className="space-y-2 rounded-lg border border-dashed border-hairline-strong bg-parchment/60 p-2.5">

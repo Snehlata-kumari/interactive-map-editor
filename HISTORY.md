@@ -3,6 +3,17 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-18 — Scene settings fit in the left panel
+
+On a laptop-height window the Scene settings were pushed below the fold by a
+tall scene list and two long help blocks (Video, Turning building). The scene
+list is now at most 28 % of the window height (was 40 %), and Video and
+Turning building have their own **Video & turning view** section, closed
+unless the scene already has a video or orbit. Title, URL name, image size and
+Replace image / Delete now show without scrolling at 630 px tall.
+
+Files: `components/organisms/editor/project-panel.tsx`.
+
 ## 2026-12-18 — Area details from a spreadsheet (the new-project-data.xlsx format)
 
 **Import ▾ → Area details from a spreadsheet…** reads a workbook with
