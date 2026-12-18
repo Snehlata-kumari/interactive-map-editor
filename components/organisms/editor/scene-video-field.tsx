@@ -35,7 +35,7 @@ export function SceneVideoField({ video, onChange, onStatus }: {
       </span>
       {video ? (
         <>
-          <p className="truncate text-[11px] text-ink-48" title={video}>{video}</p>
+          <p className="truncate text-[12px] text-ink-48" title={video}>{video}</p>
           <div className="flex gap-2">
             <label className={`${BUTTON} flex-1 ${busy ? "opacity-50" : ""}`}>
               Replace video
@@ -48,7 +48,7 @@ export function SceneVideoField({ video, onChange, onStatus }: {
         </>
       ) : (
         <>
-          <p className="text-[11px] text-ink-48">
+          <p className="text-[12px] text-ink-48">
             A looping clip from a fixed camera (MP4 or WebM), played muted over the image. Use its first frame as the image, so the areas line up.
           </p>
           <label className={`${BUTTON} w-full ${busy ? "opacity-50" : ""}`}>

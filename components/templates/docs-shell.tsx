@@ -44,7 +44,7 @@ export function DocsShell({ title, version, nav, children }: { title: string; ve
         >
           {nav.map((group) => (
             <div key={group.title} className="mb-5">
-              <p className="mb-1 px-2.5 text-[11px] font-medium tracking-wide text-ink-48 uppercase">{group.title}</p>
+              <p className="mb-1 px-2.5 text-[12px] font-medium tracking-wide text-ink-48 uppercase">{group.title}</p>
               {group.links.map((l) => (
                 <a
                   key={l.id}

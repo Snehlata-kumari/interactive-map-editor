@@ -13,7 +13,7 @@ export function CopyButton({ text }: { text: string }) {
           setTimeout(() => setCopied(false), 1200);
         })
       }
-      className="cursor-pointer rounded border border-white/15 px-2 py-0.5 text-[11px] text-white/80 hover:bg-white/10 hover:text-white"
+      className="cursor-pointer rounded border border-white/15 px-2 py-0.5 text-[12px] text-white/80 hover:bg-white/10 hover:text-white"
     >
       {copied ? "Copied" : "Copy"}
     </button>

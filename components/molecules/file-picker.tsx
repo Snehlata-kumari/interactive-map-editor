@@ -62,9 +62,9 @@ export function FilePicker({
         </span>
         <span className="min-w-0 truncate text-xs font-semibold text-ink">{label}</span>
         {optional && <Badge>optional</Badge>}
-        <span className="ml-auto shrink-0 text-[11px] font-semibold text-action">{value ? "Change" : folder ? "Choose folder" : "Choose file"}</span>
+        <span className="ml-auto shrink-0 text-[12px] font-semibold text-action">{value ? "Change" : folder ? "Choose folder" : "Choose file"}</span>
       </span>
-      <span className={`text-[11px] leading-snug break-words ${problem ? "text-danger" : "text-ink-48"}`}>
+      <span className={`text-[12px] leading-snug break-words ${problem ? "text-danger" : "text-ink-48"}`}>
         {problem ? (
           problem
         ) : value ? (

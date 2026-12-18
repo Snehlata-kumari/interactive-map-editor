@@ -99,7 +99,7 @@ npm run dev
 
       <Section id="quick-start" title="Quick start" lead="From an empty project to a clickable map in eight steps.">
         <Steps>
-          <li>Open <C>/editor</C>. To start fresh: <b>Projects ▾ → New project</b>.</li>
+          <li>Open <C>/editor</C>. To start fresh: <b>New project (top bar)</b>.</li>
           <li><b>Scenes → + Add scene (image)</b> for each image (overview, masterplan, phases…).</li>
           <li><b>Categories</b> → add e.g. <i>Available</i>, <i>Reserved</i>, <i>Sold</i> with colours.</li>
           <li>On each scene, <b>Auto-detect</b> <Kbd>D</Kbd> the plots and click <b>Add N shapes</b>.</li>
@@ -114,16 +114,16 @@ npm run dev
       </Section>
 
       {/* ───────────── Editor ───────────── */}
-      <Section id="draw" title="Draw areas" lead="Any image works on its own. Use the bar under the toolbar:">
+      <Section id="draw" title="Draw areas" lead="Any image works on its own. Use the tool bar at the bottom:">
         <Table
           head={["Tool", "Key", "How"]}
           rows={[
-            ["✎ Draw area", <Kbd key="k">P</Kbd>, <>Click the corners; click the first point or press <Kbd>Enter</Kbd> to close.</>],
+            ["Polygon", <Kbd key="k">P</Kbd>, <>Click the corners; click the first point or press <Kbd>Enter</Kbd> to close.</>],
             ["Wand", <Kbd key="k">W</Kbd>, "One click inside an area with clear edges."],
             ["Auto-detect", <Kbd key="k">D</Kbd>, <>One click finds every similar area. <a href="#auto-detect" className="text-action underline">More ↓</a></>],
             ["Line", <Kbd key="k">L</Kbd>, "Routes, roads, metro lines."],
             ["Pin", <Kbd key="k">I</Kbd>, "A single marker, e.g. an amenity."],
-            ["Align SVG…", "", "Load an SVG a designer traced, drag the yellow box onto the image, Apply."],
+            ["Import → Plots from an SVG…", "", "Load an SVG a designer traced, drag the yellow box onto the image, Apply."],
           ]}
         />
       </Section>
@@ -165,7 +165,7 @@ npm run dev
         lead="Another picture of the same area with the plots marked — a CAD export, a PDF page, a render with lines drawn on it. It doesn't need the same size, crop or angle. Visitors never see it."
       >
         <Steps>
-          <li><b>Scene settings → Reference image → + Add reference image</b>.</li>
+          <li><b>Scenes tab → Reference image → + Add reference image</b>.</li>
           <li>Pick a view in the <b>Images</b> bar: <i>Side by side</i>, <i>Your image</i>, <i>Reference</i> or <i>Overlay</i>.</li>
           <li>
             <b>Place reference…</b> using any mix of:
@@ -196,7 +196,7 @@ npm run dev
         </Callout>
       </Section>
 
-      <Section id="saving" title="Save & export" lead={<>Everything is in <C>data/project.json</C>. The <b>JSON ▾</b> menu:</>}>
+      <Section id="saving" title="Save & export" lead={<>Everything is in <C>data/project.json</C>. The <b>File</b> menu:</>}>
         <Table
           head={["Action", "Result"]}
           rows={[
@@ -216,7 +216,7 @@ npm run dev
 
       <Section id="hosted" title="Hosted editor" lead={<>A deployed site can&apos;t write files, so there <C>/editor</C> keeps everything <b>in the browser</b> (IndexedDB).</>}>
         <Bullets>
-          <li><b>Save</b> stores the project and images in this browser only. Use <b>JSON ▾ → Download backup</b> to move or restore it.</li>
+          <li><b>Save</b> stores the project and images in this browser only. Use <b>File → Download backup</b> to move or restore it.</li>
           <li><b>Preview ↗</b> opens <C>/preview</C>, the browser-saved project as visitors would see it.</li>
           <li><b>Generate</b> and <b>Import from GIS</b> need a <b>private Vercel Blob</b> store for images over 4.5 MB (sets <C>BLOB_READ_WRITE_TOKEN</C>).</li>
           <li>To publish: download the project, put it in <C>data/project.json</C> (images in <C>public/scenes/</C>), commit, deploy.</li>
@@ -307,7 +307,7 @@ npm run dev
 
       <Section id="plot-details" title="Plot details & Contentful" lead={<>Plot <b>outlines</b> live in <C>project.json</C>. Plot <b>details</b> (typology, status, area…) live separately and are joined by <b>hotspot ID</b>.</>}>
         <Steps>
-          <li>Scene settings → <b>Plot details (Excel → Contentful)…</b> → <b>⬇ Template</b> (a CSV with every hotspot ID).</li>
+          <li>Scenes tab → <b>Plot details (Excel → Contentful)…</b> → <b>⬇ Template</b> (a CSV with every hotspot ID).</li>
           <li>Fill it in and upload it (.xlsx or .csv). Rows are validated and matched to plots.</li>
           <li><b>Save to local JSON</b> → <C>{"data/plot-details/<project>.json"}</C>. With Contentful set up, <b>Save &amp; publish to Contentful</b> also creates one <C>unit</C> entry per row.</li>
         </Steps>
@@ -326,8 +326,8 @@ CONTENTFUL_LOCALE=en-US
 
       <Section id="gis" title="Facilities from GIS" lead="Build a whole project from a facilities spreadsheet, a GeoPDF map and phase images with world files.">
         <Bullets>
-          <li><b>New project:</b> <b>Projects ▾ → Import from GIS files…</b> (1–2 min), then <b>Open</b> it.</li>
-          <li><b>Existing scene:</b> open the phase scene → <b>Facilities from GIS files…</b> (10–20 s, one undo step).</li>
+          <li><b>New project:</b> <b>Projects (top bar) → Import from GIS files…</b> (1–2 min), then <b>Open</b> it.</li>
+          <li><b>Existing scene:</b> open the phase scene → <b>Import → Facilities from GIS files…</b> (10–20 s, one undo step).</li>
         </Bullets>
         <Code lang="bash">{`
 npm run import:facilities -- --xlsx facilities.xlsx --pdf facilities.pdf \\
@@ -467,7 +467,10 @@ scripts/                 image-processing generators (Node + sharp)
             [<Kbd key="k">Del</Kbd>, "Delete selection"],
             [<><Kbd>Ctrl</Kbd>+<Kbd>Z</Kbd> / <Kbd>Ctrl</Kbd>+<Kbd>Shift</Kbd>+<Kbd>Z</Kbd></>, "Undo / redo"],
             [<><Kbd>Ctrl</Kbd>+<Kbd>S</Kbd></>, "Save"],
-            [<><Kbd>P</Kbd> <Kbd>W</Kbd> <Kbd>D</Kbd> <Kbd>L</Kbd> <Kbd>I</Kbd> <Kbd>N</Kbd></>, "Draw area · Wand · Auto-detect · Line · Pin · Number"],
+            [<><Kbd>P</Kbd> <Kbd>W</Kbd> <Kbd>D</Kbd> <Kbd>L</Kbd> <Kbd>I</Kbd> <Kbd>N</Kbd></>, "Polygon · Wand · Auto-detect · Line · Pin · Number"],
+            [<><Kbd>Ctrl</Kbd>+<Kbd>K</Kbd></>, "Search scenes, shapes and actions (⌘K on a Mac)"],
+            [<><Kbd>Ctrl</Kbd>+<Kbd>D</Kbd></>, "Duplicate selection"],
+            [<Kbd key="k">?</Kbd>, "All keyboard shortcuts"],
           ]}
         />
       </Section>
@@ -476,7 +479,7 @@ scripts/                 image-processing generators (Node + sharp)
         <Bullets>
           <li>Export <b>WebP or PNG, ≤ 6000 px</b> on the long side. The viewer zooms up to 10×.</li>
           <li>Same-scale crops for every level (e.g. each phase cut from the masterplan) make linking easier.</li>
-          <li>To swap in a new render: <b>Scene settings → Replace image</b>. Keep the same aspect ratio or shapes will be off.</li>
+          <li>To swap in a new render: <b>Scenes tab → Replace image</b>. Keep the same aspect ratio or shapes will be off.</li>
         </Bullets>
       </Section>
 

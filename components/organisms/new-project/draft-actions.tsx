@@ -20,17 +20,19 @@ export function StartDraft({ template }: { template: string }) {
         onClick={async () => {
           setBusy(true);
           setError(undefined);
-          const res = await fetch("/api/drafts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ template }) });
-          const data = (await res.json()) as { id?: string; error?: string };
-          if (res.ok && data.id) router.push(`/editor/drafts/${data.id}`);
-          else {
-            setError(data.error ?? `Couldn't start (${res.status})`);
+          try {
+            const res = await fetch("/api/drafts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ template }) });
+            const data = (await res.json()) as { id?: string; error?: string };
+            if (!res.ok || !data.id) throw new Error(data.error ?? `Couldn't start (${res.status})`);
+            router.push(`/editor/drafts/${data.id}`);
+          } catch (e) {
+            setError((e as Error).message);
             setBusy(false);
           }
         }}
       >
         {busy ? <Spinner className="size-3.5" /> : <Plus className="size-3.5" aria-hidden />}
-        Start filling it in
+        Start with this
       </button>
       {error && <span className="text-xs text-danger">{error}</span>}
     </span>
@@ -42,22 +44,30 @@ export function DeleteDraft({ id, name }: { id: string; name: string }) {
   const router = useRouter();
   const [armed, setArmed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   return (
     <button
       type="button"
       aria-label={armed ? `Really delete ${name}?` : `Delete ${name}`}
-      className={`inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-[11px] font-medium ${armed ? "bg-danger/10 text-danger" : "text-ink-48 hover:text-danger"}`}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-[12px] font-medium ${armed ? "bg-danger/10 text-danger" : "text-ink-48 hover:text-danger"}`}
       disabled={busy}
       onBlur={() => setArmed(false)}
       onClick={async () => {
         if (!armed) return setArmed(true);
         setBusy(true);
-        await fetch(`/api/drafts/${id}`, { method: "DELETE" });
-        router.refresh();
+        setFailed(false);
+        const ok = await fetch(`/api/drafts/${id}`, { method: "DELETE" }).then((r) => r.ok, () => false);
+        if (ok) router.refresh();
+        else {
+          setFailed(true);
+          setArmed(false);
+          setBusy(false);
+        }
       }}
     >
       {busy ? <Spinner className="size-3" /> : <Trash2 className="size-3.5" aria-hidden />}
       {armed && "Delete draft and its files?"}
+      {failed && !armed && <span role="alert" className="text-danger">Couldn&apos;t delete. Try again</span>}
     </button>
   );
 }

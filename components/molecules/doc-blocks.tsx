@@ -28,7 +28,7 @@ export function Code({ lang, children }: { lang?: string; children: string }) {
   return (
     <div className="relative">
       <div className="absolute top-2 right-2 flex items-center gap-2">
-        {lang && <span className="text-[11px] tracking-wide text-white/70 uppercase">{lang}</span>}
+        {lang && <span className="text-[12px] tracking-wide text-white/70 uppercase">{lang}</span>}
         <CopyButton text={code} />
       </div>
       <pre tabIndex={0} aria-label={lang ? `${lang} code` : "Code"} className="overflow-x-auto rounded-lg bg-tile p-4 pr-24 font-mono text-[13px] leading-relaxed text-white">

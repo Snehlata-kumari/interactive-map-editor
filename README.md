@@ -17,7 +17,7 @@ Everything the site shows lives in one file: `data/project.json`.
 ## Start a new project (checklist)
 
 1. Copy this folder, rename it, run `npm install`, then `npm run dev` — or,
-   in the editor, **Project tab → Projects: new, open, delete**: pick a
+   in the editor, **Projects (top bar): new, open, delete**: pick a
    **Template** (or Blank), type a name, **Create** / **Continue**. Blank: the
    open project is saved and kept in `data/projects/`, and you start empty.
    With a template, its form opens (below) with the name filled in. Open a
@@ -67,8 +67,8 @@ Everything the site shows lives in one file: `data/project.json`.
 
 ## Drawing on a map image (no reference)
 
-Any image works on its own. With no reference image, the bar under the toolbar
-reads **Draw on this map**: **✎ Draw area** (P — click the corners, click the
+Any image works on its own. With no reference image, the tool bar at the bottom
+reads **Draw on this map**: **Polygon** (P — click the corners, click the
 first point or press Enter to close), **Wand** (W — one click inside an area
 with clear edges), **Auto-detect** (D), **Line**. Select an area: the right
 panel shows its **SVG path** (in the image's pixels) with *Copy path* /
@@ -81,9 +81,9 @@ A deployed site can't write files, so there `/editor` keeps everything **in the
 visitor's own browser** (IndexedDB) instead of `data/` and `public/`:
 
 - **Save** (Ctrl+S) stores the project and its uploaded images in this browser —
-  per device and browser, and lost if site data is cleared. Use **JSON ▾ →
+  per device and browser, and lost if site data is cleared. Use **File →
   Download backup** (images included) and **Open a backup…** to move or restore it.
-- **Projects ▾** lists the projects saved in this browser (new / open / delete).
+- **Projects (top bar)** lists the projects saved in this browser (new / open / delete).
 - **Preview ↗** opens `/preview`, the saved project as visitors would see it.
 - Drawing, Wand, Auto-detect, reference images, numbering, plot details (stored
   in the project) and all exports (SVG, paths, JSON) work.
@@ -114,7 +114,7 @@ you place it on top, then trace or auto-detect on it, and the shapes land on
 your image. Visitors never see it.
 
 1. Add the scene with **your image** (the one visitors see).
-2. *Scene settings → Reference image → + Add reference image*.
+2. *Scenes tab → Reference image → + Add reference image*.
 3. The **Images** bar: *Side by side* (default), *Your image*, *Reference* or
    *Overlay* (with a reference-opacity slider).
    - **Side by side** shows the reference exactly as it is on the left (no
@@ -216,7 +216,7 @@ Plot **outlines** stay in this project; plot **details** (typology, facade,
 status, area…) live in Contentful as `unit` entries. The only link is the
 **hotspot ID** = the plot's ID here (`unit.hotspotId`).
 
-1. Scene settings → **Plot details (Excel → Contentful)…** → **⬇ Template**: a
+1. Scenes tab → **Plot details (Excel → Contentful)…** → **⬇ Template**: a
    CSV (opens in Excel) with every plot's hotspot ID filled in. Columns:
    `hotspotId, zone, plotLabel, mdTypology, facadeOption, status, mdPlotArea,
    gfa, parking, confirmed` (other columns are kept as extra details, not sent).
@@ -253,14 +253,14 @@ them as JSON for other front ends.
 
 ### Facilities from a spreadsheet + GIS map
 
-**In the editor:** **Projects ▾ → Import from GIS files…** — give the project a
+**In the editor:** **Projects (top bar) → Import from GIS files…** — give the project a
 name, pick the facilities spreadsheet (.xlsx), the map PDF, the masterplan image
 and the phase images folder (only images + world files are uploaded), tick
 *Carry over plots* if the open project already has plots on a phase image, and
 click **Import** (1–2 minutes). Then **Open** the new project.
 
 **Into a scene you already have:** open the phase scene and click
-**Facilities from GIS files…** (end of the bar above the image). Pick the same
+**Import → Facilities from GIS files…** (top bar). Pick the same
 spreadsheet and map PDF: the facilities on the image are added — outlines,
 icons, details and their categories — in one undo step, in 10–20 seconds.
 The scene is found on the map by itself when it already has its plots
@@ -293,7 +293,7 @@ npm run import:facilities -- --xlsx facilities.xlsx --pdf facilities.pdf \
 - a **scene per phase image**, its facilities placed exactly from the world files;
 - `--plots-from` carries existing plots into the phase that uses the same image.
 
-It writes `data/projects/<title>.json` (open it from **Projects ▾**) and the
+It writes `data/projects/<title>.json` (open it from **Projects (top bar)**) and the
 images to `public/scenes/<title>/`. Needs poppler (`pdftotext`, `pdftoppm`).
 
 ### Plots + numbers straight from the reference (script)
@@ -358,7 +358,7 @@ Settings (re-run live as you change them):
 | Grow / Smoothing | Grow = cover the outline stroke (1–2 px). Smoothing = fewer corners. |
 
 Other ways to get shapes: **Wand (W)** one area per click · **Polygon (P)** /
-**Line (L)** / **Pin (I)** by hand · **Align SVG…** if a designer already
+**Line (L)** / **Pin (I)** by hand · **Import → Plots from an SVG…** if a designer already
 traced the plots (load the SVG, drag/resize the yellow box onto the image, Apply).
 
 ## 2 · Give them ids — Number (N)
@@ -390,7 +390,7 @@ SVG all use the same pattern / list for new shapes.
 
 ## 3 · JSON
 
-Everything is in `data/project.json`. The **JSON ▾** menu:
+Everything is in `data/project.json`. The **File** menu:
 
 | | |
 | --- | --- |
@@ -421,7 +421,7 @@ npm run import-poc -- ../interactive-map-poc/data/pocs/coral-bay/project.json
 writes `data/projects/coral-bay/project.json` unchanged (after checking it
 against the contract) and copies every file the project uses (scene images,
 videos, icons, unit plans, photos, VR tours, galleries, brochures) to the same
-paths in `public/`, so the project is complete here. Open it from **Projects ▾**. What you edit
+paths in `public/`, so the project is complete here. Open it from **Projects (top bar)**. What you edit
 (outlines, pins, labels, links, scene titles, the colour category of a unit,
 category colours) is written back into the file; everything the editor
 doesn't show (unit data, cards, media, filters, films…) stays exactly as it
@@ -465,7 +465,7 @@ The common choices need no JSON: the editor's left panel → **Plot look
 hover**), **Colour on hover**, *Plot names* (tooltip / always / never), for
 all scenes or one scene. It writes the `style` described here.
 
-Edit it in `data/project.json`, or in the editor: **JSON ▾ → Edit JSON…**
+Edit it in `data/project.json`, or in the editor: **File → Edit JSON…**
 (pick *Project settings & styles*, *This scene* or *Selected shapes*; it's
 validated before it's applied, and Ctrl+Z undoes it).
 
@@ -526,9 +526,9 @@ Examples:
   zooms up to 10×, so it loads the full file.
 - Same-size crops for every level make life easier (e.g. each phase image cut
   from the masterplan at the same scale).
-- To replace an image later (new render) use *Scene settings → Replace image*;
+- To replace an image later (new render) use *Scenes tab → Replace image*;
   shapes are kept. Keep the same aspect ratio or shapes will be off.
-- **Video scenes** (e.g. a façade clip from a fixed camera): *Scene settings →
+- **Video scenes** (e.g. a façade clip from a fixed camera): *Scenes tab →
   Video → + Add video* (MP4 or WebM). It plays muted and on a loop over the
   image, in the editor and for visitors, with the areas on top. Use the clip's
   **first frame as the scene image**: areas are traced on it, and it shows while

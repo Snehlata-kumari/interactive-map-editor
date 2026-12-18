@@ -84,11 +84,12 @@ export function UnitData({ project, scene, shape, onChange }: Props) {
 
 function FieldRow({ project, scene, shape, field, onChange }: Omit<Props, "shape"> & { shape: Shape; field: FieldSpec }) {
   const { own, inherited } = fieldValue(project, scene, shape, field);
+  const [rejected, setRejected] = useState("");
   const problem = fieldProblem(field, own ?? inherited?.value);
   const label = `${field.label}${field.required ? " *" : ""}`;
   const set = (v: string | number | undefined) => onChange(fieldPatch(project, scene, shape, field, v));
   const note = (problem || inherited) && (
-    <span className={`block pl-[72px] text-[11px] leading-snug ${problem ? "text-danger" : "text-ink-48"}`}>
+    <span className={`block pl-[72px] text-[12px] leading-snug ${problem ? "text-danger" : "text-ink-48"}`}>
       {problem ?? `From ${inherited!.from}`}
     </span>
   );
@@ -117,11 +118,18 @@ function FieldRow({ project, scene, shape, field, onChange }: Omit<Props, "shape
         placeholder={inherited ? `${inherited.value} (inherited)` : field.unit}
         onCommit={(v) => {
           const n = Number(v.replace(",", "."));
-          if (v.trim() === "") set(undefined);
-          else if (Number.isFinite(n)) set(n);
+          const bad = v.trim() !== "" && !Number.isFinite(n);
+          setRejected(bad ? `“${v}” isn't a number — not saved` : "");
+          if (!bad) set(v.trim() === "" ? undefined : n);
         }}
       />
-      {note}
+      {rejected ? (
+        <span role="alert" className="block pl-[72px] text-[12px] leading-snug text-danger">
+          {rejected}
+        </span>
+      ) : (
+        note
+      )}
     </div>
   );
 }
@@ -152,8 +160,8 @@ function SlotRow({ project, scene, shape, slot, onChange }: Omit<Props, "shape">
           />
         )}
       </label>
-      {choice.conflict && <span className="block pl-[72px] text-[11px] text-danger">Tie between {choice.conflict.map(name).join(", ")}</span>}
-      {!choice.resource && !choice.conflict && slot.required && <span className="block pl-[72px] text-[11px] text-danger">Required: nothing assigns it</span>}
+      {choice.conflict && <span className="block pl-[72px] text-[12px] text-danger">Tie between {choice.conflict.map(name).join(", ")}</span>}
+      {!choice.resource && !choice.conflict && slot.required && <span className="block pl-[72px] text-[12px] text-danger">Required: nothing assigns it</span>}
       {!fitting.length && <span className={`block pl-[72px] ${HINT}`}>No shared {slot.kind} in the project</span>}
     </div>
   );

@@ -26,6 +26,17 @@
   --color-warning: #b25000;
 }
 
+/* Type: Plus Jakarta Sans for the interface, Geist Mono for ids and code. The smallest
+   sizes are a step up from Tailwind's, so panels stay easy to read. */
+@theme inline {
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@theme {
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.125rem;
+}
+
 :root {
   color-scheme: light;
 }
@@ -33,8 +44,7 @@
 body {
   background: var(--color-canvas);
   color: var(--color-ink);
-  font-family: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  font-feature-settings: "cv11", "ss03";
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -66,12 +76,16 @@ div.shape:focus-visible {
   border-radius: 9999px;
 }
 
+/* Keyboard focus on the visitor's controls: the editor's ring. */
+.viewer-ui :is(button, a, input):focus-visible {
+  outline: 2px solid var(--color-action-focus);
+  outline-offset: 1px;
+}
+
 /* ---- Editor chrome ---------------------------------------------------- */
 .apple-ui {
-  font-family: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 12px;
-  letter-spacing: 0.005em;
-  line-height: 1.4;
+  font-size: 13px;
+  line-height: 1.45;
   font-variant-numeric: tabular-nums;
 }
 .apple-ui h2 {
@@ -119,7 +133,7 @@ div.shape:focus-visible {
 }
 /* Native file pickers: same shape as BUTTON. */
 .apple-ui input[type="file"] {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-ink-48);
 }
 .apple-ui input[type="file"]::file-selector-button {
@@ -131,7 +145,7 @@ div.shape:focus-visible {
   background: var(--color-pearl);
   color: var(--color-ink-80);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
 }
 .apple-ui input[type="file"]::file-selector-button:hover {

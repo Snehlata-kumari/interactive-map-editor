@@ -128,14 +128,15 @@ type Drag =
   | { type: "placing"; mode: string; start: Point; startState: Placing; anchor: Point; axis: number }
   | { type: "point"; index: number };
 
-const HINTS: Record<Tool, string> = {
-  select: "Click = select · Shift+click = add/remove · Shift+drag = box-select · drag = move · Ctrl+A = all · arrows nudge",
-  detect: "Click ONE plot as a sample → every similar plot is found · click a result to skip it · Shift+drag = limit the search area",
-  number: "Click shapes — or hold the mouse and sweep across them — in the order you want them numbered",
-  wand: "Click inside a plot to outline just that one (with Auto-detect's Compare mode: between the drawn lines)",
-  polygon: "Click to add points · click the first point / Enter / double-click to close · Backspace undoes a point · Esc cancels · Alt = no snapping",
-  line: "Click to add points · Enter / double-click to finish · Backspace undoes a point · Esc cancels",
-  pin: "Click to drop a pin",
+/** What the pointer and keys do with each tool: [gesture, result]. */
+const HINTS: Record<Tool, [string, [string, string][]]> = {
+  select: ["Select", [["Click", "select"], ["Shift click", "add"], ["Shift drag", "box select"], ["Drag", "move"]]],
+  detect: ["Auto-detect", [["Click one plot", "find all like it"], ["Click a result", "skip it"], ["Shift drag", "limit the area"]]],
+  number: ["Number", [["Click or sweep", "number in that order"]]],
+  wand: ["Wand", [["Click inside a plot", "outline it"]]],
+  polygon: ["Polygon", [["Click", "add point"], ["Enter", "close"], ["Backspace", "undo point"], ["Alt", "no snapping"], ["Esc", "cancel"]]],
+  line: ["Line", [["Click", "add point"], ["Enter", "finish"], ["Backspace", "undo point"], ["Esc", "cancel"]]],
+  pin: ["Pin", [["Click", "drop a pin"]]],
 };
 
 /** The reference image's corners: top-left, top-right, bottom-right, bottom-left. */
@@ -698,14 +699,14 @@ export function EditorCanvas(props: Props) {
                 },
               };
               return shape.kind === "line" ? (
-                <polyline key={shape.id} points={toSvgPoints(shape.points)} fill="none" stroke={isSel ? "#5e6ad2" : color} strokeWidth={(shape.style?.strokeWidth ?? 3) * (shape.style?.scaleWithZoom ? k : 1) + (isSel ? 1 : 0)} {...common} />
+                <polyline key={shape.id} points={toSvgPoints(shape.points)} fill="none" stroke={isSel ? "var(--color-action)" : color} strokeWidth={(shape.style?.strokeWidth ?? 3) * (shape.style?.scaleWithZoom ? k : 1) + (isSel ? 1 : 0)} {...common} />
               ) : (
                 <polygon
                   key={shape.id}
                   points={toSvgPoints(shape.points)}
                   fill={color}
                   fillOpacity={isSel ? 0.5 : 0.3}
-                  stroke={isSel ? "#5e6ad2" : color}
+                  stroke={isSel ? "var(--color-action)" : color}
                   strokeWidth={isSel ? 2.5 : 1.25}
                   {...common}
                 />
@@ -770,9 +771,9 @@ export function EditorCanvas(props: Props) {
             {draft.length > 0 && (
               <polyline
                 points={toSvgPoints(cursor ? [...draft, cursor.point] : draft)}
-                fill={tool === "polygon" ? "#5e6ad2" : "none"}
+                fill={tool === "polygon" ? "var(--color-action)" : "none"}
                 fillOpacity={0.15}
-                stroke="#5e6ad2"
+                stroke="var(--color-action)"
                 strokeWidth={2}
                 vectorEffect="non-scaling-stroke"
                 pointerEvents="none"
@@ -811,7 +812,7 @@ export function EditorCanvas(props: Props) {
                     style={{ left: `${left}%`, top: `${top}%`, width: `${w}%`, height: `${h}%` }}
                   >
                     <div
-                      className={`shrink-0 overflow-hidden rounded px-1 text-[10px] text-ellipsis whitespace-nowrap text-white ${tool === "number" ? "bg-action/90" : "bg-black/60"}`}
+                      className={`shrink-0 overflow-hidden rounded px-1 text-[11px] text-ellipsis whitespace-nowrap text-white ${tool === "number" ? "bg-action/90" : "bg-black/60"}`}
                       style={{ transform: `scale(${1 / k})`, maxWidth: `${k * 100}%` }}
                     >
                       {s.id}
@@ -843,7 +844,7 @@ export function EditorCanvas(props: Props) {
                       data-shape-id={s.id}
                       data-nopan=""
                       onPointerDown={shapesClickable ? onShapePointerDown : undefined}
-                      className={`rounded-full border-2 px-1.5 text-[11px] whitespace-nowrap text-white ${sel ? "border-action-focus" : "border-white"} ${tool === "select" ? "cursor-move" : ""}`}
+                      className={`rounded-full border-2 px-1.5 text-[12px] whitespace-nowrap text-white ${sel ? "border-action-focus" : "border-white"} ${tool === "select" ? "cursor-move" : ""}`}
                       style={{ ...counter, background: colorOf(s) }}
                     >
                       {tool === "number" ? s.id : s.label || s.id}
@@ -933,7 +934,7 @@ export function EditorCanvas(props: Props) {
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-canvas/80 p-4">
           <ErrorState
             title="This scene's image didn't load"
-            message={`${scene.image} is missing or unreachable. Check the file, or use “Replace image” in Scene settings.`}
+            message={`${scene.image} is missing or unreachable. Check the file, or use “Replace image” under Scene, in the left panel.`}
             onRetry={() => setImageAttempt((n) => n + 1)}
             retryLabel="Retry"
           />
@@ -948,10 +949,22 @@ export function EditorCanvas(props: Props) {
       </div>
 
       {/* Tool hint (top-left) and cursor / zoom read-out (bottom-right) */}
-      <div className={`pointer-events-none absolute truncate ${props.caption ? "top-14 left-3 max-w-[calc(100%-5rem)]" : "bottom-[5.25rem] left-1/2 max-w-[calc(100%-2rem)] -translate-x-1/2"} rounded-full border border-hairline bg-surface/95 px-3.5 py-1.5 text-[11px] text-ink-80 shadow-[0_2px_8px_rgba(0,0,0,0.08)]`}>
-        <span className="font-medium">{busy ? "Tracing…" : HINTS[tool]}</span>
+      <div className={`pointer-events-none absolute overflow-hidden ${props.caption ? "top-14 left-3 max-w-[calc(100%-5rem)]" : "bottom-[5.25rem] left-1/2 max-w-[calc(100%-2rem)] -translate-x-1/2"} rounded-full border border-hairline bg-surface/95 px-3.5 py-1.5 text-[12px] text-ink-80 shadow-[0_2px_8px_rgba(0,0,0,0.08)]`}>
+        {busy ? (
+          <span className="font-medium">Tracing…</span>
+        ) : (
+          <span className="flex items-center gap-3 whitespace-nowrap">
+            <b className="font-semibold text-ink">{HINTS[tool][0]}</b>
+            {HINTS[tool][1].map(([gesture, result]) => (
+              <span key={gesture} className="flex items-center gap-1">
+                <kbd className="rounded border border-hairline bg-parchment px-1 text-[12px] text-ink">{gesture}</kbd>
+                <span className="text-ink-48">{result}</span>
+              </span>
+            ))}
+          </span>
+        )}
       </div>
-      <div className="pointer-events-none absolute right-4 bottom-4 text-[11px] text-ink-48 tabular-nums">
+      <div className="pointer-events-none absolute right-4 bottom-4 text-[12px] text-ink-48 tabular-nums">
         {cursor ? `${round2(cursor.point[0])}%, ${round2(cursor.point[1])}% · ` : ""}
         {Math.round(k * 100)}%
       </div>
@@ -1104,7 +1117,7 @@ function PlacementHandles({
         data-mode={mode}
         onPointerDown={onHandleDown}
         title={title}
-        className={`flex h-5 w-5 items-center justify-center border-2 border-white bg-fuchsia-600 text-[11px] text-white shadow ${round ? "rounded-full" : "rounded"} ${cursor}`}
+        className={`flex h-5 w-5 items-center justify-center border-2 border-white bg-fuchsia-600 text-[12px] text-white shadow ${round ? "rounded-full" : "rounded"} ${cursor}`}
         style={counter}
       >
         {label}
@@ -1136,7 +1149,7 @@ function PlacementHandles({
         <div key={i}>
           {view !== "development" && (
             <div className="pointer-events-none absolute" style={{ left: `${mapper.toScene(pt.from)[0]}%`, top: `${mapper.toScene(pt.from)[1]}%` }}>
-              <div className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-fuchsia-600 text-[10px] font-bold text-white" style={counter}>
+              <div className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-fuchsia-600 text-[11px] font-bold text-white" style={counter}>
                 {i + 1}
               </div>
             </div>
@@ -1148,7 +1161,7 @@ function PlacementHandles({
                 data-index={i}
                 onPointerDown={onPointDown}
                 title="Drag to adjust this matching point"
-                className="flex h-5 w-5 cursor-move items-center justify-center rounded-full border-2 border-white bg-action text-[10px] font-bold text-white"
+                className="flex h-5 w-5 cursor-move items-center justify-center rounded-full border-2 border-white bg-action text-[11px] font-bold text-white"
                 style={counter}
               >
                 {i + 1}

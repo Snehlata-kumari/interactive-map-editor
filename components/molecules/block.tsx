@@ -5,7 +5,7 @@ export function Block({ badge, title, tone = "plain", children }: { badge?: stri
     <section className={`space-y-2 rounded-xl border p-3 ${bg}`}>
       <h3 className="flex items-center gap-2 text-xs font-semibold text-ink">
         {badge && (
-          <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-ink text-[10px] font-semibold text-white" aria-hidden>
+          <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-ink text-[11px] font-semibold text-white" aria-hidden>
             {badge}
           </span>
         )}

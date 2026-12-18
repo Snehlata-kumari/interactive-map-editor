@@ -1,12 +1,14 @@
 "use client";
 
-import { Building2, ExternalLink, ImageUp, MapPinned, PanelLeft, PanelRight, Redo2, Tag, Undo2 } from "lucide-react";
+import { BookOpen, Building2, ChevronDown, CircleHelp, Compass, ExternalLink, FolderOpen, Plus, ImageUp, Import, Keyboard, MapPinned, PanelLeft, PanelRight, Redo2, Search, Tag, Undo2 } from "lucide-react";
 import { type ComponentProps, useRef } from "react";
 import { Spinner } from "@/components/atoms/spinner";
 import { Switch } from "@/components/atoms/switch";
 import { BUTTON, GHOST, PRIMARY_BUTTON } from "@/components/atoms/styles";
+import { Menu, MENU_ITEM } from "@/components/molecules/menu";
 import { Tip } from "@/components/molecules/tooltip";
-import { JsonMenu } from "./tool-panels";
+import { useModKey } from "@/lib/use-mod-key";
+import { FileMenu } from "./tool-panels";
 
 interface Props {
   projectTitle: string;
@@ -31,10 +33,15 @@ interface Props {
   canRedo: boolean;
   onUndo: () => void;
   onRedo: () => void;
-  /** Everything the JSON menu does, as the menu's own props. */
-  jsonMenu: ComponentProps<typeof JsonMenu>;
+  /** Everything the File menu does, as the menu's own props. */
+  jsonMenu: ComponentProps<typeof FileMenu>;
   onPreview: () => void;
   onSave: () => void;
+  onSearch: () => void;
+  onShortcuts: () => void;
+  onProjects: () => void;
+  onNewProject: () => void;
+  onGuide: () => void;
 }
 
 /** Icon-only toggle for a side panel. */
@@ -59,40 +66,82 @@ const Divider = () => <div className="mx-1.5 h-4 w-px bg-hairline-strong" aria-h
 /** The editor's top bar: brand, panel toggles, project / scene name and save state, then the actions. */
 export function TopBar(p: Props) {
   const svgInput = useRef<HTMLInputElement>(null);
+  const mod = useModKey();
   return (
     <header className="z-30 flex h-12 shrink-0 items-center gap-1 border-b border-hairline bg-surface px-3">
       <div className="mr-1 flex shrink-0 items-center gap-2 pr-2">
         <span className="flex size-7 items-center justify-center rounded-lg bg-action text-white">
           <MapPinned className="size-4" aria-hidden />
         </span>
-        <span className="hidden text-xs font-semibold md:inline">Map Editor</span>
+        <span className="hidden text-xs font-semibold 2xl:inline">Map Editor</span>
       </div>
       <Divider />
       <PanelToggle open={p.leftOpen} onClick={p.onToggleLeft} label="Toggle project panel" hide="Hide project panel" show="Show project panel" keys="[">
         <PanelLeft className="size-4" aria-hidden />
       </PanelToggle>
       <Divider />
-      <div className="hidden max-w-[260px] min-w-[120px] truncate px-1 text-xs font-semibold lg:block">
-        {p.projectTitle}
-        {p.sceneTitle && <span className="font-medium text-ink-48"> / {p.sceneTitle}</span>}
-      </div>
-      <span className={`ml-2 hidden shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium lg:flex ${p.dirty ? "bg-warning/10 text-warning" : "bg-success/10 text-success"}`}>
-        <span className={`size-1.5 rounded-full ${p.dirty ? "bg-warning" : "bg-success"}`} />
-        {p.dirty ? "Unsaved changes" : "Saved"}
+      <Tip label="Open another project" align="start">
+        <button type="button" onClick={p.onProjects} aria-label="Projects" className={`${GHOST} max-w-[160px] xl:max-w-[240px]`}>
+          <FolderOpen className="size-4 shrink-0" aria-hidden />
+          <span className="hidden truncate font-semibold lg:inline">
+            {p.projectTitle}
+            {p.sceneTitle && <span className="font-medium text-ink-48"> / {p.sceneTitle}</span>}
+          </span>
+          <ChevronDown className="size-3.5 shrink-0 text-ink-48" aria-hidden />
+        </button>
+      </Tip>
+      <button type="button" onClick={p.onNewProject} aria-label="New project" className={`${BUTTON} ml-1 shrink-0`}>
+        <Plus className="size-3.5" aria-hidden />
+        <span className="hidden xl:inline">New project</span>
+      </button>
+      <span
+        role="status"
+        title={p.dirty ? "Unsaved changes" : "Saved"}
+        className={`ml-2 flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[12px] font-medium ${p.dirty ? "bg-warning/10 text-warning" : "bg-success/10 text-success"}`}
+      >
+        <span className={`size-1.5 rounded-full ${p.dirty ? "bg-warning" : "bg-success"}`} aria-hidden />
+        <span className="sr-only lg:not-sr-only">{p.dirty ? "Unsaved changes" : "Saved"}</span>
       </span>
       <div className="flex-1" />
+
+      <Tip label="Search scenes, shapes and actions" keys={`${mod} K`}>
+        <button type="button" onClick={p.onSearch} aria-label="Search" className={`${BUTTON} mr-2 shrink-0 text-ink-48 2xl:w-44 2xl:justify-start`}>
+          <Search className="size-3.5" aria-hidden />
+          <span className="hidden 2xl:inline">Search…</span>
+          <kbd className="ml-auto hidden text-[12px] 2xl:inline">{mod} K</kbd>
+        </button>
+      </Tip>
 
       <Switch checked={p.showLabels} onChange={p.onShowLabels}>
         <Tag className="size-3.5 text-ink-48" aria-hidden />
         Labels
       </Switch>
 
-      <Tip label="Line up an SVG of plots over this image">
-        <button type="button" className={`${GHOST} shrink-0 whitespace-nowrap`} onClick={() => svgInput.current?.click()} disabled={!p.hasScene}>
-          <ImageUp className="size-4" aria-hidden />
-          <span className="hidden xl:inline">Align SVG</span>
+      <Menu
+        label="Import"
+        triggerClass={`${GHOST} shrink-0`}
+        trigger={
+          <>
+            <Import className="size-4" aria-hidden />
+            <span className="hidden xl:inline">Import</span>
+          </>
+        }
+      >
+        <button type="button" className={MENU_ITEM} disabled={!p.hasScene} onClick={() => svgInput.current?.click()}>
+          <ImageUp className="size-4 shrink-0 text-ink-48" aria-hidden />
+          <span>
+            <span className="block font-medium">Plots from an SVG…</span>
+            <span className="block text-ink-48">Line a designer&apos;s SVG up over this image</span>
+          </span>
         </button>
-      </Tip>
+        <button type="button" className={MENU_ITEM} disabled={!p.hasScene} onClick={p.onFacilities}>
+          <Building2 className="size-4 shrink-0 text-ink-48" aria-hidden />
+          <span>
+            <span className="block font-medium">Facilities from GIS files…</span>
+            <span className="block text-ink-48">A spreadsheet and a GeoPDF map</span>
+          </span>
+        </button>
+      </Menu>
       <input
         ref={svgInput}
         type="file"
@@ -101,35 +150,40 @@ export function TopBar(p: Props) {
         onChange={(e) => e.target.files?.[0] && p.onAlignSvg(e.target.files[0]).finally(() => (e.target.value = ""))}
       />
 
-      <Tip label="Facilities from a spreadsheet + GeoPDF map">
-        <button type="button" className={`${GHOST} shrink-0 whitespace-nowrap`} disabled={!p.hasScene} onClick={p.onFacilities}>
-          <Building2 className="size-4" aria-hidden />
-          <span className="hidden xl:inline">Facilities</span>
-        </button>
-      </Tip>
       <Divider />
 
       <div className="flex shrink-0 items-center gap-1">
-        <Tip label="Undo" keys="Ctrl Z">
+        <Tip label="Undo" keys={`${mod} Z`}>
           <button type="button" className={`${GHOST} !w-7 !px-0`} onClick={p.onUndo} disabled={!p.canUndo} aria-label="Undo">
             <Undo2 className="size-4" aria-hidden />
           </button>
         </Tip>
-        <Tip label="Redo" keys="Ctrl ⇧ Z">
+        <Tip label="Redo" keys={`${mod} ⇧ Z`}>
           <button type="button" className={`${GHOST} !w-7 !px-0`} onClick={p.onRedo} disabled={!p.canRedo} aria-label="Redo">
             <Redo2 className="size-4" aria-hidden />
           </button>
         </Tip>
-        <JsonMenu {...p.jsonMenu} />
+        <Menu label="Help" triggerClass={`${GHOST} shrink-0`} width="w-56" trigger={<><CircleHelp className="size-4" aria-hidden /><span className="hidden 2xl:inline">Help</span></>}>
+          <button type="button" className={MENU_ITEM} onClick={p.onGuide}>
+            <Compass className="size-4 shrink-0 text-ink-48" aria-hidden /> How it works
+          </button>
+          <button type="button" className={MENU_ITEM} onClick={p.onShortcuts}>
+            <Keyboard className="size-4 shrink-0 text-ink-48" aria-hidden /> Keyboard shortcuts <span className="ml-auto text-ink-48">?</span>
+          </button>
+          <a className={MENU_ITEM} href="/documentation" target="_blank" rel="noreferrer">
+            <BookOpen className="size-4 shrink-0 text-ink-48" aria-hidden /> Documentation
+          </a>
+        </Menu>
+        <FileMenu {...p.jsonMenu} />
         {p.hasScene && (
           <Tip label={p.dirty ? "Saves, then opens the viewer" : "Open the viewer"}>
             <button type="button" onClick={p.onPreview} aria-label={p.dirty ? "Save & preview" : "Preview"} className={BUTTON}>
-              <span className="hidden lg:inline">{p.dirty ? "Save & preview" : "Preview"}</span>
+              <span className="hidden xl:inline">{p.dirty ? "Save & preview" : "Preview"}</span>
               <ExternalLink className="size-3.5" aria-hidden />
             </button>
           </Tip>
         )}
-        <Tip label={p.storage === "browser" ? "Save in this browser" : "Save to data/project.json"} keys="Ctrl S" align="end">
+        <Tip label={p.storage === "browser" ? "Save in this browser" : "Save to data/project.json"} keys={`${mod} S`} align="end">
           <button type="button" className={PRIMARY_BUTTON} onClick={p.onSave} disabled={!p.dirty || p.saving} aria-busy={p.saving}>
             {p.saving ? (
               <>

@@ -125,6 +125,8 @@ export function Select({
         aria-haspopup="listbox"
         aria-expanded={!!menu}
         aria-controls={menu ? listId : undefined}
+        // Focus stays on this button, so this is how the highlighted option is announced.
+        aria-activedescendant={menu ? `${listId}-${active}` : undefined}
         disabled={disabled}
         onClick={() => (menu ? close() : open())}
         onKeyDown={onKeyDown}
@@ -139,6 +141,7 @@ export function Select({
             ref={list}
             id={listId}
             role="listbox"
+            aria-label={ariaLabel}
             // The portal still bubbles to a wrapping <label>; keep clicks here.
             onClick={(e) => e.stopPropagation()}
             className="apple-ui animate-fade fixed z-[100] overflow-y-auto rounded-lg border border-hairline-strong bg-surface p-1 text-xs text-ink shadow-[0_6px_20px_rgba(0,0,0,0.15)]"
@@ -147,6 +150,7 @@ export function Select({
             {options.map((o, i) => (
               <li
                 key={o.value}
+                id={`${listId}-${i}`}
                 role="option"
                 aria-selected={o.value === value}
                 onPointerEnter={() => setActive(i)}

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { PlotStyle, Project } from "@/lib/types";
-import { LABEL, SEGMENT, SEGMENTED, SEGMENT_ON } from "@/components/atoms/styles";
+import { LABEL, LINK, SEGMENT, SEGMENTED, SEGMENT_ON } from "@/components/atoms/styles";
 import { Section } from "@/components/molecules/section";
 import { Select } from "@/components/molecules/select";
 
@@ -115,15 +115,15 @@ export function PlotLook({ project, sceneId, onChange }: { project: Project; sce
             />
           )}
         </div>
-        <p className="text-[11px] leading-snug text-ink-48">Off: the plot keeps its own (category) colour, just stronger.</p>
+        <p className="text-[12px] leading-snug text-ink-48">Off: the plot keeps its own (category) colour, just stronger.</p>
       </div>
 
       <div className="flex items-start justify-between gap-2 border-t border-hairline pt-2.5">
-        <p className="text-[11px] leading-snug text-ink-48">
-          Saved as <code>style</code> on the {scope === "project" ? "project" : "scene"}. Fine-tune it in JSON → Edit JSON. A category&apos;s or plot&apos;s own style still wins.
+        <p className="text-[12px] leading-snug text-ink-48">
+          Saved as <code>style</code> on the {scope === "project" ? "project" : "scene"}. Fine-tune it in File → Edit JSON. A category&apos;s or plot&apos;s own style still wins.
         </p>
         {Object.keys(style).length > 0 && (
-          <button type="button" className="shrink-0 cursor-pointer rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-action hover:bg-selected" onClick={reset}>
+          <button type="button" className={`${LINK} shrink-0`} onClick={reset}>
             Reset
           </button>
         )}

@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { FEATURES, type ContractTemplate } from "@/lib/templates/manifest";
-import { PRIMARY_BUTTON, SURFACE } from "@/components/atoms/styles";
-import { Badge } from "@/components/atoms/badge";
+import type { ContractTemplate } from "@/lib/templates/manifest";
+import { LINK_MUTED, PRIMARY_BUTTON, SURFACE } from "@/components/atoms/styles";
+import { StartDraft } from "./draft-actions";
 
-/** A template on the New project screen: picture, what it is, its levels and features. */
+/** A template on the New project screen: picture, what it is, its levels, and a one-click start. */
 export function TemplateCard({ template, href }: { template: ContractTemplate; href: string }) {
-  const features = template.features.map((f) => FEATURES[f].label);
+  const canStart = process.env.NODE_ENV === "development";
   return (
     <article className={`${SURFACE} flex flex-col overflow-hidden`}>
-      <div className="aspect-[16/9] bg-parchment">
+      <div className="aspect-[16/9] shrink-0 bg-parchment">
         {template.cover && (
           // A plain picture from public/ (as the editor's other thumbnails).
           // eslint-disable-next-line @next/next/no-img-element
@@ -16,13 +16,10 @@ export function TemplateCard({ template, href }: { template: ContractTemplate; h
         )}
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">
-        <div className="flex items-start justify-between gap-2">
-          <h2 className="text-sm font-semibold text-ink">{template.name}</h2>
-          <Badge>v{template.version}</Badge>
-        </div>
-        <p className="line-clamp-4 text-xs leading-relaxed text-ink-48">{template.description}</p>
+        <h2 className="text-sm font-semibold text-ink">{template.name}</h2>
+        <p className="line-clamp-2 text-xs leading-relaxed text-ink-48">{template.description}</p>
         <div>
-          <h3 className="text-[11px] font-medium text-ink-48">Hierarchy</h3>
+          <h3 className="text-[12px] font-medium text-ink-48">Structure</h3>
           <p className="mt-0.5 text-xs text-ink">
             {template.levels.map((l, i) => (
               <span key={l.type}>
@@ -33,19 +30,10 @@ export function TemplateCard({ template, href }: { template: ContractTemplate; h
             ))}
           </p>
         </div>
-        <div>
-          <h3 className="text-[11px] font-medium text-ink-48">Features</h3>
-          <ul className="mt-1 flex flex-wrap gap-1">
-            {features.map((f) => (
-              <li key={f} className="rounded bg-parchment px-1.5 py-0.5 text-[11px] text-ink-80">
-                {f}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="mt-auto pt-1">
-          <Link href={href} className={`${PRIMARY_BUTTON} w-full`}>
-            Use this template
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
+          {canStart && <StartDraft template={template.id} />}
+          <Link href={href} className={canStart ? LINK_MUTED : `${PRIMARY_BUTTON} w-full`}>
+            What you&apos;ll need
           </Link>
         </div>
       </div>

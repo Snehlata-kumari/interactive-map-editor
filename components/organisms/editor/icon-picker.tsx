@@ -44,12 +44,12 @@ export function IconPicker({ value, color, onChange, onStatus, size = 32, align 
         {value ? (
           <PinIcon icon={value} color={color} size={size} />
         ) : (
-          <span className="flex h-full w-full items-center justify-center rounded-full border border-dashed border-hairline-strong text-[10px] text-ink-48">icon</span>
+          <span className="flex h-full w-full items-center justify-center rounded-full border border-dashed border-hairline-strong text-[11px] text-ink-48">icon</span>
         )}
       </button>
       {open && (
         <div className={`absolute top-full z-40 mt-1.5 w-64 space-y-2.5 p-3 ${align === "right" ? "right-0" : "left-0"} ${SURFACE}`}>
-          <div className="text-[11px] font-semibold text-ink">Built-in icons</div>
+          <div className="text-[12px] font-semibold text-ink">Built-in icons</div>
           <div className="grid grid-cols-6 gap-1.5">
             {Object.entries(BUILTIN_ICONS).map(([name, { label }]) => {
               const icon = BUILTIN_PREFIX + name;
@@ -94,7 +94,7 @@ export function IconPicker({ value, color, onChange, onStatus, size = 32, align 
               No icon
             </button>
           </div>
-          <p className="text-[11px] leading-snug text-ink-48">Built-in symbols use this colour. No icon: the pin shows its name.</p>
+          <p className="text-[12px] leading-snug text-ink-48">Built-in symbols use this colour. No icon: the pin shows its name.</p>
         </div>
       )}
     </div>

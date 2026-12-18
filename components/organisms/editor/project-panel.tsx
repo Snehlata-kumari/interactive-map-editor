@@ -1,22 +1,23 @@
 "use client";
 
-import { ImageUp, Layers, Plus, RotateCw, Table2, Trash2, X } from "lucide-react";
+import { FolderOpen, ImageUp, Layers, Plus, RotateCw, Table2, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { IDENTITY } from "@/lib/affine";
+import { sceneName } from "@/lib/scene-tree";
 import { imageUrl } from "@/lib/browser-store";
 import type { Category, Project, Scene } from "@/lib/types";
 import { Spinner } from "@/components/atoms/spinner";
-import { BUTTON, INPUT, LABEL, ROW } from "@/components/atoms/styles";
+import { BUTTON, ICON_ACTION_DANGER, INPUT, LABEL, ROW } from "@/components/atoms/styles";
 import { Field } from "@/components/molecules/field";
 import { slugify, uploadImage, uploadOrbitVideo } from "@/lib/scene-image";
 import { IconPicker } from "./icon-picker";
 import { PlotDetails } from "./plot-details";
 import { PlotLook } from "./plot-look";
-import { ProjectSwitcher } from "./project-switcher";
 import { SceneVideoField } from "./scene-video-field";
 import { OrbitField } from "./orbit-field";
 import { Modal } from "@/components/organisms/common/modal";
 import { Section } from "@/components/molecules/section";
+import { Menu, MENU_ITEM } from "@/components/molecules/menu";
 import { Select } from "@/components/molecules/select";
 import { PanelTabs, tabPanelProps } from "@/components/molecules/panel-tabs";
 import { TemplateSection } from "./template-section";
@@ -27,20 +28,33 @@ interface Props {
   onSelectScene: (id: string) => void;
   onChange: (project: Project) => void;
   onStatus: (message: string, error?: boolean) => void;
-  dirty: boolean;
-  onSave: () => Promise<boolean>;
-  onLeave: () => void;
+  /** Opens the Projects dialog (new / open). */
+  onProjects: () => void;
   /** Select an outline (or just a scene) the template checks point at. */
   onShow: (scene: string, shape?: string) => void;
 }
 
+/** Enter / Space on a focused file label opens its file picker. */
+const pickFile = (e: React.KeyboardEvent<HTMLLabelElement>) => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  e.preventDefault();
+  e.currentTarget.querySelector("input")?.click();
+};
+
 /** Left panel: project settings, scenes, categories. */
-export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStatus, dirty, onSave, onLeave, onShow }: Props) {
+export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStatus, onProjects, onShow }: Props) {
   const scene = project.scenes.find((s) => s.id === sceneId);
   const [tab, setTab] = useState<"scenes" | "project">("scenes");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [query, setQuery] = useState("");
+
+  // A short list is quicker to scan than to search.
+  const searchable = project.scenes.length > 8;
+  const wanted = searchable ? query.trim().toLowerCase() : "";
+  const listed = wanted ? project.scenes.filter((s) => `${s.title} ${s.id}`.toLowerCase().includes(wanted)) : project.scenes;
+  const repeated = new Set(project.scenes.map((s) => s.title).filter((t, i, all) => all.indexOf(t) !== i));
 
   const setScene = (patch: Partial<Scene>) =>
     onChange({ ...project, scenes: project.scenes.map((s) => (s.id === sceneId ? { ...s, ...patch } : s)) });
@@ -65,6 +79,7 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStat
         startScene: project.scenes.some((s) => s.id === project.startScene) ? project.startScene : id,
         scenes: [...project.scenes, added],
       });
+      setQuery("");
       onSelectScene(id);
       onStatus(
         turning
@@ -179,7 +194,7 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStat
       <div key={tab} {...tabPanelProps("project", tab)} className="animate-fade flex min-h-0 flex-1 flex-col overflow-y-auto">
       {tab === "project" && (<>
       <Section title="Project">
-        <Field label="Title" value={project.title} onCommit={(title) => onChange({ ...project, title })} />
+        <Field label="Title" placeholder="e.g. Marina Residences" value={project.title} onCommit={(title) => onChange({ ...project, title })} />
         <label className={ROW}>
           <span className={LABEL}>Start scene</span>
           <Select
@@ -187,7 +202,7 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStat
             disabled={project.scenes.length === 0}
             placeholder="No scenes yet"
             onChange={(v) => onChange({ ...project, startScene: v })}
-            options={project.scenes.map((s) => ({ value: s.id, label: s.title }))}
+            options={project.scenes.map((s) => ({ value: s.id, label: sceneName(project.scenes, s) }))}
           />
         </label>
       </Section>
@@ -196,8 +211,16 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStat
 
       {tab === "scenes" && (<>
       <section className="space-y-2 border-b border-hairline p-2">
+        {searchable && (
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search scenes…" aria-label="Search scenes" autoComplete="off" spellCheck={false} className={INPUT} />
+        )}
+        {wanted && (
+          <p role="status" className="px-1 text-[12px] text-ink-48">
+            {listed.length ? `${listed.length} of ${project.scenes.length} scenes` : "No scenes match"}
+          </p>
+        )}
         <ul className="max-h-[min(40vh,360px)] space-y-0.5 overflow-y-auto pr-0.5">
-          {project.scenes.map((s) => {
+          {listed.map((s) => {
             const on = s.id === sceneId;
             return (
               <li key={s.id}>
@@ -213,7 +236,8 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStat
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className={`block truncate text-xs ${on ? "font-semibold text-action-focus" : "font-medium text-ink"}`}>{s.title}</span>
-                    <span className="block text-[11px] text-ink-48">
+                    <span className="block truncate text-[12px] text-ink-48">
+                      {repeated.has(s.title) && `${s.id} · `}
                       {s.shapes.length} {s.shapes.length === 1 ? "shape" : "shapes"}
                     </span>
                   </span>
@@ -222,24 +246,39 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStat
             );
           })}
         </ul>
-        <label className={`${BUTTON} w-full border-dashed ${uploading ? "opacity-60" : ""}`}>
-          {uploading ? <><Spinner className="size-3.5" />Uploading…</> : <><Plus className="size-3.5" aria-hidden />Add scene (image)</>}
-          <input type="file" accept="image/*" hidden disabled={uploading} onChange={(e) => e.target.files?.[0] && addScene(e.target.files[0]).finally(() => (e.target.value = ""))} />
-        </label>
-        <label className={`${BUTTON} w-full border-dashed ${uploading ? "opacity-60" : ""}`} title="A video circling a building or villa: visitors turn it by dragging">
-          <RotateCw className="size-3.5" aria-hidden />
-          Add scene (turning video)
-          <input type="file" accept="video/mp4,video/webm" hidden disabled={uploading} onChange={(e) => e.target.files?.[0] && addScene(e.target.files[0], true).finally(() => (e.target.value = ""))} />
-        </label>
+        <Menu
+          label="Add scene"
+          align="left"
+          width="w-64"
+          triggerClass={`${BUTTON} w-full ${uploading ? "pointer-events-none opacity-60" : ""}`}
+          trigger={uploading ? <><Spinner className="size-3.5" />Uploading…</> : <><Plus className="size-3.5" aria-hidden />Add scene</>}
+        >
+          <label tabIndex={0} onKeyDown={pickFile} className={MENU_ITEM}>
+            <ImageUp className="size-4 shrink-0 text-ink-48" aria-hidden />
+            <span>
+              <span className="block font-medium">From an image…</span>
+              <span className="block text-ink-48">Masterplan, floor plan or render</span>
+            </span>
+            <input type="file" accept="image/*" hidden disabled={uploading} onChange={(e) => e.target.files?.[0] && addScene(e.target.files[0]).finally(() => (e.target.value = ""))} />
+          </label>
+          <label tabIndex={0} onKeyDown={pickFile} className={MENU_ITEM}>
+            <RotateCw className="size-4 shrink-0 text-ink-48" aria-hidden />
+            <span>
+              <span className="block font-medium">From a turning video…</span>
+              <span className="block text-ink-48">Visitors turn it by dragging</span>
+            </span>
+            <input type="file" accept="video/mp4,video/webm" hidden disabled={uploading} onChange={(e) => e.target.files?.[0] && addScene(e.target.files[0], true).finally(() => (e.target.value = ""))} />
+          </label>
+        </Menu>
       </section>
 
       {scene && (
         <div key={scene.id}>
           <Section title="Scene">
-            <Field label="Title" value={scene.title} onCommit={(title) => setScene({ title })} />
-            <Field label="ID (URL)" value={scene.id} onCommit={renameScene} hint={`/scene/${scene.id}`} />
-            <p className="truncate text-[11px] text-ink-48" title={scene.image}>
-              {scene.width}×{scene.height}px · {scene.image}
+            <Field label="Title" placeholder="e.g. Phase 1" value={scene.title} onCommit={(title) => setScene({ title })} />
+            <Field label="URL name" placeholder="e.g. phase-1" value={scene.id} onCommit={renameScene} hint={`/scene/${scene.id}`} />
+            <p className="truncate text-[12px] text-ink-48" title={scene.image}>
+              {scene.width}×{scene.height}px · {scene.image.split("/").pop()}
             </p>
             {!scene.orbit && <SceneVideoField video={scene.video} onChange={(video) => setScene({ video })} onStatus={onStatus} />}
             <OrbitField scene={scene} onChange={setScene} onStatus={onStatus} />
@@ -268,7 +307,7 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStat
               </span>
               {scene.trace ? (
                 <>
-                  <p className="text-[11px] break-all text-ink-48">
+                  <p className="text-[12px] break-all text-ink-48">
                     {scene.trace.image} · {scene.trace.width}×{scene.trace.height}px
                   </p>
                   <div className="flex gap-2">
@@ -283,7 +322,7 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStat
                 </>
               ) : (
                 <>
-                  <p className="text-[11px] leading-snug text-ink-48">A CAD export or render of the same area with the plots marked. You place it over the image to trace from; visitors never see it.</p>
+                  <p className="text-[12px] leading-snug text-ink-48">A CAD export or render of the same area with the plots marked. You place it over the image to trace from; visitors never see it.</p>
                   <label className={`${BUTTON} w-full`}>
                     <Plus className="size-3.5" aria-hidden />
                     Add reference image
@@ -313,13 +352,13 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStat
       <TemplateSection project={project} onChange={onChange} onShow={onShow} />
 
       <Section title="Categories">
-        <p className="text-[11px] leading-snug text-ink-48">A colour and legend entry, e.g. Available / Sold. Visitors can filter by them. The round button sets the icon its pins show.</p>
+        <p className="text-[12px] leading-snug text-ink-48">A colour and legend entry, e.g. Available / Sold. Visitors can filter by them. The round button sets the icon its pins show.</p>
         {project.categories.map((c) => (
           <div key={c.id} className="flex items-center gap-1.5">
             <input type="color" aria-label={`Colour for ${c.label}`} value={c.color} onChange={(e) => setCategory(c.id, { color: e.target.value })} className="h-8 w-8 shrink-0 cursor-pointer rounded border border-hairline" />
             <CategoryLabel category={c} onCommit={(label) => setCategory(c.id, { label })} />
             <IconPicker value={c.icon} color={c.color} size={32} align="right" onChange={(icon) => setCategory(c.id, { icon })} onStatus={onStatus} />
-            <button type="button" className="cursor-pointer px-1 text-ink-48 hover:text-danger" onClick={() => removeCategory(c.id)} aria-label={`Remove ${c.label}`}>
+            <button type="button" className={ICON_ACTION_DANGER} onClick={() => removeCategory(c.id)} aria-label={`Remove ${c.label}`}>
               <X className="size-4" aria-hidden />
             </button>
           </div>
@@ -327,9 +366,12 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStat
         <button type="button" className={`${BUTTON} w-full`} onClick={addCategory}><Plus className="size-3.5" aria-hidden />Add category</button>
       </Section>
 
-      <Section title="Projects: new, open, delete" defaultOpen={false}>
-        <ProjectSwitcher title={project.title} dirty={dirty} onSave={onSave} onLeave={onLeave} onStatus={onStatus} />
-      </Section>
+      <div className="p-3">
+        <button type="button" className={`${BUTTON} w-full`} onClick={onProjects}>
+          <FolderOpen className="size-3.5" aria-hidden />
+          Create or open a project
+        </button>
+      </div>
       </>)}
       </div>
     </aside>
@@ -341,6 +383,7 @@ function CategoryLabel({ category, onCommit }: { category: Category; onCommit: (
   return (
     <input
       aria-label="Category name"
+      placeholder="e.g. Available"
       className={INPUT}
       value={draft}
       onChange={(e) => setDraft(e.target.value)}

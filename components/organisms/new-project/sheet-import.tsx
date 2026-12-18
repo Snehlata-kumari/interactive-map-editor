@@ -76,7 +76,7 @@ export function SheetImport({ template, draft, onApply }: { template: ContractTe
             {result.ignored.length > 0 && `. Columns not used: ${result.ignored.join(", ")}`}.
           </Notice>
           {result.problems.length > 0 && (
-            <ul className="max-h-40 space-y-0.5 overflow-y-auto text-[11px] text-ink-80">
+            <ul className="max-h-40 space-y-0.5 overflow-y-auto text-[12px] text-ink-80">
               {result.problems.slice(0, 100).map((p, i) => (
                 <li key={i}>{p}</li>
               ))}

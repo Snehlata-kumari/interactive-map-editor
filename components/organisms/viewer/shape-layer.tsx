@@ -14,6 +14,8 @@ interface Props {
   /** The svg's viewBox + style from usePanZoom (zoom cancelled, so outline widths are true screen px). */
   overlay: { viewBox: string; style: React.CSSProperties };
   selectedId?: string;
+  /** The image's size on screen in px (zoom included): pin labels that would collide shrink to dots. */
+  stage?: { width: number; height: number };
   onActivate: (shape: Shape) => void;
   onHover: (shape: Shape | null, clientX: number, clientY: number) => void;
 }
@@ -25,8 +27,25 @@ interface Props {
  *
  * Every clickable shape is a focusable button: Tab to it, Enter/Space opens it.
  */
-export function ShapeLayer({ shapes, styleOf, zoom, overlay, selectedId, onActivate, onHover }: Props) {
+export function ShapeLayer({ shapes, styleOf, zoom, overlay, selectedId, stage, onActivate, onHover }: Props) {
   const drawn = shapes.map((shape) => ({ shape, style: styleOf(shape) })).filter(({ style }) => style.visible);
+
+  // Name pins are placed one by one (the selected one first, then those that open
+  // another view); a label that would cover one already placed becomes a dot.
+  const crowded = new Set<string>();
+  if (stage?.width) {
+    const taken: { left: number; right: number; top: number; bottom: number }[] = [];
+    const rank = (s: Shape) => (s.id === selectedId ? 0 : s.link ? 1 : 2);
+    for (const { shape, style } of drawn.filter(({ shape, style }) => shape.kind === "pin" && !style.icon && style.label !== "none").sort((a, b) => rank(a.shape) - rank(b.shape))) {
+      const [x, y] = centroid(shape.points);
+      const size = Number(style.labelSize) || 12;
+      const width = (shape.label || shape.id).length * size * 0.58 + 22;
+      const bottom = (y / 100) * stage.height - 8;
+      const box = { left: (x / 100) * stage.width - width / 2, right: (x / 100) * stage.width + width / 2, top: bottom - size - 12, bottom };
+      if (taken.some((t) => box.left < t.right && box.right > t.left && box.top < t.bottom && box.bottom > t.top)) crowded.add(shape.id);
+      else taken.push(box);
+    }
+  }
 
   const interactive = (shape: Shape) => ({
     "data-shape": shape.id,
@@ -42,6 +61,13 @@ export function ShapeLayer({ shapes, styleOf, zoom, overlay, selectedId, onActiv
     },
     onPointerMove: (e: React.PointerEvent) => onHover(shape, e.clientX, e.clientY),
     onPointerLeave: (e: React.PointerEvent) => onHover(null, e.clientX, e.clientY),
+    // Keyboard users get the same name tag, at the middle of the shape.
+    onFocus: (e: React.FocusEvent) => {
+      if (!e.currentTarget.matches(":focus-visible")) return;
+      const r = e.currentTarget.getBoundingClientRect();
+      onHover(shape, r.left + r.width / 2, r.top + r.height / 2);
+    },
+    onBlur: () => onHover(null, 0, 0),
   });
 
   return (
@@ -136,12 +162,16 @@ export function ShapeLayer({ shapes, styleOf, zoom, overlay, selectedId, onActiv
                 </div>
               ) : (
                 <div className="shape -translate-x-1/2 -translate-y-full cursor-pointer" {...interactive(shape)}>
-                  <div
-                    className="flex items-center gap-1 rounded-full border-2 border-white px-2 py-0.5 font-medium whitespace-nowrap shadow-md"
-                    style={{ background: style.fill, color: style.labelColor, fontSize: style.labelSize }}
-                  >
-                    {style.label === "none" ? "" : shape.label || shape.id}
-                  </div>
+                  {crowded.has(shape.id) ? (
+                    <div className="mx-auto size-4 rounded-full border-2 border-white shadow-md" style={{ background: style.fill }} />
+                  ) : (
+                    <div
+                      className="flex items-center gap-1 rounded-full border-2 border-white px-2 py-0.5 font-medium whitespace-nowrap shadow-md"
+                      style={{ background: style.fill, color: style.labelColor, fontSize: style.labelSize }}
+                    >
+                      {style.label === "none" ? "" : shape.label || shape.id}
+                    </div>
+                  )}
                   <div className="mx-auto h-2 w-0.5 bg-white" />
                 </div>
               )}

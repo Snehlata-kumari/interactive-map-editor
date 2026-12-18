@@ -145,7 +145,7 @@ export function ReferencePane(p: Props) {
                   data-index={i}
                   onPointerDown={onFromMarkerDown}
                   title="Drag to adjust this matching point"
-                  className="flex h-5 w-5 cursor-move items-center justify-center rounded-full border-2 border-white bg-fuchsia-600 text-[10px] font-bold text-white"
+                  className="flex h-5 w-5 cursor-move items-center justify-center rounded-full border-2 border-white bg-fuchsia-600 text-[11px] font-bold text-white"
                   style={counter}
                 >
                   {i + 1}
@@ -170,7 +170,7 @@ export function ReferencePane(p: Props) {
         <Tip label="Fit to screen" side="left"><button type="button" className={`${ICON_BUTTON} text-xs`} onClick={() => (setFollow(false), reset())} aria-label="Fit"><Maximize className="size-4" aria-hidden /></button></Tip>
       </div>
 
-      <label className="absolute top-14 left-3 flex items-center gap-1.5 rounded-md bg-tile/90 px-3 py-1.5 text-[11px] text-white " title="Pan / zoom this side together with your image">
+      <label className="absolute top-14 left-3 flex items-center gap-1.5 rounded-md bg-tile/90 px-3 py-1.5 text-[12px] text-white " title="Pan / zoom this side together with your image">
         <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} /> Follow your image
       </label>
     </div>

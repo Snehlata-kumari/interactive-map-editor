@@ -240,7 +240,7 @@ export function PlotDetails({ project, scene, onChange, onStatus, onClose }: Pro
             <>
               <button type="button" className={contentful?.publish ? BUTTON : PRIMARY_BUTTON} onClick={() => store(false)} disabled={!good.length || !!busy}>
                 {inBrowser ? "Add to project" : "Save to local JSON"}
-                {good.length > 0 && <span className="rounded bg-black/10 px-1.5 text-[10px] font-semibold tabular-nums">{good.length}</span>}
+                {good.length > 0 && <span className="rounded bg-black/10 px-1.5 text-[11px] font-semibold tabular-nums">{good.length}</span>}
               </button>
               {contentful?.publish && !inBrowser && (
                 <button type="button" className={PRIMARY_BUTTON} onClick={() => store(true)} disabled={!good.length || !!busy}>
@@ -267,7 +267,7 @@ export function PlotDetails({ project, scene, onChange, onStatus, onClose }: Pro
             </span>
           )}
         </div>
-        <p className="text-[11px] leading-snug text-ink-48">
+        <p className="text-[12px] leading-snug text-ink-48">
           Hotspot IDs filled in; opens in Excel. Columns: <code>hotspotId</code>, <code>zone</code>, <code>plotLabel</code>, <code>mdTypology</code>, <code>facadeOption</code>, <code>status</code>, <code>mdPlotArea</code>, <code>gfa</code>, <code>parking</code>, <code>confirmed</code>.
         </p>
       </Step>
@@ -285,7 +285,7 @@ export function PlotDetails({ project, scene, onChange, onStatus, onClose }: Pro
       </Step>
 
       <Step n={3} title="Cutsheets and facades" hint="optional">
-        <p className="text-[11px] leading-snug text-ink-48">
+        <p className="text-[12px] leading-snug text-ink-48">
           Pick the folders as they came: only the file names are read, nothing is uploaded. Each row gets <code>plotSheet</code> (the cutsheet named like the plot,
           e.g. <code>MT09-V5-062.pdf</code>) and <code>facadeImage</code> (the file of its facade option, e.g. <code>Type1.pdf</code>) as paths inside the folder.
         </p>
@@ -337,7 +337,7 @@ export function PlotDetails({ project, scene, onChange, onStatus, onClose }: Pro
             </details>
           )}
           {warningCounts.length > 0 && (
-            <ul className="space-y-0.5 text-[11px] leading-snug text-ink-48">
+            <ul className="space-y-0.5 text-[12px] leading-snug text-ink-48">
               {warningCounts.map(([w, n]) => (
                 <li key={w}>
                   Note: {w} ({n} rows){contentful?.publish && /missing/.test(w) ? " — Contentful requires it, so those rows won't publish" : ""}

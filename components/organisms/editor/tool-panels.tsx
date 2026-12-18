@@ -1,12 +1,14 @@
 "use client";
 
-import { ChevronDown, Copy, Download, Hash, Pencil, Save, ScanSearch, Sparkles, Upload, WandSparkles } from "lucide-react";
+import { Copy, Download, Hash, Pencil, Save, ScanSearch, Sparkles, Upload, WandSparkles } from "lucide-react";
 import { editorStorage } from "@/lib/browser-store";
 import { Spinner } from "@/components/atoms/spinner";
 import type { GenerateMode } from "@/lib/generate";
 import { formatId, parseIdList, READING_ORDERS, type ReadingOrder } from "@/lib/ids";
 import type { DetectOptions } from "@/lib/trace";
-import { BUTTON, INPUT, LABEL, LINK, PRIMARY_BUTTON, SEGMENT, SEGMENT_ON, SEGMENTED, SURFACE } from "@/components/atoms/styles";
+import { BUTTON, INPUT, LABEL, LINK, PRIMARY_BUTTON, SEGMENT, SEGMENT_ON, SEGMENTED } from "@/components/atoms/styles";
+import { Menu, MENU_ITEM } from "@/components/molecules/menu";
+import { useModKey } from "@/lib/use-mod-key";
 import type { Detection, Rect } from "./canvas";
 import { CheckRow } from "@/components/molecules/check-row";
 import { Block } from "@/components/molecules/block";
@@ -96,7 +98,7 @@ export function DetectPanel(p: DetectProps) {
   return (
     <div className={PANEL}>
       <PanelHeader icon={ScanSearch} title="Auto-detect — every plot at once" />
-      <ol className="list-decimal space-y-0.5 pl-4 text-[11px] leading-snug text-ink-48">
+      <ol className="list-decimal space-y-0.5 pl-4 text-[12px] leading-snug text-ink-48">
         <li>Click inside <b>one</b> plot (away from its label).</li>
         <li>Check the orange results; click any wrong one to skip it.</li>
         <li><b>Add</b> — they get ids from the pattern below.</li>
@@ -166,7 +168,7 @@ export function DetectPanel(p: DetectProps) {
       )}
       <Hint>Size is relative to the sample plot. Rectangles suit rectangular plots; turn it off for irregular ones (then raise Smoothing for straighter edges).</Hint>
 
-      <div className="flex items-center justify-between gap-2 rounded-lg bg-parchment px-2.5 py-1.5 text-[11px] text-ink-48">
+      <div className="flex items-center justify-between gap-2 rounded-lg bg-parchment px-2.5 py-1.5 text-[12px] text-ink-48">
         {p.limit ? "Searching inside the dashed box" : "Shift+drag to search only part of the image"}
         {p.limit && (
           <button type="button" className={LINK} onClick={p.onClearLimit}>
@@ -230,6 +232,7 @@ export function NumberPanel({ numbering, onChange, selectedCount, shapeCount, on
 
       <Block badge="B" title="Automatically">
         <Select
+          aria-label="Numbering order"
           value={numbering.order}
           onChange={(v) => onChange({ ...numbering, order: v as ReadingOrder })}
           options={READING_ORDERS.map((o) => ({ value: o.id, label: o.label }))}
@@ -272,16 +275,16 @@ function IdSource({ numbering, onChange, compact }: { numbering: Numbering; onCh
       </div>
       {numbering.source === "pattern" ? (
         <>
-          <input className={`${INPUT} font-mono`} value={numbering.pattern} onChange={(e) => set({ pattern: e.target.value })} placeholder="MT01-V6-{n:3}" />
+          <input className={`${INPUT} font-mono`} value={numbering.pattern} onChange={(e) => set({ pattern: e.target.value })} placeholder="MT01-V6-{n:3}" aria-label="Id pattern" />
           {!compact && (
             <div className="flex gap-2">
-              <label className="flex flex-1 items-center gap-1.5 text-[11px] font-medium text-ink-48">
+              <label className="flex flex-1 items-center gap-1.5 text-[12px] font-medium text-ink-48">
                 Start
-                <input type="number" className={INPUT} value={numbering.start} onChange={(e) => set({ start: Number(e.target.value) || 0 })} />
+                <input type="number" className={INPUT} placeholder="1" value={numbering.start} onChange={(e) => set({ start: Number(e.target.value) || 0 })} />
               </label>
-              <label className="flex flex-1 items-center gap-1.5 text-[11px] font-medium text-ink-48">
+              <label className="flex flex-1 items-center gap-1.5 text-[12px] font-medium text-ink-48">
                 Step
-                <input type="number" className={INPUT} value={numbering.step} onChange={(e) => set({ step: Number(e.target.value) || 1 })} />
+                <input type="number" className={INPUT} placeholder="1" value={numbering.step} onChange={(e) => set({ step: Number(e.target.value) || 1 })} />
               </label>
             </div>
           )}
@@ -295,6 +298,7 @@ function IdSource({ numbering, onChange, compact }: { numbering: Numbering; onCh
           <textarea
             className={`${INPUT} h-24 py-1 font-mono`}
             value={numbering.list}
+            aria-label="Ids, one per line"
             onChange={(e) => set({ list: e.target.value })}
             placeholder={"V6-050\nV6-051\nV4-012\n… (one per line, or comma-separated — e.g. pasted from Excel)"}
           />
@@ -306,7 +310,7 @@ function IdSource({ numbering, onChange, compact }: { numbering: Numbering; onCh
   );
 }
 
-interface JsonMenuProps {
+interface FileMenuProps {
   sceneTitle?: string;
   selectedCount: number;
   onSave: () => void;
@@ -322,32 +326,29 @@ interface JsonMenuProps {
   onEditJson: () => void;
 }
 
-/** Everything that reads / writes JSON, in one menu. */
-export function JsonMenu(p: JsonMenuProps) {
+/** Save, download, copy and open the project, in one menu. */
+export function FileMenu(p: FileMenuProps) {
   const inBrowser = editorStorage() === "browser";
-  const item = "flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-xs text-ink hover:bg-black/5 disabled:cursor-default disabled:opacity-40";
-  const close = (e: React.MouseEvent) => (e.currentTarget.closest("details") as HTMLDetailsElement | null)?.removeAttribute("open");
+  const mod = useModKey();
+  const item = MENU_ITEM;
   return (
-    <details className="relative">
-      <summary className={`${BUTTON} list-none`}>JSON <ChevronDown className="size-3.5" aria-hidden /></summary>
-      <div className={`absolute right-0 z-30 mt-1.5 w-80 p-1 ${SURFACE}`} onClick={close}>
-        <button type="button" className={item} onClick={p.onSave}><Save className="size-4 shrink-0 text-ink-48" aria-hidden /> {inBrowser ? "Save in this browser" : <>Save to <code className="text-xs">data/project.json</code></>} <span className="ml-auto text-xs text-ink-48">Ctrl+S</span></button>
-        <button type="button" className={item} onClick={p.onDownloadProject}><Download className="size-4 shrink-0 text-ink-48" aria-hidden />{inBrowser ? "Download backup (project + images)" : "Download project.json"}</button>
-        <button type="button" className={item} onClick={p.onDownloadScene} disabled={!p.sceneTitle}><Download className="size-4 shrink-0 text-ink-48" aria-hidden /> Download this scene ({p.sceneTitle ?? "—"})</button>
-        <button type="button" className={item} onClick={p.onCopyScene} disabled={!p.sceneTitle}><Copy className="size-4 shrink-0 text-ink-48" aria-hidden /> Copy this scene&apos;s JSON</button>
-        <button type="button" className={item} onClick={p.onCopySelected} disabled={!p.selectedCount}><Copy className="size-4 shrink-0 text-ink-48" aria-hidden /> Copy selected shapes ({p.selectedCount})</button>
-        <div className="my-1 border-t border-hairline" />
-        <button type="button" className={item} onClick={p.onCopyPaths} disabled={!p.shapeCount}><Copy className="size-4 shrink-0 text-ink-48" aria-hidden /> Copy plot paths — SVG “d”, image pixels ({p.shapeCount})</button>
-        <button type="button" className={item} onClick={p.onDownloadSvg} disabled={!p.shapeCount}><Download className="size-4 shrink-0 text-ink-48" aria-hidden /> Download plots as an SVG file</button>
-        <button type="button" className={item} onClick={p.onDownloadPaths} disabled={!p.shapeCount}><Download className="size-4 shrink-0 text-ink-48" aria-hidden /> Download paths as JSON</button>
-        <div className="my-1 border-t border-hairline" />
-        <button type="button" className={item} onClick={p.onEditJson}><Pencil className="size-4 shrink-0 text-ink-48" aria-hidden /> Edit JSON… <span className="ml-auto text-xs text-ink-48">styles, data</span></button>
-        <label className={item}>
-          <Upload className="size-4 shrink-0 text-ink-48" aria-hidden />{inBrowser ? "Open a backup / project.json…" : "Import project.json…"}
-          <input type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && (p.onImport(e.target.files[0]), (e.target.value = ""))} />
-        </label>
-      </div>
-    </details>
+    <Menu label="File" trigger="File" triggerClass={BUTTON} width="w-80">
+      <button type="button" className={item} onClick={p.onSave}><Save className="size-4 shrink-0 text-ink-48" aria-hidden /> {inBrowser ? "Save in this browser" : "Save project"} <span className="ml-auto text-xs text-ink-48">{mod} S</span></button>
+      <button type="button" className={item} onClick={p.onDownloadProject}><Download className="size-4 shrink-0 text-ink-48" aria-hidden />{inBrowser ? "Download backup (project + images)" : "Download project.json"}</button>
+      <button type="button" className={item} onClick={p.onDownloadScene} disabled={!p.sceneTitle}><Download className="size-4 shrink-0 text-ink-48" aria-hidden /> Download this scene ({p.sceneTitle ?? "—"})</button>
+      <button type="button" className={item} onClick={p.onCopyScene} disabled={!p.sceneTitle}><Copy className="size-4 shrink-0 text-ink-48" aria-hidden /> Copy this scene&apos;s JSON</button>
+      <button type="button" className={item} onClick={p.onCopySelected} disabled={!p.selectedCount}><Copy className="size-4 shrink-0 text-ink-48" aria-hidden /> Copy selected shapes ({p.selectedCount})</button>
+      <div className="my-1 border-t border-hairline" />
+      <button type="button" className={item} onClick={p.onCopyPaths} disabled={!p.shapeCount}><Copy className="size-4 shrink-0 text-ink-48" aria-hidden /> Copy plot outlines as SVG paths ({p.shapeCount})</button>
+      <button type="button" className={item} onClick={p.onDownloadSvg} disabled={!p.shapeCount}><Download className="size-4 shrink-0 text-ink-48" aria-hidden /> Download plots as an SVG file</button>
+      <button type="button" className={item} onClick={p.onDownloadPaths} disabled={!p.shapeCount}><Download className="size-4 shrink-0 text-ink-48" aria-hidden /> Download paths as JSON</button>
+      <div className="my-1 border-t border-hairline" />
+      <button type="button" className={item} onClick={p.onEditJson}><Pencil className="size-4 shrink-0 text-ink-48" aria-hidden /> Edit JSON… <span className="ml-auto text-xs text-ink-48">advanced</span></button>
+      <label className={item}>
+        <Upload className="size-4 shrink-0 text-ink-48" aria-hidden />{inBrowser ? "Open a backup / project.json…" : "Import project.json…"}
+        <input type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && (p.onImport(e.target.files[0]), (e.target.value = ""))} />
+      </label>
+    </Menu>
   );
 }
 

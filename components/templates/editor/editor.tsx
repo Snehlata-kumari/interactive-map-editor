@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Compass, Copy, ExternalLink, FilePlus2, FolderOpen, Image as ImageIcon, Keyboard, Maximize2, PanelLeft, PanelRight, Pentagon, Redo2, Save, Tag, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { applyAffine, composeAffine, fitAffine, fromPlacement, IDENTITY, invertAffine, type Placement, toPlacement } from "@/lib/affine";
 import { autoAlign, placementWarning } from "@/lib/auto-align";
@@ -8,13 +8,13 @@ import { backupJson, editorStorage, restoreImages, saveProject } from "@/lib/bro
 import { generateFromReference, type GenerateMode } from "@/lib/generate";
 import { centroid, pointInPolygon, round2 } from "@/lib/geometry";
 import { formatId, parseId, parseIdList, readingOrder } from "@/lib/ids";
-import { sceneHref, shapeColor } from "@/lib/scene-tree";
+import { sceneHref, sceneName, shapeColor } from "@/lib/scene-tree";
 import { sceneSvg, scenePaths } from "@/lib/svg-export";
 import { applyBox, parseSvg } from "@/lib/svg-import";
 import { DEFAULT_DETECT, detectByComparison, detectRegions, type DetectOptions } from "@/lib/trace";
 import type { Affine, Category, Point, Project, Scene, Shape, ShapeKind, TraceImage, WarpKind } from "@/lib/types";
 import { mapperError, MIN_POINTS, traceMapper } from "@/lib/warp";
-import { FloatingTools, TOOLS } from "@/components/organisms/editor/floating-tools";
+import { FloatingTools, TOOL_ICONS, TOOLS } from "@/components/organisms/editor/floating-tools";
 import { Modal } from "@/components/organisms/common/modal";
 import { TopBar } from "@/components/organisms/editor/top-bar";
 import { Kbd } from "@/components/atoms/kbd";
@@ -33,6 +33,14 @@ import { SceneFacilities } from "@/components/organisms/editor/scene-facilities"
 import { ShapePanel } from "@/components/organisms/editor/shape-panel";
 import { DEFAULT_NUMBERING, DetectPanel, GeneratePanel, idAt, type Numbering, NumberPanel, WandPanel } from "@/components/organisms/editor/tool-panels";
 import { useHistory } from "@/lib/use-history";
+import { type Command, CommandPalette } from "@/components/organisms/editor/command-palette";
+import { ShortcutsDialog } from "@/components/organisms/editor/shortcuts-dialog";
+import { useModKey } from "@/lib/use-mod-key";
+import { useRouter } from "next/navigation";
+import { GuideDialog } from "@/components/organisms/editor/guide-dialog";
+import { ProjectsDialog } from "@/components/organisms/editor/projects-dialog";
+
+const GUIDE_SEEN = "editor-guide-seen";
 
 /** What each Generate kind is called in messages. */
 const GENERATE_NOUN: Record<GenerateMode, string> = { areas: "areas", plots: "plots", lines: "lines", amenities: "amenities" };
@@ -98,6 +106,14 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     () => (scene?.orbit ? { ...scene, shapes: placeOnOrbit(scene.orbit, scene.shapes, orbitShown) } : scene),
     [scene, orbitShown],
   );
+  // Keep the open scene in the address, so a reload comes back to it.
+  const openSceneId = scene?.id;
+  useEffect(() => {
+    if (!openSceneId) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("scene", openSceneId);
+    window.history.replaceState(window.history.state, "", url);
+  }, [openSceneId]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [tool, setTool] = useState<Tool>("select");
   // With a plotting image, "compare" is the mode that works on render + lines.
@@ -140,11 +156,28 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   const [focusRequest, setFocusRequest] = useState<{ id: string; n: number } | null>(null);
   const [status, setStatus] = useState<{ message: string; error: boolean } | null>(null);
   const [saving, setSaving] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [projectsOpen, setProjectsOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+  // A first visit starts with what the editor is for.
+  useEffect(() => {
+    const t = setTimeout(() => !localStorage.getItem(GUIDE_SEEN) && setGuideOpen(true), 0);
+    return () => clearTimeout(t);
+  }, []);
+  const closeGuide = () => {
+    localStorage.setItem(GUIDE_SEEN, "1");
+    setGuideOpen(false);
+  };
+  const router = useRouter();
+  /** What ⌘K lists, taken when it opens; null = closed. */
+  const [search, setSearch] = useState<Command[] | null>(null);
+  const mod = useModKey();
 
   const say = useCallback((message: string, error = false) => setStatus({ message, error }), []);
   useEffect(() => {
-    if (!status) return;
-    const t = setTimeout(() => setStatus(null), status.error ? 6000 : 3000);
+    // Errors stay until dismissed: they often say what to do next.
+    if (!status || status.error) return;
+    const t = setTimeout(() => setStatus(null), 3000);
     return () => clearTimeout(t);
   }, [status]);
 
@@ -209,6 +242,28 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     say(`Deleted ${selectedIds.length} shape${selectedIds.length > 1 ? "s" : ""}`);
     setSelectedIds([]);
   }, [selectedIds, updateScene, say]);
+
+  /** Copies of the selected shapes, offset a little so they can be seen: one undo step. */
+  const duplicateSelected = () => {
+    const picked = scene?.shapes.filter((s) => selectedIds.includes(s.id)) ?? [];
+    if (!picked.length) return;
+    if (picked.some((s) => s.slot)) return say("Units placed on the turning building can't be duplicated", true);
+    const makeId = idSupply(scene, numbering);
+    const move = (points: Point[]): Point[] => points.map(([x, y]) => [round2(x + 1), round2(y + 1)]);
+    addShapes(
+      picked.map((s) => {
+        const id = makeId();
+        return {
+          ...structuredClone(s),
+          id,
+          label: s.label === s.id ? id : s.label,
+          points: move(s.points),
+          keys: s.keys?.map((k) => ({ ...k, points: k.points && move(k.points) })),
+        };
+      }),
+    );
+    say(picked.length === 1 ? "Duplicated 1 shape" : `Duplicated ${picked.length} shapes`);
+  };
 
   /** Turning scenes: the selected shapes (one per stretch of frames) as one shape — one undo step. */
   const combineSelected = () => {
@@ -525,7 +580,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
       if (editorStorage() === "browser") {
         await saveProject(project);
         setSavedJson(json);
-        say("Saved in this browser — Download backup (JSON menu) to keep a copy");
+        say("Saved in this browser — Download backup (File menu) to keep a copy");
         return true;
       }
       const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -535,11 +590,11 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
       if (res.ok) {
         savedVersion.current = answer.version;
         setSavedJson(json);
-        say("Saved to data/project.json");
+        say("Saved");
         return true;
       }
       if (res.status === 412) {
-        say("Not saved: data/project.json was changed elsewhere since this tab opened it (another tab, a script or a project switch). Download your version (JSON menu) if you need it, then reload.", true);
+        say("Not saved: the project was changed elsewhere since this tab opened it (another tab, a script or a project switch). Download your version (File menu) if you need it, then reload.", true);
         return false;
       }
       say(`Save failed: ${answer.error ?? `server answered ${res.status}`}`, true);
@@ -726,9 +781,9 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   };
 
   // ---- Keyboard shortcuts ----
-  const keyState = useRef({ save, selectedIds, scene, updateScene, reshape, frame: orbitShown, deleteSelected, history });
+  const keyState = useRef({ save, selectedIds, scene, updateScene, reshape, frame: orbitShown, deleteSelected, duplicateSelected, history, openSearch: () => {} });
   useEffect(() => {
-    keyState.current = { save, selectedIds, scene, updateScene, reshape, frame: orbitShown, deleteSelected, history };
+    keyState.current = { save, selectedIds, scene, updateScene, reshape, frame: orbitShown, deleteSelected, duplicateSelected, history, openSearch: keyState.current.openSearch };
   });
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
@@ -751,7 +806,13 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || (e.target as HTMLElement).closest?.("input, textarea, select, [contenteditable]")) return;
+      // Search opens from anywhere, a text field included — but not over another dialog.
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (!document.querySelector('[role="dialog"]')) keyState.current.openSearch();
+        return;
+      }
+      if (e.defaultPrevented || (e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable], [role="dialog"]')) return;
       const s = keyState.current;
       const mod = e.ctrlKey || e.metaKey;
       const key = e.key.toLowerCase();
@@ -759,7 +820,9 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
       else if (mod && key === "z" && !e.shiftKey) s.history.undo();
       else if (mod && (key === "y" || (key === "z" && e.shiftKey))) s.history.redo();
       else if (mod && key === "a") setSelectedIds(s.scene?.shapes.map((sh) => sh.id) ?? []);
+      else if (mod && key === "d" && s.selectedIds.length) s.duplicateSelected();
       else if (mod) return;
+      else if (key === "?") setShortcutsOpen(true);
       else if (key === "[") setLeftOpen((o) => !o);
       else if (key === "]") setRightOpen((o) => !o);
       else if ((key === "delete" || key === "backspace") && s.selectedIds.length) s.deleteSelected();
@@ -804,6 +867,59 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   const colorOf = useCallback((s: Shape) => shapeColor(project, s), [project]);
   const iconOf = useCallback((s: Shape) => s.icon ?? project.categories.find((c) => c.id === s.category)?.icon, [project]);
   const selectedShapes = scene?.shapes.filter((s) => selectedIds.includes(s.id)) ?? [];
+
+  const openScene = (id: string) => {
+    setSceneId(id);
+    setSelectedIds([]);
+    setAlign(null);
+    clearDetection();
+    setDetectLimit(null);
+  };
+
+  /** What ⌘K finds: actions, tools, this scene's shapes, every scene. */
+  const commands = (): Command[] => [
+    { id: "new-project", group: "Actions", label: "New project", icon: FilePlus2, run: () => void newProjectFlow() },
+    { id: "projects", group: "Actions", label: "Open another project", icon: FolderOpen, run: () => setProjectsOpen(true) },
+    { id: "guide", group: "Actions", label: "How it works", icon: Compass, run: () => setGuideOpen(true) },
+    { id: "save", group: "Actions", label: "Save", keys: `${mod} S`, icon: Save, run: () => void save() },
+    { id: "preview", group: "Actions", label: "Preview in the viewer", icon: ExternalLink, run: () => void preview() },
+    { id: "undo", group: "Actions", label: "Undo", keys: `${mod} Z`, icon: Undo2, run: history.undo },
+    { id: "redo", group: "Actions", label: "Redo", keys: `${mod} ⇧ Z`, icon: Redo2, run: history.redo },
+    ...(selectedIds.length ? [{ id: "duplicate", group: "Actions", label: "Duplicate selected shapes", keys: `${mod} D`, icon: Copy, run: duplicateSelected }] : []),
+    { id: "labels", group: "Actions", label: showLabels ? "Hide labels" : "Show labels", icon: Tag, run: () => setShowLabels((on) => !on) },
+    { id: "left", group: "Actions", label: leftOpen ? "Hide project panel" : "Show project panel", keys: "[", icon: PanelLeft, run: () => setLeftOpen((o) => !o) },
+    { id: "right", group: "Actions", label: rightOpen ? "Hide shapes panel" : "Show shapes panel", keys: "]", icon: PanelRight, run: () => setRightOpen((o) => !o) },
+    { id: "json", group: "Actions", label: "Edit JSON", icon: Maximize2, run: () => setJsonScope(selectedIds.length ? "selection" : "scene") },
+    { id: "keys", group: "Actions", label: "Keyboard shortcuts", keys: "?", icon: Keyboard, run: () => setShortcutsOpen(true) },
+    ...TOOLS.map((t) => ({ id: `tool-${t.id}`, group: "Tools", label: t.label, detail: t.title, keys: t.key, icon: TOOL_ICONS[t.id], run: () => setTool(t.id) })),
+    ...project.scenes.map((s) => ({ id: `scene-${s.id}`, group: "Scenes", label: s.title, detail: s.id, icon: ImageIcon, run: () => openScene(s.id) })),
+    ...(scene?.shapes ?? []).map((s) => ({
+      id: `shape-${s.id}`,
+      group: `Shapes in ${sceneName(project.scenes, scene)}`,
+      label: s.id,
+      detail: s.label === s.id ? undefined : s.label,
+      icon: Pentagon,
+      run: () => {
+        setSelectedIds([s.id]);
+        setRightOpen(true);
+        setFocusRequest((r) => ({ id: s.id, n: (r?.n ?? 0) + 1 }));
+      },
+    })),
+  ];
+
+  /** The New project page; in the browser-saved editor, where there are no templates, the dialog. */
+  const newProjectFlow = async () => {
+    if (editorStorage() === "browser") return setProjectsOpen(true);
+    if (dirty && !(await save())) return;
+    leaving.current = true;
+    router.push("/editor/new");
+  };
+
+  const openSearch = () => setSearch(commands());
+  // The key listener is set up once; hand it the current opener.
+  useEffect(() => {
+    keyState.current.openSearch = openSearch;
+  });
 
   /** The floating panel for the current tool / placement. */
   const toolPanel = !scene ? null : generateOpen && plotting && !aligning ? (
@@ -934,6 +1050,11 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
           onRedo={history.redo}
           onPreview={preview}
           onSave={save}
+          onSearch={openSearch}
+          onProjects={() => setProjectsOpen(true)}
+          onNewProject={newProjectFlow}
+          onGuide={() => setGuideOpen(true)}
+          onShortcuts={() => setShortcutsOpen(true)}
           jsonMenu={{
             sceneTitle: scene?.title,
             selectedCount: selectedIds.length,
@@ -965,18 +1086,10 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
       <ProjectPanel
         project={project}
         sceneId={scene?.id}
-        onSelectScene={(id) => {
-          setSceneId(id);
-          setSelectedIds([]);
-          setAlign(null);
-          clearDetection();
-          setDetectLimit(null);
-        }}
+        onSelectScene={openScene}
         onChange={history.set}
         onStatus={say}
-        dirty={dirty}
-        onSave={save}
-        onLeave={() => (leaving.current = true)}
+        onProjects={() => setProjectsOpen(true)}
         onShow={(id, shape) => {
           if (id !== scene?.id) {
             setSceneId(id);
@@ -1106,19 +1219,19 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
                 <div role="region" aria-label="Getting started" className="animate-drop pointer-events-none absolute top-3 left-1/2 z-20 max-w-md -translate-x-1/2 rounded-xl bg-tile/95 px-4 py-3 text-xs leading-relaxed text-white ">
                   <b>Draw your first area:</b> pick <b>Polygon</b> (or press <Kbd tone="inverse">P</Kbd>) and click its corners —
                   click the first point to close. Areas with clear edges: <b>Wand</b> (<Kbd tone="inverse">W</Kbd>), one click inside.
-                  Each area&apos;s SVG path is in the right panel; <b>JSON → Download plots as an SVG file</b> exports them all.
+                  Each area&apos;s SVG path is in the right panel; <b>File → Download plots as an SVG file</b> exports them all.
                 </div>
               )}
               {pendingCount > 0 && !detectBusy && (
                 <div className="animate-drop absolute top-3 left-1/2 z-20 flex w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-x-3 gap-y-1.5 rounded-lg bg-tile/95 px-5 py-2.5 text-xs font-medium text-white ">
                   {pendingCount} {pendingNoun} found — not in your project until you add them
                   {toReplace.length > 0 && (
-                    <label className="flex items-center gap-1 font-normal" title="Removes the earlier results of the same kinds and adds these instead (Ctrl+Z undoes)">
+                    <label className="flex items-center gap-1 font-normal" title={`Removes the earlier results of the same kinds and adds these instead (${mod} Z undoes)`}>
                       <input type="checkbox" checked={replaceExisting} onChange={(e) => setReplaceExisting(e.target.checked)} />
                       replace the {replaceWhat} already here
                     </label>
                   )}
-                  <button type="button" onClick={addDetected} className="cursor-pointer rounded-md bg-action px-4 py-1 font-semibold text-white hover:bg-action-focus">
+                  <button type="button" onClick={addDetected} className={PRIMARY_BUTTON}>
                     {replacing ? `Replace with ${pendingCount} ${pendingNoun}` : `Add ${pendingCount} ${pendingNoun}`}
                   </button>
                   <button type="button" onClick={clearDetection} className="cursor-pointer text-action-dark hover:underline">
@@ -1228,7 +1341,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
                   frames={scene.orbit.frames}
                   onFrame={turnTo}
                   marks={selectedShapes.length === 1 ? selectedShapes[0].keys?.map((k) => k.frame) : undefined}
-                  className="absolute bottom-4 left-4 z-10"
+                  className="absolute top-3 left-3 z-10"
                 />
               )}
             </div>
@@ -1281,6 +1394,34 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
           }}
           onClose={() => setJsonScope(null)}
         />
+        </Modal>
+      )}
+
+      {search && (
+        <Modal onClose={() => setSearch(null)}>
+          <CommandPalette commands={search} onClose={() => setSearch(null)} />
+        </Modal>
+      )}
+      {shortcutsOpen && (
+        <Modal onClose={() => setShortcutsOpen(false)}>
+          <ShortcutsDialog onClose={() => setShortcutsOpen(false)} />
+        </Modal>
+      )}
+
+      {projectsOpen && (
+        <Modal onClose={() => setProjectsOpen(false)}>
+          <ProjectsDialog title={project.title} dirty={dirty} onSave={save} onLeave={() => (leaving.current = true)} onStatus={say} onClose={() => setProjectsOpen(false)} />
+        </Modal>
+      )}
+      {guideOpen && (
+        <Modal onClose={closeGuide}>
+          <GuideDialog
+            onClose={closeGuide}
+            onNewProject={() => {
+              closeGuide();
+              void newProjectFlow();
+            }}
+          />
         </Modal>
       )}
 

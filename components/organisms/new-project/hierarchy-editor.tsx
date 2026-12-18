@@ -4,11 +4,13 @@ import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { childLevels, entityId, formAssets, lower, plural, resourceFor, setEntityUse, slotsOf, type Draft, type DraftEntity, type DraftFile, type FieldInput as Value } from "@/lib/draft";
 import type { ContractTemplate } from "@/lib/templates/manifest";
-import { BUTTON, INPUT, LABEL } from "@/components/atoms/styles";
+import { BUTTON, LABEL } from "@/components/atoms/styles";
 import { Select } from "@/components/molecules/select";
 import { Badge } from "@/components/atoms/badge";
+import { ConfirmButton } from "@/components/molecules/confirm-button";
 import { FieldInput } from "./field-input";
 import { FileSlot } from "./file-slot";
+import { FORM_INPUT } from "./form-ui";
 
 type Level = ContractTemplate["levels"][number];
 
@@ -60,14 +62,14 @@ function AddButtons({ levels, parent, draft, onEntities }: Props & { levels: Lev
   };
   return (
     <span className="flex flex-wrap items-center gap-1.5">
-      <span className="text-[11px] text-ink-48">Add</span>
+      <span className="text-[12px] text-ink-48">Add</span>
       <input
         type="number"
         min={1}
         max={200}
         value={count}
         aria-label="How many to add"
-        className={`${INPUT} !w-16 shrink-0`}
+        className={`${FORM_INPUT} !h-7 !w-16 shrink-0`}
         onChange={(e) => setCount(Math.max(1, Math.min(200, Math.round(Number(e.target.value)) || 1)))}
       />
       {levels.map((l) => (
@@ -95,51 +97,56 @@ function EntityCard(props: Props & { entity: DraftEntity }) {
     else next[f.id] = v;
     set({ [key]: Object.keys(next).length ? next : undefined });
   };
-  const remove = () => {
-    const gone = new Set<string>([e.id]);
-    for (let grew = true; grew; ) {
-      grew = false;
-      for (const x of draft.entities)
-        if (x.parent && gone.has(x.parent) && !gone.has(x.id)) {
-          gone.add(x.id);
-          grew = true;
-        }
-    }
+  /** This item and everything under it: what deleting it takes away. */
+  const gone = new Set<string>([e.id]);
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const x of draft.entities)
+      if (x.parent && gone.has(x.parent) && !gone.has(x.id)) {
+        gone.add(x.id);
+        grew = true;
+      }
+  }
+  const remove = () =>
     onEntities(
       draft.entities.filter((x) => !gone.has(x.id)),
       draft.files.filter((f) => !f.entity || !gone.has(f.entity)),
     );
-  };
   const issues = [...problems].filter(([p]) => p === `entities.${e.id}` || p.startsWith(`entities.${e.id}.`) || p.endsWith(`.${e.id}`)).length;
   return (
-    <details open={children.length < 30} className="rounded-lg border border-hairline bg-surface">
-      <summary className="flex cursor-pointer items-center gap-2 px-3 py-2 text-xs">
+    <details open={children.length < 30} data-path={`entities.${e.id}`} className="rounded-lg border border-hairline bg-surface">
+      <summary className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-xs hover:bg-parchment">
         <Badge>{level?.label ?? e.type}</Badge>
         <span className="min-w-0 flex-1 truncate font-medium text-ink">{e.label || "(no name)"}</span>
-        {issues > 0 && <span className="text-[11px] text-danger">{issues} to fix</span>}
-        {children.length > 0 && <span className="text-[11px] text-ink-48">{children.length} inside</span>}
-        <span className="text-[11px] text-ink-48" title="Stable id: what outlines, data and links use">{e.id}</span>
-        <button type="button" aria-label={`Remove ${e.label}${children.length ? " and everything in it" : ""}`} className="text-ink-48 hover:text-danger" onClick={remove}>
-          <Trash2 className="size-3.5" />
-        </button>
+        {issues > 0 && <span className="text-[12px] text-danger">{issues} to fix</span>}
+        {children.length > 0 && <span className="text-[12px] text-ink-48">{children.length} inside</span>}
+        <span className="text-[12px] text-ink-48" title="Stable id: what outlines, data and links use">{e.id}</span>
+        <ConfirmButton
+          label={`Remove ${e.label}${children.length ? " and everything in it" : ""}`}
+          confirmText={`Delete ${lower(level?.label ?? e.type)}${gone.size > 1 ? ` and ${gone.size - 1} inside` : ""}?`}
+          onConfirm={remove}
+        >
+          <Trash2 className="size-3.5" aria-hidden />
+        </ConfirmButton>
       </summary>
       <div className="space-y-3 border-t border-hairline px-3 py-3">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <FieldInput
             key={`${e.id}/name`}
-            field={{ id: "label", kind: "text", label: "Name", required: true }}
+            field={{ id: "label", kind: "text", label: "Name", required: true, default: `e.g. ${level?.label ?? "Item"} 1` }}
             value={e.label}
             problem={problems.get(`entities.${e.id}`)}
             onChange={(v) => set({ label: typeof v === "string" ? v : "" })}
           />
           {fields.map((f) => (
-            <FieldInput
-              key={`${e.id}/${f.id}`}
-              field={f}
-              value={f.kind === "category" ? e.categories?.[f.id] : e.values?.[f.id]}
-              problem={problems.get(`entities.${e.id}.${f.id}`)?.replace(/^.*: /, "")}
-              onChange={(v) => setField(f, v)}
-            />
+            <div key={`${e.id}/${f.id}`} data-path={`entities.${e.id}.${f.id}`}>
+              <FieldInput
+                field={f}
+                value={f.kind === "category" ? e.categories?.[f.id] : e.values?.[f.id]}
+                problem={problems.get(`entities.${e.id}.${f.id}`)?.replace(/^.*: /, "")}
+                onChange={(v) => setField(f, v)}
+              />
+            </div>
           ))}
         </div>
         {assets.length > 0 && (
@@ -187,7 +194,7 @@ function OwnMedia({ entity: e, template, draft, problems, onEntities }: Props & 
         const level = plural(template.levels.find((l) => l.type === s.level)?.label ?? s.level, 2);
         const problem = problems.get(`use.${s.id}.${e.id}`);
         return (
-          <div key={s.id} className="space-y-1">
+          <div key={s.id} data-path={`use.${s.id}.${e.id}`} className="space-y-1">
             <span className={LABEL}>
               {s.label}
               {s.level !== e.type && ` (for all its ${level})`}
@@ -198,7 +205,7 @@ function OwnMedia({ entity: e, template, draft, problems, onEntities }: Props & 
               options={[{ value: "", label: `As the rules say (${from})` }, ...choices.map((r) => ({ value: r.id, label: r.label }))]}
               aria-label={`${e.label}: ${s.label}`}
             />
-            {problem && <span className="block text-[11px] text-danger">{problem.replace(/^.*?: /, "")}</span>}
+            {problem && <span className="block text-[12px] text-danger">{problem.replace(/^.*?: /, "")}</span>}
           </div>
         );
       })}

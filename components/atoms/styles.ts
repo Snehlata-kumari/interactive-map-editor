@@ -8,14 +8,34 @@ export const SURFACE =
 export const PILL = `${SURFACE} flex h-9 items-center gap-2 px-3 text-sm`;
 export const ICON_BUTTON =
   "flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-lg hover:bg-black/5 disabled:opacity-40";
-export const BUTTON =
-  "inline-flex h-7 cursor-pointer items-center justify-center gap-1 rounded-md border whitespace-nowrap border-hairline-strong bg-surface px-2.5 text-xs font-medium text-ink hover:bg-parchment disabled:cursor-default disabled:opacity-40 disabled:hover:bg-surface";
-export const PRIMARY_BUTTON =
-  "inline-flex h-7 cursor-pointer items-center justify-center gap-1 rounded-md whitespace-nowrap bg-action px-3 text-xs font-medium text-white hover:bg-action-focus disabled:cursor-default disabled:opacity-40 disabled:hover:bg-action";
+
+/* ---- Actions ------------------------------------------------------------
+ * Pick by what the action means, never by how it should look:
+ *   PRIMARY_BUTTON  the one main action of a screen, panel or dialog
+ *   BUTTON          any other action
+ *   GHOST           toolbar actions, where an outline would be noise
+ *   DANGER_BUTTON   deletes or discards
+ *   LINK / LINK_MUTED   an action inside a sentence or a list
+ *   ICON_ACTION / ICON_ACTION_DANGER   icon only, inside a row (needs aria-label)
+ * `_LG` is the same action on the visitor's side, big enough to tap.
+ * A recipe is complete: add layout classes (w-full, flex-1) to it, not colours. */
+const ACTION = "inline-flex cursor-pointer items-center justify-center gap-1 whitespace-nowrap font-medium disabled:cursor-default disabled:opacity-40";
+const SMALL = "h-7 rounded-md text-xs";
+const LARGE = "h-10 rounded-lg px-4 text-sm";
+const FILLED = "bg-action text-white hover:bg-action-focus disabled:hover:bg-action";
+const OUTLINED = "border border-hairline-strong bg-surface text-ink hover:bg-parchment disabled:hover:bg-surface";
+export const PRIMARY_BUTTON = `${ACTION} ${SMALL} px-3 ${FILLED}`;
+export const BUTTON = `${ACTION} ${SMALL} px-2.5 ${OUTLINED}`;
+export const DANGER_BUTTON = `${ACTION} ${SMALL} border border-hairline-strong bg-surface px-2.5 text-danger hover:border-danger hover:bg-danger/10`;
+export const PRIMARY_BUTTON_LG = `${ACTION} ${LARGE} ${FILLED}`;
+export const BUTTON_LG = `${ACTION} ${LARGE} ${OUTLINED}`;
+export const ICON_ACTION = "flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink-48 hover:bg-black/5 hover:text-ink disabled:cursor-default disabled:opacity-40";
+export const ICON_ACTION_DANGER = "flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink-48 hover:bg-danger/10 hover:text-danger disabled:cursor-default disabled:opacity-40";
+
 /** Figma-style field: soft fill, no border until hovered, a 1px black border when focused. */
 export const INPUT =
   "h-7 w-full min-w-0 rounded-md border border-transparent bg-parchment px-2 text-xs text-ink outline-none placeholder:text-ink-48 hover:border-hairline-strong focus:border-action focus:bg-surface focus:shadow-[0_0_0_3px_rgba(8,114,201,0.15)]";
-export const LABEL = "text-[11px] font-medium text-ink-48";
+export const LABEL = "text-[12px] font-medium text-ink-48";
 /** Panel section: flat, divided by a hairline, never a nested card. */
 export const SECTION = "space-y-2 border-b border-hairline px-3 py-3";
 export const SECTION_TITLE = "text-xs font-semibold text-ink";
@@ -36,4 +56,4 @@ export const LINK = "cursor-pointer text-xs font-semibold text-action hover:unde
 /** The same, for a secondary action next to a primary one. */
 export const LINK_MUTED = "cursor-pointer text-xs font-medium text-ink-48 hover:text-ink hover:underline disabled:cursor-default disabled:opacity-40";
 /** Small explanatory text under a control. */
-export const HINT = "text-[11px] leading-snug text-ink-48";
+export const HINT = "text-[12px] leading-snug text-ink-48";

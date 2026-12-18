@@ -80,7 +80,7 @@ export type ContractPart = Partial<Pick<ContractProject, "template" | "categorie
  * How plots are drawn in the viewer. Every field is optional; set it on the
  * project (all plots), a scene, a category, or a single shape — the most
  * specific one wins: shape > category > scene > project > built-in default.
- * Edit it in data/project.json or with the editor's JSON ▾ → Edit JSON.
+ * Edit it in data/project.json or with the editor's File → Edit JSON.
  */
 export interface PlotStyle {
   /** Fill colour. Default: the category colour (or `color`). */
