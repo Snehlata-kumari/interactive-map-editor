@@ -62,13 +62,13 @@ function AddButtons({ levels, parent, draft, onEntities }: Props & { levels: Lev
   };
   return (
     <span className="flex flex-wrap items-center gap-1.5">
-      <span className="text-[12px] text-ink-48">Add</span>
+      <span className="text-[12px] text-ink-48" title="Type a number to add several at once">Add</span>
       <input
         type="number"
         min={1}
         max={200}
         value={count}
-        aria-label="How many to add"
+        aria-label="How many to add at once" title="How many to add at once"
         className={`${FORM_INPUT} !h-7 !w-16 shrink-0`}
         onChange={(e) => setCount(Math.max(1, Math.min(200, Math.round(Number(e.target.value)) || 1)))}
       />

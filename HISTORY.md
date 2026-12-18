@@ -3,6 +3,25 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-18 — UI polish: template cards, wizard hint, 404, favicon, phone width
+
+- **Template cards** (New project): the picture now fills its 16:9 box
+  whatever its own shape, so all four cards are the same height (the Orbit
+  tower card used to be taller).
+- **New project form:** next to **Next** it says how many required fields are
+  still empty on the step (navigation stays free).
+- **Quick add** (Hierarchy step): the number box has a tooltip saying it is
+  how many to add at once.
+- **404 page** (`app/not-found.tsx`) and a **favicon** (`app/icon.svg`): the
+  site had neither.
+- **Editor on a phone:** the top bar no longer runs off the screen. Below 768 px
+  the Labels switch, Import, Help, Progress, Preview and New project are hidden;
+  below 640 px also the logo, Undo / Redo and dividers. Save and the panel
+  toggles stay. The tool hint shows only its name (its gestures are mouse ones).
+
+Files: `components/organisms/new-project/{template-card,project-form,hierarchy-editor}.tsx`,
+`components/organisms/editor/{top-bar,canvas}.tsx`, `app/not-found.tsx`, `app/icon.svg`.
+
 ## 2026-12-18 — Spreadsheet import reads every sheet; Progress finds more problems
 
 **Import.** A workbook's first sheet was always read, so a file that starts

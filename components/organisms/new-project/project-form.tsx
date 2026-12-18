@@ -292,10 +292,13 @@ export function ProjectForm({ template, initial }: { template: ContractTemplate;
             <span />
           )}
           {at < steps.length - 1 && (
+            <span className="flex items-center gap-3">
+              {left.get(at) ? <span role="status" className="text-xs text-ink-48">{left.get(at)} required {left.get(at) === 1 ? "field" : "fields"} still empty on this step. You can come back to {left.get(at) === 1 ? "it" : "them"}.</span> : null}
             <button type="button" className={PRIMARY_BUTTON_LG} onClick={() => goStep(at + 1)}>
               Next: {steps[at + 1].title}
               <ArrowRight className="size-4" aria-hidden />
             </button>
+            </span>
           )}
         </div>
       </div>

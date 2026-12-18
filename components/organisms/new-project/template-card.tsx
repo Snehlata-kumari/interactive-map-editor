@@ -8,11 +8,11 @@ export function TemplateCard({ template, href }: { template: ContractTemplate; h
   const canStart = process.env.NODE_ENV === "development";
   return (
     <article className={`${SURFACE} flex flex-col overflow-hidden`}>
-      <div className="aspect-[16/9] shrink-0 bg-parchment">
+      <div className="relative aspect-[16/9] shrink-0 overflow-hidden bg-parchment">
         {template.cover && (
           // A plain picture from public/ (as the editor's other thumbnails).
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={template.cover} alt="" loading="lazy" className="h-full w-full object-cover" />
+          <img src={template.cover} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         )}
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">

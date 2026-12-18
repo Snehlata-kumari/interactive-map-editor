@@ -956,7 +956,7 @@ export function EditorCanvas(props: Props) {
           <span className="flex items-center gap-3 whitespace-nowrap">
             <b className="font-semibold text-ink">{HINTS[tool][0]}</b>
             {HINTS[tool][1].map(([gesture, result]) => (
-              <span key={gesture} className="flex items-center gap-1">
+              <span key={gesture} className="hidden items-center gap-1 sm:flex">
                 <kbd className="rounded border border-hairline bg-parchment px-1 text-[12px] text-ink">{gesture}</kbd>
                 <span className="text-ink-48">{result}</span>
               </span>
