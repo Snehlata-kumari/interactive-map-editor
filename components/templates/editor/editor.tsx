@@ -39,6 +39,7 @@ import { ShortcutsDialog } from "@/components/organisms/editor/shortcuts-dialog"
 import { useModKey } from "@/lib/use-mod-key";
 import { useRouter } from "next/navigation";
 import { CopyFloorsDialog } from "@/components/organisms/editor/copy-floors-dialog";
+import { AreaSheetDialog } from "@/components/organisms/editor/area-sheet-dialog";
 import { ProgressDialog } from "@/components/organisms/editor/progress-dialog";
 import { GuideDialog } from "@/components/organisms/editor/guide-dialog";
 import { ProjectsDialog } from "@/components/organisms/editor/projects-dialog";
@@ -146,6 +147,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   const [replaceExisting, setReplaceExisting] = useState(true);
   const [generateOpen, setGenerateOpen] = useState(false);
   const [facilitiesOpen, setFacilitiesOpen] = useState(false);
+  const [areaSheetOpen, setAreaSheetOpen] = useState(false);
   /** The kinds to generate — several at once is fine (areas + amenity icons…). */
   const [generateModes, setGenerateModes] = useState<GenerateMode[]>(["areas"]);
   const [plotPrefix, setPlotPrefix] = useState("");
@@ -1070,6 +1072,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
           onProgress={() => setProgressOpen(true)}
           onAlignSvg={loadSvg}
           onFacilities={() => setFacilitiesOpen(true)}
+          onAreaSheet={() => setAreaSheetOpen(true)}
           canUndo={history.canUndo}
           canRedo={history.canRedo}
           onUndo={history.undo}
@@ -1198,6 +1201,20 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
               </>
             ) : null}
           </div>
+        )}
+        {areaSheetOpen && (
+          <Modal onClose={() => setAreaSheetOpen(false)}>
+            <AreaSheetDialog
+              project={project}
+              onClose={() => setAreaSheetOpen(false)}
+              onApply={(next, renamed) => {
+                history.set(() => next);
+                if (renamed[sceneId]) setSceneId(renamed[sceneId]);
+                setAreaSheetOpen(false);
+                say("Area details filled in from the spreadsheet — Save to keep them. Ctrl+Z undoes.");
+              }}
+            />
+          </Modal>
         )}
         {facilitiesOpen && scene && (
           <Modal onClose={() => setFacilitiesOpen(false)}>

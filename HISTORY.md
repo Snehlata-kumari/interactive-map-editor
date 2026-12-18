@@ -3,6 +3,34 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-18 — Area details from a spreadsheet (the new-project-data.xlsx format)
+
+**Import ▾ → Area details from a spreadsheet…** reads a workbook with
+**Areas / Columns / Options / Scenes** sheets (`data/new-project-data.xlsx`)
+and fills it onto the outlines already drawn, as one undo step, after a
+preview that lists what changes and every row it skips. It replaces the
+`npm run import-excel` the workbook's own instructions named (that script
+doesn't exist).
+
+- Areas rows are found by **Scene + Area ID** (outlines are never added).
+  Name → label; Description, Image, Enquire URL, Opens (→ link) fill the
+  shape; every other column goes on the details card (`info`) with its unit.
+- **Columns** says filter / range / card; **Options** gives each filter value
+  its label and colour. The first filter column filled on a row (Status in the
+  sample) sets the outline's category, so legend and colours follow; the
+  other filter values appear on the card.
+- **Scenes**: "Rename to" renames a scene (links and start scene follow),
+  Title sets its title. The sheet can be imported again: a scene already
+  renamed is found by its new name, and the result is the same.
+- Not kept, and listed in the dialog: Arabic (AR) columns and Button text
+  (the editor's data model has one language and no button text). Contract
+  (POC) projects are refused: their unit data is edited in the Inspector.
+- `lib/sheet.ts` gained `readWorkbook` (all sheets); new read-only
+  `POST /api/sheet` (also runs hosted: it writes nothing).
+
+Files: `lib/areas-import.ts` (pure), `lib/sheet.ts`, `app/api/sheet/route.ts`,
+`components/organisms/editor/area-sheet-dialog.tsx`, `top-bar.tsx`, `editor.tsx`.
+
 ## 2026-12-18 — UI polish: template cards, wizard hint, 404, favicon, phone width
 
 - **Template cards** (New project): the picture now fills its 16:9 box

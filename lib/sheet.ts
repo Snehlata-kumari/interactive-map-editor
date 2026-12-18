@@ -23,6 +23,13 @@ export function readSheet(name: string, data: Buffer, wanted?: string): Sheet {
   return readXlsx(data, wanted);
 }
 
+/** Every sheet of a workbook (a .csv: the one), for files whose sheets work together. */
+export function readWorkbook(name: string, data: Buffer): { name: string; headers: string[]; rows: string[][] }[] {
+  if (/\.csv$/i.test(name) || !isZip(data)) return [{ name, ...readCsv(data.toString("utf8")) }];
+  const { book, parsed } = openXlsx(data);
+  return book.filter((b) => b.xml).map((b) => ({ name: b.name, ...parsed(b.xml!) }));
+}
+
 /** Pages that explain the file rather than hold its rows. */
 const NOTES = /^(how|read ?me|readme|instruction|about|notes?|help|guide)/i;
 
@@ -54,7 +61,8 @@ const colIndex = (col: string) => [...col].reduce((n, ch) => n * 26 + ch.charCod
 /** A tag's attributes by name (their order differs between writers). */
 const attrs = (tag: string) => Object.fromEntries([...tag.matchAll(/([\w:]+)="([^"]*)"/g)].map((m) => [m[1], decode(m[2])]));
 
-function readXlsx(data: Buffer, wanted?: string): Sheet {
+/** The workbook's readable sheets, each parsed on demand. */
+function openXlsx(data: Buffer) {
   const files = unzip(data);
   const shared = [...(files["xl/sharedStrings.xml"] ?? "").matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) => decode([...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((t) => t[1]).join("")));
   const targets = new Map([...(files["xl/_rels/workbook.xml.rels"] ?? "").matchAll(/<Relationship\b[^>]*>/g)].map((m) => attrs(m[0])).map((a) => [a.Id, a.Target] as const));
@@ -76,6 +84,11 @@ function readXlsx(data: Buffer, wanted?: string): Sheet {
     return toSheet(grid);
   };
 
+  return { book, parsed };
+}
+
+function readXlsx(data: Buffer, wanted?: string): Sheet {
+  const { book, parsed } = openXlsx(data);
   const readable = book.filter((b) => b.xml);
   const pick = wanted ? readable.find((b) => b.name === wanted) : undefined;
   if (wanted && !pick) throw new Error(`There is no sheet called “${wanted}”`);
