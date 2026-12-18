@@ -388,6 +388,16 @@ Then either:
 *Label = id* also sets the visible label. Auto-detect, Wand, drawing and Align
 SVG all use the same pattern / list for new shapes.
 
+## Typical floors — Copy to other floors
+
+Trace one floor, then **Copy to other floors…** (right panel, or ⌘K). It copies
+the selected shapes, or all of them when none are selected. Floors with the same
+picture are ticked for you, and each shows what will change. A unit the floor
+already has gets only the new outline; a missing one is added with the same
+category, without details. Ids follow the floor: `mis-101` → `mis-201` on
+floor 2 (change a floor's number, or what new ids start with, in the window).
+One Undo reverses the whole copy. Turning buildings aren't included.
+
 ## 3 · JSON
 
 Everything is in `data/project.json`. The **File** menu:
