@@ -398,6 +398,14 @@ category, without details. Ids follow the floor: `mis-101` → `mis-201` on
 floor 2 (change a floor's number, or what new ids start with, in the window).
 One Undo reverses the whole copy. Turning buildings aren't included.
 
+## Progress — what is left before publishing
+
+**Progress** (top bar, or ⌘K) lists what is unfinished, unsaved edits
+included: links that lead nowhere, template placeholders still to trace,
+scenes with nothing marked or that no link reaches, areas with no category,
+link or details, and, for template projects, file errors and missing required
+data. Click a name to go to it.
+
 ## 3 · JSON
 
 Everything is in `data/project.json`. The **File** menu:

@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Building2, ChevronDown, CircleHelp, Compass, ExternalLink, FolderOpen, Plus, ImageUp, Import, Keyboard, MapPinned, PanelLeft, PanelRight, Redo2, Search, Tag, Undo2 } from "lucide-react";
+import { BookOpen, Building2, ChevronDown, CircleHelp, Compass, ExternalLink, FolderOpen, Plus, ImageUp, Import, Keyboard, ListChecks, MapPinned, PanelLeft, PanelRight, Redo2, Search, Tag, Undo2 } from "lucide-react";
 import { type ComponentProps, useRef } from "react";
 import { Spinner } from "@/components/atoms/spinner";
 import { Switch } from "@/components/atoms/switch";
@@ -38,6 +38,7 @@ interface Props {
   onPreview: () => void;
   onSave: () => void;
   onSearch: () => void;
+  onProgress: () => void;
   onShortcuts: () => void;
   onProjects: () => void;
   onNewProject: () => void;
@@ -174,6 +175,12 @@ export function TopBar(p: Props) {
             <BookOpen className="size-4 shrink-0 text-ink-48" aria-hidden /> Documentation
           </a>
         </Menu>
+        <Tip label="What is left to do before publishing">
+          <button type="button" onClick={p.onProgress} aria-label="Progress" className={`${GHOST} shrink-0`}>
+            <ListChecks className="size-4" aria-hidden />
+            <span className="hidden 2xl:inline">Progress</span>
+          </button>
+        </Tip>
         <FileMenu {...p.jsonMenu} />
         {p.hasScene && (
           <Tip label={p.dirty ? "Saves, then opens the viewer" : "Open the viewer"}>
