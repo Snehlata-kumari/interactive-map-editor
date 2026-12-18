@@ -3,6 +3,25 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-18 — Spreadsheet import reads every sheet; Progress finds more problems
+
+**Import.** A workbook's first sheet was always read, so a file that starts
+with a "How to use" page (`data/new-project-data.xlsx`) imported its
+instructions as if they were rows, and other sheets (`azure-marina-units.xlsx`
+has Units, Layouts, Towers) were silently ignored. `readSheet` now lists every
+sheet and reads the one asked for, else the first that looks like a table
+(skips "How to use" / "Read me" pages). The New project import shows a Sheet
+picker when a file has several. Sheet / relationship tags are parsed by
+attribute, not by their order.
+
+**Progress** (the check panel, `lib/progress.ts`) now also reports: scenes
+sharing a URL name, shapes sharing an id in one scene, points outside the
+picture, areas / lines with too few points, shapes in a category that doesn't
+exist, scenes with no image, and (as a "check") ids used on several scenes.
+
+Files: `lib/sheet.ts`, `app/api/drafts/[id]/sheet/route.ts`,
+`components/organisms/new-project/sheet-import.tsx`, `lib/progress.ts`.
+
 ## 2026-12-18 — Template selector back on new projects
 
 The redesign had dropped the Template choice, so typing a name and pressing

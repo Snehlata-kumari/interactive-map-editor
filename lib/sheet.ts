@@ -2,17 +2,29 @@ import "server-only";
 import { inflateRawSync } from "node:zlib";
 
 /**
- * A spreadsheet's first sheet as a header row + data rows of text — .xlsx or
+ * One sheet of a spreadsheet as a header row + data rows of text — .xlsx or
  * .csv. Small and dependency-free (an .xlsx is a zip of XML).
+ *
+ * A workbook can hold several sheets: `sheets` names them all and `sheet` is
+ * the one read — the one asked for, else the first that looks like a table
+ * (not a "How to use" / "Read me" page with one column of sentences).
  */
 export interface Sheet {
   headers: string[];
   rows: string[][];
+  /** Every sheet's name, in the workbook's order (a .csv: just its file name). */
+  sheets: string[];
+  /** The sheet these headers and rows came from. */
+  sheet: string;
 }
 
-export function readSheet(name: string, data: Buffer): Sheet {
-  return /\.csv$/i.test(name) || !isZip(data) ? readCsv(data.toString("utf8")) : readXlsx(data);
+export function readSheet(name: string, data: Buffer, wanted?: string): Sheet {
+  if (/\.csv$/i.test(name) || !isZip(data)) return { ...readCsv(data.toString("utf8")), sheets: [name], sheet: name };
+  return readXlsx(data, wanted);
 }
+
+/** Pages that explain the file rather than hold its rows. */
+const NOTES = /^(how|read ?me|readme|instruction|about|notes?|help|guide)/i;
 
 const isZip = (b: Buffer) => b.length > 4 && b.readUInt32LE(0) === 0x04034b50;
 
@@ -39,27 +51,50 @@ function unzip(zip: Buffer): Record<string, string> {
 const decode = (s: string) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
 const colIndex = (col: string) => [...col].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1;
 
-function readXlsx(data: Buffer): Sheet {
+/** A tag's attributes by name (their order differs between writers). */
+const attrs = (tag: string) => Object.fromEntries([...tag.matchAll(/([\w:]+)="([^"]*)"/g)].map((m) => [m[1], decode(m[2])]));
+
+function readXlsx(data: Buffer, wanted?: string): Sheet {
   const files = unzip(data);
   const shared = [...(files["xl/sharedStrings.xml"] ?? "").matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) => decode([...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((t) => t[1]).join("")));
-  // the first sheet in the workbook's order
-  const firstId = files["xl/workbook.xml"]?.match(/<sheet [^>]*r:id="([^"]+)"/)?.[1];
-  const target = firstId && files["xl/_rels/workbook.xml.rels"]?.match(new RegExp(`Id="${firstId}"[^>]*Target="([^"]+)"`))?.[1];
-  const sheetXml = (target && files[`xl/${target.replace(/^\/?xl\//, "")}`]) ?? files["xl/worksheets/sheet1.xml"];
-  if (!sheetXml) throw new Error("The spreadsheet has no sheet");
-  const grid: string[][] = [];
-  for (const r of sheetXml.matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)) {
-    const row: string[] = [];
-    for (const c of r[1].matchAll(/<c r="([A-Z]+)\d+"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
-      const v = c[3]?.match(/<v>([\s\S]*?)<\/v>/)?.[1] ?? c[3]?.match(/<t[^>]*>([\s\S]*?)<\/t>/)?.[1];
-      if (v !== undefined) row[colIndex(c[1])] = /t="s"/.test(c[2]) ? shared[+v] : decode(v);
+  const targets = new Map([...(files["xl/_rels/workbook.xml.rels"] ?? "").matchAll(/<Relationship\b[^>]*>/g)].map((m) => attrs(m[0])).map((a) => [a.Id, a.Target] as const));
+  const listed = [...(files["xl/workbook.xml"] ?? "").matchAll(/<sheet\b[^>]*>/g)].map((m) => attrs(m[0]));
+  const book = listed.map((a, i) => ({ name: a.name || `Sheet ${i + 1}`, xml: files[`xl/${(targets.get(a["r:id"]) ?? "").replace(/^\/?xl\//, "")}`] }));
+  if (!book.some((b) => b.xml) && files["xl/worksheets/sheet1.xml"]) book.splice(0, book.length, { name: "Sheet 1", xml: files["xl/worksheets/sheet1.xml"] });
+  if (!book.some((b) => b.xml)) throw new Error("The spreadsheet has no sheet");
+
+  const parsed = (xml: string): Omit<Sheet, "sheets" | "sheet"> => {
+    const grid: string[][] = [];
+    for (const r of xml.matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)) {
+      const row: string[] = [];
+      for (const c of r[1].matchAll(/<c r="([A-Z]+)\d+"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+        const v = c[3]?.match(/<v>([\s\S]*?)<\/v>/)?.[1] ?? c[3]?.match(/<t[^>]*>([\s\S]*?)<\/t>/)?.[1];
+        if (v !== undefined) row[colIndex(c[1])] = /t="s"/.test(c[2]) ? shared[+v] : decode(v);
+      }
+      grid.push(Array.from(row, (v) => v ?? ""));
     }
-    grid.push(Array.from(row, (v) => v ?? ""));
+    return toSheet(grid);
+  };
+
+  const readable = book.filter((b) => b.xml);
+  const pick = wanted ? readable.find((b) => b.name === wanted) : undefined;
+  if (wanted && !pick) throw new Error(`There is no sheet called “${wanted}”`);
+  let sheet = pick && { ...parsed(pick.xml!), name: pick.name };
+  if (!sheet) {
+    // The first sheet that is a table; else the first one there is.
+    for (const b of readable) {
+      const s = parsed(b.xml!);
+      if (!sheet) sheet = { ...s, name: b.name };
+      if (!NOTES.test(b.name) && s.headers.filter(Boolean).length > 1) {
+        sheet = { ...s, name: b.name };
+        break;
+      }
+    }
   }
-  return toSheet(grid);
+  return { headers: sheet!.headers, rows: sheet!.rows, sheets: book.map((b) => b.name), sheet: sheet!.name };
 }
 
-function readCsv(text: string): Sheet {
+function readCsv(text: string): { headers: string[]; rows: string[][] } {
   const grid: string[][] = [];
   let row: string[] = [], cell = "", quoted = false;
   const sep = (text.split("\n")[0].match(/;/g)?.length ?? 0) > (text.split("\n")[0].match(/,/g)?.length ?? 0) ? ";" : ",";
@@ -76,7 +111,7 @@ function readCsv(text: string): Sheet {
   return toSheet(grid);
 }
 
-function toSheet(grid: string[][]): Sheet {
+function toSheet(grid: string[][]): { headers: string[]; rows: string[][] } {
   const rows = grid.filter((r) => r.some((v) => v.trim()));
   const headers = (rows.shift() ?? []).map((h) => h.replace(/^﻿/, "").trim());
   return { headers, rows };
