@@ -3,6 +3,20 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-18 — Template selector back on new projects
+
+The redesign had dropped the Template choice, so typing a name and pressing
+Create made a blank project without asking. Both places now have a
+**Template** selector (Blank or a registered template) next to the name: the
+Projects dialog and the New project page. With a template, **Continue** starts
+its form with the name filled in. The dialog's template button is
+"Templates and drafts…" again.
+
+Files: `components/organisms/editor/project-switcher.tsx`,
+`components/organisms/new-project/new-project-form.tsx` (was
+`blank-project.tsx`), `components/organisms/new-project/draft-actions.tsx`,
+`app/editor/new/page.tsx`, `README.md`.
+
 ## 2026-12-18 — Progress dashboard; same-named projects told apart
 
 - **Progress** (top bar, ⌘K): what is left to do before publishing, with a jump
