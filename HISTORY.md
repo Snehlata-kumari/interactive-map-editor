@@ -3,6 +3,30 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-18 — Tests for the geometry and the importers (`npm test`)
+
+First automated tests: 138, using Node's built-in `node:test` (no new
+package). `tests/loader.mjs` is a small module hook so Node can load the app's
+own TypeScript (extensionless imports, the `@/` alias, `server-only`).
+`tests/xlsx.mts` builds real .xlsx files for the reader.
+
+- `geometry`: centroid, bounding box, point in polygon, simplify.
+- `affine` / `warp`: fitting, inverting, composing, placement round trip,
+  rotation / scale about a point, perspective and mesh fits.
+- `ids` / `copy-floors`: id patterns, reading order, floor numbers, copying
+  outlines to other floors (keeps details, never touches the source).
+- `progress`: every check of the Progress dialog.
+- `sheet`: csv and xlsx, several sheets, notes pages, bad names.
+- `areas-import` and `draft-import`: what each sheet changes, rows it
+  refuses, merging without wiping, and that importing twice changes nothing.
+
+The tests found two things, both fixed: a **pin with no points crashed the
+Progress dialog** (`lib/progress.ts`), and the spreadsheet reader returned
+**rows shorter than the header** when trailing cells were empty (now padded,
+`lib/sheet.ts`). `tsconfig.json` includes `tests/**/*.mts`, so they are
+type-checked. Not covered: the React components, `lib/trace.ts` (image
+tracing, browser only), the stores and the API routes.
+
 ## 2026-12-18 — Scene settings fit in the left panel
 
 On a laptop-height window the Scene settings were pushed below the fold by a

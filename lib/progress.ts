@@ -26,6 +26,7 @@ export interface FindingGroup {
 /** The small square (or the marker in its middle) a template project puts an item in until it is traced (lib/project-init.ts). */
 function untraced(shape: Shape) {
   const onGrid = (v: number) => Math.abs((v - 1) / 4 - Math.round((v - 1) / 4)) < 0.001;
+  if (!shape.points.length) return false; // a shape with no points is reported as "too few points", not placed
   if (shape.kind === "pin") return onGrid(shape.points[0][0] - 1.5) && onGrid(shape.points[0][1] - 1.5);
   if (shape.kind !== "polygon" || shape.points.length !== 4) return false;
   const [[x, y], b, c, d] = shape.points;

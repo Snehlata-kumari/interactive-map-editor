@@ -13,11 +13,16 @@ site shows is one file: `data/project.json`. Full user docs: `README.md`.
 npm run dev          # http://localhost:3001 (editor at /editor)
 npm run lint         # eslint — must pass
 npm run type-check   # tsc --noEmit — must pass
+npm test             # node:test, no extra packages (tests/*.test.mts) — must pass
 npm run build        # production: viewer only, editor + write APIs disabled
 ```
 
-There is no test suite. Verify with lint + type-check, the generators'
-`--preview out.jpg`, and the running app (editor / viewer) in the browser.
+`npm test` covers the pure code in `lib/`: geometry, affine / warp placement,
+ids and floor copying, the Progress checks, the spreadsheet reader and the two
+importers (`tests/`; `tests/loader.mjs` lets Node load the app's own files, with
+`tests/xlsx.mts` building real .xlsx files). Add a test with any change to that
+code. There are no browser tests: verify the UI with the generators'
+`--preview out.jpg` and the running app (editor / viewer) in the browser.
 
 ## Data model (`lib/types.ts` — read first)
 

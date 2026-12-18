@@ -127,5 +127,6 @@ function readCsv(text: string): { headers: string[]; rows: string[][] } {
 function toSheet(grid: string[][]): { headers: string[]; rows: string[][] } {
   const rows = grid.filter((r) => r.some((v) => v.trim()));
   const headers = (rows.shift() ?? []).map((h) => h.replace(/^﻿/, "").trim());
-  return { headers, rows };
+  // A writer leaves out trailing empty cells: give every row a cell per header, so a reader needn't check.
+  return { headers, rows: rows.map((r) => (r.length < headers.length ? [...r, ...Array<string>(headers.length - r.length).fill("")] : r)) };
 }
