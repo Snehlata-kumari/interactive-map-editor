@@ -3,6 +3,116 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-18 — Docs: templates, new projects and examples
+
+New "Templates & new projects" section on the documentation page: the four
+templates, starting a project from one (form, spreadsheet, drafts, make),
+the example projects and adding a template.
+
+Files: `app/documentation/page.tsx`.
+
+## 2026-12-18 — Docs: editor tour, "What next?" and Progress
+
+The documentation page gets a "Find your way around" section (panels, top bar,
+hover tips, selecting / zoom, undo, search) and a "Progress & What next?"
+section, with both in the side navigation.
+
+Files: `app/documentation/page.tsx`.
+
+## 2026-12-18 — Cleanup: Field label, checklist step list, docs
+
+`Field` builds its label once; `nextSteps` lists its steps in order instead of
+splicing; `NextSteps` drops an unused argument; CLAUDE.md names `label-tip` and
+`next-steps`. No behaviour change.
+
+Files: `components/molecules/field.tsx`, `lib/next-steps.ts`,
+`components/organisms/editor/next-steps.tsx`, `CLAUDE.md`.
+
+## 2026-12-18 — Editor: smaller checklist, calmer zoom, cleaner screen-reader text
+
+- "What next?" shows only the current step (plus progress); "Show all steps"
+  opens the full list. It covers much less of the map.
+- Selecting a pin from the Shapes list zooms to 4× (it has no size to fit, so it
+  used to hit the 20× limit); other shapes zoom at most 8× (was 20×).
+- A field's help text is now its accessible description (`aria-describedby`),
+  not part of its name, so screen readers say "Label", then the help.
+
+Files: `components/organisms/editor/next-steps.tsx`,
+`components/organisms/editor/canvas.tsx`, `components/molecules/label-tip.tsx`.
+
+## 2026-12-18 — Editor: review fixes for hover tips and the "What next?" list
+
+- Hover tips: the help text is now also read out to screen readers, the label
+  is no longer an extra Tab stop, and long labels truncate again (`Tip` takes a
+  `className` for its wrapper).
+- "What next?": "Connect your pictures" and "Choose where visitors begin" only
+  appear with more than one picture; "Save" is ticked only after a save in this
+  session; "Try it as a visitor" survives a reload (per tab); the collapsed pill
+  is hidden on phones like the list.
+- Label truncation is opt-in (`LabelTip truncate`, used only for template fields
+  and shared-media slots); other labels wrap in their 64px column as before.
+
+Files: `components/molecules/label-tip.tsx`, `components/molecules/tooltip.tsx`,
+`components/organisms/editor/next-steps.tsx`,
+`components/templates/editor/editor.tsx`, `lib/next-steps.ts`,
+`tests/next-steps.test.mts`.
+
+## 2026-12-18 — Editor: hover tips on the reference-image placement
+
+X, Y, Width, Height, Rotation, Skew and Fit in the reference panel now explain
+themselves on hover. `LabelTip` takes an `align` so tips in the right-hand
+column open leftwards and stay inside the panel.
+
+Files: `components/organisms/editor/reference-panel.tsx`,
+`components/molecules/label-tip.tsx`.
+
+## 2026-12-18 — Editor: hover tips on the Project tab
+
+Title, Start scene, scene Title and URL name, Show plots, Plot names, Built on,
+Levels and the turning view's Steps now explain themselves on hover, like the
+Shapes and Unit data panels.
+
+Files: `project-panel.tsx`, `plot-look.tsx`, `template-section.tsx`,
+`orbit-field.tsx`.
+
+## 2026-12-18 — Editor: hover tips in the Unit data panel
+
+Is a, Entity, every template field, Shared media and each media slot now have
+the same dotted-underline tips as the Shapes panel. A field shows its
+template's own `help` text when the manifest has one, else a plain line from
+its kind (options / number with unit and limits).
+
+Files: `components/organisms/editor/unit-data.tsx`.
+
+## 2026-12-18 — Editor: hover tips on the right-panel fields
+
+ID, Label, Category, Opens scene, Outline / Line width, Description, Details,
+Image and External link now explain themselves: the label has a dotted
+underline, and hovering it (or tabbing to it) shows what the field does.
+`Field` takes a `help` prop; other labels use the new `LabelTip`. Tooltip detail
+text now wraps (max 14rem) instead of running on one line.
+
+Files: `components/molecules/label-tip.tsx` (new), `field.tsx`, `tooltip.tsx`,
+`components/organisms/editor/shape-panel.tsx`.
+
+## 2026-12-18 — Editor: "What next?" checklist
+
+A small card over the canvas lists the steps of making a map (mark the places,
+name them, colour them, connect pictures, choose the start picture, preview,
+save). Steps tick themselves from the project; the current one explains itself
+and has a button that starts it (picks the tool, opens the Project panel,
+previews, saves). Collapse it, or hide it with ✕; bring it back from Help →
+"What next? checklist" or ⌘K. Visible by default, the choice is kept in the
+browser. Why: the first-visit guide and shortcuts sheet say what the tools are,
+but not what to do next in the user's own project.
+
+Found while testing in the browser and fixed: the card used `animate-rise`, which
+shifts it 50% left (use `animate-fade`); tooltips now size to their text (`w-max`)
+instead of the 64px label column.
+
+Files: `lib/next-steps.ts` (pure), `tests/next-steps.test.mts`,
+`components/organisms/editor/next-steps.tsx`, `top-bar.tsx`, `editor.tsx`.
+
 ## 2026-12-18 — Tests for the geometry and the importers (`npm test`)
 
 First automated tests: 138, using Node's built-in `node:test` (no new

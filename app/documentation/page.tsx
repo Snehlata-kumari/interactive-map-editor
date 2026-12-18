@@ -16,11 +16,14 @@ const NAV: DocsNavGroup[] = [
     { id: "quick-start", label: "Quick start" },
   ] },
   { title: "Editor", links: [
+    { id: "tour", label: "Find your way around" },
     { id: "draw", label: "Draw areas" },
     { id: "auto-detect", label: "Auto-detect" },
     { id: "numbering", label: "Plot IDs" },
     { id: "reference", label: "Reference image" },
     { id: "generate", label: "Generate from reference" },
+    { id: "templates", label: "Templates & new projects" },
+    { id: "progress", label: "Progress & What next?" },
     { id: "saving", label: "Save & export" },
     { id: "hosted", label: "Hosted editor" },
   ] },
@@ -114,6 +117,24 @@ npm run dev
       </Section>
 
       {/* ───────────── Editor ───────────── */}
+      <Section id="tour" title="Find your way around" lead="The editor has three areas: a panel on each side and the picture in the middle.">
+        <Table
+          head={["Where", "What it does"]}
+          rows={[
+            [<b key="w">Left panel</b>, <><b>Scenes</b> tab: add, rename, replace and reorder pictures; the reference image; plot details; copy to other floors. <b>Project</b> tab: title, start scene, categories, how plots look to visitors, template data. Hide it with <Kbd>[</Kbd>.</>],
+            [<b key="w">Middle</b>, <>The picture. Draw, select and edit shapes here. The tool bar at the bottom holds the tools; <b>Space</b>+drag or the wheel pans and zooms.</>],
+            [<b key="w">Right panel</b>, <>The <b>Shapes</b> list and, for the selected shape, its ID, label, category, <b>Opens scene</b>, outline, description, details and unit data. Hide it with <Kbd>]</Kbd>.</>],
+            [<b key="w">Top bar</b>, <>Projects, New project, File, Import, undo / redo, search <Kbd>Ctrl</Kbd>+<Kbd>K</Kbd>, Help, <b>Progress</b>, Preview ↗ and Save.</>],
+          ]}
+        />
+        <Bullets>
+          <li><b>Hover tips.</b> Field names with a dotted underline (ID, Label, Category, Opens scene, X / Y / Width / Height, Levels…) explain themselves when you hover or Tab to them.</li>
+          <li><b>Selecting.</b> Click a shape or pick it in the Shapes list — the picture zooms to it (pins to 4×, other shapes up to 8×). <Kbd>Shift</Kbd>+click adds to the selection.</li>
+          <li><b>Undo.</b> Every change, including multi-part ones like Number or Copy to floors, is one undo step.</li>
+          <li><b>Search.</b> <Kbd>Ctrl</Kbd>+<Kbd>K</Kbd> finds scenes, shapes and actions; <Kbd>?</Kbd> lists every shortcut.</li>
+        </Bullets>
+      </Section>
+
       <Section id="draw" title="Draw areas" lead="Any image works on its own. Use the tool bar at the bottom:">
         <Table
           head={["Tool", "Key", "How"]}
@@ -194,6 +215,55 @@ npm run dev
         <Callout tone="warn" title="Note:">
           Generators fine-tune the placement, but a reference that is many percent off will still fail. Run <i>Auto-align</i> first.
         </Callout>
+      </Section>
+
+      <Section
+        id="templates"
+        title="Templates & new projects"
+        lead="A template is a kind of project — the levels a visitor walks through and the data and files each needs. Starting from one gives you a form instead of a blank map."
+      >
+        <Table
+          head={["Template", "Levels (top to bottom)", "Good for"]}
+          rows={[
+            [<C key="t">masterplan-villas</C>, "masterplan → district → cluster → villa plot (page); optionally apartment building → apartment", "A community of villa plots coloured by status"],
+            [<C key="t">floors-first</C>, "location → building (façade) → floor (plan) → residence (page)", "Residential buildings where each floor is a band on the façade"],
+            [<C key="t">facade-video</C>, "city view → tower (façade clip) → floor → unit", "Towers shown as fixed-camera façade clips"],
+            [<C key="t">orbit-tower</C>, "island → building (drone orbit) → floor → unit", "Buildings the visitor turns in a drone orbit"],
+          ]}
+        />
+        <H3>Start a project from a template</H3>
+        <Steps>
+          <li><b>Projects (top bar) → Templates and drafts…</b> (or <C>/editor/new</C>). Each card shows the template&apos;s levels and features; open one to see everything a project needs — the list to send a client.</li>
+          <li><b>Start filling it in.</b> The form is built from the template: project data, branding, project files, then the hierarchy (add buildings, floors, units… several at once). Uploads are checked against the template&apos;s rules (format, size, pixels, aspect); a reusable file such as a typical floor plan can be picked for several items.</li>
+          <li>Or use <b>From a spreadsheet</b>: download the <b>Blank sheet</b>, fill it in, upload it. You see what it adds, updates and skips before you click <b>Apply</b>.</li>
+          <li>Every change is saved as a draft under <b>Continue a draft</b>. The side list shows what is still missing.</li>
+          <li><b>Make the project</b>, then <b>Open in the editor</b> and trace each outline (they start as small squares in a row). <a href="#progress" className="text-action underline">Progress</a> lists what is left.</li>
+        </Steps>
+        <Callout title="Dev only:">
+          Drafts and making a project write files, so they run on <C>npm run dev</C>, not on the deployed site.
+        </Callout>
+        <H3>Examples</H3>
+        <Bullets>
+          <li>Each template ships with an <b>example project</b> — the real project it came from — in <C>{"data/projects/poc-<slug>/project.json"}</C>. Open it from <b>Projects</b> to see a finished one.</li>
+          <li><C>npm run templates:check</C> validates every template and its example.</li>
+          <li>To embed the map in your own pages, see the live <Link href="/examples/server" className="text-action underline">server</Link> and <Link href="/examples/client" className="text-action underline">client</Link> examples.</li>
+        </Bullets>
+        <H3>Add your own template</H3>
+        <p>Add a folder <C>{"templates/<id>/template.json"}</C> (keep it <C>draft</C> until it passes) with an <C>example</C> project, then run <C>npm run templates:check</C>. Adding fields, slots or optional levels is a minor version; removing or renaming is a major one. Details: <C>templates/README.md</C>.</p>
+      </Section>
+
+      <Section id="progress" title="Progress & What next?" lead="Two helpers that tell you what is left to do.">
+        <H3>What next?</H3>
+        <p>A small checklist over the picture, shown while you build a map. It shows only your current step; <b>Show all steps</b> opens the full list and each step has a button that takes you there:</p>
+        <Steps>
+          <li><b>Mark the places</b> — draw with Polygon or click with Wand.</li>
+          <li><b>Name them</b> and <b>give them a colour</b> (category).</li>
+          <li><b>Connect your pictures</b> and <b>choose where visitors begin</b> — only shown when the project has more than one picture.</li>
+          <li><b>Try it as a visitor</b> with Preview, then <b>Save</b>.</li>
+        </Steps>
+        <p>Steps tick themselves. <b>Hide</b> puts the list away; bring it back with <b>Help → What next?</b>.</p>
+        <H3>Progress</H3>
+        <p>The <b>Progress</b> button (top bar, or <Kbd>Ctrl</Kbd>+<Kbd>K</Kbd>) lists what is unfinished before publishing, unsaved edits included: links that lead nowhere, scenes with nothing marked or that no link reaches, areas with no category, link or details and, for template projects, file errors and missing required data. Click a name to go to it.</p>
       </Section>
 
       <Section id="saving" title="Save & export" lead={<>Everything is in <C>data/project.json</C>. The <b>File</b> menu:</>}>

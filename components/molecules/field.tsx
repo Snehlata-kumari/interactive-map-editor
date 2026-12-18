@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { INPUT, LABEL, ROW } from "@/components/atoms/styles";
+import { LabelTip } from "@/components/molecules/label-tip";
 
 /**
  * Text input that commits on blur / Enter instead of on every keystroke, so
@@ -15,6 +16,8 @@ export function Field(props: {
   multiline?: boolean;
   placeholder?: string;
   hint?: string;
+  /** What the field does, shown as a tip on its label. */
+  help?: string;
 }) {
   const [draft, setDraft] = useState(props.value);
   const [prev, setPrev] = useState(props.value);
@@ -37,11 +40,12 @@ export function Field(props: {
       {props.hint}
     </span>
   );
+  const label = props.help ? <LabelTip label={props.label} help={props.help} /> : <span className={LABEL}>{props.label}</span>;
   if (props.multiline) {
     return (
       <div className="space-y-1">
         <label className="block space-y-1">
-          <span className={LABEL}>{props.label}</span>
+          {label}
           <textarea {...common} {...described} rows={3} className={`${INPUT} h-auto resize-none py-1.5`} />
         </label>
         {hint}
@@ -51,7 +55,7 @@ export function Field(props: {
   return (
     <div className="space-y-1">
       <label className={ROW}>
-        <span className={LABEL}>{props.label}</span>
+        {label}
         <input {...common} {...described} onKeyDown={(e) => e.key === "Enter" && (e.currentTarget as HTMLInputElement).blur()} className={INPUT} />
       </label>
       {hint}

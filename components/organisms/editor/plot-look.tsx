@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import type { PlotStyle, Project } from "@/lib/types";
-import { LABEL, LINK, SEGMENT, SEGMENTED, SEGMENT_ON } from "@/components/atoms/styles";
+import { LINK, SEGMENT, SEGMENTED, SEGMENT_ON } from "@/components/atoms/styles";
+import { LabelTip } from "@/components/molecules/label-tip";
 import { Section } from "@/components/molecules/section";
 import { Select } from "@/components/molecules/select";
 
@@ -71,7 +72,7 @@ export function PlotLook({ project, sceneId, onChange }: { project: Project; sce
       </div>
 
       <label className="block space-y-1">
-        <span className={LABEL}>Show plots</span>
+        <LabelTip label="Show plots" help="How outlines look before a visitor touches them: always filled, outline only, or hidden until hover." />
         <Select
           value={preset ?? "custom"}
           onChange={(v) => write(PRESETS.find((p) => p.id === v)!.style)}
@@ -83,7 +84,7 @@ export function PlotLook({ project, sceneId, onChange }: { project: Project; sce
       </label>
 
       <label className="block space-y-1">
-        <span className={LABEL}>Plot names</span>
+        <LabelTip label="Plot names" help="Whether each name appears on a hover tooltip, is written on the map, or is left out." />
         <Select
           value={style.label ?? "hover"}
           onChange={(v) => write({ label: v as PlotStyle["label"] })}

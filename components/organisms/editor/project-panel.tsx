@@ -7,8 +7,9 @@ import { sceneName } from "@/lib/scene-tree";
 import { imageUrl } from "@/lib/browser-store";
 import type { Category, Project, Scene } from "@/lib/types";
 import { Spinner } from "@/components/atoms/spinner";
-import { BUTTON, ICON_ACTION_DANGER, INPUT, LABEL, ROW } from "@/components/atoms/styles";
+import { BUTTON, ICON_ACTION_DANGER, INPUT, ROW } from "@/components/atoms/styles";
 import { Field } from "@/components/molecules/field";
+import { LabelTip } from "@/components/molecules/label-tip";
 import { slugify, uploadImage, uploadOrbitVideo } from "@/lib/scene-image";
 import { IconPicker } from "./icon-picker";
 import { PlotDetails } from "./plot-details";
@@ -194,9 +195,9 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStat
       <div key={tab} {...tabPanelProps("project", tab)} className="animate-fade flex min-h-0 flex-1 flex-col overflow-y-auto">
       {tab === "project" && (<>
       <Section title="Project">
-        <Field label="Title" placeholder="e.g. Marina Residences" value={project.title} onCommit={(title) => onChange({ ...project, title })} />
+        <Field label="Title" help="The project’s name, shown at the top of the editor and on the site." placeholder="e.g. Marina Residences" value={project.title} onCommit={(title) => onChange({ ...project, title })} />
         <label className={ROW}>
-          <span className={LABEL}>Start scene</span>
+          <LabelTip label="Start scene" help="The picture visitors see first. Every other picture is reached by clicking through." />
           <Select
             value={project.startScene}
             disabled={project.scenes.length === 0}
@@ -275,8 +276,8 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStat
       {scene && (
         <div key={scene.id}>
           <Section title="Scene">
-            <Field label="Title" placeholder="e.g. Phase 1" value={scene.title} onCommit={(title) => setScene({ title })} />
-            <Field label="URL name" placeholder="e.g. phase-1" value={scene.id} onCommit={renameScene} hint={`/scene/${scene.id}`} />
+            <Field label="Title" help="This picture’s name, shown to visitors in the scene list and as a heading." placeholder="e.g. Phase 1" value={scene.title} onCommit={(title) => setScene({ title })} />
+            <Field label="URL name" help="The scene’s address and id. Letters, numbers and dashes. Changing it breaks links that point to the old name." placeholder="e.g. phase-1" value={scene.id} onCommit={renameScene} hint={`/scene/${scene.id}`} />
             <p className="truncate text-[12px] text-ink-48" title={scene.image}>
               {scene.width}×{scene.height}px · {scene.image.split("/").pop()}
             </p>

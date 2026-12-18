@@ -92,7 +92,7 @@ export function OrbitField({ scene, onChange, onStatus }: {
       {orbit.tower ? (
         <p className="text-[12px] text-ink-48">{orbit.frames} frames (measured with the building)</p>
       ) : (
-        <Field label="Steps" placeholder="e.g. 36" value={String(orbit.frames)} onCommit={setSteps} hint="How finely it turns. Drawn frames move with it." />
+        <Field label="Steps" help="How many angles the building turns through in one full turn. More is smoother but needs more drawing." placeholder="e.g. 36" value={String(orbit.frames)} onCommit={setSteps} hint="How finely it turns. Drawn frames move with it." />
       )}
       <p className="truncate text-[12px] text-ink-48" title={orbit.video}>{orbit.video}</p>
       <div className="flex gap-2">

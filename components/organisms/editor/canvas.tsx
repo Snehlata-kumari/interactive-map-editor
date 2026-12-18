@@ -299,7 +299,9 @@ export function EditorCanvas(props: Props) {
     if (!shape) return;
     const [cx, cy] = centroid(shape.points);
     const box = boundingBox(shape.points);
-    animateTo({ cx, cy, k: Math.min(20, Math.max(1.5, 40 / Math.max(box.width, box.height, 0.5))) }, 0.5);
+    // A pin has no size, so fitting it would hit the zoom limit: show it with some surroundings instead.
+    const k = shape.kind === "pin" ? 4 : Math.min(8, Math.max(1.5, 40 / Math.max(box.width, box.height, 0.5)));
+    animateTo({ cx, cy, k }, 0.5);
   }, [props.focusRequest, animateTo]);
 
   // ---- Background click: the active tool's action ----

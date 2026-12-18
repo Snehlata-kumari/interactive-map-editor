@@ -44,6 +44,7 @@ interface Props {
   onProjects: () => void;
   onNewProject: () => void;
   onGuide: () => void;
+  onNextSteps: () => void;
 }
 
 /** Icon-only toggle for a side panel. */
@@ -177,6 +178,9 @@ export function TopBar(p: Props) {
         <Menu label="Help" triggerClass={`${GHOST} shrink-0 max-md:!hidden`} width="w-56" trigger={<><CircleHelp className="size-4" aria-hidden /><span className="hidden 2xl:inline">Help</span></>}>
           <button type="button" className={MENU_ITEM} onClick={p.onGuide}>
             <Compass className="size-4 shrink-0 text-ink-48" aria-hidden /> How it works
+          </button>
+          <button type="button" className={MENU_ITEM} onClick={p.onNextSteps}>
+            <ListChecks className="size-4 shrink-0 text-ink-48" aria-hidden /> What next? checklist
           </button>
           <button type="button" className={MENU_ITEM} onClick={p.onShortcuts}>
             <Keyboard className="size-4 shrink-0 text-ink-48" aria-hidden /> Keyboard shortcuts <span className="ml-auto text-ink-48">?</span>
