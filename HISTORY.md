@@ -11,12 +11,14 @@ a folder of files is matched by the sheet, by unit ID or by type. A preview, the
 one undo step; nothing is removed. New filters, options and media are now saved
 into the contract. Templates: a level can name its `parents` (format 1.3), so
 apartment buildings go under a cluster beside villas. Lumen Ridge refreshed: a
-unit now has one status on every view. The dialog is not yet tried in a browser.
+unit now has one status on every view. Maserati Island: Mistral's second tower has its
+own unit ids (`mis2-…`); it shared them with other units of the first.
 
 Files: `lib/unit-sheet.ts`, `lib/unit-files.ts`, `components/organisms/editor/unit-sheet-dialog.tsx`,
 `lib/contract-adapter.ts`, `lib/types.ts`, `lib/draft.ts`, `lib/scene-image.ts`, `lib/templates/manifest.ts`,
 `app/api/upload/route.ts`, `top-bar.tsx`, `editor.tsx`, `templates/masterplan-villas/template.json`,
-`data/projects/poc-lumen-ridge/project.json`, `tests/unit-sheet.test.mts`.
+`data/projects/poc-lumen-ridge/project.json`, `data/projects/poc-maserati-island/project.json`,
+`README.md`, `tests/unit-sheet.test.mts`.
 
 ## 2026-12-22 — Live units from each client's own API: format 1.2
 

@@ -261,6 +261,27 @@ hotspot ID (details card, status colour): the local JSON, with Contentful's
 on top when set up (refreshed every minute). `GET /api/plot-details` returns
 them as JSON for other front ends.
 
+### Unit data and files from the client (projects in the POC site's format)
+
+**Import (top bar) → Unit data and files…** puts a client's spreadsheet and
+their folder of images and PDFs onto the units already outlined.
+
+1. **Spreadsheet**: .xlsx or .csv with any columns, one row per unit.
+2. **What each column is**: the unit ID, a filter or number the project has, a
+   **new filter**, a **new number range**, text on the card, or a file name. The
+   first guess comes from the headers and the texts; check it.
+3. **Images and PDFs** (optional): pick the folder. A file goes to the units that
+   name it in the sheet, else to the unit whose ID, client reference or label is
+   in its name (`C1-401 plan.jpg`), else to every unit of the type it is named
+   after (`Type 3.jpg`).
+
+**What will change** lists new filters and options, rows and files that fit
+nothing, and cells that can't be read. Only filled cells change anything and
+nothing is removed: a newer sheet updates the same units, a new plan or cutsheet
+replaces the old one, photos add up. Apply is one undo step; Save keeps it.
+An outline that only leads to another scene gets the data, not a card.
+Files are stored in `public/units/<project>/` (hosted: in the browser).
+
 ### Facilities from a spreadsheet + GIS map
 
 **In the editor:** **Projects (top bar) → Import from GIS files…** — give the project a

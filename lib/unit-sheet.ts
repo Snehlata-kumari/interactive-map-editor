@@ -74,11 +74,12 @@ export function unitFinder(units: Unit[]): (text: string) => string | "ambiguous
   };
 }
 
-/** A header like one of the project's names: "Status", "Unit status". */
-const names = (header: string, label: string, id: string) => {
+/** The definition a header names: exactly ("Sellable area"), else at its end ("Unit status"). */
+function named<T extends { label: string }>(header: string, all: [string, T][]): [string, T] | undefined {
   const h = keyOf(header.replace(/\(.*?\)/g, ""));
-  return h === keyOf(label) || h === keyOf(id) || h.endsWith(`-${keyOf(label)}`) || h.endsWith(`-${keyOf(id)}`);
-};
+  const keys = ([id, d]: [string, T]) => [keyOf(d.label), keyOf(id)];
+  return all.find((d) => keys(d).includes(h)) ?? all.find((d) => keys(d).some((k) => h.endsWith(`-${k}`)));
+}
 
 /** A first guess at every column, for the user to correct. */
 export function suggestRoles(project: Project, headers: string[], rows: string[][], levelLabels: string[] = []): Role[] {
@@ -88,10 +89,12 @@ export function suggestRoles(project: Project, headers: string[], rows: string[]
   const best = Math.max(0, ...hits);
   const match = best > 0 ? hits.indexOf(best) : -1;
   const cardRows = new Set(project.scenes.flatMap((s) => s.shapes.flatMap((x) => Object.keys(x.info ?? {}).map(keyOf))));
-  const taken = new Set<Role>();
-  const once = (r: Role): Role => {
-    if (taken.has(r)) return "skip";
-    taken.add(r);
+  // Two columns may fill one filter ("Villa status", "Apartment status"), when no row has both.
+  const taken = new Map<Role, number[]>();
+  const shared = (r: Role, i: number): Role => {
+    const others = taken.get(r) ?? [];
+    if (rows.some((row) => clean(row[i]) && others.some((o) => clean(row[o])))) return "skip";
+    taken.set(r, [...others, i]);
     return r;
   };
   return headers.map((h, i): Role => {
@@ -100,10 +103,17 @@ export function suggestRoles(project: Project, headers: string[], rows: string[]
     if (cells[i].filter((c) => FILE_CELL.test(c)).length >= cells[i].length * 0.8) return "file";
     // Where the unit is (Building, Floor): the map shows that.
     if (levelLabels.some((l) => keyOf(l) === keyOf(h))) return "skip";
-    const category = Object.entries(project.contract?.categories ?? {}).find(([id, c]) => names(h, c.label, id));
-    if (category) return once(`category:${category[0]}`);
-    const value = Object.entries(project.contract?.values ?? {}).find(([id, v]) => names(h, v.label, id));
-    if (value && cells[i].filter(isNumber).length >= cells[i].length * 0.5) return once(`value:${value[0]}`);
+    // By name; but where the texts clearly are another one's options, that one
+    // ("Availability" of units, in a project whose floors have an Availability).
+    const share = (c: { options: { value: string; label: string }[] }) =>
+      cells[i].filter((t) => c.options.some((o) => keyOf(o.value) === keyOf(t) || keyOf(o.label) === keyOf(t))).length / cells[i].length;
+    const all = Object.entries(project.contract?.categories ?? {});
+    const byName = named(h, all);
+    const fits = all.filter(([, c]) => share(c) >= 0.5).sort((a, b) => share(b[1]) - share(a[1]))[0];
+    const category = byName && (!fits || share(byName[1]) >= 0.5) ? byName : fits;
+    if (category) return shared(`category:${category[0]}`, i);
+    const value = named(h, Object.entries(project.contract?.values ?? {}));
+    if (value && cells[i].filter(isNumber).length >= cells[i].length * 0.5) return shared(`value:${value[0]}`, i);
     if (hits[i] === best) return "skip"; // another name for the unit
     if (cardRows.has(keyOf(h))) return "row";
     const different = new Set(cells[i].map((c) => c.toLowerCase())).size;
@@ -168,7 +178,14 @@ export function planSheet(project: Project, headers: string[], rows: string[][],
     for (let n = 2; defs.categories[id] || defs.values[id]; n++) id = `${base}-${n}`;
     return id;
   };
-  const columns: { at: number; kind: "category" | "value"; id: string; isNew: boolean }[] = [];
+  /** `at`: the columns it is read from; the first filled one counts. */
+  const columns: { at: number[]; kind: "category" | "value"; id: string; isNew: boolean }[] = [];
+  const from = (at: number, kind: "category" | "value", id: string, isNew: boolean) => {
+    const c = columns.find((x) => x.kind === kind && x.id === id);
+    if (c) c.at.push(at);
+    else columns.push({ at: [at], kind, id, isNew });
+  };
+  const cell = (row: string[], at: number[]) => at.map((i) => clean(row[i])).find(Boolean) ?? "";
   roles.forEach((role, at) => {
     const texts = [...rowOf.values()].map(({ row }) => clean(row[at])).filter(Boolean);
     const label = clean(headers[at]);
@@ -177,9 +194,9 @@ export function planSheet(project: Project, headers: string[], rows: string[][],
       const id = free(label.replace(/\s*\([^)]*\)\s*$/, ""));
       const prefix = texts.map((t) => /^(\p{Sc}|[A-Z]{3}(?=\s))/u.exec(t)?.[1]).find(Boolean);
       defs.values[id] = { label: label.replace(/\s*\([^)]*\)\s*$/, "") || label, ...(unit && { unit }), ...(prefix && { prefix }) };
-      columns.push({ at, kind: "value", id, isNew: true });
+      from(at, "value", id, true);
       plan.created.push({ label: defs.values[id].label });
-    } else if (role.startsWith("value:")) columns.push({ at, kind: "value", id: role.slice(6), isNew: false });
+    } else if (role.startsWith("value:")) from(at, "value", role.slice(6), false);
     else if (role === "new-filter" || role.startsWith("category:")) {
       const isNew = role === "new-filter";
       const id = isNew ? free(label) : role.slice(9);
@@ -200,7 +217,7 @@ export function planSheet(project: Project, headers: string[], rows: string[][],
         return { value, label: text, ...(coloured && { color: PALETTE[i % PALETTE.length] }) };
       });
       defs.categories[id] = { ...was, options: [...was.options, ...options] };
-      columns.push({ at, kind: "category", id, isNew });
+      from(at, "category", id, isNew);
       if (isNew) plan.created.push({ label, options: extra });
       else if (extra.length) plan.added.push({ label: was.label, options: extra });
     } else if (role === "file")
@@ -218,14 +235,20 @@ export function planSheet(project: Project, headers: string[], rows: string[][],
     name: "", rootScene: "s", categories: defs.categories, values: defs.values,
     scenes: [{ id: "s", title: "", image: "", hotspots: plan.matched.map((id) => ({ id, unitRef: id, points: [] })) }],
   };
-  const items = [...rowOf].map(([id, { row }]) => ({ id, ...Object.fromEntries(columns.map((c) => [`c${c.at}`, c.kind === "value" ? numberText(clean(row[c.at])) : clean(row[c.at])])) }));
-  const { units: read } = readUnits(asApi, { matchBy: "id", fields: Object.fromEntries(columns.map((c) => [c.id, { from: `c${c.at}` }])) }, items);
+  const items = [...rowOf].map(([id, { row }]) => ({ id, ...Object.fromEntries(columns.map((c, i) => [`c${i}`, c.kind === "value" ? numberText(cell(row, c.at)) : cell(row, c.at)])) }));
+  const { units: read } = readUnits(asApi, { matchBy: "id", fields: Object.fromEntries(columns.map((c, i) => [c.id, { from: `c${i}` }])) }, items);
   const byId = new Map(read.map((u) => [u.id, u]));
   for (const c of columns)
     if (c.kind === "value")
       for (const [id, { row, n }] of rowOf) {
-        const text = clean(row[c.at]);
-        if (text && byId.get(id)?.values[c.id] === undefined) plan.problems.push(`Row ${n}: ${headers[c.at]} “${text}” isn't a number`);
+        const text = cell(row, c.at);
+        if (text && byId.get(id)?.values[c.id] === undefined) plan.problems.push(`Row ${n}: ${headers[c.at.find((i) => clean(row[i]))!]} “${text}” isn't a number`);
+      }
+  for (const c of columns)
+    if (c.at.length > 1)
+      for (const { row, n } of rowOf.values()) {
+        const texts = c.at.map((i) => clean(row[i])).filter(Boolean);
+        if (new Set(texts.map((t) => t.toLowerCase())).size > 1) plan.problems.push(`Row ${n}: ${c.at.map((i) => headers[i]).join(" and ")} differ, “${texts[0]}” used`);
       }
 
   const rowColumns = roles.flatMap((r, at) => (r === "row" ? [at] : []));

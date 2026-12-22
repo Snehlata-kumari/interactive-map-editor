@@ -83,11 +83,11 @@ export function UnitSheetDialog({ project, onApply, onClose }: Props) {
     }
   };
 
-  /** One use per column, except the ones many columns can have. */
+  /** Only one column names the unit. */
   const setRole = (at: number, role: Role) =>
     setPicked(() => {
       const next: Record<number, Role> = Object.fromEntries(roles.map((r, i) => [i, r]));
-      if (role === "match" || role.includes(":")) roles.forEach((r, i) => r === role && (next[i] = "skip"));
+      if (role === "match") roles.forEach((r, i) => r === role && (next[i] = "skip"));
       next[at] = role;
       return next;
     });

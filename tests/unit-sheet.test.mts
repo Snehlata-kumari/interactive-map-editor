@@ -58,8 +58,28 @@ test("files: by the sheet, by unit, by type; a new plan replaces the old", () =>
   assert.equal(out.scenes[0].hotspots![0].info, undefined);
 });
 
+test("an exact name wins over one it ends with", () => {
+  const p = structuredClone(base);
+  p.values = { area: { label: "Plot area" }, sellable: { label: "Sellable area" } };
+  assert.deepEqual(suggestRoles(fromContract(p), ["Unit", "Sellable area", "Total area"], [["A-1", "10", ""], ["A-2", "", "20"]]), ["match", "value:sellable", "value:area"]);
+});
+
+test("two columns for one filter, on different rows", () => {
+  const h = ["Unit", "Villa status", "Apartment status"];
+  const r = [["A-1", "Sold", ""], ["A-2", "", "Available"]];
+  const guess = suggestRoles(fromContract(base), h, r);
+  assert.deepEqual(guess, ["match", "category:status", "category:status"]);
+  assert.deepEqual(planSheet(fromContract(base), h, r, guess).project.scenes[1].shapes.map((s) => s.category), ["status:sold", "status:available"]);
+  const both = [["A-1", "Sold", "Available"]];
+  assert.deepEqual(suggestRoles(fromContract(base), h, both), ["match", "category:status", "skip"]);
+  assert.deepEqual(planSheet(fromContract(base), h, both, guess).problems, ["Row 2: Villa status and Apartment status differ, “Sold” used"]);
+});
+
 test("the first guess", () => {
   assert.deepEqual(suggestRoles(fromContract(base), ["Unit", "Unit status", "Price", "Plan file"], rows.map((r) => [r[0], r[1], r[2], r[5]])), ["match", "category:status", "value:price", "file"]);
+  const two = structuredClone(base);
+  two.categories!.availability = { label: "Availability", options: [{ value: "limited", label: "Limited" }] };
+  assert.deepEqual(suggestRoles(fromContract(two), ["Unit", "Availability"], [["A-1", "Available"], ["A-2", "available"]]), ["match", "category:status"], "by what the texts are, not only the name");
 });
 
 test("villas and apartment buildings are both inside a cluster", () => {
