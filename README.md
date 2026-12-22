@@ -275,6 +275,11 @@ their folder of images and PDFs onto the units already outlined.
    in its name (`C1-401 plan.jpg`), else to every unit of the type it is named
    after (`Type 3.jpg`).
 
+**The client's API is the source of truth.** In a project with `dataSource`, a unit
+linked to the API (`unitRef`) keeps what the API fills (status, price, type…): the
+sheet's are not used for it, and the preview says so. The sheet still fills
+everything else, and all fields of units the API doesn't have.
+
 **What will change** lists new filters and options, rows and files that fit
 nothing, and cells that can't be read. Only filled cells change anything and
 nothing is removed: a newer sheet updates the same units, a new plan or cutsheet

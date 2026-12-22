@@ -3,6 +3,16 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-22 — The API is the source of truth; better guesses for raw exports
+
+Unit data and files never takes a field from a sheet when the client's API fills it
+for that unit. Tried on a real 2,247-row GIS export: row numbers and shape columns are
+skipped, "Type1" is the "Type 1" there is, 0 / 1 become No / Yes, 2.0 is 2,
+underscored headers become readable names.
+
+Files: `lib/unit-sheet.ts`, `lib/contract-adapter.ts`, `lib/types.ts`,
+`unit-sheet-dialog.tsx`, `README.md`, `tests/unit-sheet.test.mts`.
+
 ## 2026-12-22 — The client's Excel, images and PDFs onto the units
 
 Import → **Unit data and files…** (contract projects): any spreadsheet, the user

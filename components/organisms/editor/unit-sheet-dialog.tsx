@@ -224,6 +224,11 @@ export function UnitSheetDialog({ project, onApply, onClose }: Props) {
                 <li>
                   <b className="text-ink">{count(plan.changed, "unit")}</b> updated, of {count(plan.matched.length, "unit")} in the sheet
                 </li>
+                {plan.fromApi.units > 0 && (
+                  <li>
+                    {plan.fromApi.labels.join(", ")} of {count(plan.fromApi.units, "unit")} come from the client&apos;s API, so the sheet&apos;s are not used
+                  </li>
+                )}
                 {plan.created.map((c) => (
                   <li key={c.label}>
                     New {c.options ? "filter" : "number range"} <b className="text-ink">{c.label}</b>

@@ -32,7 +32,7 @@ type ShapeExtra = Partial<Pick<Shape, "color" | "hidden" | "style" | "category" 
  *  value definitions are there to read (labels, options); their colours are
  *  edited as the editor's categories; new definitions and options (a
  *  spreadsheet's filters) are added by withDefinitions, never removed. */
-const CONTRACT_PART = ["template", "categories", "values", "entities", "resources", "use"] as const satisfies readonly (keyof ContractPart)[];
+const CONTRACT_PART = ["dataSource", "template", "categories", "values", "entities", "resources", "use"] as const satisfies readonly (keyof ContractPart)[];
 const CONTRACT_EDITS = ["template", "entities", "resources", "use"] as const satisfies readonly (keyof ContractPart)[];
 /** The hotspot fields the editor holds as `shape.data`. */
 const SHAPE_DATA = ["categories", "values", "entity", "use", "unitRef"] as const satisfies readonly (keyof ShapeData)[];
@@ -283,7 +283,7 @@ export function toContract(edited: Project, base?: ContractProject): ContractPro
   if (edited.details && Object.keys(edited.details).length) data.details = edited.details;
   for (const key of CONTRACT_EDITS) out = patch(out, key, edited.contract?.[key], given.contract?.[key]);
   // A new project (no base) takes its definitions as they are.
-  if (!base) for (const key of ["categories", "values"] as const) out = patch(out, key, edited.contract?.[key], undefined);
+  if (!base) for (const key of ["categories", "values", "dataSource"] as const) out = patch(out, key, edited.contract?.[key], undefined);
 
   const baseScenes = new Map(from.scenes.map((s) => [s.id, s]));
   const givenScenes = new Map(given.scenes.map((s) => [s.id, s]));

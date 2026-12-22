@@ -75,6 +75,29 @@ test("two columns for one filter, on different rows", () => {
   assert.deepEqual(planSheet(fromContract(base), h, both, guess).problems, ["Row 2: Villa status and Apartment status differ, “Sold” used"]);
 });
 
+test("the client's API is the source of truth for the units linked to it", () => {
+  const p = structuredClone(base);
+  p.dataSource = { units: { matchBy: "id", fields: { status: { from: "s" }, price: { from: "p" } } } };
+  const plan = planSheet(fromContract(p), ["Unit", "Status", "Price", "Type"], [["A-1", "Gone", "77", "Type3"], ["A-2", "Sold", "88", "Type3"]], ["match", "category:status", "value:price", "category:type"]);
+  assert.deepEqual(plan.fromApi, { units: 1, labels: ["Status", "Price"] });
+  assert.deepEqual(plan.added, [{ label: "Status", options: ["Sold"] }], "a linked unit's word adds no option");
+  const [a1, a2] = toContract(plan.project, p).scenes[1].hotspots!;
+  assert.deepEqual([a1.categories!.status, a1.values], ["available", { price: 1 }]);
+  assert.deepEqual([a2.categories, a2.values], [{ status: "sold", type: "type-3" }, { price: 88 }], "one the API doesn't have takes the sheet's");
+  assert.deepEqual(toContract(plan.project, p).dataSource, p.dataSource);
+});
+
+test("a raw export: row numbers, underscores, 0 / 1, 2.0, Type1", () => {
+  const h = ["S.No.", "MD_ID", "Facade_Type", "Corner_Units", "Allowed_Rooms"];
+  const r = [["1.0", "A-1", "Type3", "0", "2.0"], ["2.0", "A-2", "Type3", "1", "2.0"], ["3.0", "A-7", "Type3", "1", "3.0"], ["4.0", "A-8", "Type3", "0", "3.0"]];
+  const guess = suggestRoles(fromContract(base), h, r);
+  assert.deepEqual(guess, ["skip", "match", "category:type", "new-filter", "new-filter"]);
+  const plan = planSheet(fromContract(base), h, r, guess);
+  assert.deepEqual(plan.created, [{ label: "Corner units", options: ["No", "Yes"] }, { label: "Allowed rooms", options: ["2"] }]);
+  assert.deepEqual(plan.added, []);
+  assert.deepEqual(toContract(plan.project, base).scenes[1].hotspots![1].categories, { status: "available", type: "type-3", "corner-units": "yes", "allowed-rooms": "2" });
+});
+
 test("the first guess", () => {
   assert.deepEqual(suggestRoles(fromContract(base), ["Unit", "Unit status", "Price", "Plan file"], rows.map((r) => [r[0], r[1], r[2], r[5]])), ["match", "category:status", "value:price", "file"]);
   const two = structuredClone(base);
