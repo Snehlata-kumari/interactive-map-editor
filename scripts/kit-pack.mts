@@ -14,6 +14,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { resolveProject } from "../contract/resolve.ts";
 import type { ContractHotspot, ContractMedia, ContractProject } from "../contract/schema.ts";
 import { checkUnitsResponse, PAGE_SIZE, type UnitsApiResponse, type UnitsApiUnit } from "../contract/units-api.ts";
 import { checkFiles, checkSheet, type Finding, workbook } from "../lib/client-kit.ts";
@@ -41,7 +42,7 @@ const PACKS: Record<string, { title: string; template?: string; also?: string[];
   "coral-bay": { title: "Coral Bay Residences", template: "floors-first", note: "Fictional. Some building images still need their licence confirmed (CREDITS.md).", place: (u, l) => tower(u, l, { location: "Jumeirah" }) },
   "lumen-ridge": { title: "Lumen Ridge", template: "facade-video", note: "Fictional, on stock media. A few aerial photos still need their licence confirmed (CREDITS.md).", place: (u, l) => tower(u, l, { city: "City" }) },
   "maserati-island": { title: "Maserati Island", template: "orbit-tower", note: "Made-up units under a real project's name: check before sharing outside the team.", place: (u, l) => tower(u, l, { site: "Island" }) },
-  "verdes-by-haven": { title: "Verdes by Haven", also: ["uae", "palm-jumeirah", "dubai-marina"], note: "Made-up units under a real project's name: check before sharing outside the team. No template yet, so its workbook has free columns.", place: (u, l) => tower(u, l, {}) },
+  "verdes-by-haven": { title: "Verdes by Haven", template: "skyline-towers", also: ["uae", "palm-jumeirah", "dubai-marina"], note: "Made-up units under a real project's name: check before sharing outside the team. The photos need their credit where shown (CC BY, CC BY-SA).", place: (u, l) => tower(u, l, { location: "Dubai", skyline: "Dubai Marina" }) },
 };
 function tower(u: UnitsApiUnit, level: string, top: Record<string, string>) {
   // Mistral's second tower has the same name as its first.
@@ -55,18 +56,6 @@ const stop = (what: string, findings: Finding[]) => {
   const errors = findings.filter((f) => f.level === "error");
   if (errors.length) throw new Error(`${what}:\n${errors.slice(0, 8).map((e) => `  ${e.text}`).join("\n")}`);
 };
-
-/** Verdes isn't on the reference API: its units from its project file, the same way. */
-function unitsFrom(p: ContractProject): UnitsApiUnit[] {
-  const names = new Map(p.scenes.map((s) => [s.id, s.title]));
-  return p.scenes.flatMap((s) =>
-    (s.hotspots ?? []).filter((h) => h.categories?.status).map((h): UnitsApiUnit => ({
-      id: h.id, name: h.label ?? h.id, kind: "apartment", type: h.categories!.type, status: h.categories!.status as UnitsApiUnit["status"], price: h.values?.price ?? null,
-      location: { building: names.get(s.parent ?? "") ?? s.title, floor: s.floor ?? null }, bedrooms: h.values?.bedrooms ?? null, bathrooms: h.values?.bathrooms ?? null,
-      areas: { total: h.values?.area ?? null }, attributes: { view: h.categories!.view ?? null }, updatedAt: "2026-12-22T09:00:00Z",
-    })),
-  );
-}
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 /** What a unit shows: its own media, and those of the page or plan it opens. */
@@ -94,11 +83,13 @@ function mediaOf(p: ContractProject, h: ContractHotspot): { kind: string; part?:
 const summary: string[] = [];
 for (const [id, pack] of Object.entries(PACKS)) {
   const dir = path.join(OUT, id);
-  const p = read(path.join(POC, "data/pocs", id, "project.json")) as ContractProject;
-  const reference = path.join(POC, "data/reference-api", `${id}.json`);
-  const head: Omit<UnitsApiResponse, "page" | "pageSize" | "total"> = fs.existsSync(reference)
-    ? read(reference)
-    : { apiVersion: "1.0", projectId: id, currency: "AED", areaUnit: "sqft", updatedAt: "2026-12-22T09:00:00Z", units: unitsFrom(p) };
+  const source = fs.readFileSync(path.join(POC, "data/pocs", id, "project.json"), "utf8");
+  // Shared media (by type) put onto each unit, as the viewer shows it.
+  const p = resolveProject(JSON.parse(source) as ContractProject) as ContractProject;
+  // Grey stand-ins nothing shows any more aren't worth sending.
+  const ledger = path.join(POC, "data/pocs", id, "placeholders.json");
+  const unused = new Set(fs.existsSync(ledger) ? Object.keys(read(ledger)).filter((src) => !source.includes(src)) : []);
+  const head: Omit<UnitsApiResponse, "page" | "pageSize" | "total"> = read(path.join(POC, "data/reference-api", `${id}.json`));
   const units = head.units;
   const template = templates.find((t) => t.id === pack.template);
   const write = (file: string, data: string | Uint8Array) => {
@@ -177,7 +168,7 @@ for (const [id, pack] of Object.entries(PACKS)) {
   for (const root of [`projects/${id}`, ...(pack.also ?? [])])
     for (const rel of fs.readdirSync(path.join(POC, "public", root), { recursive: true }) as string[]) {
       const src = `/${root}/${rel}`;
-      if (fs.statSync(path.join(POC, "public", src)).isFile() && !used.has(src)) copy(src, `project/${root === `projects/${id}` ? "" : `${root}/`}${rel}`);
+      if (fs.statSync(path.join(POC, "public", src)).isFile() && !used.has(src) && !unused.has(src)) copy(src, `project/${root === `projects/${id}` ? "" : `${root}/`}${rel}`);
     }
   const files = (fs.readdirSync(path.join(dir, "files"), { recursive: true }) as string[]).filter((f) => fs.statSync(path.join(dir, "files", f)).isFile());
   stop(`${id} files`, checkFiles(files, units.map((u) => u.id), [...byType.keys()]));

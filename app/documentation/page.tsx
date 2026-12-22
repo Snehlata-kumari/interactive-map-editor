@@ -229,6 +229,7 @@ npm run dev
             [<C key="t">floors-first</C>, "location → building (façade) → floor (plan) → residence (page)", "Residential buildings where each floor is a band on the façade"],
             [<C key="t">facade-video</C>, "city view → tower (façade clip) → floor → unit", "Towers shown as fixed-camera façade clips"],
             [<C key="t">orbit-tower</C>, "island → building (drone orbit) → floor → unit", "Buildings the visitor turns in a drone orbit"],
+            [<C key="t">skyline-towers</C>, "location → skyline photo → tower (several photos) → floor → apartment", "Several towers on one skyline photo, sold floor by floor"],
           ]}
         />
         <H3>Start a project from a template</H3>

@@ -3,6 +3,19 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-22 — Skyline towers: a template for Verdes by Haven
+
+New template `skyline-towers` (format 1.2): location map → skyline photo with every tower
+outlined by stage → tower in several photos → floor plan → apartment with plan, photos and
+360° rooms. Made from Verdes by Haven, which the POC repo now has as a project.json on it
+instead of hand-built pages; imported here as its example. All five POCs now have a template,
+so the starter pack no longer has a special case for Verdes.
+
+Files: `templates/skyline-towers/{template,schema}.json`, `templates/README.md`,
+`client-kit/workbooks/skyline-towers.xlsx`, `data/projects/poc-verdes-by-haven/project.json`,
+`public/{uae,palm-jumeirah,dubai-marina,projects/verdes-by-haven}/`, `scripts/kit-pack.mts`,
+`app/documentation/page.tsx`.
+
 ## 2026-12-22 — Connect API and Layout screens
 
 **Import → Connect API** describes a client's units API without editing JSON: it reads

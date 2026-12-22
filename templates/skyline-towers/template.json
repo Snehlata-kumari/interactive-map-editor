@@ -1,0 +1,571 @@
+{
+ "id": "skyline-towers",
+ "version": "1.0.0",
+ "format": "1.2",
+ "name": "Skyline towers",
+ "description": "A country or city map down to one skyline photo with every tower outlined by stage, each tower in several real photos (Change View) with its floors marked, then floor plans with a floor picker, filters and a unit list, and each apartment's plan, photos and 360° tour.",
+ "status": "registered",
+ "cover": "/palm-jumeirah/tour/marina.jpg",
+ "basedOn": "verdes-by-haven",
+ "example": "data/projects/poc-verdes-by-haven/project.json",
+ "levels": [
+  {
+   "type": "location",
+   "label": "Location",
+   "scene": "map",
+   "optional": true
+  },
+  {
+   "type": "skyline",
+   "label": "Skyline",
+   "scene": "aerial"
+  },
+  {
+   "type": "building",
+   "label": "Tower",
+   "scene": "facade",
+   "shape": "hotspot"
+  },
+  {
+   "type": "floor",
+   "label": "Floor",
+   "scene": "floorplan",
+   "shape": "hotspot"
+  },
+  {
+   "type": "unit",
+   "label": "Apartment",
+   "shape": "hotspot"
+  }
+ ],
+ "features": [
+  "markers",
+  "marker-callouts",
+  "callout-labels",
+  "blink",
+  "filters",
+  "search",
+  "floor-picker",
+  "explore-plan",
+  "angles",
+  "tour",
+  "gallery",
+  "nearby"
+ ],
+ "fields": {
+  "building": [
+   {
+    "id": "stage",
+    "kind": "category",
+    "label": "Stage",
+    "options": [
+     {
+      "value": "ready",
+      "label": "Ready to move in",
+      "color": "#91eee4"
+     },
+     {
+      "value": "construction",
+      "label": "Under construction",
+      "color": "#f5c46b"
+     }
+    ]
+   }
+  ],
+  "unit": [
+   {
+    "id": "type",
+    "kind": "category",
+    "label": "Unit type",
+    "required": true,
+    "options": [
+     {
+      "value": "studio",
+      "label": "Studio",
+      "color": "#38bdf8"
+     },
+     {
+      "value": "1br",
+      "label": "1 Bedroom",
+      "color": "#a78bfa"
+     },
+     {
+      "value": "2br",
+      "label": "2 Bedroom",
+      "color": "#34d399"
+     },
+     {
+      "value": "3br",
+      "label": "3 Bedroom",
+      "color": "#fbbf24"
+     }
+    ]
+   },
+   {
+    "id": "status",
+    "kind": "category",
+    "label": "Status",
+    "required": true,
+    "options": [
+     {
+      "value": "available",
+      "label": "Available",
+      "color": "#22c55e"
+     },
+     {
+      "value": "reserved",
+      "label": "Reserved",
+      "color": "#f59e0b"
+     },
+     {
+      "value": "sold",
+      "label": "Sold",
+      "color": "#ef4444"
+     }
+    ]
+   },
+   {
+    "id": "view",
+    "kind": "category",
+    "label": "View",
+    "options": [
+     {
+      "value": "marina",
+      "label": "Marina view"
+     },
+     {
+      "value": "city",
+      "label": "City view"
+     }
+    ]
+   },
+   {
+    "id": "price",
+    "kind": "value",
+    "label": "Price",
+    "min": 0,
+    "prefix": "AED"
+   },
+   {
+    "id": "area",
+    "kind": "value",
+    "label": "Total area",
+    "required": true,
+    "min": 1,
+    "unit": "sq ft"
+   },
+   {
+    "id": "bedrooms",
+    "kind": "value",
+    "label": "Bedrooms",
+    "min": 0,
+    "integer": true
+   },
+   {
+    "id": "floor",
+    "kind": "value",
+    "label": "Floor",
+    "integer": true
+   }
+  ]
+ },
+ "slots": {
+  "unit": [
+   {
+    "id": "plan",
+    "kind": "plan",
+    "label": "Unit plan",
+    "required": true
+   },
+   {
+    "id": "photos",
+    "kind": "gallery",
+    "label": "Photos"
+   },
+   {
+    "id": "tour",
+    "kind": "tour",
+    "label": "Enter VR"
+   }
+  ]
+ },
+ "assets": [
+  {
+   "level": "skyline",
+   "id": "skyline",
+   "label": "Skyline photo",
+   "mime": [
+    "image/webp",
+    "image/jpeg"
+   ],
+   "required": true,
+   "spec": "One photo with every tower visible, at least 3840 px wide",
+   "use": "scene-image",
+   "maxBytes": 26214400,
+   "minWidth": 3840
+  },
+  {
+   "level": "building",
+   "id": "facade",
+   "label": "Tower photos",
+   "mime": [
+    "image/webp",
+    "image/jpeg"
+   ],
+   "required": true,
+   "spec": "Two or more photos per tower from different sides, straight on, as many floors visible as possible (floors hidden in a photo open from the floor picker)",
+   "use": "scene-image",
+   "maxBytes": 26214400,
+   "multiple": true
+  },
+  {
+   "level": "floor",
+   "id": "plan",
+   "label": "Floor plan",
+   "mime": [
+    "image/webp",
+    "image/png",
+    "image/svg+xml"
+   ],
+   "required": true,
+   "spec": "One per floor, or one plan shared by floors with the same layout; apartment outlines must be readable",
+   "use": "scene-image",
+   "maxBytes": 26214400,
+   "multiple": true,
+   "reusable": true
+  },
+  {
+   "level": "unit",
+   "id": "plan",
+   "label": "Unit plan",
+   "mime": [
+    "image/webp",
+    "image/png",
+    "image/svg+xml",
+    "application/pdf"
+   ],
+   "required": true,
+   "spec": "A plan per unit type, at least 2400 px (or a PDF / SVG); one plan serves every unit of that type",
+   "use": "resource",
+   "kind": "plan",
+   "multiple": true,
+   "reusable": true,
+   "maxBytes": 26214400,
+   "minWidth": 2400
+  },
+  {
+   "level": "unit",
+   "id": "photos",
+   "label": "Photos",
+   "mime": [
+    "image/webp",
+    "image/jpeg"
+   ],
+   "spec": "Interior photos per unit type, at least 1920 px wide",
+   "use": "resource",
+   "kind": "gallery",
+   "multiple": true,
+   "reusable": true,
+   "maxBytes": 26214400
+  },
+  {
+   "level": "unit",
+   "id": "tour",
+   "label": "Enter VR",
+   "mime": [
+    "image/jpeg",
+    "image/webp"
+   ],
+   "spec": "2:1 equirectangular, at least 4000 × 2000, one per room",
+   "use": "resource",
+   "kind": "tour",
+   "multiple": true,
+   "reusable": true,
+   "maxBytes": 26214400,
+   "minWidth": 4000,
+   "aspect": "2:1"
+  },
+  {
+   "level": "location",
+   "id": "map",
+   "label": "Location map",
+   "mime": [
+    "image/webp",
+    "image/jpeg"
+   ],
+   "spec": "Satellite or drawn map with the site on it, at least 3000 px wide",
+   "use": "scene-image",
+   "maxBytes": 26214400,
+   "minWidth": 3000,
+   "multiple": true
+  },
+  {
+   "level": "project",
+   "id": "gallery",
+   "label": "Project gallery",
+   "mime": [
+    "image/webp",
+    "image/jpeg"
+   ],
+   "spec": "Renders and photos of the project, at least 1920 px wide",
+   "use": "gallery",
+   "multiple": true,
+   "maxBytes": 26214400,
+   "minWidth": 1920
+  },
+  {
+   "level": "project",
+   "id": "brochure",
+   "label": "Brochure",
+   "mime": [
+    "application/pdf"
+   ],
+   "spec": "The sales brochure (PDF)",
+   "use": "brochure",
+   "maxBytes": 52428800
+  }
+ ],
+ "resources": [
+  {
+   "kind": "plan",
+   "label": "Unit plan",
+   "scopes": [
+    "project",
+    "building",
+    "unit"
+   ],
+   "items": [
+    "image"
+   ]
+  },
+  {
+   "kind": "gallery",
+   "label": "Photos",
+   "scopes": [
+    "project",
+    "building",
+    "unit"
+   ],
+   "items": [
+    "image"
+   ]
+  },
+  {
+   "kind": "tour",
+   "label": "Enter VR",
+   "scopes": [
+    "project",
+    "building",
+    "unit"
+   ],
+   "items": [
+    "tour"
+   ]
+  }
+ ],
+ "project": [
+  {
+   "id": "name",
+   "kind": "text",
+   "label": "Project name",
+   "required": true,
+   "target": "name",
+   "section": "Basic project information"
+  },
+  {
+   "id": "developer",
+   "kind": "text",
+   "label": "Developer",
+   "required": true,
+   "target": "about.developer",
+   "section": "Basic project information"
+  },
+  {
+   "id": "location",
+   "kind": "text",
+   "label": "Location",
+   "required": true,
+   "target": "about.location",
+   "section": "Basic project information"
+  },
+  {
+   "id": "tagline",
+   "kind": "text",
+   "label": "Tagline",
+   "target": "about.tagline",
+   "section": "Basic project information"
+  },
+  {
+   "id": "description",
+   "kind": "longtext",
+   "label": "Description",
+   "target": "about.description",
+   "section": "Basic project information"
+  },
+  {
+   "id": "facts",
+   "kind": "rows",
+   "label": "Key facts",
+   "target": "about.facts",
+   "section": "Basic project information",
+   "help": "Label and value per row, e.g. Completion · Q4 2027"
+  },
+  {
+   "id": "website",
+   "kind": "url",
+   "label": "Website",
+   "target": "about.website",
+   "section": "Basic project information"
+  },
+  {
+   "id": "phone",
+   "kind": "tel",
+   "label": "Phone",
+   "target": "contact.phone",
+   "section": "Contact"
+  },
+  {
+   "id": "whatsapp",
+   "kind": "tel",
+   "label": "WhatsApp",
+   "target": "contact.whatsapp",
+   "section": "Contact"
+  },
+  {
+   "id": "email",
+   "kind": "email",
+   "label": "Email",
+   "target": "contact.email",
+   "section": "Contact",
+   "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+  },
+  {
+   "id": "demo",
+   "kind": "boolean",
+   "label": "Demo project (shows a demo note)",
+   "target": "about.demo",
+   "section": "Basic project information"
+  }
+ ],
+ "branding": [
+  {
+   "id": "brand",
+   "kind": "color",
+   "label": "Brand colour",
+   "target": "theme.brand",
+   "default": "#0d6b6c",
+   "section": "Branding"
+  }
+ ],
+ "uiComponents": [
+  {
+   "id": "filter",
+   "label": "Filters",
+   "positions": [
+    "left",
+    "right"
+   ],
+   "default": {
+    "visible": true,
+    "position": "left",
+    "collapsed": false,
+    "width": 320
+   }
+  },
+  {
+   "id": "search",
+   "label": "Search box",
+   "default": {
+    "visible": true
+   }
+  },
+  {
+   "id": "unitList",
+   "label": "Unit list",
+   "default": {
+    "visible": true
+   }
+  },
+  {
+   "id": "legend",
+   "label": "Colour legend",
+   "positions": [
+    "bottom",
+    "bottom-left",
+    "bottom-right"
+   ],
+   "default": {
+    "visible": true,
+    "position": "bottom"
+   }
+  },
+  {
+   "id": "markerBar",
+   "label": "Marker groups",
+   "default": {
+    "visible": true
+   }
+  },
+  {
+   "id": "floorPicker",
+   "label": "Floor picker",
+   "positions": [
+    "bottom-right",
+    "bottom-left"
+   ],
+   "default": {
+    "visible": true,
+    "position": "bottom-right"
+   }
+  },
+  {
+   "id": "zoomControls",
+   "label": "Zoom buttons",
+   "positions": [
+    "bottom-right",
+    "bottom-left"
+   ],
+   "default": {
+    "visible": true,
+    "position": "bottom-right"
+   }
+  },
+  {
+   "id": "projectTools",
+   "label": "About, gallery, full screen",
+   "positions": [
+    "bottom-right",
+    "bottom-left"
+   ],
+   "default": {
+    "visible": true,
+    "position": "bottom-right"
+   }
+  },
+  {
+   "id": "breadcrumb",
+   "label": "Breadcrumb",
+   "default": {
+    "visible": true
+   }
+  },
+  {
+   "id": "detailPanel",
+   "label": "Details card",
+   "positions": [
+    "right",
+    "left"
+   ],
+   "modes": [
+    "panel",
+    "drawer"
+   ],
+   "default": {
+    "visible": true,
+    "position": "right",
+    "mode": "panel",
+    "width": 320
+   }
+  }
+ ]
+}

@@ -19,8 +19,7 @@ format (`contract/`, synced from the POC repo), as configured here.
 | `floors-first` | Coral Bay | location → building (façade) → floor (plan) → residence (page) |
 | `facade-video` | Lumen Ridge | city view → tower (façade clip) → floor → unit |
 | `orbit-tower` | Maserati Island | island → building (drone orbit) → floor → unit (orbit slot) |
-
-Verdes by Haven has no template (it is built as its own pages in the POC repo).
+| `skyline-towers` | Verdes by Haven | location → skyline photo → tower (several photos) → floor → apartment |
 
 ## A manifest
 
@@ -45,8 +44,8 @@ hide or move (`{ id, label, positions?, modes?, default }`), for the project's `
 block (`contract/README.md`). A 1.2 template also has a generated `schema.json` (the
 project contract with `ui` narrowed to those choices: `npm run templates:schema`
 after changing the template or the contract) and `sample/project.json`, a
-complete project on it. Only `floors-first` has these so far; its sample is Coral
-Bay, using the files in `public/projects/coral-bay/`.
+complete project on it. `floors-first` (sample: Coral Bay, using the files in
+`public/projects/coral-bay/`) and `skyline-towers` have `uiComponents`.
 
 What the check reports against a template: features the project uses that
 the template doesn't offer; template fields the project doesn't define (or
@@ -64,6 +63,6 @@ lists the template doesn't name (warning).
   old major then fail the check until migrated).
 - A new viewer feature is added to `FEATURES` in `lib/templates/manifest.ts`
   with how it's detected, and to the templates that offer it.
-- The four templates were filled to 1.1 from their POCs' own data
+- The first four templates were filled to 1.1 from their POCs' own data
   (options and colours, units, brand colour, cover); their `example` is the
   imported POC (`data/projects/poc-<slug>/project.json`).
