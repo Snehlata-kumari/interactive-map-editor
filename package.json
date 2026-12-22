@@ -16,6 +16,7 @@
     "templates:check": "node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/templates-check.mts",
     "templates:schema": "node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/templates-schema.mts",
     "kit:build": "node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/register.mjs scripts/kit-build.mts",
+    "kit:pack": "node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/register.mjs scripts/kit-pack.mts",
     "kit:check": "node --experimental-strip-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/register.mjs --env-file-if-exists=.env.local scripts/kit-check.mts",
     "import-poc": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/import-poc.mts",
     "plots:from-reference": "node --max-old-space-size=8192 scripts/plots-from-reference.mjs",

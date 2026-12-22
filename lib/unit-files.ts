@@ -95,6 +95,7 @@ export function matchFiles(project: Project, files: PickedFile[], sheet?: SheetP
   const present = new Set(files.map((f) => f.name.toLowerCase()));
   files.forEach((f, file) => {
     if (f.name.startsWith(".") || f.path.includes("__MACOSX")) return;
+    if (/(^|\/)project\//i.test(f.path)) return; // the project's own files, by the standard
     const named = sheet?.get(f.name.toLowerCase());
     if (!FILE_TYPES.test(f.name)) return void plan.unmatched.push(f.path);
     if (named) return void plan.matches.push({ file, units: named.units, by: "sheet", ...kindOf(f.path, named.header) });

@@ -265,7 +265,9 @@ them as JSON for other front ends.
 
 `client-kit/` is what a client gets: how to send units (an API or a workbook) and
 files. `npm run kit:build` rewrites its workbooks and API spec after a template or
-the contract changes. To check what a client sent:
+the contract changes. `npm run kit:pack -- --out
+~/Downloads/poc-starter-pack` makes the starter pack: every POC as a client would send it.
+To check what a client sent:
 
 ```bash
 npm run kit:check -- --template floors-first --sheet units.xlsx --files ./assets

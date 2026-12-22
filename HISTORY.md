@@ -3,6 +3,17 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-22 — The starter pack, from the POCs' own files
+
+`npm run kit:pack` writes every POC as a client would send it (workbook, API answers,
+files named by the rule), checked by the kit's own checks. UAE refreshed: cluster MT05
+has 56 villas on a photo the POC already had. The villa template has "Reserved"
+(1.3.0). Import: `project/` files are never a unit's, "Floor number" is Floor.
+
+Files: `scripts/kit-pack.mts`, `lib/unit-files.ts`, `lib/unit-sheet.ts`,
+`templates/masterplan-villas/template.json`, `client-kit/workbooks/masterplan-villas.xlsx`,
+`data/projects/poc-uae/project.json`, `public/projects/uae/city-4.webp`, `README.md`.
+
 ## 2026-12-22 — The client kit: our own standard for data
 
 There is no client to follow, so we set the formats future clients get. `client-kit/`:

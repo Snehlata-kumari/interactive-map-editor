@@ -194,7 +194,7 @@
     "size": 200
    },
    "matchBy": "id",
-   "link": "unitRef",
+   "link": "id",
    "fields": {
     "status": {
      "from": "status",
@@ -203,16 +203,25 @@
      }
     },
     "typology": {
-     "from": "type"
+     "from": "attributes.typology"
     },
     "facade": {
      "from": "attributes.facade"
+    },
+    "apartment": {
+     "from": "attributes.apartment"
     },
     "area": {
      "from": "areas.plot"
     },
     "gfa": {
      "from": "areas.gfa"
+    },
+    "sellable": {
+     "from": "areas.interior"
+    },
+    "floor": {
+     "from": "location.floor"
     },
     "price": {
      "from": "price",
@@ -1367,11 +1376,11 @@
      "info": {
       "title": "Cluster MT05 · Lakeside Villas",
       "subtitle": "Cluster MT05",
-      "description": "Villas around the lake and its promenade, with a clubhouse, swimming club and a nursery in the neighbourhood.",
+      "description": "Family villas on quiet, tree-lined streets a short walk from the lake, with a clubhouse, a park and a nursery inside the cluster.",
       "rows": [
        {
         "label": "Villa plots",
-        "value": "174"
+        "value": "56"
        },
        {
         "label": "Villa types",
@@ -1379,11 +1388,11 @@
        },
        {
         "label": "Plot sizes",
-        "value": "800 – 1,022 m²"
+        "value": "800 – 1,000 m²"
        },
        {
         "label": "Starting price",
-        "value": "AED 2.45M"
+        "value": "AED 2.54M"
        },
        {
         "label": "Handover",
@@ -3015,7 +3024,6 @@
     {
      "id": "MT07-V6-020",
      "label": "MT07-V6-020",
-     "unitRef": "MT-P7-020",
      "link": "villa-6bed",
      "points": [
       [
@@ -3078,7 +3086,6 @@
     {
      "id": "MT07-V6-021",
      "label": "MT07-V6-021",
-     "unitRef": "MT-P7-021",
      "link": "villa-6bed",
      "points": [
       [
@@ -3141,7 +3148,6 @@
     {
      "id": "MT07-V6-102",
      "label": "MT07-V6-102",
-     "unitRef": "MT-P7-102",
      "link": "villa-6bed",
      "points": [
       [
@@ -3224,7 +3230,6 @@
     {
      "id": "MT07-V6-022",
      "label": "MT07-V6-022",
-     "unitRef": "MT-P7-022",
      "link": "villa-6bed",
      "points": [
       [
@@ -3319,7 +3324,6 @@
     {
      "id": "MT07-V6-023",
      "label": "MT07-V6-023",
-     "unitRef": "MT-P7-023",
      "link": "villa-6bed",
      "points": [
       [
@@ -3390,7 +3394,6 @@
     {
      "id": "MT07-V6-026",
      "label": "MT07-V6-026",
-     "unitRef": "MT-P7-026",
      "link": "villa-6bed",
      "points": [
       [
@@ -3606,7 +3609,7 @@
    "hotspotStyle": "invisible",
    "details": {
     "title": "MT07-V6-102",
-    "unitRef": "MT-P7-102",
+    "unitRef": "MT07-V6-102",
     "subtitle": [
      "Villa 6BR",
      "Façade Type 3"
@@ -3847,57 +3850,1954 @@
    "id": "cluster-mt05",
    "parent": "ncr",
    "title": "Cluster MT05 · Lakeside Villas",
-   "image": "/projects/uae/city-5-0b5fb5ad.webp",
+   "image": "/projects/uae/city-4.webp",
    "size": [
-    3000,
-    1875
+    4000,
+    3000
    ],
    "hotspotStyle": "fill",
    "hotspots": [
     {
-     "id": "MT05-V4-067",
-     "label": "MT05-V4-067",
-     "unitRef": "MT-P5-067",
+     "id": "MT05-V5-001",
+     "label": "MT05-V5-001",
      "points": [
       [
-       56.7,
-       46.81
+       48.65,
+       27.93
       ],
       [
-       56.27,
-       35.48
+       50.2,
+       27.93
       ],
       [
-       60.35,
-       32.64
+       50.2,
+       30.07
       ],
       [
-       67.89,
-       33
+       48.65,
+       30.07
+      ]
+     ],
+     "categories": {
+      "status": "available",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3120000
+     },
+     "info": {
+      "title": "MT05-V5-001",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V4-002",
+     "label": "MT05-V4-002",
+     "points": [
+      [
+       63.25,
+       28.4
       ],
       [
-       68.1,
-       44.15
+       64.75,
+       28.4
       ],
       [
-       68.1,
-       44.15
+       64.75,
+       30.2
       ],
       [
-       68.66,
-       52.65
+       63.25,
+       30.2
+      ]
+     ],
+     "link": "villa-4bed",
+     "categories": {
+      "status": "sold",
+      "typology": "villa-4br"
+     },
+     "values": {
+      "area": 800,
+      "gfa": 532.9,
+      "price": 2570000
+     },
+     "info": {
+      "title": "MT05-V4-002",
+      "subtitle": "Villa 4BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "105 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-003",
+     "label": "MT05-V5-003",
+     "points": [
+      [
+       56.2,
+       29.6
       ],
       [
-       64.11,
-       55.48
+       57.95,
+       29.6
       ],
       [
-       59.92,
-       55.12
+       57.95,
+       31.6
       ],
       [
-       59.25,
-       45.75
+       56.2,
+       31.6
+      ]
+     ],
+     "categories": {
+      "status": "reserved",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3170000
+     },
+     "info": {
+      "title": "MT05-V5-003",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V6-004",
+     "label": "MT05-V6-004",
+     "points": [
+      [
+       66.84,
+       30.16
+      ],
+      [
+       69.91,
+       30.73
+      ],
+      [
+       69.7,
+       32.72
+      ],
+      [
+       66.64,
+       32.14
+      ]
+     ],
+     "link": "villa-6bed",
+     "categories": {
+      "status": "sold",
+      "typology": "villa-6br"
+     },
+     "values": {
+      "area": 1000,
+      "gfa": 685.4,
+      "price": 3795000
+     },
+     "info": {
+      "title": "MT05-V6-004",
+      "subtitle": "Villa 6BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "6"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-005",
+     "label": "MT05-V5-005",
+     "points": [
+      [
+       59.3,
+       30.44
+      ],
+      [
+       61.2,
+       30.61
+      ],
+      [
+       61.1,
+       32.53
+      ],
+      [
+       59.2,
+       32.35
+      ]
+     ],
+     "categories": {
+      "status": "available",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3120000
+     },
+     "info": {
+      "title": "MT05-V5-005",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V6-006",
+     "label": "MT05-V6-006",
+     "points": [
+      [
+       49.2,
+       32.07
+      ],
+      [
+       51.2,
+       32.07
+      ],
+      [
+       51.2,
+       34.93
+      ],
+      [
+       49.2,
+       34.93
+      ]
+     ],
+     "link": "villa-6bed",
+     "categories": {
+      "status": "available",
+      "typology": "villa-6br"
+     },
+     "values": {
+      "area": 1000,
+      "gfa": 685.4,
+      "price": 3745000
+     },
+     "info": {
+      "title": "MT05-V6-006",
+      "subtitle": "Villa 6BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "6"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V4-007",
+     "label": "MT05-V4-007",
+     "points": [
+      [
+       63.95,
+       32.87
+      ],
+      [
+       65.3,
+       32.87
+      ],
+      [
+       65.3,
+       34.93
+      ],
+      [
+       63.95,
+       34.93
+      ]
+     ],
+     "link": "villa-4bed",
+     "categories": {
+      "status": "available",
+      "typology": "villa-4br"
+     },
+     "values": {
+      "area": 800,
+      "gfa": 532.9,
+      "price": 2595000
+     },
+     "info": {
+      "title": "MT05-V4-007",
+      "subtitle": "Villa 4BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "105 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-008",
+     "label": "MT05-V5-008",
+     "points": [
+      [
+       55.85,
+       32.8
+      ],
+      [
+       57.65,
+       32.8
+      ],
+      [
+       57.65,
+       35.27
+      ],
+      [
+       55.85,
+       35.27
+      ]
+     ],
+     "categories": {
+      "status": "booked",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3195000
+     },
+     "info": {
+      "title": "MT05-V5-008",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-009",
+     "label": "MT05-V5-009",
+     "points": [
+      [
+       58.6,
+       33.13
+      ],
+      [
+       60.4,
+       33.13
+      ],
+      [
+       60.4,
+       35.53
+      ],
+      [
+       58.6,
+       35.53
+      ]
+     ],
+     "categories": {
+      "status": "sold",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3120000
+     },
+     "info": {
+      "title": "MT05-V5-009",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-010",
+     "label": "MT05-V5-010",
+     "points": [
+      [
+       51.84,
+       33.35
+      ],
+      [
+       53.73,
+       33.53
+      ],
+      [
+       53.63,
+       35.39
+      ],
+      [
+       51.74,
+       35.21
+      ]
+     ],
+     "categories": {
+      "status": "blocked",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3145000
+     },
+     "info": {
+      "title": "MT05-V5-010",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V4-011",
+     "label": "MT05-V4-011",
+     "points": [
+      [
+       66.5,
+       33.73
+      ],
+      [
+       67.85,
+       33.73
+      ],
+      [
+       67.85,
+       35.33
+      ],
+      [
+       66.5,
+       35.33
+      ]
+     ],
+     "link": "villa-4bed",
+     "categories": {
+      "status": "available",
+      "typology": "villa-4br"
+     },
+     "values": {
+      "area": 800,
+      "gfa": 532.9,
+      "price": 2595000
+     },
+     "info": {
+      "title": "MT05-V4-011",
+      "subtitle": "Villa 4BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "105 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V4-012",
+     "label": "MT05-V4-012",
+     "points": [
+      [
+       43.05,
+       35.13
+      ],
+      [
+       44.4,
+       35.13
+      ],
+      [
+       44.4,
+       37.27
+      ],
+      [
+       43.05,
+       37.27
+      ]
+     ],
+     "link": "villa-4bed",
+     "categories": {
+      "status": "available",
+      "typology": "villa-4br"
+     },
+     "values": {
+      "area": 800,
+      "gfa": 532.9,
+      "price": 2620000
+     },
+     "info": {
+      "title": "MT05-V4-012",
+      "subtitle": "Villa 4BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "105 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-013",
+     "label": "MT05-V5-013",
+     "points": [
+      [
+       45.65,
+       35.33
+      ],
+      [
+       47.2,
+       35.33
+      ],
+      [
+       47.2,
+       37.93
+      ],
+      [
+       45.65,
+       37.93
+      ]
+     ],
+     "categories": {
+      "status": "sold",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3120000
+     },
+     "info": {
+      "title": "MT05-V5-013",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-014",
+     "label": "MT05-V5-014",
+     "points": [
+      [
+       48.95,
+       35.6
+      ],
+      [
+       50.3,
+       35.6
+      ],
+      [
+       50.3,
+       37.87
+      ],
+      [
+       48.95,
+       37.87
+      ]
+     ],
+     "categories": {
+      "status": "reserved",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3145000
+     },
+     "info": {
+      "title": "MT05-V5-014",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V4-015",
+     "label": "MT05-V4-015",
+     "points": [
+      [
+       51.55,
+       36.47
+      ],
+      [
+       52.85,
+       36.47
+      ],
+      [
+       52.85,
+       38.07
+      ],
+      [
+       51.55,
+       38.07
+      ]
+     ],
+     "link": "villa-4bed",
+     "categories": {
+      "status": "sold",
+      "typology": "villa-4br"
+     },
+     "values": {
+      "area": 800,
+      "gfa": 532.9,
+      "price": 2595000
+     },
+     "info": {
+      "title": "MT05-V4-015",
+      "subtitle": "Villa 4BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "105 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V6-016",
+     "label": "MT05-V6-016",
+     "points": [
+      [
+       66.1,
+       36.07
+      ],
+      [
+       70,
+       36.07
+      ],
+      [
+       70,
+       38.87
+      ],
+      [
+       66.1,
+       38.87
+      ]
+     ],
+     "link": "villa-6bed",
+     "categories": {
+      "status": "available",
+      "typology": "villa-6br"
+     },
+     "values": {
+      "area": 1000,
+      "gfa": 685.4,
+      "price": 3795000
+     },
+     "info": {
+      "title": "MT05-V6-016",
+      "subtitle": "Villa 6BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "6"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-017",
+     "label": "MT05-V5-017",
+     "points": [
+      [
+       58.66,
+       36.55
+      ],
+      [
+       60.52,
+       36.72
+      ],
+      [
+       60.4,
+       38.96
+      ],
+      [
+       58.54,
+       38.79
+      ]
+     ],
+     "categories": {
+      "status": "available",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3120000
+     },
+     "info": {
+      "title": "MT05-V5-017",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-018",
+     "label": "MT05-V5-018",
+     "points": [
+      [
+       32.79,
+       38.29
+      ],
+      [
+       34.18,
+       38.35
+      ],
+      [
+       34.11,
+       40.9
+      ],
+      [
+       32.72,
+       40.84
+      ]
+     ],
+     "categories": {
+      "status": "available",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3145000
+     },
+     "info": {
+      "title": "MT05-V5-018",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-019",
+     "label": "MT05-V5-019",
+     "points": [
+      [
+       51.8,
+       40.47
+      ],
+      [
+       54.55,
+       40.47
+      ],
+      [
+       54.55,
+       42.47
+      ],
+      [
+       51.8,
+       42.47
+      ]
+     ],
+     "categories": {
+      "status": "booked",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3170000
+     },
+     "info": {
+      "title": "MT05-V5-019",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V6-020",
+     "label": "MT05-V6-020",
+     "points": [
+      [
+       70.15,
+       40.51
+      ],
+      [
+       70.26,
+       42.63
+      ],
+      [
+       67.67,
+       42.88
+      ],
+      [
+       67.56,
+       40.75
+      ]
+     ],
+     "link": "villa-6bed",
+     "categories": {
+      "status": "sold",
+      "typology": "villa-6br"
+     },
+     "values": {
+      "area": 1000,
+      "gfa": 685.4,
+      "price": 3795000
+     },
+     "info": {
+      "title": "MT05-V6-020",
+      "subtitle": "Villa 6BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "6"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-021",
+     "label": "MT05-V5-021",
+     "points": [
+      [
+       37.6,
+       40.73
+      ],
+      [
+       40.05,
+       40.73
+      ],
+      [
+       40.05,
+       42.73
+      ],
+      [
+       37.6,
+       42.73
+      ]
+     ],
+     "categories": {
+      "status": "blocked",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3120000
+     },
+     "info": {
+      "title": "MT05-V5-021",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-022",
+     "label": "MT05-V5-022",
+     "points": [
+      [
+       66.59,
+       41.36
+      ],
+      [
+       66.63,
+       43.13
+      ],
+      [
+       64.57,
+       43.23
+      ],
+      [
+       64.53,
+       41.45
+      ]
+     ],
+     "categories": {
+      "status": "available",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3145000
+     },
+     "info": {
+      "title": "MT05-V5-022",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V4-023",
+     "label": "MT05-V4-023",
+     "points": [
+      [
+       62.2,
+       41.73
+      ],
+      [
+       63.35,
+       41.73
+      ],
+      [
+       63.35,
+       43.33
+      ],
+      [
+       62.2,
+       43.33
+      ]
+     ],
+     "link": "villa-4bed",
+     "categories": {
+      "status": "available",
+      "typology": "villa-4br"
+     },
+     "values": {
+      "area": 800,
+      "gfa": 532.9,
+      "price": 2595000
+     },
+     "info": {
+      "title": "MT05-V4-023",
+      "subtitle": "Villa 4BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "105 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-024",
+     "label": "MT05-V5-024",
+     "points": [
+      [
+       62.75,
+       46.13
+      ],
+      [
+       64.3,
+       46.13
+      ],
+      [
+       64.3,
+       48.13
+      ],
+      [
+       62.75,
+       48.13
+      ]
+     ],
+     "categories": {
+      "status": "sold",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3195000
+     },
+     "info": {
+      "title": "MT05-V5-024",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-025",
+     "label": "MT05-V5-025",
+     "points": [
+      [
+       59.2,
+       46.4
+      ],
+      [
+       60.65,
+       46.4
+      ],
+      [
+       60.65,
+       48.4
+      ],
+      [
+       59.2,
+       48.4
+      ]
+     ],
+     "categories": {
+      "status": "reserved",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3120000
+     },
+     "info": {
+      "title": "MT05-V5-025",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-026",
+     "label": "MT05-V5-026",
+     "points": [
+      [
+       48.05,
+       50.07
+      ],
+      [
+       50.1,
+       50.07
+      ],
+      [
+       50.1,
+       52.4
+      ],
+      [
+       48.05,
+       52.4
+      ]
+     ],
+     "categories": {
+      "status": "sold",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3145000
+     },
+     "info": {
+      "title": "MT05-V5-026",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-027",
+     "label": "MT05-V5-027",
+     "points": [
+      [
+       60.92,
+       50.24
+      ],
+      [
+       61.29,
+       53.08
+      ],
+      [
+       59.84,
+       53.42
+      ],
+      [
+       59.47,
+       50.58
+      ]
+     ],
+     "categories": {
+      "status": "available",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3170000
+     },
+     "info": {
+      "title": "MT05-V5-027",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-028",
+     "label": "MT05-V5-028",
+     "points": [
+      [
+       57.25,
+       50.87
+      ],
+      [
+       58.95,
+       50.87
+      ],
+      [
+       58.95,
+       53.93
+      ],
+      [
+       57.25,
+       53.93
+      ]
+     ],
+     "categories": {
+      "status": "available",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3195000
+     },
+     "info": {
+      "title": "MT05-V5-028",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-029",
+     "label": "MT05-V5-029",
+     "points": [
+      [
+       56.37,
+       51.11
+      ],
+      [
+       56.82,
+       53.89
+      ],
+      [
+       55.36,
+       54.3
+      ],
+      [
+       54.92,
+       51.53
+      ]
+     ],
+     "categories": {
+      "status": "available",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3120000
+     },
+     "info": {
+      "title": "MT05-V5-029",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V4-030",
+     "label": "MT05-V4-030",
+     "points": [
+      [
+       46.63,
+       51.61
+      ],
+      [
+       47.18,
+       53.28
+      ],
+      [
+       45.7,
+       54.16
+      ],
+      [
+       45.15,
+       52.49
+      ]
+     ],
+     "link": "villa-4bed",
+     "categories": {
+      "status": "booked",
+      "typology": "villa-4br"
+     },
+     "values": {
+      "area": 800,
+      "gfa": 532.9,
+      "price": 2570000
+     },
+     "info": {
+      "title": "MT05-V4-030",
+      "subtitle": "Villa 4BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "105 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-031",
+     "label": "MT05-V5-031",
+     "points": [
+      [
+       54.25,
+       51.86
+      ],
+      [
+       54.62,
+       54.65
+      ],
+      [
+       53.03,
+       55.02
+      ],
+      [
+       52.66,
+       52.23
+      ]
+     ],
+     "categories": {
+      "status": "sold",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3170000
+     },
+     "info": {
+      "title": "MT05-V5-031",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-032",
+     "label": "MT05-V5-032",
+     "points": [
+      [
+       33.58,
+       52.39
+      ],
+      [
+       33.98,
+       54.27
+      ],
+      [
+       32.25,
+       54.93
+      ],
+      [
+       31.85,
+       53.05
+      ]
+     ],
+     "categories": {
+      "status": "blocked",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3195000
+     },
+     "info": {
+      "title": "MT05-V5-032",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V4-033",
+     "label": "MT05-V4-033",
+     "points": [
+      [
+       50.66,
+       53.71
+      ],
+      [
+       50.84,
+       55.39
+      ],
+      [
+       49.04,
+       55.72
+      ],
+      [
+       48.86,
+       54.05
+      ]
+     ],
+     "link": "villa-4bed",
+     "categories": {
+      "status": "available",
+      "typology": "villa-4br"
+     },
+     "values": {
+      "area": 800,
+      "gfa": 532.9,
+      "price": 2545000
+     },
+     "info": {
+      "title": "MT05-V4-033",
+      "subtitle": "Villa 4BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "105 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V4-034",
+     "label": "MT05-V4-034",
+     "points": [
+      [
+       61.46,
+       53.8
+      ],
+      [
+       61.87,
+       55.69
+      ],
+      [
+       60.46,
+       56.22
+      ],
+      [
+       60.06,
+       54.34
+      ]
+     ],
+     "link": "villa-4bed",
+     "categories": {
+      "status": "available",
+      "typology": "villa-4br"
+     },
+     "values": {
+      "area": 800,
+      "gfa": 532.9,
+      "price": 2570000
+     },
+     "info": {
+      "title": "MT05-V4-034",
+      "subtitle": "Villa 4BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "105 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V6-035",
+     "label": "MT05-V6-035",
+     "points": [
+      [
+       40.44,
+       53.73
+      ],
+      [
+       41.48,
+       57.55
+      ],
+      [
+       39.98,
+       58.27
+      ],
+      [
+       38.94,
+       54.45
+      ]
+     ],
+     "link": "villa-6bed",
+     "categories": {
+      "status": "sold",
+      "typology": "villa-6br"
+     },
+     "values": {
+      "area": 1000,
+      "gfa": 685.4,
+      "price": 3770000
+     },
+     "info": {
+      "title": "MT05-V6-035",
+      "subtitle": "Villa 6BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "6"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-036",
+     "label": "MT05-V5-036",
+     "points": [
+      [
+       48.02,
+       54.64
+      ],
+      [
+       48.47,
+       56.75
+      ],
+      [
+       46.56,
+       57.48
+      ],
+      [
+       46.11,
+       55.37
+      ]
+     ],
+     "categories": {
+      "status": "reserved",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3195000
+     },
+     "info": {
+      "title": "MT05-V5-036",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V4-037",
+     "label": "MT05-V4-037",
+     "points": [
+      [
+       36.47,
+       55.59
+      ],
+      [
+       37.09,
+       57.43
+      ],
+      [
+       35.87,
+       58.16
+      ],
+      [
+       35.25,
+       56.32
       ]
      ],
      "link": "villa-4bed",
@@ -3911,7 +5811,7 @@
       "price": 2545000
      },
      "info": {
-      "title": "MT05-V4-067",
+      "title": "MT05-V4-037",
       "subtitle": "Villa 4BR · Façade Type 2 · Cluster MT05",
       "rows": [
        {
@@ -3934,60 +5834,43 @@
      }
     },
     {
-     "id": "MT05-V4-076",
-     "label": "MT05-V4-076",
-     "unitRef": "MT-P5-076",
+     "id": "MT05-V6-038",
+     "label": "MT05-V6-038",
      "points": [
       [
-       61.94,
-       32.23
+       59.03,
+       54.96
       ],
       [
-       65.41,
-       29.88
+       60.06,
+       57
       ],
       [
-       72.05,
-       30.58
+       57.49,
+       59.31
       ],
       [
-       72.93,
-       30.82
-      ],
-      [
-       72.86,
-       41.33
-      ],
-      [
-       72.86,
-       49.93
-      ],
-      [
-       68.66,
-       52.65
-      ],
-      [
-       67.89,
-       33
+       56.46,
+       57.27
       ]
      ],
-     "link": "villa-4bed",
+     "link": "villa-6bed",
      "categories": {
-      "status": "booked",
-      "typology": "villa-4br"
+      "status": "available",
+      "typology": "villa-6br"
      },
      "values": {
-      "area": 800,
-      "gfa": 532.9,
-      "price": 2570000
+      "area": 1000,
+      "gfa": 685.4,
+      "price": 3745000
      },
      "info": {
-      "title": "MT05-V4-076",
-      "subtitle": "Villa 4BR · Façade Type 2 · Cluster MT05",
+      "title": "MT05-V6-038",
+      "subtitle": "Villa 6BR · Façade Type 2 · Cluster MT05",
       "rows": [
        {
         "label": "Bedrooms",
-        "value": "4"
+        "value": "6"
        },
        {
         "label": "Parking",
@@ -3995,7 +5878,7 @@
        },
        {
         "label": "Allowed expansion",
-        "value": "105 m²"
+        "value": "70 m²"
        },
        {
         "label": "Zone",
@@ -4005,25 +5888,24 @@
      }
     },
     {
-     "id": "MT05-V4-085",
-     "label": "MT05-V4-085",
-     "unitRef": "MT-P5-085",
+     "id": "MT05-V4-039",
+     "label": "MT05-V4-039",
      "points": [
       [
-       43.95,
-       66.62
+       50.45,
+       56.8
       ],
       [
-       44.02,
-       56.71
+       52,
+       56.8
       ],
       [
-       51.25,
-       54.23
+       52,
+       58.87
       ],
       [
-       51.47,
-       63.31
+       50.45,
+       58.87
       ]
      ],
      "link": "villa-4bed",
@@ -4037,7 +5919,7 @@
       "price": 2595000
      },
      "info": {
-      "title": "MT05-V4-085",
+      "title": "MT05-V4-039",
       "subtitle": "Villa 4BR · Façade Type 2 · Cluster MT05",
       "rows": [
        {
@@ -4060,38 +5942,298 @@
      }
     },
     {
-     "id": "MT05-V4-086",
-     "label": "MT05-V4-086",
-     "unitRef": "MT-P5-086",
+     "id": "MT05-V4-040",
+     "label": "MT05-V4-040",
      "points": [
       [
-       51.25,
-       54.23
+       33.83,
+       56.56
       ],
       [
-       59.44,
-       51.04
+       34.47,
+       58.49
       ],
       [
-       59.5,
-       58.36
+       33.27,
+       59.2
       ],
       [
-       55.6,
-       60.84
-      ],
-      [
-       51.47,
-       63.31
-      ],
-      [
-       51.47,
-       63.31
+       32.62,
+       57.27
       ]
      ],
      "link": "villa-4bed",
      "categories": {
+      "status": "available",
+      "typology": "villa-4br"
+     },
+     "values": {
+      "area": 800,
+      "gfa": 532.9,
+      "price": 2620000
+     },
+     "info": {
+      "title": "MT05-V4-040",
+      "subtitle": "Villa 4BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "105 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V6-041",
+     "label": "MT05-V6-041",
+     "points": [
+      [
+       55.11,
+       55.6
+      ],
+      [
+       56.96,
+       59.56
+      ],
+      [
+       55.59,
+       60.71
+      ],
+      [
+       53.74,
+       56.74
+      ]
+     ],
+     "link": "villa-6bed",
+     "categories": {
       "status": "booked",
+      "typology": "villa-6br"
+     },
+     "values": {
+      "area": 1000,
+      "gfa": 685.4,
+      "price": 3720000
+     },
+     "info": {
+      "title": "MT05-V6-041",
+      "subtitle": "Villa 6BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "6"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V4-042",
+     "label": "MT05-V4-042",
+     "points": [
+      [
+       44.48,
+       56.83
+      ],
+      [
+       45.2,
+       59.22
+      ],
+      [
+       44.06,
+       59.84
+      ],
+      [
+       43.33,
+       57.45
+      ]
+     ],
+     "link": "villa-4bed",
+     "categories": {
+      "status": "sold",
+      "typology": "villa-4br"
+     },
+     "values": {
+      "area": 800,
+      "gfa": 532.9,
+      "price": 2570000
+     },
+     "info": {
+      "title": "MT05-V4-042",
+      "subtitle": "Villa 4BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "105 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-043",
+     "label": "MT05-V5-043",
+     "points": [
+      [
+       48.79,
+       58.28
+      ],
+      [
+       49.28,
+       60.3
+      ],
+      [
+       47.57,
+       61.04
+      ],
+      [
+       47.08,
+       59.02
+      ]
+     ],
+     "categories": {
+      "status": "blocked",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3170000
+     },
+     "info": {
+      "title": "MT05-V5-043",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V4-044",
+     "label": "MT05-V4-044",
+     "points": [
+      [
+       36.55,
+       58.8
+      ],
+      [
+       38.1,
+       58.8
+      ],
+      [
+       38.1,
+       60.93
+      ],
+      [
+       36.55,
+       60.93
+      ]
+     ],
+     "link": "villa-4bed",
+     "categories": {
+      "status": "available",
+      "typology": "villa-4br"
+     },
+     "values": {
+      "area": 800,
+      "gfa": 532.9,
+      "price": 2620000
+     },
+     "info": {
+      "title": "MT05-V4-044",
+      "subtitle": "Villa 4BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "105 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V4-045",
+     "label": "MT05-V4-045",
+     "points": [
+      [
+       58.2,
+       58.8
+      ],
+      [
+       59.9,
+       58.8
+      ],
+      [
+       59.9,
+       61.07
+      ],
+      [
+       58.2,
+       61.07
+      ]
+     ],
+     "link": "villa-4bed",
+     "categories": {
+      "status": "available",
       "typology": "villa-4br"
      },
      "values": {
@@ -4100,7 +6242,7 @@
       "price": 2545000
      },
      "info": {
-      "title": "MT05-V4-086",
+      "title": "MT05-V4-045",
       "subtitle": "Villa 4BR · Façade Type 2 · Cluster MT05",
       "rows": [
        {
@@ -4123,59 +6265,91 @@
      }
     },
     {
-     "id": "MT05-V4-091",
-     "label": "MT05-V4-091",
-     "unitRef": "MT-P5-091",
+     "id": "MT05-V5-046",
+     "label": "MT05-V5-046",
      "points": [
       [
-       24.18,
-       67.44
+       34.73,
+       59.23
       ],
       [
-       23.66,
-       57.07
+       35.75,
+       62.04
       ],
       [
-       34.21,
-       58.36
+       34.32,
+       62.97
       ],
       [
-       33.84,
-       55.53
+       33.29,
+       60.16
+      ]
+     ],
+     "categories": {
+      "status": "sold",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3145000
+     },
+     "info": {
+      "title": "MT05-V5-046",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V4-047",
+     "label": "MT05-V4-047",
+     "points": [
+      [
+       50.85,
+       60.47
       ],
       [
-       35.47,
-       55.77
+       52.2,
+       60.47
       ],
       [
-       35.54,
-       68.5
+       52.2,
+       62.33
       ],
       [
-       35.7,
-       69.8
-      ],
-      [
-       34.29,
-       70.16
-      ],
-      [
-       24.11,
-       69.58
+       50.85,
+       62.33
       ]
      ],
      "link": "villa-4bed",
      "categories": {
-      "status": "available",
+      "status": "reserved",
       "typology": "villa-4br"
      },
      "values": {
       "area": 800,
       "gfa": 532.9,
-      "price": 2570000
+      "price": 2595000
      },
      "info": {
-      "title": "MT05-V4-091",
+      "title": "MT05-V4-047",
       "subtitle": "Villa 4BR · Façade Type 2 · Cluster MT05",
       "rows": [
        {
@@ -4198,41 +6372,398 @@
      }
     },
     {
-     "id": "MT05-V4-092",
-     "label": "MT05-V4-092",
-     "unitRef": "MT-P5-092",
+     "id": "MT05-V4-048",
+     "label": "MT05-V4-048",
      "points": [
       [
-       39.23,
-       38.41
+       37.6,
+       62.13
       ],
       [
-       39.15,
-       32.17
+       39.1,
+       62.13
       ],
       [
-       39.6,
-       31.23
+       39.1,
+       63.67
       ],
       [
-       42.62,
-       31.33
+       37.6,
+       63.67
+      ]
+     ],
+     "link": "villa-4bed",
+     "categories": {
+      "status": "sold",
+      "typology": "villa-4br"
+     },
+     "values": {
+      "area": 800,
+      "gfa": 532.9,
+      "price": 2620000
+     },
+     "info": {
+      "title": "MT05-V4-048",
+      "subtitle": "Villa 4BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "4"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "105 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-049",
+     "label": "MT05-V5-049",
+     "points": [
+      [
+       48.4,
+       62
       ],
       [
-       43.95,
-       30.99
+       50.4,
+       62
       ],
       [
-       44.75,
-       31.93
+       50.4,
+       64.33
       ],
       [
-       44.69,
-       37.47
+       48.4,
+       64.33
+      ]
+     ],
+     "categories": {
+      "status": "available",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3120000
+     },
+     "info": {
+      "title": "MT05-V5-049",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-050",
+     "label": "MT05-V5-050",
+     "points": [
+      [
+       46.65,
+       63.84
       ],
       [
-       42.99,
-       38.77
+       47.27,
+       65.9
+      ],
+      [
+       45.91,
+       66.64
+      ],
+      [
+       45.28,
+       64.57
+      ]
+     ],
+     "categories": {
+      "status": "available",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3145000
+     },
+     "info": {
+      "title": "MT05-V5-050",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-051",
+     "label": "MT05-V5-051",
+     "points": [
+      [
+       53.35,
+       64.4
+      ],
+      [
+       53.99,
+       66
+      ],
+      [
+       52.15,
+       67.3
+      ],
+      [
+       51.52,
+       65.7
+      ]
+     ],
+     "categories": {
+      "status": "available",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3170000
+     },
+     "info": {
+      "title": "MT05-V5-051",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-052",
+     "label": "MT05-V5-052",
+     "points": [
+      [
+       43.65,
+       64.63
+      ],
+      [
+       44.62,
+       67.52
+      ],
+      [
+       43.49,
+       68.18
+      ],
+      [
+       42.53,
+       65.29
+      ]
+     ],
+     "categories": {
+      "status": "booked",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3195000
+     },
+     "info": {
+      "title": "MT05-V5-052",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V6-053",
+     "label": "MT05-V6-053",
+     "points": [
+      [
+       39.76,
+       64.71
+      ],
+      [
+       40.79,
+       67.52
+      ],
+      [
+       39.26,
+       68.51
+      ],
+      [
+       38.23,
+       65.71
+      ]
+     ],
+     "link": "villa-6bed",
+     "categories": {
+      "status": "sold",
+      "typology": "villa-6br"
+     },
+     "values": {
+      "area": 1000,
+      "gfa": 685.4,
+      "price": 3720000
+     },
+     "info": {
+      "title": "MT05-V6-053",
+      "subtitle": "Villa 6BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "6"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V6-054",
+     "label": "MT05-V6-054",
+     "points": [
+      [
+       37.19,
+       66.3
+      ],
+      [
+       38.19,
+       69.29
+      ],
+      [
+       36.55,
+       70.26
+      ],
+      [
+       35.55,
+       67.27
+      ]
+     ],
+     "link": "villa-6bed",
+     "categories": {
+      "status": "blocked",
+      "typology": "villa-6br"
+     },
+     "values": {
+      "area": 1000,
+      "gfa": 685.4,
+      "price": 3745000
+     },
+     "info": {
+      "title": "MT05-V6-054",
+      "subtitle": "Villa 6BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "6"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V4-055",
+     "label": "MT05-V4-055",
+     "points": [
+      [
+       41.07,
+       68.75
+      ],
+      [
+       41.5,
+       70.76
+      ],
+      [
+       40.1,
+       71.3
+      ],
+      [
+       39.67,
+       69.29
       ]
      ],
      "link": "villa-4bed",
@@ -4246,7 +6777,7 @@
       "price": 2595000
      },
      "info": {
-      "title": "MT05-V4-092",
+      "title": "MT05-V4-055",
       "subtitle": "Villa 4BR · Façade Type 2 · Cluster MT05",
       "rows": [
        {
@@ -4260,6 +6791,59 @@
        {
         "label": "Allowed expansion",
         "value": "105 m²"
+       },
+       {
+        "label": "Zone",
+        "value": "Al Nabbagh, Al Ain"
+       }
+      ]
+     }
+    },
+    {
+     "id": "MT05-V5-056",
+     "label": "MT05-V5-056",
+     "points": [
+      [
+       38.43,
+       70.58
+      ],
+      [
+       38.98,
+       72.57
+      ],
+      [
+       37.51,
+       73.29
+      ],
+      [
+       36.96,
+       71.29
+      ]
+     ],
+     "categories": {
+      "status": "available",
+      "typology": "villa-5br"
+     },
+     "values": {
+      "area": 900,
+      "gfa": 609.6,
+      "price": 3195000
+     },
+     "info": {
+      "title": "MT05-V5-056",
+      "subtitle": "Villa 5BR · Façade Type 2 · Cluster MT05",
+      "rows": [
+       {
+        "label": "Bedrooms",
+        "value": "5"
+       },
+       {
+        "label": "Parking",
+        "value": "2"
+       },
+       {
+        "label": "Allowed expansion",
+        "value": "70 m²"
        },
        {
         "label": "Zone",
@@ -4285,15 +6869,15 @@
    "markers": [
     {
      "id": "lake-promenade",
-     "label": "Lakeside Promenade",
+     "label": "Green Trail",
      "category": "leisure",
      "point": [
-      85,
-      52
+      27,
+      40
      ],
      "info": {
-      "title": "Lakeside Promenade",
-      "description": "Boardwalk, kayak launch and a lakeside café.",
+      "title": "Green Trail",
+      "description": "A walking and cycling trail along the edge of the community, down to the lake.",
       "subtitle": "Parks & leisure",
       "tag": "Opening Q4 2028"
      },
@@ -4301,15 +6885,15 @@
     },
     {
      "id": "island-park",
-     "label": "Island Park",
+     "label": "Neighbourhood Park",
      "category": "leisure",
      "point": [
-      22,
-      88
+      42.7,
+      32.6
      ],
      "info": {
-      "title": "Island Park",
-      "description": "A nature park on the island, reached by footbridge.",
+      "title": "Neighbourhood Park",
+      "description": "Lawns, shade and a playground in the middle of the cluster.",
       "subtitle": "Parks & leisure",
       "tag": "Opening Q4 2028"
      },
@@ -4320,8 +6904,8 @@
      "label": "Community Clubhouse",
      "category": "community",
      "point": [
-      39,
-      53
+      57.5,
+      38
      ],
      "info": {
       "title": "Community Clubhouse",
@@ -4336,8 +6920,8 @@
      "label": "Grocery & Pharmacy",
      "category": "retail",
      "point": [
-      16,
-      66
+      46.8,
+      45.2
      ],
      "info": {
       "title": "Grocery & Pharmacy",
@@ -4352,8 +6936,8 @@
      "label": "Nursery",
      "category": "education",
      "point": [
-      30,
-      44
+      35.8,
+      62
      ],
      "info": {
       "title": "Nursery",
@@ -4374,8 +6958,8 @@
      "label": "Neighbourhood Mosque",
      "category": "community",
      "point": [
-      70,
-      19
+      64.6,
+      52.2
      ],
      "info": {
       "title": "Neighbourhood Mosque",
@@ -4385,7 +6969,21 @@
      },
      "icon": "/projects/uae/icons/mosque.svg"
     }
-   ]
+   ],
+   "focus": [
+    47,
+    51
+   ],
+   "palette": {
+    "status": {
+     "available": "#00e5a0"
+    }
+   },
+   "hotspotOpacity": {
+    "rest": 0.45,
+    "lit": 0.75,
+    "stroke": 1
+   }
   },
   {
    "id": "city-2",
@@ -7487,8 +10085,8 @@
     }
    ],
    "details": {
-    "title": "MT05-V4-125",
-    "unitRef": "MT-P5-125",
+    "title": "MT05-V4-007",
+    "unitRef": "MT05-V4-007",
     "subtitle": [
      "Villa 4BR",
      "Façade Type 2"
@@ -7523,7 +10121,7 @@
     "specs": [
      {
       "label": "Plot ID",
-      "value": "MT05-V4-125"
+      "value": "MT05-V4-007"
      },
      {
       "label": "Unit type",

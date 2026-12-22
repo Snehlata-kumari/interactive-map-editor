@@ -94,7 +94,8 @@ export function unitFinder(units: Unit[]): (text: string) => string | "ambiguous
 
 /** The definition a header names: exactly ("Sellable area"), else at its end ("Unit status"). */
 function named<T extends { label: string }>(header: string, all: [string, T][]): [string, T] | undefined {
-  const h = keyOf(header.replace(/\(.*?\)/g, ""));
+  // The standard sheet's "Floor number" is the project's "Floor".
+  const h = keyOf(header.replace(/\(.*?\)/g, "")).replace(/-(number|value)$/, "");
   const keys = ([id, d]: [string, T]) => [keyOf(d.label), keyOf(id)];
   return all.find((d) => keys(d).includes(h)) ?? all.find((d) => keys(d).some((k) => h.endsWith(`-${k}`)));
 }

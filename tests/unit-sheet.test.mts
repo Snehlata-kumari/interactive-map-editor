@@ -49,8 +49,8 @@ test("filters, numbers, card text: saved into the contract, valid, on every outl
 
 test("files: by the sheet, by unit, by type; a new plan replaces the old", () => {
   const plan = planSheet(fromContract(base), headers, rows, [...roles]);
-  const names = ["x.png", "REF-1.pdf", "Type 3.jpg", "brochure.pdf", "a-2 photo.jpg"];
-  const found = matchFiles(plan.project, names.map((name) => ({ name, path: name })), plan.files);
+  const names = ["x.png", "REF-1.pdf", "Type 3.jpg", "brochure.pdf", "a-2 photo.jpg", "A-1.jpg"];
+  const found = matchFiles(plan.project, names.map((name) => ({ name, path: name === "A-1.jpg" ? `files/project/${name}` : name })), plan.files);
   assert.deepEqual(found.matches.map((m) => [m.file, m.units, m.by, m.label]), [[0, ["A-1"], "sheet", "Unit plan"], [1, ["A-1"], "unit", "Cutsheet"], [2, ["A-1"], "type", "Photos"], [4, ["A-2"], "unit", "Photos"]]);
   assert.deepEqual(found.unmatched, ["brochure.pdf"]);
   const out = toContract(applyFiles(plan.project, found.matches, new Map(names.map((n, i) => [i, `/units/${n}`]))), base);
@@ -62,6 +62,7 @@ test("an exact name wins over one it ends with", () => {
   const p = structuredClone(base);
   p.values = { area: { label: "Plot area" }, sellable: { label: "Sellable area" } };
   assert.deepEqual(suggestRoles(fromContract(p), ["Unit", "Sellable area", "Total area"], [["A-1", "10", ""], ["A-2", "", "20"]]), ["match", "value:sellable", "value:area"]);
+  assert.deepEqual(suggestRoles(fromContract(p), ["Unit", "Plot area number"], [["A-1", "10"], ["A-2", "20"]]), ["match", "value:area"], "as the standard workbook words it");
 });
 
 test("two columns for one filter, on different rows", () => {
