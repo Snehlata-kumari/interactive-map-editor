@@ -1,13 +1,13 @@
 {
  "id": "floors-first",
- "version": "1.1.0",
- "format": "1.1",
+ "version": "1.2.0",
+ "format": "1.2",
  "name": "Floors first",
  "description": "Residential buildings where every floor is a band on the façade: a click opens the floor plan with each residence by type and status, then the residence card (plan, photos, VR) and its full page.",
  "status": "registered",
  "cover": "/projects/coral-bay/buildings/coral-one.webp",
  "basedOn": "coral-bay",
- "example": "data/projects/poc-coral-bay/project.json",
+ "example": "templates/floors-first/sample/project.json",
  "levels": [
   {
    "type": "location",
@@ -420,6 +420,110 @@
    "target": "theme.brand",
    "default": "#0e7490",
    "section": "Branding"
+  }
+ ],
+ "uiComponents": [
+  {
+   "id": "filter",
+   "label": "Filters",
+   "positions": [
+    "left",
+    "right"
+   ],
+   "default": {
+    "visible": true,
+    "position": "left",
+    "collapsed": false,
+    "width": 320
+   }
+  },
+  {
+   "id": "search",
+   "label": "Search box",
+   "default": {
+    "visible": true
+   }
+  },
+  {
+   "id": "legend",
+   "label": "Colour legend",
+   "positions": [
+    "bottom",
+    "bottom-left",
+    "bottom-right"
+   ],
+   "default": {
+    "visible": true,
+    "position": "bottom"
+   }
+  },
+  {
+   "id": "markerBar",
+   "label": "Marker groups",
+   "default": {
+    "visible": true
+   }
+  },
+  {
+   "id": "floorPicker",
+   "label": "Floor picker",
+   "positions": [
+    "bottom-right",
+    "bottom-left"
+   ],
+   "default": {
+    "visible": true,
+    "position": "bottom-right"
+   }
+  },
+  {
+   "id": "zoomControls",
+   "label": "Zoom buttons",
+   "positions": [
+    "bottom-right",
+    "bottom-left"
+   ],
+   "default": {
+    "visible": true,
+    "position": "bottom-right"
+   }
+  },
+  {
+   "id": "projectTools",
+   "label": "About, gallery, full screen",
+   "positions": [
+    "bottom-right",
+    "bottom-left"
+   ],
+   "default": {
+    "visible": true,
+    "position": "bottom-right"
+   }
+  },
+  {
+   "id": "breadcrumb",
+   "label": "Breadcrumb",
+   "default": {
+    "visible": true
+   }
+  },
+  {
+   "id": "detailPanel",
+   "label": "Details card",
+   "positions": [
+    "right",
+    "left"
+   ],
+   "modes": [
+    "panel",
+    "drawer"
+   ],
+   "default": {
+    "visible": true,
+    "position": "right",
+    "mode": "panel",
+    "width": 320
+   }
   }
  ]
 }

@@ -10,6 +10,7 @@
 import type { z } from "zod";
 import { isSlot, lineage, pickResource, expandMedia, type Owner } from "./resolve.ts";
 import { Project, type ContractInfo, type ContractMediaEntry, type ContractProject, type ContractResourceUse } from "./schema.ts";
+import { resolveUi } from "./ui.ts";
 import { CONTRACT_VERSION, majorOf } from "./version.ts";
 
 export interface Issue {
@@ -76,6 +77,17 @@ function referenceIssues(p: ContractProject): Issue[] {
   const assets = p.assets ?? {};
 
   if (p.scenes.length && !scenes.has(p.rootScene)) error("rootScene", `"${p.rootScene}" is not a scene`);
+
+  // Layout: allowed, but probably not meant.
+  if (p.ui) {
+    const warn = (path: string, message: string) => out.push({ severity: "warning", path, message });
+    const { desktop, mobile } = resolveUi(p.ui);
+    const filtered = p.scenes.filter((s) => s.filters);
+    if (filtered.length && !desktop.filter.visible && !mobile.filter.visible) warn("ui.components.filter", "the filter panel (and its search) is hidden: visitors can't narrow down the units");
+    // Only video scenes float the filter over the map, where the card can cover it.
+    if (desktop.filter.visible && desktop.detailPanel.visible && desktop.filter.position === desktop.detailPanel.position && filtered.some((s) => s.video))
+      warn("ui.components.detailPanel", `on the ${desktop.detailPanel.position}, like the filter: the card covers it on video scenes`);
+  }
 
   /** A shape's / entity's categories and values exist in the project. */
   const checkData = (path: string, x: { categories?: Record<string, string>; values?: Record<string, number> }) => {

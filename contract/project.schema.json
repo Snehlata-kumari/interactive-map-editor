@@ -44,6 +44,289 @@
       },
       "additionalProperties": false
     },
+    "ui": {
+      "type": "object",
+      "properties": {
+        "preset": {
+          "type": "string",
+          "enum": [
+            "sidebar-left",
+            "sidebar-right",
+            "map-only"
+          ]
+        },
+        "components": {
+          "type": "object",
+          "properties": {
+            "filter": {
+              "type": "object",
+              "properties": {
+                "visible": {
+                  "type": "boolean"
+                },
+                "position": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "right"
+                  ]
+                },
+                "collapsed": {
+                  "type": "boolean"
+                },
+                "width": {
+                  "type": "integer",
+                  "minimum": 240,
+                  "maximum": 480
+                }
+              },
+              "additionalProperties": false
+            },
+            "search": {
+              "type": "object",
+              "properties": {
+                "visible": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            },
+            "legend": {
+              "type": "object",
+              "properties": {
+                "visible": {
+                  "type": "boolean"
+                },
+                "position": {
+                  "type": "string",
+                  "enum": [
+                    "bottom",
+                    "bottom-left",
+                    "bottom-right"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "markerBar": {
+              "type": "object",
+              "properties": {
+                "visible": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            },
+            "floorPicker": {
+              "type": "object",
+              "properties": {
+                "visible": {
+                  "type": "boolean"
+                },
+                "position": {
+                  "type": "string",
+                  "enum": [
+                    "bottom-left",
+                    "bottom-right"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "zoomControls": {
+              "type": "object",
+              "properties": {
+                "visible": {
+                  "type": "boolean"
+                },
+                "position": {
+                  "type": "string",
+                  "enum": [
+                    "bottom-left",
+                    "bottom-right"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "projectTools": {
+              "type": "object",
+              "properties": {
+                "visible": {
+                  "type": "boolean"
+                },
+                "position": {
+                  "type": "string",
+                  "enum": [
+                    "bottom-left",
+                    "bottom-right"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "breadcrumb": {
+              "type": "object",
+              "properties": {
+                "visible": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            },
+            "detailPanel": {
+              "type": "object",
+              "properties": {
+                "visible": {
+                  "type": "boolean"
+                },
+                "position": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "right"
+                  ]
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "panel",
+                    "drawer"
+                  ]
+                },
+                "width": {
+                  "type": "integer",
+                  "minimum": 240,
+                  "maximum": 480
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "mobile": {
+          "type": "object",
+          "properties": {
+            "filter": {
+              "type": "object",
+              "properties": {
+                "visible": {
+                  "type": "boolean"
+                },
+                "collapsed": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            },
+            "search": {
+              "type": "object",
+              "properties": {
+                "visible": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            },
+            "legend": {
+              "type": "object",
+              "properties": {
+                "visible": {
+                  "type": "boolean"
+                },
+                "position": {
+                  "type": "string",
+                  "enum": [
+                    "bottom",
+                    "bottom-left",
+                    "bottom-right"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "markerBar": {
+              "type": "object",
+              "properties": {
+                "visible": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            },
+            "floorPicker": {
+              "type": "object",
+              "properties": {
+                "visible": {
+                  "type": "boolean"
+                },
+                "position": {
+                  "type": "string",
+                  "enum": [
+                    "bottom-left",
+                    "bottom-right"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "zoomControls": {
+              "type": "object",
+              "properties": {
+                "visible": {
+                  "type": "boolean"
+                },
+                "position": {
+                  "type": "string",
+                  "enum": [
+                    "bottom-left",
+                    "bottom-right"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "projectTools": {
+              "type": "object",
+              "properties": {
+                "visible": {
+                  "type": "boolean"
+                },
+                "position": {
+                  "type": "string",
+                  "enum": [
+                    "bottom-left",
+                    "bottom-right"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "breadcrumb": {
+              "type": "object",
+              "properties": {
+                "visible": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            },
+            "detailPanel": {
+              "type": "object",
+              "properties": {
+                "visible": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
     "categories": {
       "type": "object",
       "propertyNames": {
@@ -2292,6 +2575,6 @@
     "scenes"
   ],
   "additionalProperties": false,
-  "$id": "https://interactive-map.local/contract/1.0.0/project.schema.json",
-  "title": "Interactive map project, contract 1.0.0"
+  "$id": "https://interactive-map.local/contract/1.1.0/project.schema.json",
+  "title": "Interactive map project, contract 1.1.0"
 }

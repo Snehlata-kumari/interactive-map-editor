@@ -10,6 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { TemplateManifest, validateAgainstTemplate, validateTemplate } from "../lib/templates/manifest.ts";
+import { templateSchema } from "../lib/templates/project-schema.ts";
 import { validateProject, type Issue } from "../contract/validate.ts";
 import type { ContractProject } from "../contract/schema.ts";
 
@@ -30,6 +31,11 @@ for (const id of fs.readdirSync(DIR).filter((d) => fs.existsSync(path.join(DIR, 
   if (json && typeof json === "object" && "id" in json && json.id !== id) issues.push({ severity: "error", path: "id", message: `"${String(json.id)}" in folder templates/${id}` });
   report(`templates/${id}`, issues);
   const t = TemplateManifest.safeParse(json);
+  if (t.success && t.data.uiComponents) {
+    const schema = path.join(DIR, id, "schema.json");
+    if (!fs.existsSync(schema) || fs.readFileSync(schema, "utf8") !== templateSchema(t.data))
+      report(`templates/${id}/schema.json`, [{ severity: "error", path: "schema.json", message: "out of date: run npm run templates:schema" }]);
+  }
   if (!t.success || !t.data.example) continue;
   const file = path.join(ROOT, t.data.example);
   if (!fs.existsSync(file)) {

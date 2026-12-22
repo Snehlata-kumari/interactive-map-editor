@@ -3,6 +3,19 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-22 — Layout (`ui`) in the project format; Floors first template 1.2
+
+Contract 1.1.0 (synced from the POC repo): an optional `ui` block hides or moves
+the viewer's parts. Template manifests gain format 1.2 (`uiComponents`), a generated
+`schema.json` (`npm run templates:schema`) and `sample/project.json`; done for
+`floors-first`. `templates:check` refuses a layout the template doesn't offer. No
+Layout screen in the editor yet; saving a project keeps its `ui`.
+
+Files: `contract/*` (synced), `lib/templates/manifest.ts`,
+`lib/templates/project-schema.ts`, `scripts/templates-schema.mts`,
+`scripts/templates-check.mts`, `templates/README.md`, `templates/floors-first/*`,
+`tests/template-ui.test.mts`, `package.json`, `CLAUDE.md`.
+
 ## 2026-12-18 — New project with a template on the deployed site
 
 Choosing a template, its form, drafts and Make the project worked only in

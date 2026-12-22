@@ -67,7 +67,8 @@ code. There are no browser tests: verify the UI with the generators'
   `templates/` is **this repo's own** (moved from the POC repo, which now
   only knows the contract): schema `lib/templates/manifest.ts` (format 1.1:
   project / branding / settings fields with a `target` path in the project
-  file, upload rules, shared-media kinds, `status`, `cover`, `example`),
+  file, upload rules, shared-media kinds, `status`, `cover`, `example`;
+  format 1.2: `uiComponents`, plus a generated `schema.json`, `npm run templates:schema`),
   checked with each template's example project by `npm run templates:check`.
   `lib/templates/registry.ts` (server) loads the registry for `/api/templates`
   and the New project screens (`app/editor/new`, `/editor/new/<template>`,

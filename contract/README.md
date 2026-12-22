@@ -9,6 +9,7 @@ into the editor repo (`npm run contract:sync` there).
 |---|---|
 | `schema.ts` | The format as Zod schemas, with comments. |
 | `resolve.ts` | `resolveProject(project)`: the file as the viewer reads it (slots expanded, `asset:` refs → paths). The site runs every file through it (`toProject`, `lib/project.ts`). No zod: safe in the browser. |
+| `ui.ts` | The `ui` block's defaults and presets, and `resolveUi(ui)`: the layout on desktop and on phones. No zod: safe in the browser. |
 | `validate.ts` | `validateProject(json)`: a list of issues, each with a severity, a path built from ids (`scenes[mistral].hotspots[mis-4001].link`) and a message. |
 | `version.ts` | `CONTRACT_VERSION`, `migrate(json)`: brings an older file up to date, in memory. |
 | `json-schema.ts`, `project.schema.json` | The format as JSON Schema (draft 2020-12), for tools that don't run TypeScript. Generated, don't edit. |
@@ -46,6 +47,24 @@ file is a valid version-1 file:
 | `assets` | Files by content hash: `{ path, mime, width, height, bytes }`; media point at them as `asset:<hash>` |
 | `editor` | The editor's own data (reference images, lines, styles); the site ignores it |
 | `hotspots[].entity` | The entity an outline shows; several outlines may show one entity |
+
+**Version 1.1.0** adds one optional field, `ui`: which on-screen parts show, and
+where. Without it a project looks exactly as before.
+
+```json
+"ui": {
+  "preset": "sidebar-right",
+  "components": { "filter": { "width": 360 }, "legend": { "visible": false } },
+  "mobile": { "filter": { "collapsed": false } }
+}
+```
+
+Order: defaults < `preset` < `components`; below 768 px `mobile` goes on top.
+A hidden part's data stays in the file. Components: `filter`, `search` (inside
+the filter panel), `legend`, `markerBar`, `floorPicker`, `zoomControls`,
+`projectTools`, `breadcrumb` (Back always stays), `detailPanel` (`mode`: panel or
+drawer). Presets: `sidebar-left`, `sidebar-right`, `map-only`. The legend still
+hides on desktop while the open filter panel shows the same colours.
 
 ## Shared resources
 

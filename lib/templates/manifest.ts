@@ -15,6 +15,7 @@
 import { z } from "zod";
 import { isSlot, pickResource } from "../../contract/resolve.ts";
 import type { ContractMediaEntry, ContractProject } from "../../contract/schema.ts";
+import { UiComponents } from "../../contract/schema.ts";
 import type { Issue } from "../../contract/validate.ts";
 
 const Kebab = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "use lower-case words joined by hyphens");
@@ -174,11 +175,27 @@ export const ResourceKindSpec = z.strictObject({
   items: z.array(Kebab).min(1),
 });
 
+/** The parts of the viewer a project's `ui` block can hide or move (contract/ui.ts). */
+export const UI_COMPONENT_IDS = Object.keys(UiComponents.shape) as (keyof typeof UiComponents.shape)[];
+
+/** 1.2: a viewer component this template lets a project lay out: the choices
+ *  offered and the settings a new project starts with. */
+export const UiComponentSpec = z.strictObject({
+  id: z.enum(UI_COMPONENT_IDS),
+  label: z.string(),
+  /** Allowed positions; leave out for a component that can't move. */
+  positions: z.array(z.string()).min(1).optional(),
+  /** Allowed modes (detailPanel). */
+  modes: z.array(z.string()).min(1).optional(),
+  /** Settings as in the project's ui.components.<id>. */
+  default: z.record(z.string(), z.unknown()),
+});
+
 export const TemplateManifest = z.strictObject({
   id: Kebab,
   version: SemVer,
-  /** The manifest format: 1.0 (absent) or 1.1 (project fields, uploads, resources). */
-  format: z.enum(["1.0", "1.1"]).optional(),
+  /** The manifest format: 1.0 (absent), 1.1 (project fields, uploads, resources) or 1.2 (uiComponents). */
+  format: z.enum(["1.0", "1.1", "1.2"]).optional(),
   name: z.string(),
   description: z.string(),
   /** 1.1: draft templates aren't offered for new projects. */
@@ -200,6 +217,8 @@ export const TemplateManifest = z.strictObject({
   settings: z.array(FieldSpec).optional(),
   /** 1.1: the kinds of shared media a project on it may have. */
   resources: z.array(ResourceKindSpec).optional(),
+  /** 1.2: the layout choices a project on it has. */
+  uiComponents: z.array(UiComponentSpec).optional(),
   /** A starter project.json next to the manifest (milestone 8). */
   starter: z.string().optional(),
 });
@@ -245,6 +264,21 @@ export function validateTemplate(json: unknown): Issue[] {
   for (const list of Object.values(t.slots))
     for (const s of list)
       if (t.resources && !kinds.has(s.kind)) out.push({ severity: "warning", path: `slots.${s.id}`, message: `takes "${s.kind}", which isn't in resources` });
+
+  // 1.2: each default is valid for its component, and one of the choices offered.
+  const seen = new Set<string>();
+  for (const c of t.uiComponents ?? []) {
+    const at = `uiComponents.${c.id}`;
+    const error = (message: string) => out.push({ severity: "error", path: at, message });
+    if (seen.has(c.id)) error("listed twice");
+    seen.add(c.id);
+    const accepts = (settings: Record<string, unknown>) => UiComponents.safeParse({ [c.id]: settings }).success;
+    if (!accepts(c.default)) error("default has a setting the viewer doesn't have for this component");
+    for (const position of c.positions ?? []) if (!accepts({ position })) error(`the viewer can't place it at "${position}"`);
+    for (const mode of c.modes ?? []) if (!accepts({ mode })) error(`the viewer has no mode "${mode}" for it`);
+    for (const [key, choices] of [["position", c.positions], ["mode", c.modes]] as const)
+      if (c.default[key] !== undefined && !choices?.includes(String(c.default[key]))) error(`default ${key} "${String(c.default[key])}" is not one of its ${key}s`);
+  }
   return out;
 }
 
@@ -300,6 +334,22 @@ export function validateAgainstTemplate(p: ContractProject, t: ContractTemplate)
       if (r && r.kind !== s.kind) error(at, `slot "${s.id}" gets "${pick.resource}", a ${r.kind}; it takes a ${s.kind}`);
       else if (!r && s.required && !pick.conflict) error(at, `slot "${s.id}" (${s.label}) is required and nothing assigns it`);
     }
+  }
+
+  // Layout: only components the template offers, at the positions it allows (a 1.2 template).
+  if (t.uiComponents) {
+    const specs = new Map<string, z.infer<typeof UiComponentSpec>>(t.uiComponents.map((c) => [c.id, c]));
+    for (const part of ["components", "mobile"] as const)
+      for (const [id, settings] of Object.entries(p.ui?.[part] ?? {})) {
+        const spec = specs.get(id);
+        if (!spec) {
+          error(`ui.${part}.${id}`, `not a component of template "${t.id}"`);
+          continue;
+        }
+        const { position, mode } = settings as { position?: string; mode?: string };
+        if (position && !spec.positions?.includes(position)) error(`ui.${part}.${id}.position`, `"${position}" is not offered by template "${t.id}"`);
+        if (mode && !spec.modes?.includes(mode)) error(`ui.${part}.${id}.mode`, `"${mode}" is not offered by template "${t.id}"`);
+      }
   }
 
   // Slots used in media lists that the template doesn't define.

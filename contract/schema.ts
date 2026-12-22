@@ -4,7 +4,7 @@
  * without `schemaVersion`) plus optional, additive fields: `schemaVersion`,
  * `template`, `revision`, `entities`, `resources`, `use`, `assets`, `editor`,
  * on a hotspot `entity` and `use`, and `{ use: slot }` media placeholders.
- * Every version-0 file is a valid version-1 file.
+ * Version 1.1 adds `ui` (layout). Every version-0 file is a valid version-1 file.
  *
  * Plain TypeScript + Zod, no app imports: this folder is copied as-is into
  * the editor repo (see README.md), so keep it self-contained.
@@ -261,6 +261,49 @@ export const Asset = z.strictObject({
 
 export const AssetId = z.string().regex(/^[0-9a-f]{12,64}$/, "use the file's content hash (12–64 lower-case hex)");
 
+const Shown = { visible: z.boolean().optional() };
+const Side = z.enum(["left", "right"]).optional();
+const Corner = z.enum(["bottom-left", "bottom-right"]).optional();
+const LegendPlace = z.enum(["bottom", "bottom-left", "bottom-right"]).optional();
+const PanelWidth = z.number().int().min(240).max(480).optional();
+
+/** 1.1: the parts of the viewer a project can hide or move (defaults: ui.ts). */
+export const UiComponents = z.strictObject({
+  filter: z.strictObject({ ...Shown, position: Side, collapsed: z.boolean().optional(), width: PanelWidth }).optional(),
+  /** The search box inside the filter panel. */
+  search: z.strictObject(Shown).optional(),
+  legend: z.strictObject({ ...Shown, position: LegendPlace }).optional(),
+  markerBar: z.strictObject(Shown).optional(),
+  floorPicker: z.strictObject({ ...Shown, position: Corner }).optional(),
+  zoomControls: z.strictObject({ ...Shown, position: Corner }).optional(),
+  /** About, gallery and full screen. */
+  projectTools: z.strictObject({ ...Shown, position: Corner }).optional(),
+  /** The trail only: the Back button always stays. */
+  breadcrumb: z.strictObject(Shown).optional(),
+  /** The card of a clicked unit or marker. */
+  detailPanel: z.strictObject({ ...Shown, position: Side, mode: z.enum(["panel", "drawer"]).optional(), width: PanelWidth }).optional(),
+});
+
+/** 1.1: overrides below 768 px, where the filter and the card are bottom
+ *  sheets (so they have no side or width). */
+export const UiMobile = z.strictObject({
+  filter: z.strictObject({ ...Shown, collapsed: z.boolean().optional() }).optional(),
+  search: z.strictObject(Shown).optional(),
+  legend: z.strictObject({ ...Shown, position: LegendPlace }).optional(),
+  markerBar: z.strictObject(Shown).optional(),
+  floorPicker: z.strictObject({ ...Shown, position: Corner }).optional(),
+  zoomControls: z.strictObject({ ...Shown, position: Corner }).optional(),
+  projectTools: z.strictObject({ ...Shown, position: Corner }).optional(),
+  breadcrumb: z.strictObject(Shown).optional(),
+  detailPanel: z.strictObject(Shown).optional(),
+});
+
+export const Ui = z.strictObject({
+  preset: z.enum(["sidebar-left", "sidebar-right", "map-only"]).optional(),
+  components: UiComponents.optional(),
+  mobile: UiMobile.optional(),
+});
+
 export const Project = z.strictObject({
   /** Contract version the file was written for; absent = version 0. */
   schemaVersion: SemVer.optional(),
@@ -270,6 +313,8 @@ export const Project = z.strictObject({
   name: z.string(),
   rootScene: z.string(),
   theme: z.strictObject({ brand: z.string().optional() }).optional(),
+  /** 1.1: which on-screen parts show, and where (ui.ts). */
+  ui: Ui.optional(),
   categories: z.record(z.string(), Category).optional(),
   values: z.record(z.string(), ValueField).optional(),
   about: About.optional(),
@@ -291,6 +336,9 @@ export const Project = z.strictObject({
 });
 
 export type ContractProject = z.infer<typeof Project>;
+export type ContractUi = z.infer<typeof Ui>;
+export type ContractUiComponents = z.infer<typeof UiComponents>;
+export type ContractUiMobile = z.infer<typeof UiMobile>;
 export type ContractScene = z.infer<typeof Scene>;
 export type ContractHotspot = z.infer<typeof Hotspot>;
 export type ContractMedia = z.infer<typeof Media>;

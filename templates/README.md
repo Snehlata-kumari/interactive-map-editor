@@ -40,6 +40,14 @@ The schema is `TemplateManifest` in `lib/templates/manifest.ts`. Format 1.1
 | `resources` (1.1) | The kinds of shared media a project may have: `{ kind, label, scopes, items }`. `scopes` = `project` and / or level types a resource may belong to (its units inherit it). |
 | `status`, `cover`, `example` (1.1) | `draft` templates aren't offered for new projects; `cover` is the New project card's picture; `example` a project made on it, checked by `npm run templates:check`. |
 
+Format 1.2 adds `uiComponents`: the viewer parts a project on the template can
+hide or move (`{ id, label, positions?, modes?, default }`), for the project's `ui`
+block (`contract/README.md`). A 1.2 template also has a generated `schema.json` (the
+project contract with `ui` narrowed to those choices: `npm run templates:schema`
+after changing the template or the contract) and `sample/project.json`, a
+complete project on it. Only `floors-first` has these so far; its sample is Coral
+Bay, using the files in `public/projects/coral-bay/`.
+
 What the check reports against a template: features the project uses that
 the template doesn't offer; template fields the project doesn't define (or
 defines as the other kind); entities whose type isn't a level, missing
