@@ -10,6 +10,7 @@ into the editor repo (`npm run contract:sync` there).
 | `schema.ts` | The format as Zod schemas, with comments. |
 | `resolve.ts` | `resolveProject(project)`: the file as the viewer reads it (slots expanded, `asset:` refs → paths). The site runs every file through it (`toProject`, `lib/project.ts`). No zod: safe in the browser. |
 | `ui.ts` | The `ui` block's defaults and presets, and `resolveUi(ui)`: the layout on desktop and on phones. No zod: safe in the browser. |
+| `units.ts` | `readUnits(project, source, items)`: a client API's items as the project's categories and values, plus a report of what didn't fit. No zod, no network. |
 | `validate.ts` | `validateProject(json)`: a list of issues, each with a severity, a path built from ids (`scenes[mistral].hotspots[mis-4001].link`) and a message. |
 | `version.ts` | `CONTRACT_VERSION`, `migrate(json)`: brings an older file up to date, in memory. |
 | `json-schema.ts`, `project.schema.json` | The format as JSON Schema (draft 2020-12), for tools that don't run TypeScript. Generated, don't edit. |
@@ -65,6 +66,12 @@ the filter panel), `legend`, `markerBar`, `floorPicker`, `zoomControls`,
 `projectTools`, `breadcrumb` (Back always stays), `detailPanel` (`mode`: panel or
 drawer). Presets: `sidebar-left`, `sidebar-right`, `map-only`. The legend still
 hides on desktop while the open filter panel shows the same colours.
+
+**Version 1.2.0** adds two optional fields for live units from a client's own API:
+`dataSource.units` (how to read that API: `auth`, `list`, `paging`, `matchBy`, `fields`
+with `from`, `map`, `showWhen`) and `unitRef` on hotspots and `details` (the client's
+reference of that unit). The site's README has the how-to. `dataSource` never reaches
+the viewer, and the validator refuses an address that isn't https or holds a secret.
 
 ## Shared resources
 

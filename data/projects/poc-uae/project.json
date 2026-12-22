@@ -16,6 +16,11 @@
      "color": "#E2A93B"
     },
     {
+     "value": "reserved",
+     "label": "Reserved",
+     "color": "#5B7FD6"
+    },
+    {
      "value": "blocked",
      "label": "Blocked",
      "color": "#6B7785"
@@ -54,6 +59,40 @@
      "value": "villa-6br",
      "label": "Villa 6BR",
      "color": "#f472b6"
+    }
+   ]
+  },
+  "facade": {
+   "label": "Façade",
+   "options": [
+    {
+     "value": "type-1",
+     "label": "Type 1"
+    },
+    {
+     "value": "type-2",
+     "label": "Type 2"
+    },
+    {
+     "value": "type-3",
+     "label": "Type 3"
+    },
+    {
+     "value": "type-4",
+     "label": "Type 4"
+    }
+   ]
+  },
+  "grade": {
+   "label": "Category",
+   "options": [
+    {
+     "value": "premium",
+     "label": "Premium"
+    },
+    {
+     "value": "upgraded",
+     "label": "Upgraded"
     }
    ]
   },
@@ -142,6 +181,43 @@
   },
   "floor": {
    "label": "Floor"
+  }
+ },
+ "dataSource": {
+  "units": {
+   "list": "units",
+   "matchBy": "unitLabel",
+   "fields": {
+    "status": {
+     "from": "status"
+    },
+    "typology": {
+     "from": "unitModel",
+     "map": {
+      "3BHK": "villa-3br",
+      "4BHK": "villa-4br",
+      "5BHK": "villa-5br",
+      "6BHK": "villa-6br"
+     }
+    },
+    "facade": {
+     "from": "facadeOption"
+    },
+    "grade": {
+     "from": "unitCategory"
+    },
+    "area": {
+     "from": "plotArea"
+    },
+    "price": {
+     "from": "price",
+     "showWhen": {
+      "status": [
+       "available"
+      ]
+     }
+    }
+   }
   }
  },
  "scenes": [
@@ -1244,7 +1320,7 @@
       ],
       [
        31.68,
-       67.0
+       67
       ],
       [
        32.55,
@@ -2934,6 +3010,7 @@
     {
      "id": "MT07-V6-020",
      "label": "MT07-V6-020",
+     "unitRef": "MT-P7-020",
      "link": "villa-6bed",
      "points": [
       [
@@ -2996,6 +3073,7 @@
     {
      "id": "MT07-V6-021",
      "label": "MT07-V6-021",
+     "unitRef": "MT-P7-021",
      "link": "villa-6bed",
      "points": [
       [
@@ -3058,6 +3136,7 @@
     {
      "id": "MT07-V6-102",
      "label": "MT07-V6-102",
+     "unitRef": "MT-P7-102",
      "link": "villa-6bed",
      "points": [
       [
@@ -3140,6 +3219,7 @@
     {
      "id": "MT07-V6-022",
      "label": "MT07-V6-022",
+     "unitRef": "MT-P7-022",
      "link": "villa-6bed",
      "points": [
       [
@@ -3234,6 +3314,7 @@
     {
      "id": "MT07-V6-023",
      "label": "MT07-V6-023",
+     "unitRef": "MT-P7-023",
      "link": "villa-6bed",
      "points": [
       [
@@ -3304,6 +3385,7 @@
     {
      "id": "MT07-V6-026",
      "label": "MT07-V6-026",
+     "unitRef": "MT-P7-026",
      "link": "villa-6bed",
      "points": [
       [
@@ -3373,7 +3455,9 @@
    "filters": {
     "categories": [
      "status",
-     "typology"
+     "typology",
+     "facade",
+     "grade"
     ],
     "ranges": [
      "price"
@@ -3517,6 +3601,7 @@
    "hotspotStyle": "invisible",
    "details": {
     "title": "MT07-V6-102",
+    "unitRef": "MT-P7-102",
     "subtitle": [
      "Villa 6BR",
      "Façade Type 3"
@@ -3767,6 +3852,7 @@
     {
      "id": "MT05-V4-067",
      "label": "MT05-V4-067",
+     "unitRef": "MT-P5-067",
      "points": [
       [
        56.7,
@@ -3782,7 +3868,7 @@
       ],
       [
        67.89,
-       33.0
+       33
       ],
       [
        68.1,
@@ -3845,6 +3931,7 @@
     {
      "id": "MT05-V4-076",
      "label": "MT05-V4-076",
+     "unitRef": "MT-P5-076",
      "points": [
       [
        61.94,
@@ -3876,7 +3963,7 @@
       ],
       [
        67.89,
-       33.0
+       33
       ]
      ],
      "link": "villa-4bed",
@@ -3915,6 +4002,7 @@
     {
      "id": "MT05-V4-085",
      "label": "MT05-V4-085",
+     "unitRef": "MT-P5-085",
      "points": [
       [
        43.95,
@@ -3969,6 +4057,7 @@
     {
      "id": "MT05-V4-086",
      "label": "MT05-V4-086",
+     "unitRef": "MT-P5-086",
      "points": [
       [
        51.25,
@@ -4031,6 +4120,7 @@
     {
      "id": "MT05-V4-091",
      "label": "MT05-V4-091",
+     "unitRef": "MT-P5-091",
      "points": [
       [
        24.18,
@@ -4105,6 +4195,7 @@
     {
      "id": "MT05-V4-092",
      "label": "MT05-V4-092",
+     "unitRef": "MT-P5-092",
      "points": [
       [
        39.23,
@@ -4177,7 +4268,9 @@
    "filters": {
     "categories": [
      "status",
-     "typology"
+     "typology",
+     "facade",
+     "grade"
     ],
     "ranges": [
      "price"
@@ -7390,6 +7483,7 @@
    ],
    "details": {
     "title": "MT05-V4-125",
+    "unitRef": "MT-P5-125",
     "subtitle": [
      "Villa 4BR",
      "Façade Type 2"

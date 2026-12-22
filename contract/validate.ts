@@ -11,6 +11,7 @@ import type { z } from "zod";
 import { isSlot, lineage, pickResource, expandMedia, type Owner } from "./resolve.ts";
 import { Project, type ContractInfo, type ContractMediaEntry, type ContractProject, type ContractResourceUse } from "./schema.ts";
 import { resolveUi } from "./ui.ts";
+import { unitRefs } from "./units.ts";
 import { CONTRACT_VERSION, majorOf } from "./version.ts";
 
 export interface Issue {
@@ -89,6 +90,8 @@ function referenceIssues(p: ContractProject): Issue[] {
       warn("ui.components.detailPanel", `on the ${desktop.detailPanel.position}, like the filter: the card covers it on video scenes`);
   }
 
+  checkDataSource();
+
   /** A shape's / entity's categories and values exist in the project. */
   const checkData = (path: string, x: { categories?: Record<string, string>; values?: Record<string, number> }) => {
     for (const [c, v] of Object.entries(x.categories ?? {})) {
@@ -156,6 +159,47 @@ function referenceIssues(p: ContractProject): Issue[] {
       checkMedia(`${xat}.info.media`, owner, info?.media);
       checkMedia(`${xat}${xat === at ? "" : ".info"}.details.tour`, owner, info?.details?.tour);
     }
+  }
+
+  // ── 1.2: live units ──
+
+  function checkDataSource() {
+    const warn = (path: string, message: string) => out.push({ severity: "warning", path, message });
+    const refs = unitRefs(p);
+    const source = p.dataSource?.units;
+    if (!source) {
+      if (refs.size) warn("dataSource", `${refs.size} unitRef(s) but no dataSource.units: they do nothing`);
+      return;
+    }
+    const at = "dataSource.units";
+    if (!refs.size) warn(at, "no outline has a unitRef: nothing will be live");
+    if (source.url !== undefined) checkUrl(`${at}.url`, source.url);
+    if (source.header && source.auth !== "api-key") warn(`${at}.header`, 'only used with auth "api-key"');
+    if (!Object.keys(source.fields).length) error(`${at}.fields`, "map at least one field");
+    if (source.paging && source.paging.type !== "next" && source.paging.sizeParam && !source.paging.size) error(`${at}.paging`, "sizeParam needs a size");
+    for (const [name, field] of Object.entries(source.fields)) {
+      const fat = `${at}.fields.${name}`;
+      const category = p.categories?.[name];
+      if (category && p.values?.[name]) error(fat, `"${name}" is both a category and a value: rename one`);
+      else if (!category && !p.values?.[name]) error(fat, `"${name}" is not a category or value`);
+      if (field.map && !category) error(`${fat}.map`, "only for categories");
+      for (const [from, to] of Object.entries(field.map ?? {}))
+        if (category && !category.options.some((o) => o.value === to)) error(`${fat}.map`, `"${from}" → "${to}": not one of its options`);
+      for (const [c, allowed] of Object.entries(field.showWhen ?? {})) {
+        if (!source.fields[c] || !p.categories?.[c]) error(`${fat}.showWhen`, `"${c}" is not a category filled from the API`);
+        else for (const v of allowed) if (!p.categories[c].options.some((o) => o.value === v)) error(`${fat}.showWhen`, `${c} = "${v}": not one of its options`);
+      }
+    }
+  }
+  /** Project files are shared and committed: https, and nothing secret. */
+  function checkUrl(path: string, text: string) {
+    if (!URL.canParse(text)) return error(path, "not a full URL");
+    const url = new URL(text);
+    const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    if (url.protocol !== "https:" && !(local && url.protocol === "http:")) error(path, "must be https");
+    if (url.username || url.password) error(path, "holds a login: keep it in the server's environment");
+    for (const key of url.searchParams.keys())
+      if (/token|secret|password|api[-_]?key|^key$|signature|^sig$/i.test(key)) error(path, `"${key}" looks like a secret: keep it in the server's environment`);
   }
 
   // ── v1: entities, resources, assets ──

@@ -327,6 +327,168 @@
       },
       "additionalProperties": false
     },
+    "dataSource": {
+      "type": "object",
+      "properties": {
+        "units": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "minLength": 1
+            },
+            "auth": {
+              "type": "string",
+              "enum": [
+                "none",
+                "bearer",
+                "api-key"
+              ]
+            },
+            "header": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]+$"
+            },
+            "list": {
+              "type": "string",
+              "pattern": "^[^.\\s][^.]*(\\.[^.]+)*$"
+            },
+            "paging": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "page"
+                    },
+                    "param": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "start": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "sizeParam": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "size": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "param"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "offset"
+                    },
+                    "param": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "sizeParam": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "size": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "param"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "next"
+                    },
+                    "path": {
+                      "type": "string",
+                      "pattern": "^[^.\\s][^.]*(\\.[^.]+)*$"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "path"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "matchBy": {
+              "type": "string",
+              "pattern": "^[^.\\s][^.]*(\\.[^.]+)*$"
+            },
+            "fields": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "pattern": "^[^.\\s][^.]*(\\.[^.]+)*$"
+                  },
+                  "map": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "showWhen": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "required": [
+                  "from"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "matchBy",
+            "fields"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
     "categories": {
       "type": "object",
       "propertyNames": {
@@ -728,6 +890,10 @@
                   "villa",
                   "unit"
                 ]
+              },
+              "unitRef": {
+                "type": "string",
+                "minLength": 1
               },
               "title": {
                 "type": "string"
@@ -1404,6 +1570,10 @@
                             "unit"
                           ]
                         },
+                        "unitRef": {
+                          "type": "string",
+                          "minLength": 1
+                        },
                         "title": {
                           "type": "string"
                         },
@@ -1769,6 +1939,10 @@
                   },
                   "additionalProperties": false
                 },
+                "unitRef": {
+                  "type": "string",
+                  "minLength": 1
+                },
                 "entity": {
                   "type": "string",
                   "minLength": 1
@@ -1881,6 +2055,10 @@
                             "villa",
                             "unit"
                           ]
+                        },
+                        "unitRef": {
+                          "type": "string",
+                          "minLength": 1
                         },
                         "title": {
                           "type": "string"
@@ -2575,6 +2753,6 @@
     "scenes"
   ],
   "additionalProperties": false,
-  "$id": "https://interactive-map.local/contract/1.1.0/project.schema.json",
-  "title": "Interactive map project, contract 1.1.0"
+  "$id": "https://interactive-map.local/contract/1.2.0/project.schema.json",
+  "title": "Interactive map project, contract 1.2.0"
 }

@@ -4,7 +4,8 @@
  * without `schemaVersion`) plus optional, additive fields: `schemaVersion`,
  * `template`, `revision`, `entities`, `resources`, `use`, `assets`, `editor`,
  * on a hotspot `entity` and `use`, and `{ use: slot }` media placeholders.
- * Version 1.1 adds `ui` (layout). Every version-0 file is a valid version-1 file.
+ * Version 1.1 adds `ui` (layout), 1.2 `dataSource` and `unitRef` (live units
+ * from the client's API). Every version-0 file is a valid version-1 file.
  *
  * Plain TypeScript + Zod, no app imports: this folder is copied as-is into
  * the editor repo (see README.md), so keep it self-contained.
@@ -46,6 +47,8 @@ export const MediaEntry = z.union([Media, MediaSlot]);
 
 export const VillaDetails = z.strictObject({
   kind: z.enum(["villa", "unit"]).optional(),
+  /** 1.2: the client's own reference of the unit this page describes. */
+  unitRef: Id.optional(),
   title: z.string(),
   subtitle: z.array(z.string()).optional(),
   status: z.string().optional(),
@@ -133,6 +136,9 @@ export const Hotspot = z.strictObject({
   categories: z.record(z.string(), z.string()).optional(),
   values: z.record(z.string(), z.number()).optional(),
   info: Info.optional(),
+  /** 1.2: the client's own reference of this unit, as its API sends it
+   *  (`dataSource.units.matchBy`). Several outlines may show one unit. */
+  unitRef: Id.optional(),
   /** v1: the entity (unit, building…) this outline shows. Several hotspots
    *  (a unit on the orbit and on its floor plan) may show one entity. */
   entity: Id.optional(),
@@ -304,6 +310,51 @@ export const Ui = z.strictObject({
   mobile: UiMobile.optional(),
 });
 
+/** A dot path into the API's JSON: "price", "pricing.net". */
+const JsonPath = z.string().regex(/^[^.\s][^.]*(\.[^.]+)*$/, "use a field name, or a path such as pricing.net");
+const HeaderName = z.string().regex(/^[A-Za-z0-9-]+$/, "use a header name, e.g. X-API-Key");
+
+/** 1.2: one category or value of the project, filled from the API. */
+export const DataField = z.strictObject({
+  from: JsonPath,
+  /** Categories: the API's text → option value. Text equal to an option's
+   *  value or label needs no entry. */
+  map: z.record(z.string(), z.string()).optional(),
+  /** Show it only while these categories have one of these options (all must
+   *  match), e.g. the price of available units only. Held back on the server. */
+  showWhen: z.record(z.string(), z.array(z.string()).min(1)).optional(),
+});
+
+/** 1.2: how the API splits its list. Without it: one response has it all. */
+export const Paging = z.discriminatedUnion("type", [
+  /** ?page=1, 2, 3… until a page is empty (or shorter than `size`). */
+  z.strictObject({ type: z.literal("page"), param: z.string().min(1), start: z.number().int().min(0).optional(), sizeParam: z.string().min(1).optional(), size: z.number().int().positive().optional() }),
+  /** ?offset=0, 100, 200…: how many items were read so far. */
+  z.strictObject({ type: z.literal("offset"), param: z.string().min(1), sizeParam: z.string().min(1).optional(), size: z.number().int().positive().optional() }),
+  /** The response holds the next page's URL (same host), until it's empty. */
+  z.strictObject({ type: z.literal("next"), path: JsonPath }),
+]);
+
+/** 1.2: the client's units API (read by units.ts, called only by the server).
+ *  Never a secret in here: the token is the server's environment's. */
+export const UnitsSource = z.strictObject({
+  /** May be left out: the server's environment can give it instead. */
+  url: z.string().min(1).optional(),
+  /** How the token is sent. Default "none". */
+  auth: z.enum(["none", "bearer", "api-key"]).optional(),
+  /** With "api-key": the header's name. Default X-API-Key. */
+  header: HeaderName.optional(),
+  /** Where the list is in the response. Default: the response is the list. */
+  list: JsonPath.optional(),
+  paging: Paging.optional(),
+  /** The API field `unitRef` is compared with. */
+  matchBy: JsonPath,
+  /** Category or value id → where it comes from. */
+  fields: z.record(z.string(), DataField),
+});
+
+export const DataSource = z.strictObject({ units: UnitsSource.optional() });
+
 export const Project = z.strictObject({
   /** Contract version the file was written for; absent = version 0. */
   schemaVersion: SemVer.optional(),
@@ -315,6 +366,8 @@ export const Project = z.strictObject({
   theme: z.strictObject({ brand: z.string().optional() }).optional(),
   /** 1.1: which on-screen parts show, and where (ui.ts). */
   ui: Ui.optional(),
+  /** 1.2: where live data comes from; the viewer never sees it (units.ts). */
+  dataSource: DataSource.optional(),
   categories: z.record(z.string(), Category).optional(),
   values: z.record(z.string(), ValueField).optional(),
   about: About.optional(),
@@ -339,6 +392,9 @@ export type ContractProject = z.infer<typeof Project>;
 export type ContractUi = z.infer<typeof Ui>;
 export type ContractUiComponents = z.infer<typeof UiComponents>;
 export type ContractUiMobile = z.infer<typeof UiMobile>;
+export type ContractDataSource = z.infer<typeof DataSource>;
+export type ContractUnitsSource = z.infer<typeof UnitsSource>;
+export type ContractDataField = z.infer<typeof DataField>;
 export type ContractScene = z.infer<typeof Scene>;
 export type ContractHotspot = z.infer<typeof Hotspot>;
 export type ContractMedia = z.infer<typeof Media>;
@@ -361,4 +417,4 @@ type Resolved<T> = T extends readonly unknown[]
 
 /** A project as the viewer reads it: slots expanded, `asset:` refs replaced
  *  by paths, `resources` / `use` / `assets` consumed. */
-export type ResolvedProject = Omit<Resolved<ContractProject>, "resources" | "assets">;
+export type ResolvedProject = Omit<Resolved<ContractProject>, "resources" | "assets" | "dataSource">;

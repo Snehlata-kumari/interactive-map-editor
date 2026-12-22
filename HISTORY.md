@@ -3,6 +3,18 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-22 — Live units from each client's own API: format 1.2
+
+Every client's units API is different, so the project file now describes it
+instead of code. Contract 1.2.0 (synced from the POC repo): optional
+`dataSource.units` (how to read the API) and `unitRef` on outlines and details
+pages (the client's own reference). The POC site calls the API; the editor has no
+screen for this yet, but checks the settings and keeps them when saving. The UAE
+project is refreshed from the POC repo with its settings and references.
+
+Files: `contract/*` (synced, new `units.ts`), `templates/floors-first/schema.json`,
+`data/projects/poc-uae/project.json`, `tests/data-source.test.mts`, `CLAUDE.md`.
+
 ## 2026-12-22 — Layout (`ui`) in the project format; Floors first template 1.2
 
 Contract 1.1.0 (synced from the POC repo): an optional `ui` block hides or moves

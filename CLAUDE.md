@@ -64,6 +64,8 @@ code. There are no browser tests: verify the UI with the generators'
   (editor-only data in its `editor` field). `FileStore` does this for any
   stored file in that format, so `getProject()` / `/api/project` always give
   the editor's format. `npm run import-poc` brings a POC project in.
+  A project's `dataSource` (its client's units API) and shapes' `unitRef` have no
+  screen here yet: kept as in the file. Never a token in a project file.
   `templates/` is **this repo's own** (moved from the POC repo, which now
   only knows the contract): schema `lib/templates/manifest.ts` (format 1.1:
   project / branding / settings fields with a `target` path in the project

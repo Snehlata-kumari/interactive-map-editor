@@ -2,7 +2,8 @@
  * Stored → viewed: a project file as the viewer reads it. Slot placeholders
  * (`{ use: "plan" }`) in media lists become the items of the resource
  * assigned to that slot, `asset:<hash>` strings become the asset's path, and
- * `resources` / `use` / `assets` are consumed. A version-0 file comes out
+ * `resources` / `use` / `assets` are consumed. `dataSource` is the server's
+ * business and left out. A version-0 file comes out
  * unchanged.
  *
  * Which resource a slot gets, for a hotspot: its own `use`, then its
@@ -138,7 +139,7 @@ function without<T extends object, K extends keyof T>(o: T, ...keys: K[]): Omit<
 /** The project as the viewer reads it (see the top of this file). Key order
  *  inside rewritten objects may differ from the file's. */
 export function resolveProject(p: ContractProject): ResolvedProject {
-  const { assets, entities, scenes, ...rest } = without(p, "resources", "use");
+  const { assets, entities, scenes, ...rest } = without(p, "resources", "use", "dataSource");
   const out: ResolvedProject = {
     ...rest,
     scenes: scenes.map(({ details, hotspots, markers, ...s }): RScene => {
