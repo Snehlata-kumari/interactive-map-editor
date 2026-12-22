@@ -40,6 +40,7 @@ import { useModKey } from "@/lib/use-mod-key";
 import { useRouter } from "next/navigation";
 import { CopyFloorsDialog } from "@/components/organisms/editor/copy-floors-dialog";
 import { AreaSheetDialog } from "@/components/organisms/editor/area-sheet-dialog";
+import { ConnectApiDialog } from "@/components/organisms/editor/connect-api-dialog";
 import { UnitSheetDialog } from "@/components/organisms/editor/unit-sheet-dialog";
 import { ProgressDialog } from "@/components/organisms/editor/progress-dialog";
 import { GuideDialog } from "@/components/organisms/editor/guide-dialog";
@@ -153,6 +154,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   const [facilitiesOpen, setFacilitiesOpen] = useState(false);
   const [areaSheetOpen, setAreaSheetOpen] = useState(false);
   const [unitSheetOpen, setUnitSheetOpen] = useState(false);
+  const [connectApiOpen, setConnectApiOpen] = useState(false);
   /** The kinds to generate — several at once is fine (areas + amenity icons…). */
   const [generateModes, setGenerateModes] = useState<GenerateMode[]>(["areas"]);
   const [plotPrefix, setPlotPrefix] = useState("");
@@ -1093,6 +1095,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
           onFacilities={() => setFacilitiesOpen(true)}
           onAreaSheet={() => setAreaSheetOpen(true)}
           onUnitSheet={project.contract ? () => setUnitSheetOpen(true) : undefined}
+          onConnectApi={project.contract ? () => setConnectApiOpen(true) : undefined}
           canUndo={history.canUndo}
           canRedo={history.canRedo}
           onUndo={history.undo}
@@ -1245,6 +1248,19 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
               onApply={(next, message) => {
                 history.set(() => next);
                 setUnitSheetOpen(false);
+                say(`${message} — Save to keep it. Ctrl+Z undoes.`);
+              }}
+            />
+          </Modal>
+        )}
+        {connectApiOpen && (
+          <Modal onClose={() => setConnectApiOpen(false)}>
+            <ConnectApiDialog
+              project={project}
+              onClose={() => setConnectApiOpen(false)}
+              onApply={(next, message) => {
+                history.set(() => next);
+                setConnectApiOpen(false);
                 say(`${message} — Save to keep it. Ctrl+Z undoes.`);
               }}
             />

@@ -1,7 +1,7 @@
 "use client";
 
 import { BookOpen, Building2, ChevronDown, CircleHelp, Compass, ExternalLink, FileSpreadsheet,
-  Table2, FolderOpen, Plus, ImageUp, Import, Keyboard, ListChecks, MapPinned, PanelLeft, PanelRight, Redo2, Search, Tag, Undo2 } from "lucide-react";
+  Plug, Table2, FolderOpen, Plus, ImageUp, Import, Keyboard, ListChecks, MapPinned, PanelLeft, PanelRight, Redo2, Search, Tag, Undo2 } from "lucide-react";
 import { type ComponentProps, useRef } from "react";
 import { Spinner } from "@/components/atoms/spinner";
 import { Switch } from "@/components/atoms/switch";
@@ -33,6 +33,7 @@ interface Props {
   onAreaSheet: () => void;
   /** Contract projects only. */
   onUnitSheet?: () => void;
+  onConnectApi?: () => void;
   canUndo: boolean;
   canRedo: boolean;
   onUndo: () => void;
@@ -155,6 +156,15 @@ export function TopBar(p: Props) {
             <span>
               <span className="block font-medium">Unit data and files…</span>
               <span className="block text-ink-48">The client&apos;s Excel sheet, images and PDFs onto the units</span>
+            </span>
+          </button>
+        )}
+        {p.onConnectApi && (
+          <button type="button" className={MENU_ITEM} onClick={p.onConnectApi}>
+            <Plug className="size-4 shrink-0 text-ink-48" aria-hidden />
+            <span>
+              <span className="block font-medium">Connect API…</span>
+              <span className="block text-ink-48">Live statuses and prices from the client&apos;s own system</span>
             </span>
           </button>
         )}

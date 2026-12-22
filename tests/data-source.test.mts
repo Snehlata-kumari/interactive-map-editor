@@ -1,5 +1,4 @@
-/** Contract 1.2: the editor keeps a project's API settings and unit
- *  references, which it has no screen for yet. */
+/** Contract 1.2: saving keeps a project's API settings and unit references. */
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { validateProject } from "../contract/validate.ts";

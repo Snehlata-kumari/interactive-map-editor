@@ -78,8 +78,8 @@ export interface ShapeData {
 /** A contract project's parts the editor edits as data, not drawings: its
  *  template, the definitions of its categories and values, entities, shared
  *  media (resources) and the project-wide choice of them (`use`). Its API
- *  settings (`dataSource`) are only read here. */
-export type ContractPart = Partial<Pick<ContractProject, "dataSource" | "template" | "categories" | "values" | "entities" | "resources" | "use">>;
+ *  settings (`dataSource`, the Connect API screen) and layout (`ui`). */
+export type ContractPart = Partial<Pick<ContractProject, "dataSource" | "ui" | "template" | "categories" | "values" | "entities" | "resources" | "use">>;
 
 /**
  * How plots are drawn in the viewer. Every field is optional; set it on the

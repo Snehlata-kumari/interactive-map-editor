@@ -21,6 +21,7 @@ import { Section } from "@/components/molecules/section";
 import { Menu, MENU_ITEM } from "@/components/molecules/menu";
 import { Select } from "@/components/molecules/select";
 import { PanelTabs, tabPanelProps } from "@/components/molecules/panel-tabs";
+import { LayoutSection } from "./layout-section";
 import { TemplateSection } from "./template-section";
 
 interface Props {
@@ -354,6 +355,8 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStat
       <PlotLook project={project} sceneId={sceneId} onChange={onChange} />
 
       <TemplateSection project={project} onChange={onChange} onShow={onShow} />
+
+      <LayoutSection project={project} onChange={onChange} />
 
       <Section title="Categories">
         <p className="text-[12px] leading-snug text-ink-48">A colour and legend entry, e.g. Available / Sold. Visitors can filter by them. The round button sets the icon its pins show.</p>

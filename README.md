@@ -300,6 +300,25 @@ replaces the old one, photos add up. Apply is one undo step; Save keeps it.
 An outline that only leads to another scene gets the data, not a card.
 Files are stored in `public/units/<project>/` (hosted: in the browser).
 
+### Connect API (projects in the POC site's format)
+
+**Import (top bar) → Connect API…** makes statuses, prices and other unit data live
+from the client's own system. Give the address, or a sample answer (`.json`) while you
+have no access. The editor guesses where the units are, how the list is split, which
+field names the unit and what fills each filter and number: check them, look at **What
+visitors will see**, then **Connect** and Save. Reading an address works in `npm run dev`
+only; a sample works everywhere.
+
+The token is never typed in or saved in the project. For this test it is read from
+`.env.local`, one variable per host: `api.example.com` → `UNITS_API_TOKEN_API_EXAMPLE_COM`.
+The POC site that shows the project needs it too, as `UNITS_API_TOKEN_<SLUG>`.
+
+### Layout (projects in the POC site's format)
+
+**Project tab → Layout (viewer)** shows, hides and places the filters, unit list, legend
+and the other parts, for computers and phones. What can be changed is the template's
+`uiComponents`; without a template, everything the viewer has.
+
 ### Facilities from a spreadsheet + GIS map
 
 **In the editor:** **Projects (top bar) → Import from GIS files…** — give the project a

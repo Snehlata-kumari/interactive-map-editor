@@ -3,6 +3,20 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-22 — Connect API and Layout screens
+
+**Import → Connect API** describes a client's units API without editing JSON: it reads
+the address (or a sample answer), guesses the list, paging, unit field and what fills
+each filter and number, and shows what visitors will see before anything changes. It reads with the
+site's own code (`contract/units-fetch.ts`, now shared). Tokens stay in `.env.local`,
+one per host. **Project → Layout** shows, hides and places the viewer's parts, for
+computers and phones. Both only for projects in the contract's format.
+
+Files: `app/api/units-preview/route.ts`, `lib/units-setup.ts`, `lib/ui-layout.ts`,
+`components/organisms/editor/{connect-api-dialog,layout-section,project-panel,top-bar}.tsx`,
+`components/templates/editor/editor.tsx`, `lib/{contract-adapter,types}.ts`, `contract/*`,
+`tests/{units-setup,data-source}.test.mts`, `.example.env`, `README.md`, `CLAUDE.md`.
+
 ## 2026-12-22 — Unit list in the layout (contract 1.4.0)
 
 The viewer can list a scene's units beside the map (`ui.components.unitList`, off by

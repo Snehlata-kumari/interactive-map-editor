@@ -74,6 +74,8 @@ reference of that unit). The site's README has the how-to. `dataSource` never re
 the viewer, and the validator refuses an address that isn't https or holds a secret.
 
 **Version 1.3.0** adds `dataSource.units.link` and the Units API standard (`units-api.ts`).
+`units-fetch.ts` reads a units API as `dataSource.units` says (server only: it carries the
+token); the site and the editor's Connect API screen both use it.
 **Version 1.4.0** adds the layout component `unitList`: the units as a list, a second tab
 of the filter panel. Off unless a project turns it on.
 

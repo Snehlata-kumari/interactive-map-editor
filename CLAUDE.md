@@ -64,8 +64,12 @@ code. There are no browser tests: verify the UI with the generators'
   (editor-only data in its `editor` field). `FileStore` does this for any
   stored file in that format, so `getProject()` / `/api/project` always give
   the editor's format. `npm run import-poc` brings a POC project in.
-  A project's `dataSource` (its client's units API) and shapes' `unitRef` have no
-  screen here yet: kept as in the file. Never a token in a project file.
+  `dataSource` (the client's units API) is edited in Import → Connect API
+  (`connect-api-dialog.tsx`; guesses in `lib/units-setup.ts`, pure; read through
+  `/api/units-preview`, dev only, with the contract's own `units-fetch.ts`). Never a
+  token in a project file: it is `UNITS_API_TOKEN_<HOST>` in `.env.local`, per host so
+  it can't go to another address. `ui` is edited in Project → Layout
+  (`layout-section.tsx`, `lib/ui-layout.ts`: only differences are written).
   `client-kit/` — the standard clients follow (API, workbook, file names): guides by
   hand, `workbooks/` and the OpenAPI file by `npm run kit:build` (a test fails while
   they're stale), checks in `lib/client-kit.ts`. One Unit ID everywhere = `unitRef`.
