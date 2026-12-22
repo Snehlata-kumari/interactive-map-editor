@@ -601,7 +601,7 @@
        48.33
       ],
       [
-       84.0,
+       84,
        52.5
       ],
       [
@@ -618,19 +618,19 @@
       ],
       [
        79.62,
-       57.0
+       57
       ],
       [
-       80.0,
+       80,
        54.17
       ],
       [
-       81.0,
+       81,
        49.17
       ],
       [
        82.12,
-       45.0
+       45
       ],
       [
        83.38,
@@ -653,7 +653,7 @@
       ],
       [
        95.25,
-       43.0
+       43
       ],
       [
        95.25,
@@ -676,7 +676,7 @@
        60.83
       ],
       [
-       89.0,
+       89,
        61.67
       ],
       [
@@ -692,12 +692,12 @@
        51.33
       ],
       [
-       89.0,
-       47.0
+       89,
+       47
       ],
       [
        90.12,
-       43.0
+       43
       ]
      ]
     },
@@ -708,18 +708,18 @@
      "points": [
       [
        96.5,
-       80.0
+       80
       ],
       [
        98.75,
        78.33
       ],
       [
-       100.0,
+       100,
        77.67
       ],
       [
-       100.0,
+       100,
        88.83
       ],
       [
@@ -735,7 +735,7 @@
        84.5
       ],
       [
-       96.0,
+       96,
        82.17
       ]
      ]
@@ -1169,7 +1169,7 @@
      "link": "tower-a-f21",
      "categories": {
       "type": "penthouse",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 301.5,
@@ -1200,7 +1200,7 @@
      "link": "tower-a-f21",
      "categories": {
       "type": "penthouse",
-      "status": "reserved"
+      "status": "sold"
      },
      "values": {
       "area": 366.5,
@@ -1262,7 +1262,7 @@
      "link": "tower-a-f20",
      "categories": {
       "type": "penthouse",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 301.5,
@@ -1324,7 +1324,7 @@
      "link": "tower-a-f20",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "reserved"
      },
      "values": {
       "area": 251,
@@ -1417,7 +1417,7 @@
      "link": "tower-a-f19",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 251,
@@ -1510,7 +1510,7 @@
      "link": "tower-a-f18",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 251,
@@ -1541,7 +1541,7 @@
      "link": "tower-a-f17",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 301.5,
@@ -1634,7 +1634,7 @@
      "link": "tower-a-f16",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 301.5,
@@ -1665,7 +1665,7 @@
      "link": "tower-a-f16",
      "categories": {
       "type": "3br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 366.5,
@@ -1727,7 +1727,7 @@
      "link": "tower-a-f15",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 301.5,
@@ -1758,7 +1758,7 @@
      "link": "tower-a-f15",
      "categories": {
       "type": "3br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 366.5,
@@ -1789,7 +1789,7 @@
      "link": "tower-a-f15",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 251,
@@ -1856,7 +1856,7 @@
      "link": "tower-a-f12",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 301.5,
@@ -1918,7 +1918,7 @@
      "link": "tower-a-f12",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 251,
@@ -1949,7 +1949,7 @@
      "link": "tower-a-f11",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 301.5,
@@ -2042,7 +2042,7 @@
      "link": "tower-a-f10",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 301.5,
@@ -2073,7 +2073,7 @@
      "link": "tower-a-f10",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 366.5,
@@ -2104,7 +2104,7 @@
      "link": "tower-a-f10",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 251,
@@ -2135,7 +2135,7 @@
      "link": "tower-a-f9",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 301.5,
@@ -2197,7 +2197,7 @@
      "link": "tower-a-f9",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "reserved"
      },
      "values": {
       "area": 251,
@@ -2228,7 +2228,7 @@
      "link": "tower-a-f8",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 301.5,
@@ -2259,7 +2259,7 @@
      "link": "tower-a-f8",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 366.5,
@@ -2321,7 +2321,7 @@
      "link": "tower-a-f7",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 301.5,
@@ -2352,7 +2352,7 @@
      "link": "tower-a-f7",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 366.5,
@@ -2414,7 +2414,7 @@
      "link": "tower-a-f6",
      "categories": {
       "type": "3br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 301.5,
@@ -2445,7 +2445,7 @@
      "link": "tower-a-f6",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "reserved"
      },
      "values": {
       "area": 366.5,
@@ -2476,7 +2476,7 @@
      "link": "tower-a-f6",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 251,
@@ -2507,7 +2507,7 @@
      "link": "tower-a-f5",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 301.5,
@@ -2538,7 +2538,7 @@
      "link": "tower-a-f5",
      "categories": {
       "type": "3br",
-      "status": "reserved"
+      "status": "sold"
      },
      "values": {
       "area": 366.5,
@@ -2569,7 +2569,7 @@
      "link": "tower-a-f5",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 251,
@@ -105944,7 +105944,7 @@
      "link": "tower-b-f13",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 156.7,
@@ -106045,7 +106045,7 @@
      "link": "tower-b-f12",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 156.7,
@@ -106115,7 +106115,7 @@
      "link": "tower-b-f12",
      "categories": {
       "type": "1br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 107.4,
@@ -106185,7 +106185,7 @@
      "link": "tower-b-f11",
      "categories": {
       "type": "1br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 111.3,
@@ -106286,7 +106286,7 @@
      "link": "tower-b-f10",
      "categories": {
       "type": "1br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 111.3,
@@ -106317,7 +106317,7 @@
      "link": "tower-b-f10",
      "categories": {
       "type": "1br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 107.4,
@@ -106387,7 +106387,7 @@
      "link": "tower-b-f9",
      "categories": {
       "type": "1br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 111.3,
@@ -106449,7 +106449,7 @@
      "link": "tower-b-f8",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "sold"
      },
      "values": {
       "area": 156.7,
@@ -106488,7 +106488,7 @@
      "link": "tower-b-f8",
      "categories": {
       "type": "1br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 111.3,
@@ -106550,7 +106550,7 @@
      "link": "tower-b-f7",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 156.7,
@@ -106589,7 +106589,7 @@
      "link": "tower-b-f7",
      "categories": {
       "type": "1br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 111.3,
@@ -106651,7 +106651,7 @@
      "link": "tower-b-f6",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 156.7,
@@ -106721,7 +106721,7 @@
      "link": "tower-b-f6",
      "categories": {
       "type": "1br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 107.4,
@@ -106853,7 +106853,7 @@
      "link": "tower-b-f4",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "reserved"
      },
      "values": {
       "area": 156.7,
@@ -106892,7 +106892,7 @@
      "link": "tower-b-f4",
      "categories": {
       "type": "1br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 111.3,
@@ -106954,7 +106954,7 @@
      "link": "tower-b-f3",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "sold"
      },
      "values": {
       "area": 156.7,
@@ -106993,7 +106993,7 @@
      "link": "tower-b-f3",
      "categories": {
       "type": "1br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 111.3,
@@ -107055,7 +107055,7 @@
      "link": "tower-b-f2",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 156.7,
@@ -107125,7 +107125,7 @@
      "link": "tower-b-f2",
      "categories": {
       "type": "1br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 107.4,
@@ -107195,7 +107195,7 @@
      "link": "tower-b-f1",
      "categories": {
       "type": "1br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 111.3,
@@ -107257,7 +107257,7 @@
      "link": "tower-b-f13",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 122.3,
@@ -107288,7 +107288,7 @@
      "link": "tower-b-f13",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 101.3,
@@ -107358,7 +107358,7 @@
      "link": "tower-b-f12",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 122.3,
@@ -107490,7 +107490,7 @@
      "link": "tower-b-f11",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 101.3,
@@ -107521,7 +107521,7 @@
      "link": "tower-b-f11",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 117,
@@ -107622,7 +107622,7 @@
      "link": "tower-b-f10",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 117,
@@ -107661,7 +107661,7 @@
      "link": "tower-b-f9",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 122.3,
@@ -107723,7 +107723,7 @@
      "link": "tower-b-f9",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 117,
@@ -107894,7 +107894,7 @@
      "link": "tower-b-f7",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 101.3,
@@ -107995,7 +107995,7 @@
      "link": "tower-b-f6",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 101.3,
@@ -108065,7 +108065,7 @@
      "link": "tower-b-f5",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 122.3,
@@ -108096,7 +108096,7 @@
      "link": "tower-b-f5",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "sold"
      },
      "values": {
       "area": 101.3,
@@ -108127,7 +108127,7 @@
      "link": "tower-b-f5",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 117,
@@ -108228,7 +108228,7 @@
      "link": "tower-b-f4",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 117,
@@ -108267,7 +108267,7 @@
      "link": "tower-b-f3",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "reserved"
      },
      "values": {
       "area": 122.3,
@@ -108368,7 +108368,7 @@
      "link": "tower-b-f2",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 122.3,
@@ -108399,7 +108399,7 @@
      "link": "tower-b-f2",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 101.3,
@@ -108430,7 +108430,7 @@
      "link": "tower-b-f2",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 117,
@@ -108500,7 +108500,7 @@
      "link": "tower-b-f1",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "reserved"
      },
      "values": {
       "area": 101.3,
@@ -108531,7 +108531,7 @@
      "link": "tower-b-f1",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 117,
@@ -108645,7 +108645,7 @@
      "link": "tower-b-f13",
      "categories": {
       "type": "1br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 111.3,
@@ -108762,7 +108762,7 @@
      "link": "tower-b-f11",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "sold"
      },
      "values": {
       "area": 156.7,
@@ -108840,7 +108840,7 @@
      "link": "tower-b-f10",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 156.7,
@@ -108879,7 +108879,7 @@
      "link": "tower-b-f10",
      "categories": {
       "type": "1br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 111.3,
@@ -108918,7 +108918,7 @@
      "link": "tower-b-f9",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 156.7,
@@ -108957,7 +108957,7 @@
      "link": "tower-b-f9",
      "categories": {
       "type": "1br",
-      "status": "sold"
+      "status": "reserved"
      },
      "values": {
       "area": 111.3,
@@ -108996,7 +108996,7 @@
      "link": "tower-b-f8",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 156.7,
@@ -109113,7 +109113,7 @@
      "link": "tower-b-f7",
      "categories": {
       "type": "1br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 111.3,
@@ -109191,7 +109191,7 @@
      "link": "tower-b-f6",
      "categories": {
       "type": "1br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 111.3,
@@ -109230,7 +109230,7 @@
      "link": "tower-b-f5",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 156.7,
@@ -109308,7 +109308,7 @@
      "link": "tower-b-f4",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "reserved"
      },
      "values": {
       "area": 156.7,
@@ -109386,7 +109386,7 @@
      "link": "tower-b-f3",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 156.7,
@@ -109503,7 +109503,7 @@
      "link": "tower-b-f2",
      "categories": {
       "type": "1br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 111.3,
@@ -109581,7 +109581,7 @@
      "link": "tower-b-f1",
      "categories": {
       "type": "1br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 111.3,
@@ -109620,7 +109620,7 @@
      "link": "tower-b-f13",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 122.3,
@@ -109698,7 +109698,7 @@
      "link": "tower-b-f12",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "reserved"
      },
      "values": {
       "area": 122.3,
@@ -109776,7 +109776,7 @@
      "link": "tower-b-f11",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 122.3,
@@ -109815,7 +109815,7 @@
      "link": "tower-b-f11",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 101.3,
@@ -109932,7 +109932,7 @@
      "link": "tower-b-f9",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 122.3,
@@ -110088,7 +110088,7 @@
      "link": "tower-b-f7",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 122.3,
@@ -110283,7 +110283,7 @@
      "link": "tower-b-f5",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 101.3,
@@ -110361,7 +110361,7 @@
      "link": "tower-b-f4",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 101.3,
@@ -110400,7 +110400,7 @@
      "link": "tower-b-f3",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 122.3,
@@ -110439,7 +110439,7 @@
      "link": "tower-b-f3",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 101.3,
@@ -110478,7 +110478,7 @@
      "link": "tower-b-f2",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 122.3,
@@ -110517,7 +110517,7 @@
      "link": "tower-b-f2",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 101.3,
@@ -110556,7 +110556,7 @@
      "link": "tower-b-f1",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 122.3,
@@ -110595,7 +110595,7 @@
      "link": "tower-b-f1",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 101.3,
@@ -156512,7 +156512,7 @@
      "link": "tower-c-f16",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 177.5,
@@ -156590,7 +156590,7 @@
      "link": "tower-c-f15",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 177.5,
@@ -156629,7 +156629,7 @@
      "link": "tower-c-f15",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "reserved"
      },
      "values": {
       "area": 130.1,
@@ -156668,7 +156668,7 @@
      "link": "tower-c-f14",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "reserved"
      },
      "values": {
       "area": 177.5,
@@ -156746,7 +156746,7 @@
      "link": "tower-c-f13",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "reserved"
      },
      "values": {
       "area": 177.5,
@@ -156785,7 +156785,7 @@
      "link": "tower-c-f13",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 130.1,
@@ -156824,7 +156824,7 @@
      "link": "tower-c-f12",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 177.5,
@@ -156941,7 +156941,7 @@
      "link": "tower-c-f11",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 130.1,
@@ -156980,7 +156980,7 @@
      "link": "tower-c-f10",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 177.5,
@@ -157019,7 +157019,7 @@
      "link": "tower-c-f10",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 130.1,
@@ -157058,7 +157058,7 @@
      "link": "tower-c-f9",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 177.5,
@@ -157097,7 +157097,7 @@
      "link": "tower-c-f9",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 130.1,
@@ -157214,7 +157214,7 @@
      "link": "tower-c-f7",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 177.5,
@@ -157292,7 +157292,7 @@
      "link": "tower-c-f6",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 177.5,
@@ -157370,7 +157370,7 @@
      "link": "tower-c-f5",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 177.5,
@@ -157409,7 +157409,7 @@
      "link": "tower-c-f5",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 130.1,
@@ -157526,7 +157526,7 @@
      "link": "tower-c-f3",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 177.5,
@@ -157565,7 +157565,7 @@
      "link": "tower-c-f3",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 130.1,
@@ -157604,7 +157604,7 @@
      "link": "tower-c-f2",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 177.5,
@@ -157643,7 +157643,7 @@
      "link": "tower-c-f2",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 130.1,
@@ -157682,7 +157682,7 @@
      "link": "tower-c-f1",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 177.5,
@@ -157799,7 +157799,7 @@
      "link": "tower-c-f16",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 164.2,
@@ -157838,7 +157838,7 @@
      "link": "tower-c-f15",
      "categories": {
       "type": "penthouse",
-      "status": "reserved"
+      "status": "sold"
      },
      "values": {
       "area": 235.8,
@@ -157994,7 +157994,7 @@
      "link": "tower-c-f13",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 235.8,
@@ -158150,7 +158150,7 @@
      "link": "tower-c-f11",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 235.8,
@@ -158189,7 +158189,7 @@
      "link": "tower-c-f11",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 164.2,
@@ -158267,7 +158267,7 @@
      "link": "tower-c-f10",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 164.2,
@@ -158306,7 +158306,7 @@
      "link": "tower-c-f9",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 235.8,
@@ -158345,7 +158345,7 @@
      "link": "tower-c-f9",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 164.2,
@@ -158384,7 +158384,7 @@
      "link": "tower-c-f8",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 235.8,
@@ -158462,7 +158462,7 @@
      "link": "tower-c-f7",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 235.8,
@@ -158501,7 +158501,7 @@
      "link": "tower-c-f7",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 164.2,
@@ -158540,7 +158540,7 @@
      "link": "tower-c-f6",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 235.8,
@@ -158618,7 +158618,7 @@
      "link": "tower-c-f5",
      "categories": {
       "type": "3br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 235.8,
@@ -158657,7 +158657,7 @@
      "link": "tower-c-f5",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "reserved"
      },
      "values": {
       "area": 164.2,
@@ -158774,7 +158774,7 @@
      "link": "tower-c-f3",
      "categories": {
       "type": "3br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 235.8,
@@ -158891,7 +158891,7 @@
      "link": "tower-c-f2",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 164.2,
@@ -158930,7 +158930,7 @@
      "link": "tower-c-f1",
      "categories": {
       "type": "3br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 235.8,
@@ -158969,7 +158969,7 @@
      "link": "tower-c-f1",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 164.2,
@@ -159087,7 +159087,7 @@
      "link": "tower-c-f13",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 130.1,
@@ -159188,7 +159188,7 @@
      "link": "tower-c-f12",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 130.1,
@@ -159219,7 +159219,7 @@
      "link": "tower-c-f12",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 159.4,
@@ -159250,7 +159250,7 @@
      "link": "tower-c-f11",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 177.5,
@@ -159289,7 +159289,7 @@
      "link": "tower-c-f11",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 130.1,
@@ -159320,7 +159320,7 @@
      "link": "tower-c-f11",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "sold"
      },
      "values": {
       "area": 159.4,
@@ -159351,7 +159351,7 @@
      "link": "tower-c-f10",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 177.5,
@@ -159592,7 +159592,7 @@
      "link": "tower-c-f8",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 130.1,
@@ -159654,7 +159654,7 @@
      "link": "tower-c-f7",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 177.5,
@@ -159693,7 +159693,7 @@
      "link": "tower-c-f7",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 130.1,
@@ -159755,7 +159755,7 @@
      "link": "tower-c-f6",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 177.5,
@@ -159825,7 +159825,7 @@
      "link": "tower-c-f6",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 159.4,
@@ -159856,7 +159856,7 @@
      "link": "tower-c-f5",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 177.5,
@@ -159926,7 +159926,7 @@
      "link": "tower-c-f5",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 159.4,
@@ -159957,7 +159957,7 @@
      "link": "tower-c-f4",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 177.5,
@@ -160058,7 +160058,7 @@
      "link": "tower-c-f3",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 177.5,
@@ -160128,7 +160128,7 @@
      "link": "tower-c-f3",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "sold"
      },
      "values": {
       "area": 159.4,
@@ -160229,7 +160229,7 @@
      "link": "tower-c-f2",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "reserved"
      },
      "values": {
       "area": 159.4,
@@ -160299,7 +160299,7 @@
      "link": "tower-c-f1",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 130.1,
@@ -160330,7 +160330,7 @@
      "link": "tower-c-f1",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 159.4,
@@ -160392,7 +160392,7 @@
      "link": "tower-c-f13",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 164.2,
@@ -160423,7 +160423,7 @@
      "link": "tower-c-f13",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 232.7,
@@ -160524,7 +160524,7 @@
      "link": "tower-c-f12",
      "categories": {
       "type": "3br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 232.7,
@@ -160563,7 +160563,7 @@
      "link": "tower-c-f11",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 235.8,
@@ -160695,7 +160695,7 @@
      "link": "tower-c-f10",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 164.2,
@@ -160765,7 +160765,7 @@
      "link": "tower-c-f9",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 235.8,
@@ -160827,7 +160827,7 @@
      "link": "tower-c-f9",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 232.7,
@@ -160866,7 +160866,7 @@
      "link": "tower-c-f8",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 235.8,
@@ -160897,7 +160897,7 @@
      "link": "tower-c-f8",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 164.2,
@@ -160928,7 +160928,7 @@
      "link": "tower-c-f8",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 232.7,
@@ -160967,7 +160967,7 @@
      "link": "tower-c-f7",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 235.8,
@@ -161099,7 +161099,7 @@
      "link": "tower-c-f6",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 164.2,
@@ -161169,7 +161169,7 @@
      "link": "tower-c-f5",
      "categories": {
       "type": "3br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 235.8,
@@ -161200,7 +161200,7 @@
      "link": "tower-c-f5",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 164.2,
@@ -161270,7 +161270,7 @@
      "link": "tower-c-f4",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 235.8,
@@ -161332,7 +161332,7 @@
      "link": "tower-c-f4",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 232.7,
@@ -161472,7 +161472,7 @@
      "link": "tower-c-f2",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 235.8,
@@ -161503,7 +161503,7 @@
      "link": "tower-c-f2",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 164.2,
@@ -161534,7 +161534,7 @@
      "link": "tower-c-f2",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "reserved"
      },
      "values": {
       "area": 232.7,
@@ -161604,7 +161604,7 @@
      "link": "tower-c-f1",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 164.2,
@@ -218766,7 +218766,7 @@
      "link": "tower-d-f20",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 243,
@@ -218797,7 +218797,7 @@
      "link": "tower-d-f20",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 261.7,
@@ -218921,7 +218921,7 @@
      "link": "tower-d-f19",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 261.7,
@@ -218952,7 +218952,7 @@
      "link": "tower-d-f19",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "sold"
      },
      "values": {
       "area": 137.7,
@@ -219014,7 +219014,7 @@
      "link": "tower-d-f18",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 243,
@@ -219045,7 +219045,7 @@
      "link": "tower-d-f18",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 261.7,
@@ -219076,7 +219076,7 @@
      "link": "tower-d-f18",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 137.7,
@@ -219107,7 +219107,7 @@
      "link": "tower-d-f18",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 267.7,
@@ -219138,7 +219138,7 @@
      "link": "tower-d-f17",
      "categories": {
       "type": "3br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 243,
@@ -219262,7 +219262,7 @@
      "link": "tower-d-f16",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "reserved"
      },
      "values": {
       "area": 243,
@@ -219293,7 +219293,7 @@
      "link": "tower-d-f16",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 261.7,
@@ -219324,7 +219324,7 @@
      "link": "tower-d-f16",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 137.7,
@@ -219355,7 +219355,7 @@
      "link": "tower-d-f16",
      "categories": {
       "type": "3br",
-      "status": "reserved"
+      "status": "sold"
      },
      "values": {
       "area": 267.7,
@@ -219386,7 +219386,7 @@
      "link": "tower-d-f15",
      "categories": {
       "type": "3br",
-      "status": "reserved"
+      "status": "sold"
      },
      "values": {
       "area": 243,
@@ -219665,7 +219665,7 @@
      "link": "tower-d-f13",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 261.7,
@@ -219696,7 +219696,7 @@
      "link": "tower-d-f13",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 137.7,
@@ -219727,7 +219727,7 @@
      "link": "tower-d-f13",
      "categories": {
       "type": "3br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 267.7,
@@ -219758,7 +219758,7 @@
      "link": "tower-d-f12",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 243,
@@ -219789,7 +219789,7 @@
      "link": "tower-d-f12",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 261.7,
@@ -219820,7 +219820,7 @@
      "link": "tower-d-f12",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 137.7,
@@ -219918,7 +219918,7 @@
      "link": "tower-d-f34",
      "categories": {
       "type": "penthouse",
-      "status": "reserved"
+      "status": "sold"
      },
      "values": {
       "area": 243,
@@ -219949,7 +219949,7 @@
      "link": "tower-d-f34",
      "categories": {
       "type": "penthouse",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 261.7,
@@ -220042,7 +220042,7 @@
      "link": "tower-d-f32",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 243,
@@ -220104,7 +220104,7 @@
      "link": "tower-d-f31",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 243,
@@ -220135,7 +220135,7 @@
      "link": "tower-d-f31",
      "categories": {
       "type": "3br",
-      "status": "reserved"
+      "status": "sold"
      },
      "values": {
       "area": 261.7,
@@ -220166,7 +220166,7 @@
      "link": "tower-d-f30",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 243,
@@ -220197,7 +220197,7 @@
      "link": "tower-d-f30",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 261.7,
@@ -220228,7 +220228,7 @@
      "link": "tower-d-f29",
      "categories": {
       "type": "3br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 243,
@@ -220352,7 +220352,7 @@
      "link": "tower-d-f27",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 243,
@@ -220383,7 +220383,7 @@
      "link": "tower-d-f27",
      "categories": {
       "type": "3br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 261.7,
@@ -326802,7 +326802,7 @@
      "link": "tower-e-f34",
      "categories": {
       "type": "penthouse",
-      "status": "sold"
+      "status": "reserved"
      },
      "values": {
       "area": 243,
@@ -326864,7 +326864,7 @@
      "link": "tower-e-f34",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 137.7,
@@ -326895,7 +326895,7 @@
      "link": "tower-e-f34",
      "categories": {
       "type": "penthouse",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 267.7,
@@ -326957,7 +326957,7 @@
      "link": "tower-e-f33",
      "categories": {
       "type": "penthouse",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 261.7,
@@ -326988,7 +326988,7 @@
      "link": "tower-e-f33",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 137.7,
@@ -327050,7 +327050,7 @@
      "link": "tower-e-f32",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 243,
@@ -327112,7 +327112,7 @@
      "link": "tower-e-f32",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "sold"
      },
      "values": {
       "area": 137.7,
@@ -327143,7 +327143,7 @@
      "link": "tower-e-f32",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "reserved"
      },
      "values": {
       "area": 267.7,
@@ -327174,7 +327174,7 @@
      "link": "tower-e-f31",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "reserved"
      },
      "values": {
       "area": 243,
@@ -327205,7 +327205,7 @@
      "link": "tower-e-f31",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 261.7,
@@ -327329,7 +327329,7 @@
      "link": "tower-e-f30",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 261.7,
@@ -327360,7 +327360,7 @@
      "link": "tower-e-f30",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 137.7,
@@ -327453,7 +327453,7 @@
      "link": "tower-e-f29",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 261.7,
@@ -327484,7 +327484,7 @@
      "link": "tower-e-f29",
      "categories": {
       "type": "2br",
-      "status": "reserved"
+      "status": "available"
      },
      "values": {
       "area": 137.7,
@@ -327830,7 +327830,7 @@
      "link": "tower-e-f4",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 243,
@@ -327861,7 +327861,7 @@
      "link": "tower-e-f4",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 261.7,
@@ -327892,7 +327892,7 @@
      "link": "tower-e-f4",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 137.7,
@@ -327923,7 +327923,7 @@
      "link": "tower-e-f4",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 267.7,
@@ -328047,7 +328047,7 @@
      "link": "tower-e-f3",
      "categories": {
       "type": "3br",
-      "status": "sold"
+      "status": "available"
      },
      "values": {
       "area": 267.7,
@@ -328078,7 +328078,7 @@
      "link": "tower-e-f2",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 243,
@@ -328109,7 +328109,7 @@
      "link": "tower-e-f2",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 261.7,
@@ -328140,7 +328140,7 @@
      "link": "tower-e-f2",
      "categories": {
       "type": "2br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 137.7,
@@ -328233,7 +328233,7 @@
      "link": "tower-e-f1",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "reserved"
      },
      "values": {
       "area": 261.7,
@@ -328264,7 +328264,7 @@
      "link": "tower-e-f1",
      "categories": {
       "type": "2br",
-      "status": "sold"
+      "status": "reserved"
      },
      "values": {
       "area": 137.7,
@@ -328295,7 +328295,7 @@
      "link": "tower-e-f1",
      "categories": {
       "type": "3br",
-      "status": "available"
+      "status": "sold"
      },
      "values": {
       "area": 267.7,

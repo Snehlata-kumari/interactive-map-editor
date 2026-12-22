@@ -1,0 +1,70 @@
+/** A client's sheet and files onto a contract project's units, saved back. */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import type { ContractProject } from "../contract/schema.ts";
+import { validateProject } from "../contract/validate.ts";
+import { fromContract, toContract } from "../lib/contract-adapter.ts";
+import { childLevels } from "../lib/draft.ts";
+import type { ContractTemplate } from "../lib/templates/manifest.ts";
+import { applyFiles, matchFiles } from "../lib/unit-files.ts";
+import { planSheet, suggestRoles } from "../lib/unit-sheet.ts";
+
+const read = (p: string) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
+const points = [[0, 0], [10, 0], [10, 10]] as [number, number][];
+const base: ContractProject = {
+  schemaVersion: "1.2.0", name: "Test", rootScene: "face",
+  categories: {
+    status: { label: "Status", options: [{ value: "available", label: "Available", color: "#00aa00" }] },
+    type: { label: "Type", options: [{ value: "type-3", label: "Type 3" }] },
+  },
+  values: { price: { label: "Price", prefix: "AED" } },
+  scenes: [
+    { id: "face", title: "Face", image: "/a.webp", size: [10, 10], colorBy: "status", filters: { categories: ["status"] }, hotspots: [{ id: "A-1", link: "plan", points, categories: { status: "available" } }] },
+    { id: "plan", title: "Plan", image: "/b.webp", size: [10, 10], colorBy: "status", hotspots: [
+      { id: "A-1", unitRef: "REF 1", points, categories: { status: "available", type: "type-3" }, values: { price: 1 }, info: { title: "One", media: [{ type: "image", src: "/old.webp", label: "Unit plan" }] } },
+      { id: "A-2", points, categories: { status: "available" } },
+    ] },
+  ],
+};
+const headers = ["Unit", "Status", "Price", "View", "Notes", "Plan file"];
+const rows = [["a-1", "On hold", "AED 2,500", "Sea", "Corner", "x.png"], ["A-2", "", "ask us", "Park", "", ""], ["A-9", "Available", "1", "Sea", "", ""]];
+const roles = ["match", "category:status", "value:price", "new-filter", "row", "file"] as const;
+
+test("filters, numbers, card text: saved into the contract, valid, on every outline of the unit", () => {
+  const plan = planSheet(fromContract(base), headers, rows, [...roles]);
+  assert.deepEqual([plan.changed, plan.unmatched, plan.added], [2, ["A-9"], [{ label: "Status", options: ["On hold"] }]]);
+  assert.deepEqual(plan.problems, ["Row 3: Price “ask us” isn't a number"]);
+  const out = toContract(plan.project, base);
+  assert.deepEqual(validateProject(out).filter((i) => i.severity === "error"), []);
+  const [face, floor] = out.scenes;
+  assert.deepEqual(face.hotspots![0].categories, { status: "on-hold", view: "sea" });
+  assert.equal(face.hotspots![0].info, undefined, "an outline that only leads to its floor gets no card");
+  assert.deepEqual(floor.hotspots![0].values, { price: 2500 });
+  assert.deepEqual(floor.hotspots![0].info!.rows, [{ label: "Notes", value: "Corner" }]);
+  assert.equal(floor.hotspots![1].categories!.status, "available", "an empty cell changes nothing");
+  assert.deepEqual(face.filters, { categories: ["status", "view"] });
+  assert.deepEqual(toContract(fromContract(out), out), out);
+});
+
+test("files: by the sheet, by unit, by type; a new plan replaces the old", () => {
+  const plan = planSheet(fromContract(base), headers, rows, [...roles]);
+  const names = ["x.png", "REF-1.pdf", "Type 3.jpg", "brochure.pdf", "a-2 photo.jpg"];
+  const found = matchFiles(plan.project, names.map((name) => ({ name, path: name })), plan.files);
+  assert.deepEqual(found.matches.map((m) => [m.file, m.units, m.by, m.label]), [[0, ["A-1"], "sheet", "Unit plan"], [1, ["A-1"], "unit", "Cutsheet"], [2, ["A-1"], "type", "Photos"], [4, ["A-2"], "unit", "Photos"]]);
+  assert.deepEqual(found.unmatched, ["brochure.pdf"]);
+  const out = toContract(applyFiles(plan.project, found.matches, new Map(names.map((n, i) => [i, `/units/${n}`]))), base);
+  assert.deepEqual(out.scenes[1].hotspots![0].info!.media!.map((m) => "src" in m && [m.src, m.label]), [["/units/x.png", "Unit plan"], ["/units/REF-1.pdf", "Cutsheet"], ["/units/Type 3.jpg", "Photos · 1"]]);
+  assert.equal(out.scenes[0].hotspots![0].info, undefined);
+});
+
+test("the first guess", () => {
+  assert.deepEqual(suggestRoles(fromContract(base), ["Unit", "Unit status", "Price", "Plan file"], rows.map((r) => [r[0], r[1], r[2], r[5]])), ["match", "category:status", "value:price", "file"]);
+});
+
+test("villas and apartment buildings are both inside a cluster", () => {
+  const t = read("../templates/masterplan-villas/template.json") as ContractTemplate;
+  assert.deepEqual(childLevels(t, "cluster").map((l) => l.type), ["villa", "building"]);
+  assert.deepEqual(childLevels(t, "villa").map((l) => l.type), []);
+  assert.deepEqual(childLevels(t, "building").map((l) => l.type), ["unit"]);
+});

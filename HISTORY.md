@@ -3,6 +3,21 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-22 — The client's Excel, images and PDFs onto the units
+
+Import → **Unit data and files…** (contract projects): any spreadsheet, the user
+says what each column is (unit ID, filter, number range, card text, file name);
+a folder of files is matched by the sheet, by unit ID or by type. A preview, then
+one undo step; nothing is removed. New filters, options and media are now saved
+into the contract. Templates: a level can name its `parents` (format 1.3), so
+apartment buildings go under a cluster beside villas. Lumen Ridge refreshed: a
+unit now has one status on every view. The dialog is not yet tried in a browser.
+
+Files: `lib/unit-sheet.ts`, `lib/unit-files.ts`, `components/organisms/editor/unit-sheet-dialog.tsx`,
+`lib/contract-adapter.ts`, `lib/types.ts`, `lib/draft.ts`, `lib/scene-image.ts`, `lib/templates/manifest.ts`,
+`app/api/upload/route.ts`, `top-bar.tsx`, `editor.tsx`, `templates/masterplan-villas/template.json`,
+`data/projects/poc-lumen-ridge/project.json`, `tests/unit-sheet.test.mts`.
+
 ## 2026-12-22 — Live units from each client's own API: format 1.2
 
 Every client's units API is different, so the project file now describes it

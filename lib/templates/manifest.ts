@@ -92,6 +92,9 @@ export const Level = z.strictObject({
   /** How it's picked on its parent's scene: an outline, a marker, or an orbit slot. */
   shape: z.enum(["hotspot", "marker", "slot"]).optional(),
   optional: z.boolean().optional(),
+  /** 1.3: the levels it goes directly under, when that isn't simply the one
+   *  above (villas and apartment buildings are both inside a cluster). */
+  parents: z.array(Kebab).min(1).optional(),
 });
 
 /** The kinds of field a form can ask for. `category` / `value` are a unit's
@@ -195,7 +198,7 @@ export const TemplateManifest = z.strictObject({
   id: Kebab,
   version: SemVer,
   /** The manifest format: 1.0 (absent), 1.1 (project fields, uploads, resources) or 1.2 (uiComponents). */
-  format: z.enum(["1.0", "1.1", "1.2"]).optional(),
+  format: z.enum(["1.0", "1.1", "1.2", "1.3"]).optional(),
   name: z.string(),
   description: z.string(),
   /** 1.1: draft templates aren't offered for new projects. */
@@ -238,6 +241,9 @@ export function validateTemplate(json: unknown): Issue[] {
   const out: Issue[] = [];
   const levels = new Set(t.levels.map((l) => l.type));
   if (levels.size !== t.levels.length) out.push({ severity: "error", path: "levels", message: "a level type is listed twice" });
+  t.levels.forEach((l, i) => {
+    for (const p of l.parents ?? []) if (!t.levels.slice(0, i).some((x) => x.type === p)) out.push({ severity: "error", path: `levels.${l.type}.parents`, message: `"${p}" is not a level above it` });
+  });
   for (const [what, byLevel] of [["fields", t.fields], ["slots", t.slots]] as const)
     for (const [level, list] of Object.entries(byLevel)) {
       if (!levels.has(level)) out.push({ severity: "error", path: `${what}.${level}`, message: `"${level}" is not one of the levels` });

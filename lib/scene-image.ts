@@ -1,4 +1,5 @@
 import { editorStorage, imageUrl, storeImage } from "@/lib/browser-store";
+import { inspectFile } from "@/lib/file-inspect";
 
 /** Uploads an image into public/scenes/ (dev API) — or, in the hosted
  *  editor, stores it in this browser — and measures it. */
@@ -26,6 +27,22 @@ export async function uploadVideo(file: File): Promise<string> {
   const data = await res.json();
   if (!res.ok) throw new Error(data.error ?? "Upload failed");
   return `${data.src}?v=${Date.now()}`;
+}
+
+/** Stores a client's file for units (plan, photo, cutsheet…): in public/units/<project>/, or in this browser. */
+export async function uploadUnitFile(file: File, project: string): Promise<string> {
+  if (editorStorage() === "browser") {
+    const { mime, problem } = await inspectFile(file);
+    if (problem || (/\.pdf$/i.test(file.name) && mime !== "application/pdf")) throw new Error("Not a readable file of its type");
+    return storeImage(file.type ? file : new File([file], file.name, { type: mime }), file.name);
+  }
+  const body = new FormData();
+  body.append("units", project);
+  body.append("file", file);
+  const res = await fetch("/api/upload", { method: "POST", body });
+  const data = (await res.json()) as { src?: string; error?: string };
+  if (!res.ok || !data.src) throw new Error(data.error ?? "Upload failed");
+  return data.src;
 }
 
 const measure = (url: string) =>

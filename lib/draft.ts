@@ -157,14 +157,21 @@ export function emptyDraft(t: ContractTemplate, id: string, now = new Date().toI
 }
 
 /** The levels an entity may be added under `parent` (none = the top): the
- *  next level, and past it while that one is optional. */
+ *  next level, and past it while that one is optional; a level that names
+ *  its `parents` goes under those only, and is passed by elsewhere. */
 export function childLevels(t: ContractTemplate, parentType: string | undefined): ContractTemplate["levels"] {
   const start = parentType === undefined ? 0 : t.levels.findIndex((l) => l.type === parentType) + 1;
   if (parentType !== undefined && start === 0) return []; // not a level
   const out: ContractTemplate["levels"] = [];
+  let reached = false; // the next required level: only levels naming their parents come after it
   for (let i = start; i < t.levels.length; i++) {
-    out.push(t.levels[i]);
-    if (!t.levels[i].optional) break;
+    const { parents, optional } = t.levels[i];
+    if (parents) {
+      if (parentType !== undefined && parents.includes(parentType)) out.push(t.levels[i]);
+      continue;
+    }
+    if (!reached) out.push(t.levels[i]);
+    if (!optional) reached = true;
   }
   return out;
 }

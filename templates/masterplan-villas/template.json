@@ -1,7 +1,7 @@
 {
  "id": "masterplan-villas",
- "version": "1.1.0",
- "format": "1.1",
+ "version": "1.2.0",
+ "format": "1.3",
  "name": "Masterplan and villas",
  "description": "A community masterplan: zones and districts on an aerial, clusters of villa plots coloured by status, then a villa's façade, details page and floor plans. Apartments, if any, as a building outlined unit by unit.",
  "status": "registered",
@@ -38,14 +38,22 @@
    "label": "Apartment building",
    "scene": "facade",
    "shape": "hotspot",
-   "optional": true
+   "optional": true,
+   "parents": [
+    "site",
+    "district",
+    "cluster"
+   ]
   },
   {
    "type": "unit",
    "label": "Apartment",
    "scene": "floorplan",
    "shape": "hotspot",
-   "optional": true
+   "optional": true,
+   "parents": [
+    "building"
+   ]
   }
  ],
  "features": [

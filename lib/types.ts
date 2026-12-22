@@ -9,7 +9,7 @@
  *  zoom: the overlay is an <svg viewBox="0 0 100 100"> stretched over the image. */
 export type Point = [number, number];
 
-import type { ContractProject, ContractResourceUse } from "@/contract/schema.ts";
+import type { ContractMediaEntry, ContractProject, ContractResourceUse } from "@/contract/schema.ts";
 
 /**
  * - polygon: a clickable area (plot, building, room…)
@@ -37,6 +37,8 @@ export interface Shape {
   info?: Record<string, string>;
   /** Image for the details card (path under /public or absolute URL). */
   image?: string;
+  /** Contract projects: the card's plans, photos, PDFs, tours (info.media). */
+  media?: ContractMediaEntry[];
   /** Pins: an icon drawn at the spot instead of the label pill (path under
    *  /public or absolute URL). Default: the category's icon. */
   icon?: string;
@@ -69,6 +71,8 @@ export interface ShapeData {
   values?: Record<string, number>;
   entity?: string;
   use?: ContractResourceUse;
+  /** The client's own reference of this unit (its API's / sheet's id). */
+  unitRef?: string;
 }
 
 /** A contract project's parts the editor edits as data, not drawings: its
@@ -187,6 +191,10 @@ export interface Scene {
   trace?: TraceImage;
   /** Look of every plot in this scene. */
   style?: PlotStyle;
+  /** Contract projects: the category its outlines are coloured by. */
+  colorBy?: string;
+  /** Contract projects: the filters visitors get here, by category / value id. */
+  filters?: { categories?: string[]; ranges?: string[]; search?: boolean };
 }
 
 export interface Category {
