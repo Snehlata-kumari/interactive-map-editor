@@ -3,6 +3,20 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-22 — The client kit: our own standard for data
+
+There is no client to follow, so we set the formats future clients get. `client-kit/`:
+the Units API (guide + OpenAPI), the standard workbook per template
+(`npm run kit:build`), the file naming rule, and `npm run kit:check`, which says
+whether a sheet, a folder or a live API follows them. One **Unit ID** runs through
+all of it: New project now keeps the sheet's Unit ID as the outline's `unitRef`.
+Contract 1.3.0 (synced): the API standard, and `dataSource.units.link: "id"`.
+
+Files: `client-kit/*`, `lib/client-kit.ts`, `lib/xlsx-write.ts`, `lib/unit-files.ts`,
+`lib/unit-sheet.ts`, `lib/draft.ts`, `lib/draft-import.ts`, `lib/project-init.ts`,
+`scripts/kit-build.mts`, `scripts/kit-check.mts`, `tests/client-kit.test.mts`,
+`contract/*`, `README.md`, `CLAUDE.md`, `package.json`.
+
 ## 2026-12-22 — The API is the source of truth; better guesses for raw exports
 
 Unit data and files never takes a field from a sheet when the client's API fills it

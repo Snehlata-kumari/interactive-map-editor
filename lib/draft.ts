@@ -25,6 +25,8 @@ export interface DraftEntity {
   /** A level of the template. */
   type: string;
   label: string;
+  /** The client's own ID for it ("Unit ID" in their sheet, API and file names): becomes `unitRef`. */
+  ref?: string;
   /** An entity of a level above (none at the top). */
   parent?: string;
   categories?: Record<string, string>;

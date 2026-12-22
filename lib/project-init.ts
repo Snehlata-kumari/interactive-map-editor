@@ -221,6 +221,7 @@ export function buildProject(t: ContractTemplate, d: Draft, fileSrc: (f: DraftFi
     const hotspot: ContractHotspot = {
       id: e.id,
       label: e.label,
+      ...(e.ref && { unitRef: e.ref }),
       points: square(n),
       entity: e.id,
       ...(e.categories && { categories: e.categories }),

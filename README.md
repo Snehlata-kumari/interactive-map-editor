@@ -261,6 +261,17 @@ hotspot ID (details card, status colour): the local JSON, with Contentful's
 on top when set up (refreshed every minute). `GET /api/plot-details` returns
 them as JSON for other front ends.
 
+### The client kit
+
+`client-kit/` is what a client gets: how to send units (an API or a workbook) and
+files. `npm run kit:build` rewrites its workbooks and API spec after a template or
+the contract changes. To check what a client sent:
+
+```bash
+npm run kit:check -- --template floors-first --sheet units.xlsx --files ./assets
+npm run kit:check -- --api https://api.example.com/v1/projects/p1/units   # token: UNITS_API_TOKEN
+```
+
 ### Unit data and files from the client (projects in the POC site's format)
 
 **Import (top bar) → Unit data and files…** puts a client's spreadsheet and

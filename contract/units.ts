@@ -61,14 +61,17 @@ function numberOf(v: unknown): number | undefined {
   return /^-?(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(s) ? Number(s.replaceAll(",", "")) : undefined;
 }
 
-/** Every `unitRef` in the project. */
-export function unitRefs(p: ContractProject): Set<string> {
+/** Every unit the project shows: each `unitRef`, and with `link: "id"` each
+ *  outline that has data the API fills, by its own id. */
+export function unitRefs(p: ContractProject, source = p.dataSource?.units): Set<string> {
+  const byId = source?.link === "id" ? Object.keys(source.fields) : [];
   const refs = new Set<string>();
   const add = (x?: { unitRef?: string }) => x?.unitRef && refs.add(x.unitRef);
   for (const s of p.scenes) {
     add(s.details);
     for (const h of s.hotspots ?? []) {
       add(h);
+      if (!h.unitRef && byId.some((f) => h.categories?.[f] !== undefined || h.values?.[f] !== undefined)) refs.add(h.id);
       add(h.info?.details);
     }
     for (const m of s.markers ?? []) add(m.info?.details);
@@ -88,7 +91,7 @@ function optionOf(p: ContractProject, category: string, field: ContractDataField
 
 /** The response's items (already unpacked from `list`, all pages) as units. */
 export function readUnits(p: ContractProject, source: ContractUnitsSource, items: unknown[]): { units: LiveUnit[]; report: UnitsReport } {
-  const refs = unitRefs(p);
+  const refs = unitRefs(p, source);
   const fields = Object.entries(source.fields);
   const units = new Map<string, LiveUnit>();
   const duplicates = new Set<string>();
@@ -107,6 +110,7 @@ export function readUnits(p: ContractProject, source: ContractUnitsSource, items
     const unit: LiveUnit = { id, categories: {}, values: {} };
     for (const [name, field] of fields) {
       const raw = at(item, field.from);
+      if (raw === null) continue; // said to have none (a price not published): hidden, nothing to report
       if (p.categories?.[name]) {
         const text = textOf(raw);
         if (!text) {

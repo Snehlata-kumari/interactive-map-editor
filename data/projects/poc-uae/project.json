@@ -185,29 +185,34 @@
  },
  "dataSource": {
   "units": {
+   "auth": "bearer",
    "list": "units",
-   "matchBy": "unitLabel",
+   "paging": {
+    "type": "page",
+    "param": "page",
+    "sizeParam": "pageSize",
+    "size": 200
+   },
+   "matchBy": "id",
+   "link": "unitRef",
    "fields": {
     "status": {
-     "from": "status"
-    },
-    "typology": {
-     "from": "unitModel",
+     "from": "status",
      "map": {
-      "3BHK": "villa-3br",
-      "4BHK": "villa-4br",
-      "5BHK": "villa-5br",
-      "6BHK": "villa-6br"
+      "unreleased": "unassigned"
      }
     },
-    "facade": {
-     "from": "facadeOption"
+    "typology": {
+     "from": "type"
     },
-    "grade": {
-     "from": "unitCategory"
+    "facade": {
+     "from": "attributes.facade"
     },
     "area": {
-     "from": "plotArea"
+     "from": "areas.plot"
+    },
+    "gfa": {
+     "from": "areas.gfa"
     },
     "price": {
      "from": "price",

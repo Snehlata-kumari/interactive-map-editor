@@ -172,7 +172,7 @@ function referenceIssues(p: ContractProject): Issue[] {
       return;
     }
     const at = "dataSource.units";
-    if (!refs.size) warn(at, "no outline has a unitRef: nothing will be live");
+    if (!refs.size) warn(at, "no outline is linked to a unit: nothing will be live");
     if (source.url !== undefined) checkUrl(`${at}.url`, source.url);
     if (source.header && source.auth !== "api-key") warn(`${at}.header`, 'only used with auth "api-key"');
     if (!Object.keys(source.fields).length) error(`${at}.fields`, "map at least one field");

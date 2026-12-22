@@ -4,7 +4,7 @@
  * CONTRACT_VERSION in memory. Adding an optional field = a minor version;
  * anything else = a major version, with a step added to STEPS.
  */
-export const CONTRACT_VERSION = "1.2.0";
+export const CONTRACT_VERSION = "1.3.0";
 
 export const majorOf = (version: string | undefined) => (version ? Number(version.split(".")[0]) : 0);
 

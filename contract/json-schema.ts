@@ -4,6 +4,7 @@
  *  (Template manifests belong to the editor repo.) */
 import { z } from "zod";
 import { Project } from "./schema.ts";
+import { unitsOpenApi } from "./units-api.ts";
 import { CONTRACT_VERSION } from "./version.ts";
 
 const toSchema = (schema: z.ZodType, name: string, title: string) => ({
@@ -15,4 +16,5 @@ const toSchema = (schema: z.ZodType, name: string, title: string) => ({
 /** File name → its text, for every generated schema. */
 export const jsonSchemaFiles = (): Record<string, string> => ({
   "project.schema.json": JSON.stringify(toSchema(Project, "project.schema.json", "Interactive map project"), null, 2) + "\n",
+  "units-api.openapi.json": JSON.stringify(unitsOpenApi(), null, 2) + "\n",
 });

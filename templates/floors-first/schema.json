@@ -476,6 +476,13 @@
               "type": "string",
               "pattern": "^[^.\\s][^.]*(\\.[^.]+)*$"
             },
+            "link": {
+              "type": "string",
+              "enum": [
+                "unitRef",
+                "id"
+              ]
+            },
             "fields": {
               "type": "object",
               "propertyNames": {
@@ -2792,5 +2799,5 @@
   ],
   "additionalProperties": false,
   "$id": "https://interactive-map.local/templates/floors-first/1.2.0/schema.json",
-  "title": "Floors first project, template 1.2.0, contract 1.2.0"
+  "title": "Floors first project, template 1.2.0, contract 1.3.0"
 }

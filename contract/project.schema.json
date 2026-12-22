@@ -438,6 +438,13 @@
               "type": "string",
               "pattern": "^[^.\\s][^.]*(\\.[^.]+)*$"
             },
+            "link": {
+              "type": "string",
+              "enum": [
+                "unitRef",
+                "id"
+              ]
+            },
             "fields": {
               "type": "object",
               "propertyNames": {
@@ -2753,6 +2760,6 @@
     "scenes"
   ],
   "additionalProperties": false,
-  "$id": "https://interactive-map.local/contract/1.2.0/project.schema.json",
-  "title": "Interactive map project, contract 1.2.0"
+  "$id": "https://interactive-map.local/contract/1.3.0/project.schema.json",
+  "title": "Interactive map project, contract 1.3.0"
 }

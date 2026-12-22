@@ -1,6 +1,7 @@
 /**
  * A client's folder of images and PDFs onto a contract project's units.
- * A file belongs to the units that name it in the spreadsheet; else to the
+ * Names that follow the standard (client-kit/FILES.md: `C1-401-plan.jpg`,
+ * `2br-tour-kitchen.jpg`) say it all. Otherwise a file belongs to the units that name it in the spreadsheet; else to the
  * unit whose id, client reference or label is in its name (`MT-P7-020.pdf`,
  * `C1-401 plan.jpg`); else to every unit with the option it is named after
  * (`Type 3.jpg`, `1 Bedroom plan.png`). Files that fit nothing, or more than
@@ -38,6 +39,8 @@ export const FILE_TYPES = /\.(png|jpe?g|webp|avif|gif|pdf|mp4|webm|glb)$/i;
 /** Words a type's file may carry besides the type itself. */
 const EXTRA = /^(\d{1,3}|copy|final|floor|plan|plans|floorplan|layout|photo|photos|image|render|interior|exterior|facade|façade|view|tour|vr|360|unit|villa|apartment|cutsheet|brochure)$/;
 
+/** `<unit ID or type>-<kind>[-<number or room>]`: owner, kind, part. */
+const STANDARD = /^(.+)-(plan|photo|tour|cutsheet|video|model)(?:-([a-z0-9-]+))?$/i;
 const has = (text: string, words: string) => new RegExp(`(^|-)(${words})(-|$)`).test(text);
 
 /** What a file is and what its button says. */
@@ -95,6 +98,17 @@ export function matchFiles(project: Project, files: PickedFile[], sheet?: SheetP
     const named = sheet?.get(f.name.toLowerCase());
     if (!FILE_TYPES.test(f.name)) return void plan.unmatched.push(f.path);
     if (named) return void plan.matches.push({ file, units: named.units, by: "sheet", ...kindOf(f.path, named.header) });
+    const std = STANDARD.exec(f.name.replace(/\.[^.]+$/, ""));
+    if (std) {
+      const [, owner, kind, part] = std;
+      const what = kindOf(`${kind}.${f.name.split(".").at(-1)}`);
+      // A tour's room is its button in the viewer: "Enter VR · Living room".
+      if (what.type === "tour" && part && !/^\d+$/.test(part)) what.label = `Enter VR · ${part.charAt(0).toUpperCase()}${part.slice(1).replaceAll("-", " ")}`;
+      const unit = byKey.get(keyOf(owner));
+      const type = byOption.get(keyOf(owner));
+      if (unit) return void plan.matches.push({ file, units: [unit], by: "unit", ...what });
+      if (type?.length === 1) return void plan.matches.push({ file, units: [...type[0]], by: "type", ...what });
+    }
     const text = keyOf(f.name.replace(/\.[^.]+$/, "").replace(/\s*\(\d+\)$/, ""));
     const unit = new Set(inside(text, byKey, () => true));
     if (unit.size) {

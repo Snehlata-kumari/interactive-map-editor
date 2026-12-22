@@ -5,7 +5,7 @@
  * `template`, `revision`, `entities`, `resources`, `use`, `assets`, `editor`,
  * on a hotspot `entity` and `use`, and `{ use: slot }` media placeholders.
  * Version 1.1 adds `ui` (layout), 1.2 `dataSource` and `unitRef` (live units
- * from the client's API). Every version-0 file is a valid version-1 file.
+ * from the client's API), 1.3 `dataSource.units.link`. Every version-0 file is a valid version-1 file.
  *
  * Plain TypeScript + Zod, no app imports: this folder is copied as-is into
  * the editor repo (see README.md), so keep it self-contained.
@@ -349,6 +349,10 @@ export const UnitsSource = z.strictObject({
   paging: Paging.optional(),
   /** The API field `unitRef` is compared with. */
   matchBy: JsonPath,
+  /** 1.3: which shapes are units of the API: "unitRef" (default), those that
+   *  have one; "id", also every outline with live data, by its own id (the
+   *  Units API standard: one ID everywhere, units-api.ts). */
+  link: z.enum(["unitRef", "id"]).optional(),
   /** Category or value id → where it comes from. */
   fields: z.record(z.string(), DataField),
 });

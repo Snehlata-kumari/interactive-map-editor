@@ -236,6 +236,34 @@
    "prefix": "$"
   }
  },
+ "dataSource": {
+  "units": {
+   "auth": "bearer",
+   "list": "units",
+   "paging": {
+    "type": "page",
+    "param": "page",
+    "sizeParam": "pageSize",
+    "size": 200
+   },
+   "matchBy": "id",
+   "link": "id",
+   "fields": {
+    "type": {
+     "from": "type"
+    },
+    "status": {
+     "from": "status"
+    },
+    "area": {
+     "from": "areas.total"
+    },
+    "price": {
+     "from": "price"
+    }
+   }
+  }
+ },
  "scenes": [
   {
    "id": "world",

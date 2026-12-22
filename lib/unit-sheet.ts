@@ -201,7 +201,8 @@ export function planSheet(project: Project, headers: string[], rows: string[][],
   };
   /** `at`: the columns it is read from; the first filled one counts. */
   const live = project.contract?.dataSource?.units?.fields ?? {};
-  const linked = new Set(units.filter((u) => u.refs.length).map((u) => u.id));
+  const allLinked = project.contract?.dataSource?.units?.link === "id";
+  const linked = new Set(units.filter((u) => u.refs.length || (allLinked && u.data)).map((u) => u.id));
   const isLive = (unit: string, id: string) => id in live && linked.has(unit);
   const columns: { at: number[]; kind: "category" | "value"; id: string; isNew: boolean }[] = [];
   /** `<category> <text>` → the option made for it. */

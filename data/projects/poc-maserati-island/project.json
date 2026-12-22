@@ -214,6 +214,40 @@
    "prefix": "AED"
   }
  },
+ "dataSource": {
+  "units": {
+   "auth": "bearer",
+   "list": "units",
+   "paging": {
+    "type": "page",
+    "param": "page",
+    "sizeParam": "pageSize",
+    "size": 200
+   },
+   "matchBy": "id",
+   "link": "id",
+   "fields": {
+    "type": {
+     "from": "type"
+    },
+    "status": {
+     "from": "status"
+    },
+    "floor": {
+     "from": "location.floor"
+    },
+    "area": {
+     "from": "areas.total"
+    },
+    "bedrooms": {
+     "from": "bedrooms"
+    },
+    "price": {
+     "from": "price"
+    }
+   }
+  }
+ },
  "scenes": [
   {
    "id": "uae",

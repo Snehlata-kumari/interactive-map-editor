@@ -12,6 +12,9 @@ import type { ContractTemplate } from "./templates/manifest";
 
 type Field = ContractTemplate["fields"][string][number];
 
+/** The standard sheet's first column (client-kit/SPREADSHEET.md). */
+export const UNIT_ID = "Unit ID";
+
 export interface Column {
   header: string;
   level: string;
@@ -88,8 +91,10 @@ function cellValue(f: Field, raw: string): { value?: string | number; problem?: 
 
 export function applySheet(t: ContractTemplate, d: Draft, headers: string[], rows: string[][]): ImportResult {
   const cols = matchHeaders(t, headers);
-  const ignored = headers.filter((h, i) => h.trim() && !cols[i]);
+  const refAt = headers.findIndex((h) => norm(h) === norm(UNIT_ID));
+  const ignored = headers.filter((h, i) => h.trim() && !cols[i] && i !== refAt);
   const problems: string[] = [];
+  const refs = new Map(d.entities.flatMap((e) => (e.ref ? [[e.ref, e.id] as const] : [])));
   const entities = d.entities.map((e) => ({ ...e }));
   const taken = new Set(entities.map((e) => e.id));
   const touched = new Set<string>();
@@ -118,6 +123,16 @@ export function applySheet(t: ContractTemplate, d: Draft, headers: string[], row
       parent = e;
     }
     if (!placed.size) return; // an empty row
+    // The ID is the row's own item's: the deepest level it names.
+    const ref = refAt < 0 ? "" : (row[refAt]?.trim() ?? "");
+    if (ref && parent) {
+      if (refs.has(ref) && refs.get(ref) !== parent.id) problems.push(`${at}: ${UNIT_ID} “${ref}” is used twice`);
+      else if (parent.ref !== ref) {
+        parent.ref = ref;
+        refs.set(ref, parent.id);
+        touched.add(parent.id);
+      }
+    }
     cols.forEach((c, i) => {
       const raw = row[i]?.trim();
       if (!c?.field || !raw) return;
