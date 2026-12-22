@@ -278,6 +278,8 @@ export const UiComponents = z.strictObject({
   filter: z.strictObject({ ...Shown, position: Side, collapsed: z.boolean().optional(), width: PanelWidth }).optional(),
   /** The search box inside the filter panel. */
   search: z.strictObject(Shown).optional(),
+  /** 1.4: the units as a list, a second tab of the filter panel. */
+  unitList: z.strictObject(Shown).optional(),
   legend: z.strictObject({ ...Shown, position: LegendPlace }).optional(),
   markerBar: z.strictObject(Shown).optional(),
   floorPicker: z.strictObject({ ...Shown, position: Corner }).optional(),
@@ -295,6 +297,8 @@ export const UiComponents = z.strictObject({
 export const UiMobile = z.strictObject({
   filter: z.strictObject({ ...Shown, collapsed: z.boolean().optional() }).optional(),
   search: z.strictObject(Shown).optional(),
+  /** 1.4: the units as a list, a second tab of the filter panel. */
+  unitList: z.strictObject(Shown).optional(),
   legend: z.strictObject({ ...Shown, position: LegendPlace }).optional(),
   markerBar: z.strictObject(Shown).optional(),
   floorPicker: z.strictObject({ ...Shown, position: Corner }).optional(),

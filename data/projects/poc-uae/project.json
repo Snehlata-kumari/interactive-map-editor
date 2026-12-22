@@ -1,6 +1,13 @@
 {
  "name": "UAE",
  "rootScene": "overview",
+ "ui": {
+  "components": {
+   "unitList": {
+    "visible": true
+   }
+  }
+ },
  "categories": {
   "status": {
    "label": "Status",

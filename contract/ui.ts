@@ -16,6 +16,7 @@ type Settings<T> = Omit<Required<T>, "width"> & Pick<T, Extract<keyof T, "width"
 export const DEFAULT_UI: ResolvedUi = {
   filter: { visible: true, position: "left", collapsed: false },
   search: { visible: true },
+  unitList: { visible: false },
   legend: { visible: true, position: "bottom" },
   markerBar: { visible: true },
   floorPicker: { visible: true, position: "bottom-right" },

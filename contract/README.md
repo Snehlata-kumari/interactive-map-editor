@@ -73,6 +73,10 @@ with `from`, `map`, `showWhen`) and `unitRef` on hotspots and `details` (the cli
 reference of that unit). The site's README has the how-to. `dataSource` never reaches
 the viewer, and the validator refuses an address that isn't https or holds a secret.
 
+**Version 1.3.0** adds `dataSource.units.link` and the Units API standard (`units-api.ts`).
+**Version 1.4.0** adds the layout component `unitList`: the units as a list, a second tab
+of the filter panel. Off unless a project turns it on.
+
 ## Shared resources
 
 A unit's media list names slots instead of carrying copies:

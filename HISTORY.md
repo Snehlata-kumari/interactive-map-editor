@@ -3,6 +3,15 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-22 — Unit list in the layout (contract 1.4.0)
+
+The viewer can list a scene's units beside the map (`ui.components.unitList`, off by
+default). Contract synced; Floors first offers it and starts with it on (1.3.0). UAE
+copy refreshed: it has the list on.
+
+Files: `contract/*`, `templates/floors-first/{template,schema}.json`,
+`templates/floors-first/sample/project.json`, `data/projects/poc-uae/project.json`.
+
 ## 2026-12-22 — The starter pack, from the POCs' own files
 
 `npm run kit:pack` writes every POC as a client would send it (workbook, API answers,
