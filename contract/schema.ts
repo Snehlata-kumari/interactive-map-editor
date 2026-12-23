@@ -5,7 +5,7 @@
  * `template`, `revision`, `entities`, `resources`, `use`, `assets`, `editor`,
  * on a hotspot `entity` and `use`, and `{ use: slot }` media placeholders.
  * Version 1.1 adds `ui` (layout), 1.2 `dataSource` and `unitRef` (live units
- * from the client's API), 1.3 `dataSource.units.link`. Every version-0 file is a valid version-1 file.
+ * from the client's API), 1.3 `dataSource.units.link`, 1.5 `routes` and pin looks. Every version-0 file is a valid version-1 file.
  *
  * Plain TypeScript + Zod, no app imports: this folder is copied as-is into
  * the editor repo (see README.md), so keep it self-contained.
@@ -157,6 +157,39 @@ export const Marker = z.strictObject({
   callout: z.strictObject({ image: z.string(), subtitle: z.string().optional(), cta: z.string().optional() }).optional(),
 });
 
+const Hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "use a #rrggbb colour");
+
+/** 1.5: the way from one place on the scene to another (marker or hotspot
+ *  ids), shown when a visitor picks `to`. Several may join the same two
+ *  places (by car, on foot). */
+export const Route = z.strictObject({
+  id: Id,
+  from: Id,
+  to: Id,
+  /** The points it passes between the two places. None: a plain arc. */
+  via: z.array(Point).optional(),
+  mode: z.enum(["drive", "walk", "cycle", "transit"]).optional(),
+  /** Kilometres. */
+  distance: z.number().nonnegative().optional(),
+  minutes: z.number().nonnegative().optional(),
+  /** Instead of the project's route colour. */
+  color: Hex.optional(),
+});
+
+/** 1.5: how routes look and what they say (defaults: routes.ts). */
+export const RouteSettings = z.strictObject({
+  visible: z.boolean().optional(),
+  showDistance: z.boolean().optional(),
+  showTime: z.boolean().optional(),
+  unit: z.enum(["km", "mi"]).optional(),
+  color: Hex.optional(),
+  /** Screen pixels. */
+  width: z.number().min(1).max(16).optional(),
+  dashed: z.boolean().optional(),
+  /** The line draws itself when it appears. */
+  animate: z.boolean().optional(),
+});
+
 export const SceneFilm = z.strictObject({
   id: Id,
   label: z.string(),
@@ -198,6 +231,8 @@ export const Scene = z.strictObject({
     .optional(),
   hotspots: z.array(Hotspot).optional(),
   markers: z.array(Marker).optional(),
+  /** 1.5 */
+  routes: z.array(Route).optional(),
 });
 
 export const Category = z.strictObject({
@@ -223,7 +258,14 @@ export const MarkerCategory = z.strictObject({
   color: z.string().optional(),
   compact: z.boolean().optional(),
   landmark: z.boolean().optional(),
+  /** An image path / URL, or (1.5) `builtin:<name>` (icons.ts). */
   icon: z.string().optional(),
+  /** 1.5: how its pins look; wins over `compact` / `landmark`. label = name on
+   *  a pill, badge = icon on a disc in the colour, glyph = icon on a see-through
+   *  disc, dot = a small disc (name on hover). */
+  style: z.enum(["label", "badge", "glyph", "dot"]).optional(),
+  /** 1.5: the icon disc's size, screen pixels. */
+  size: z.number().int().min(12).max(72).optional(),
 });
 
 export const PaymentPlan = z.strictObject({ name: z.string(), steps: z.array(LabelValue) });
@@ -382,6 +424,8 @@ export const Project = z.strictObject({
   contact: z.strictObject({ phone: z.string().optional(), whatsapp: z.string().optional(), email: z.string().optional() }).optional(),
   gallery: z.array(Media).optional(),
   markerCategories: z.record(z.string(), MarkerCategory).optional(),
+  /** 1.5: how routes between places show (routes.ts). */
+  routes: RouteSettings.optional(),
   amenities: z.record(z.string(), z.string()).optional(),
   nearby: z.array(z.strictObject({ label: z.string(), distance: z.string().optional(), category: z.string().optional() })).optional(),
   paymentPlans: z.array(PaymentPlan).optional(),
@@ -406,6 +450,10 @@ export type ContractDataField = z.infer<typeof DataField>;
 export type ContractScene = z.infer<typeof Scene>;
 export type ContractHotspot = z.infer<typeof Hotspot>;
 export type ContractMedia = z.infer<typeof Media>;
+export type ContractMarker = z.infer<typeof Marker>;
+export type ContractMarkerCategory = z.infer<typeof MarkerCategory>;
+export type ContractRoute = z.infer<typeof Route>;
+export type ContractRouteSettings = z.infer<typeof RouteSettings>;
 export type ContractInfo = z.infer<typeof Info>;
 export type ContractMediaSlot = z.infer<typeof MediaSlot>;
 export type ContractMediaEntry = z.infer<typeof MediaEntry>;

@@ -8,6 +8,7 @@ import { imageUrl } from "@/lib/browser-store";
 import { SceneVideo } from "@/components/atoms/scene-video";
 import { boundingBox, centroid, pointInPolygon, round2, toSvgPoints } from "@/lib/geometry";
 import { applyBox, type ImportedSvg, type PlacementBox } from "@/lib/svg-import";
+import { isRoute } from "@/lib/routes";
 import { type DetectOptions, detectByComparison, traceRegion } from "@/lib/trace";
 import type { Affine, PlotStyle, Point, Scene, Shape, ShapeKind, TraceImage } from "@/lib/types";
 import { drawTriangles, type Mapper, traceMapper } from "@/lib/warp";
@@ -66,6 +67,9 @@ export interface Detection {
 interface Props {
   scene: Scene;
   colorOf: (shape: Shape) => string;
+  /** A pin's icon size (px), and whether SVG icons sit on a disc in the group's colour. */
+  pinSizeOf: (shape: Shape) => number;
+  svgDiscs: boolean;
   /** A pin's icon (its own, else its category's), if any. */
   iconOf: (shape: Shape) => string | undefined;
   selectedIds: string[];
@@ -697,7 +701,8 @@ export function EditorCanvas(props: Props) {
                 style: {
                   pointerEvents: shapesClickable ? ("auto" as const) : ("none" as const),
                   cursor: tool === "select" ? "move" : undefined,
-                  opacity: tool === "detect" && detection ? 0.35 : 1,
+                  // Routes stay faint until they or one of their places is picked: many can cross.
+                  opacity: (tool === "detect" && detection) || (isRoute(shape) && !isSel && !selectedIds.some((id) => id === shape.route.from || id === shape.route.to)) ? 0.35 : 1,
                 },
               };
               return shape.kind === "line" ? (
@@ -798,7 +803,7 @@ export function EditorCanvas(props: Props) {
           {/* Labels */}
           {labelsOn &&
             scene.shapes
-              .filter((s) => s.kind !== "pin")
+              .filter((s) => s.kind !== "pin" && (!isRoute(s) || selectedIds.includes(s.id)))
               .map((s) => {
                 // Box the label to its shape so it ellipsizes instead of spilling over neighbours.
                 const xs = s.points.map((p) => p[0]);
@@ -839,7 +844,7 @@ export function EditorCanvas(props: Props) {
                       className={`flex rounded-full ${sel ? "ring-2 ring-action-focus ring-offset-1" : ""} ${tool === "select" ? "cursor-move" : ""}`}
                       style={counter}
                     >
-                      <PinIcon icon={icon} color={colorOf(s)} size={28} title={s.label || s.id} className="pointer-events-none max-w-none" />
+                      <PinIcon icon={icon} color={colorOf(s)} size={props.pinSizeOf(s)} disc={props.svgDiscs} title={s.label || s.id} className="pointer-events-none max-w-none" />
                     </div>
                   ) : (
                     <div

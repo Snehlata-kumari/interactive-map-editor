@@ -9,7 +9,7 @@
  *  zoom: the overlay is an <svg viewBox="0 0 100 100"> stretched over the image. */
 export type Point = [number, number];
 
-import type { ContractMediaEntry, ContractProject, ContractResourceUse } from "@/contract/schema.ts";
+import type { ContractMarkerCategory, ContractMediaEntry, ContractProject, ContractResourceUse, ContractRoute, ContractRouteSettings } from "@/contract/schema.ts";
 
 /**
  * - polygon: a clickable area (plot, building, room…)
@@ -62,6 +62,18 @@ export interface Shape {
    *  outline's unit data and shared-media choices, as in the file. Edited in
    *  the Unit data panel, by the project's template (lib/contract-adapter.ts). */
   data?: ShapeData;
+  /** Lines: the way from one place of the scene to another (shape ids), shown
+   *  to visitors who pick `to`. Its ends stay on them (lib/routes.ts). */
+  route?: ShapeRoute;
+}
+
+export interface ShapeRoute {
+  from: string;
+  to: string;
+  mode?: ContractRoute["mode"];
+  /** Kilometres. */
+  distance?: number;
+  minutes?: number;
 }
 
 /** A contract hotspot's own data: category options and numbers by id (as the
@@ -205,6 +217,9 @@ export interface Category {
   /** Icon for this category's pins (e.g. one per amenity type). A pin's own
    *  `icon` wins over it. */
   icon?: string;
+  /** How its pins look on the POC site, and the icon disc's size (px). */
+  pinStyle?: ContractMarkerCategory["style"];
+  pinSize?: number;
   /** Look of every plot in this category (e.g. Sold = grey, dashed). */
   style?: PlotStyle;
 }
@@ -224,6 +239,8 @@ export interface Project {
   /** Projects in the POC site's format only (absent for the editor's own):
    *  their template, data definitions and shared media (lib/contract-adapter.ts). */
   contract?: ContractPart;
+  /** How routes between places show: time, distance, colour (contract/routes.ts). */
+  routes?: ContractRouteSettings;
 }
 
 /** A floor of an orbit scene's building between two plan angles (degrees

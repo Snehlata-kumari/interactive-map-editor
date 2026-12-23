@@ -42,7 +42,7 @@ export function IconPicker({ value, color, onChange, onStatus, size = 32, align 
         title="Choose an icon"
       >
         {value ? (
-          <PinIcon icon={value} color={color} size={size} />
+          <PinIcon icon={value} color={color} size={size} disc />
         ) : (
           <span className="flex h-full w-full items-center justify-center rounded-full border border-dashed border-hairline-strong text-[11px] text-ink-48">icon</span>
         )}

@@ -106,13 +106,17 @@ code. There are no browser tests: verify the UI with the generators'
   project carries `project.contract` (template, category / value definitions,
   entities, resources, `use`) and each outline `shape.data` (its categories
   except the scene's colour one, which stays `shape.category`; values,
-  entity, `use`); the definitions are read-only there. `lib/template-data.ts`
+  entity, `use`); of the definitions only option colours are edited there. `lib/template-data.ts`
   works out levels, fields, slots and checks from the manifest
   (`/api/templates`); the panels are `template-section.tsx` (Project tab)
   and `unit-data.tsx` (Inspector). Never branch on a template id.
   `GET /api/projects/<id>?format=contract` (read-only) serves a project in the
   contract's format for the POC site's `/preview/<id>`: as stored, or an editor
   project through `toPreviewContract` (one-way, for viewing).
+- Groups of pins (amenities, landmarks) are categories with an id `marker:<key>` = the
+  contract's `markerCategories` (`lib/amenities.ts`). Routes are `line` shapes with a `route`
+  = `scene.routes`; `useHistory(…, attachAll)` keeps their ends on their places after every
+  edit (`lib/routes.ts`). Landmark / colour sheets: `lib/landmark-sheet.ts`.
 - `app/api/*` — `project` (GET with ETag; PUT = Save, If-Match), `upload`, `generate` (runs a
   generator script), `projects` (new / open; others wait in `data/projects/`),
   `import-facilities`, `plot-details`. All writes are **dev only**

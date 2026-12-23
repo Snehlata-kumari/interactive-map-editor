@@ -10,27 +10,30 @@ const LIMIT = 200;
  * - `replace(next)`  changes the value WITHOUT a new step — for continuous
  *                    edits (dragging a vertex). Call `checkpoint()` once when
  *                    the drag starts so the whole drag undoes as one step.
+ * `settle(next, before)` puts right what an edit leaves behind, in the same
+ * step (a constant function, not one made on each render).
  */
-export function useHistory<T>(initial: T) {
+export function useHistory<T>(initial: T, settle?: (next: T, before: T) => T) {
   const [state, setState] = useState({ past: [] as T[], present: initial, future: [] as T[] });
 
   const set = useCallback(
     (next: T | ((prev: T) => T)) =>
       setState((s) => {
-        const value = typeof next === "function" ? (next as (p: T) => T)(s.present) : next;
+        const given = typeof next === "function" ? (next as (p: T) => T)(s.present) : next;
+        const value = settle ? settle(given, s.present) : given;
         if (value === s.present) return s;
         return { past: [...s.past, s.present].slice(-LIMIT), present: value, future: [] };
       }),
-    [],
+    [settle],
   );
 
   const replace = useCallback(
     (next: T | ((prev: T) => T)) =>
-      setState((s) => ({
-        ...s,
-        present: typeof next === "function" ? (next as (p: T) => T)(s.present) : next,
-      })),
-    [],
+      setState((s) => {
+        const given = typeof next === "function" ? (next as (p: T) => T)(s.present) : next;
+        return { ...s, present: settle ? settle(given, s.present) : given };
+      }),
+    [settle],
   );
 
   const checkpoint = useCallback(

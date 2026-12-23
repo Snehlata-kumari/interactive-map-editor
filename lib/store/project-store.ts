@@ -54,11 +54,7 @@ export interface ProjectStore {
 export const OPEN_PROJECT = "current";
 
 /** "Al Metlaa Phase 2" → "al-metlaa-phase-2". */
-export const projectSlug = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "") || "project";
+export { projectSlug } from "../ids";
 
 /** ETag header value for a version, and back (weak or strong, quoted or not). */
 export const etag = (version: string) => `"${version}"`;

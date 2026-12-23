@@ -132,7 +132,7 @@ async function dropUnused(srcs: Iterable<string>, exceptDraft?: string) {
 
 // ---- Projects -----------------------------------------------------------------
 
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "project";
+const slug = (s: string) => s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "project";
 
 export interface StoredProjectEntry {
   name: string;

@@ -6,6 +6,10 @@
 import { checkUnitsResponse, UnitId, UNIT_STATUSES } from "@/contract/units-api.ts";
 import { applySheet, sheetColumns, UNIT_ID } from "./draft-import";
 import { emptyDraft } from "./draft";
+import { BUILTIN_ICONS } from "@/contract/icons.ts";
+import { isGroup } from "./amenities";
+import { AMENITIES, COLOUR_HEADERS, LANDMARK_HEADERS, STYLES, TRAVEL } from "./landmark-sheet";
+import type { Project } from "./types";
 import type { ContractTemplate } from "./templates/manifest";
 import type { WriteSheet } from "./xlsx-write";
 
@@ -22,6 +26,25 @@ type Kind = keyof typeof FILE_KINDS;
 
 /** The levels units are on: those with a status. */
 export const unitLevels = (t: ContractTemplate) => t.levels.filter((l) => (t.fields[l.type] ?? []).some((f) => f.id === "status"));
+
+type ColourRow = (string | number | undefined)[];
+const LISTS = [Object.values(TRAVEL), Object.values(STYLES), Object.values(BUILTIN_ICONS).map((i) => i.label)];
+/** The Landmarks and Colours sheets, with their dropdowns' texts on a third. */
+function landmarkPages(colours: ColourRow[]): WriteSheet[] {
+  const from = (column: number) => ({ sheet: "Lists", column, first: 2, last: 1 + LISTS[column].length });
+  return [
+    { name: "Landmarks", rows: [LANDMARK_HEADERS], choices: [{ column: LANDMARK_HEADERS.indexOf("Travel"), from: from(0) }] },
+    { name: "Colours", rows: [COLOUR_HEADERS, ...colours], choices: [{ column: COLOUR_HEADERS.indexOf("Style"), from: from(1) }] },
+    { name: "Lists", rows: [["Travel", "Styles", "Built-in icons"], ...Array.from({ length: Math.max(...LISTS.map((l) => l.length)) }, (_, i) => LISTS.map((l) => l[i]))] },
+  ];
+}
+
+/** The blank Landmarks and Colours sheets for a project: its own filters, colours and groups filled in. */
+export const landmarkSheets = (p: Project): WriteSheet[] =>
+  landmarkPages([
+    ...Object.entries(p.contract?.categories ?? {}).flatMap(([id, c]) => c.options.map((o): ColourRow => [c.label, o.label, p.categories.find((x) => x.id === `${id}:${o.value}`)?.color ?? o.color])),
+    ...p.categories.filter(isGroup).map((g): ColourRow => [AMENITIES, g.label, g.color, undefined, g.pinStyle && STYLES[g.pinStyle], g.pinSize]),
+  ]);
 
 /** The standard workbook: the units to fill in, the allowed texts, how to. */
 export function workbook(t: ContractTemplate): WriteSheet[] {
@@ -42,6 +65,7 @@ export function workbook(t: ContractTemplate): WriteSheet[] {
       choices: lists.map((c, i) => ({ column: cols.indexOf(c) + 1, from: { sheet: "Options", column: i, first: 2, last: 1 + c.field!.options!.length } })),
     },
     options,
+    ...landmarkPages(lists.filter((c) => c.field!.options!.some((o) => o.color)).flatMap((c) => c.field!.options!.map((o): ColourRow => [c.field!.label, o.label, o.color]))),
     {
       name: "How to fill it in",
       rows: [
@@ -49,6 +73,8 @@ export function workbook(t: ContractTemplate): WriteSheet[] {
         [UNIT_ID, "The unit's ID, the same in your API and file names: letters, digits, - _ and . only. Never reuse one", "Yes"],
         ...cols.map((c) => [c.header, about(c), c.field ? (c.field.required ? "Yes" : "") : t.levels.find((l) => l.type === c.level)?.optional ? "" : "Yes"]),
         ["Your own columns", "Add any others (View, Furnishing…): they can become filters or lines on the card", ""],
+        ["Landmarks sheet", "Optional. A row per place nearby: its group (Shopping, Schools…), where it is on the picture in % from the left and top, and the way there: From (a place on the picture), Travel, Distance, Time. Repeat the landmark for another way", ""],
+        ["Colours sheet", `Optional. The colour of each filter option, as #2563eb or a name. For a group of pins write ${AMENITIES} under Filter; it can also have an icon, a style and a size`, ""],
       ],
     },
   ];

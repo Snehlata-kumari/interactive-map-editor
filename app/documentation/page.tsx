@@ -144,6 +144,7 @@ npm run dev
             ["Auto-detect", <Kbd key="k">D</Kbd>, <>One click finds every similar area. <a href="#auto-detect" className="text-action underline">More ↓</a></>],
             ["Line", <Kbd key="k">L</Kbd>, "Routes, roads, metro lines."],
             ["Pin", <Kbd key="k">I</Kbd>, "A single marker, e.g. an amenity."],
+            ["Import → Landmarks and colours…", "", "Places nearby with their routes, and the colours of filters and pins, from a spreadsheet. The dialog has a blank one."],
             ["Import → Plots from an SVG…", "", "Load an SVG a designer traced, drag the yellow box onto the image, Apply."],
           ]}
         />

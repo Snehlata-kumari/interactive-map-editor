@@ -103,7 +103,7 @@ function referenceIssues(p: ContractProject): Issue[] {
   };
 
   for (const [k, c] of Object.entries(p.markerCategories ?? {}))
-    if (c.landmark && !c.icon && p.scenes.some((s) => s.markers?.some((m) => m.category === k && !m.icon)))
+    if (c.landmark && !c.style && !c.icon && p.scenes.some((s) => s.markers?.some((m) => m.category === k && !m.icon)))
       error(`markerCategories.${k}`, "landmark markers need an icon (the category's or each marker's)");
 
   for (const s of p.scenes) {
@@ -148,6 +148,16 @@ function referenceIssues(p: ContractProject): Issue[] {
       if (m.category && !p.markerCategories?.[m.category]) error(`${mat}.category`, `"${m.category}" is not in markerCategories`);
       if (m.link && !scenes.has(m.link)) error(`${mat}.link`, `scene "${m.link}" not found`);
       if (m.callout && !m.link) error(`${mat}.callout`, "needs a link");
+    }
+    const places = new Set([...hotspotIds, ...markerIds]);
+    const routeIds = new Set<string>();
+    for (const r of s.routes ?? []) {
+      const rat = `${at}.routes[${r.id}]`;
+      if (routeIds.has(r.id)) error(rat, `route id "${r.id}" is used twice in this scene`);
+      routeIds.add(r.id);
+      for (const end of ["from", "to"] as const) if (!places.has(r[end])) error(`${rat}.${end}`, `"${r[end]}" is not a marker or hotspot of this scene`);
+      if (r.from === r.to) error(rat, "starts and ends at the same place");
+      if (!(r.via ?? []).every(inPct)) error(`${rat}.via`, "not in 0–100");
     }
     const owners: [Owner, string, ContractInfo | undefined][] = [
       ...(s.hotspots ?? []).map((h): [Owner, string, ContractInfo | undefined] => [h, `${at}.hotspots[${h.id}]`, h.info]),

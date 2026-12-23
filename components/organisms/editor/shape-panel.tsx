@@ -2,6 +2,8 @@
 
 import { ArrowRight, Check, Combine, Layers, MapPin, MousePointer2, Pentagon, Spline, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { categoriesFor } from "@/lib/amenities";
+import { isRoute } from "@/lib/routes";
 import { sceneName, shapeColor } from "@/lib/scene-tree";
 import { useModKey } from "@/lib/use-mod-key";
 import { shapePath } from "@/lib/svg-export";
@@ -12,6 +14,7 @@ import { LabelTip } from "@/components/molecules/label-tip";
 import { Select } from "@/components/molecules/select";
 import { IconPicker } from "./icon-picker";
 import { OrbitKeys } from "./orbit-keys";
+import { RouteFields } from "./route-fields";
 import { UnitData } from "./unit-data";
 import { EmptyState } from "@/components/molecules/empty-state";
 import { Section } from "@/components/molecules/section";
@@ -39,6 +42,8 @@ interface Props {
   /** Orbit scenes: the frame on screen, and turning to another. */
   frame: number;
   onFrame: (frame: number) => void;
+  /** A route to the selected place from another. */
+  onAddRoute: (fromId: string) => void;
 }
 
 /** "Area: 450 m²" lines <-> { Area: "450 m²" } */
@@ -64,7 +69,7 @@ const sameStyle = <K extends keyof PlotStyle>(shapes: Shape[], key: K) =>
   shapes.every((s) => s.style?.[key] === shapes[0].style?.[key]) ? shapes[0].style?.[key] : undefined;
 
 /** Right panel: the scene's shape list and the selection's properties. */
-export function ShapePanel({ project, scene, selected, onSelect, onChange, onStyle, onRename, onReplacePrefix, onDelete, onCombine, onCopyFloors, onClearSelection, frame, onFrame }: Props) {
+export function ShapePanel({ project, scene, selected, onSelect, onChange, onStyle, onRename, onReplacePrefix, onDelete, onCombine, onCopyFloors, onClearSelection, frame, onFrame, onAddRoute }: Props) {
   const [query, setQuery] = useState("");
   const mod = useModKey();
   const selectedIds = new Set(selected.map((s) => s.id));
@@ -201,16 +206,20 @@ export function ShapePanel({ project, scene, selected, onSelect, onChange, onSty
               onChange={(v) => onChange({ category: v || undefined })}
               options={[
                 { value: "", label: single || common(selected, "category") ? "— none —" : "— mixed —" },
-                ...project.categories.map((c) => ({ value: c.id, label: c.label })),
+                ...categoriesFor(project, selected.map((s) => s.kind)).map((c) => ({ value: c.id, label: c.label })),
               ]}
             />
           </label>
 
           </Section>
 
+          {single && !scene.orbit && <RouteFields project={project} scene={scene} shape={single} onChange={onChange} onAdd={onAddRoute} onSelect={(id) => onSelect(id, false)} />}
+
           {single && <UnitData key={`${scene.id}/${single.id}`} project={project} scene={scene} shape={single} onChange={onChange} />}
 
           <Section title="Appearance">
+          {/* The POC site colours pins by their group. */}
+          {!(project.contract && selected.every((s) => s.kind === "pin")) && (
           <div className="flex items-center gap-2">
             <label className="flex items-center gap-1.5 text-xs">
               <input type="checkbox" checked={selected.every((s) => !!s.color)} onChange={(e) => onChange({ color: e.target.checked ? shapeColor(project, selected[0]) : undefined })} />
@@ -220,12 +229,13 @@ export function ShapePanel({ project, scene, selected, onSelect, onChange, onSty
               <input type="color" aria-label="Shape colour" value={selected[0].color} onChange={(e) => onChange({ color: e.target.value })} className="h-7 w-10 cursor-pointer rounded border border-hairline" />
             )}
           </div>
+          )}
 
           {selected.every((s) => s.kind === "pin") && (
             <PinIconField project={project} selected={selected} onChange={onChange} />
           )}
 
-          {selected.some((s) => s.kind !== "pin") && (
+          {selected.some((s) => s.kind !== "pin" && !isRoute(s)) && (
             <div className="space-y-1.5">
               <label className={ROW}>
                 <LabelTip label={selected.every((s) => s.kind === "line") ? "Line width" : "Outline"} help="Thickness of the edge in screen pixels. Leave empty to use the project’s default." />

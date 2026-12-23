@@ -33,6 +33,7 @@ interface Props {
   onAreaSheet: () => void;
   /** Contract projects only. */
   onUnitSheet?: () => void;
+  onLandmarkSheet: () => void;
   onConnectApi?: () => void;
   canUndo: boolean;
   canRedo: boolean;
@@ -159,6 +160,13 @@ export function TopBar(p: Props) {
             </span>
           </button>
         )}
+        <button type="button" className={MENU_ITEM} disabled={!p.hasScene} onClick={p.onLandmarkSheet}>
+          <MapPinned className="size-4 shrink-0 text-ink-48" aria-hidden />
+          <span>
+            <span className="block font-medium">Landmarks and colours…</span>
+            <span className="block text-ink-48">Places nearby with their routes, and filter and pin colours, from a spreadsheet</span>
+          </span>
+        </button>
         {p.onConnectApi && (
           <button type="button" className={MENU_ITEM} onClick={p.onConnectApi}>
             <Plug className="size-4 shrink-0 text-ink-48" aria-hidden />

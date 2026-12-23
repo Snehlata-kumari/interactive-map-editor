@@ -78,6 +78,13 @@ the viewer, and the validator refuses an address that isn't https or holds a sec
 token); the site and the editor's Connect API screen both use it.
 **Version 1.4.0** adds the layout component `unitList`: the units as a list, a second tab
 of the filter panel. Off unless a project turns it on.
+**Version 1.5.0** adds pins and routes. A marker category has a `style` (`label`, `badge`,
+`glyph`, `dot`; it wins over `compact` / `landmark`) and a `size`; any `icon` may be
+`builtin:<name>` (`icons.ts`). A scene's `routes` join two of its places (`from`, `to`,
+`via` points, `mode`, `distance` in km, `minutes`, `color`); picking `to` draws the route.
+The project's `routes` say how (`routes.ts` has the defaults): `visible`, `showDistance`,
+`showTime`, `unit` (km or mi), `color`, `width`, `dashed`, `animate`. The figures are the
+project's own: nothing is worked out from the picture.
 
 ## Shared resources
 

@@ -54,7 +54,7 @@ const measure = (url: string) =>
   });
 
 export const slugify = (s: string) =>
-  s.toLowerCase().replace(/\.[a-z0-9]+$/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "scene";
+  s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/\.[a-z0-9]+$/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "scene";
 
 /** Steps a new orbit video turns in: about 24 a second, at most this many. */
 const MAX_ORBIT_FRAMES = 360;

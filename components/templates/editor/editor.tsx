@@ -2,6 +2,9 @@
 
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Compass, Copy, ExternalLink, FilePlus2, FolderOpen, Image as ImageIcon, Keyboard, Layers, ListChecks, Maximize2, PanelLeft, PanelRight, Pentagon, Redo2, Save, Tag, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { groupPin } from "@/lib/amenities";
+import { routeSettings } from "@/contract/routes.ts";
+import { attachAll, isRoute, newRoute } from "@/lib/routes";
 import { applyAffine, composeAffine, fitAffine, fromPlacement, IDENTITY, invertAffine, type Placement, toPlacement } from "@/lib/affine";
 import { autoAlign, placementWarning } from "@/lib/auto-align";
 import { backupJson, editorStorage, restoreImages, saveProject } from "@/lib/browser-store";
@@ -41,6 +44,8 @@ import { useRouter } from "next/navigation";
 import { CopyFloorsDialog } from "@/components/organisms/editor/copy-floors-dialog";
 import { AreaSheetDialog } from "@/components/organisms/editor/area-sheet-dialog";
 import { ConnectApiDialog } from "@/components/organisms/editor/connect-api-dialog";
+import { LandmarkSheetDialog } from "@/components/organisms/editor/landmark-sheet-dialog";
+import { PinPanel } from "@/components/organisms/editor/pin-panel";
 import { UnitSheetDialog } from "@/components/organisms/editor/unit-sheet-dialog";
 import { ProgressDialog } from "@/components/organisms/editor/progress-dialog";
 import { GuideDialog } from "@/components/organisms/editor/guide-dialog";
@@ -92,7 +97,8 @@ function download(name: string, data: unknown) {
 }
 
 export function Editor({ initialProject, initialVersion, initialSceneId }: { initialProject: Project; initialVersion?: string; initialSceneId?: string }) {
-  const history = useHistory<Project>(initialProject);
+  // Every edit keeps routes on the places they join (lib/routes.ts).
+  const history = useHistory<Project>(initialProject, attachAll);
   const project = history.value;
   const [savedJson, setSavedJson] = useState(() => JSON.stringify(initialProject));
   const json = useMemo(() => JSON.stringify(project), [project]);
@@ -154,6 +160,9 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   const [facilitiesOpen, setFacilitiesOpen] = useState(false);
   const [areaSheetOpen, setAreaSheetOpen] = useState(false);
   const [unitSheetOpen, setUnitSheetOpen] = useState(false);
+  const [landmarkSheetOpen, setLandmarkSheetOpen] = useState(false);
+  /** The group new pins get ("" = none). */
+  const [pinGroup, setPinGroup] = useState("");
   const [connectApiOpen, setConnectApiOpen] = useState(false);
   /** The kinds to generate — several at once is fine (areas + amenity icons…). */
   const [generateModes, setGenerateModes] = useState<GenerateMode[]>(["areas"]);
@@ -245,12 +254,26 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   const createShape = useCallback(
     (kind: ShapeKind, points: Point[]) => {
       if (!scene) return;
+      const group = kind === "pin" ? project.categories.find((c) => c.id === pinGroup) : undefined;
+      if (group && !turning) {
+        const pin = groupPin(scene, group, points[0]);
+        addShapes([pin]);
+        return say(`Added a ${group.label} pin. Give it its own name in the Inspector.`);
+      }
       const id = idSupply(scene, numbering)();
       addShapes([turning ? { id, label: id, kind, points, keys: [{ frame: orbitShown, points }] } : { id, label: id, kind, points }]);
       say(turning ? `Added ${id} on frame ${orbitShown + 1} — turn the building and move it to where it is on other frames` : `Added ${id}`);
     },
-    [scene, numbering, addShapes, say, turning, orbitShown],
+    [scene, numbering, addShapes, say, turning, orbitShown, project.categories, pinGroup],
   );
+
+  /** A route to the selected place, from another; then its line is there to bend. */
+  const addRoute = (fromId: string) => {
+    const from = scene?.shapes.find((s) => s.id === fromId), to = selectedShapes[0];
+    if (!scene || !from || !to) return;
+    addShapes([newRoute(scene, from, to)]);
+    say("Route added. Fill in its time and distance, and drag the dots on the line to bend it.");
+  };
 
   const deleteSelected = useCallback(() => {
     if (!selectedIds.length) return;
@@ -902,7 +925,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     return () => window.removeEventListener("beforeunload", onLeave);
   }, [dirty]);
 
-  const colorOf = useCallback((s: Shape) => shapeColor(project, s), [project]);
+  const colorOf = useCallback((s: Shape) => (isRoute(s) && !s.color ? routeSettings(project.routes).color : shapeColor(project, s)), [project]);
   const iconOf = useCallback((s: Shape) => s.icon ?? project.categories.find((c) => c.id === s.category)?.icon, [project]);
   const selectedShapes = scene?.shapes.filter((s) => selectedIds.includes(s.id)) ?? [];
 
@@ -970,7 +993,9 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   });
 
   /** The floating panel for the current tool / placement. */
-  const toolPanel = !scene ? null : generateOpen && plotting && !aligning ? (
+  const toolPanel = !scene ? null : tool === "pin" && !aligning && !generateOpen ? (
+      <PinPanel project={project} group={pinGroup} onGroup={setPinGroup} onClose={() => setTool("select")} />
+    ) : generateOpen && plotting && !aligning ? (
       <GeneratePanel
         modes={generateModes}
         onModes={setGenerateModes}
@@ -1095,6 +1120,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
           onFacilities={() => setFacilitiesOpen(true)}
           onAreaSheet={() => setAreaSheetOpen(true)}
           onUnitSheet={project.contract ? () => setUnitSheetOpen(true) : undefined}
+          onLandmarkSheet={() => setLandmarkSheetOpen(true)}
           onConnectApi={project.contract ? () => setConnectApiOpen(true) : undefined}
           canUndo={history.canUndo}
           canRedo={history.canRedo}
@@ -1141,6 +1167,11 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
         sceneId={scene?.id}
         onSelectScene={openScene}
         onChange={history.set}
+        onPlaceGroup={(id) => {
+          setPinGroup(id);
+          setTool("pin");
+          say("Click the image where it goes. Click again for more.");
+        }}
         onStatus={say}
         onProjects={() => setProjectsOpen(true)}
         onShow={showAt}
@@ -1253,6 +1284,20 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
             />
           </Modal>
         )}
+        {landmarkSheetOpen && scene && (
+          <Modal onClose={() => setLandmarkSheetOpen(false)}>
+            <LandmarkSheetDialog
+              project={project}
+              scene={scene}
+              onClose={() => setLandmarkSheetOpen(false)}
+              onApply={(next, message) => {
+                history.set(() => next);
+                setLandmarkSheetOpen(false);
+                say(`${message} — Save to keep it. Ctrl+Z undoes.`);
+              }}
+            />
+          </Modal>
+        )}
         {connectApiOpen && (
           <Modal onClose={() => setConnectApiOpen(false)}>
             <ConnectApiDialog
@@ -1286,7 +1331,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
         {scene ? (
           <div className="relative flex min-h-0 flex-1">
             <FloatingTools tool={tool} onTool={setTool} />
-            {checklist.shown && !align && (
+            {checklist.shown && !align && tool !== "pin" && (
               <NextSteps
                 steps={checklist.steps}
                 onStep={runStep}
@@ -1381,6 +1426,8 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
                 }
                 colorOf={colorOf}
                 iconOf={iconOf}
+                pinSizeOf={(s) => project.categories.find((c) => c.id === s.category)?.pinSize ?? 28}
+                svgDiscs={!!project.contract}
                 selectedIds={selectedIds}
                 tool={tool}
                 traceOptions={traceOptions}
@@ -1464,6 +1511,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
           onClearSelection={() => setSelectedIds([])}
           frame={orbitShown}
           onFrame={turnTo}
+          onAddRoute={addRoute}
         />
       </div>
       </div>

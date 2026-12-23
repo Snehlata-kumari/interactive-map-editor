@@ -45,6 +45,7 @@ export function resolveStyle(project: Pick<Project, "style" | "categories">, sce
   const strokeWidth = merged.strokeWidth ?? 1.25;
   return {
     ...(merged as Required<PlotStyle>),
+    ...(category?.pinSize && shape.style?.iconSize === undefined && { iconSize: category.pinSize }),
     icon: shape.icon ?? category?.icon ?? "",
     fill,
     stroke,

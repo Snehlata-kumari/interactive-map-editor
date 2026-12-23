@@ -723,6 +723,20 @@
           },
           "icon": {
             "type": "string"
+          },
+          "style": {
+            "type": "string",
+            "enum": [
+              "label",
+              "badge",
+              "glyph",
+              "dot"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 12,
+            "maximum": 72
           }
         },
         "required": [
@@ -730,6 +744,43 @@
         ],
         "additionalProperties": false
       }
+    },
+    "routes": {
+      "type": "object",
+      "properties": {
+        "visible": {
+          "type": "boolean"
+        },
+        "showDistance": {
+          "type": "boolean"
+        },
+        "showTime": {
+          "type": "boolean"
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "km",
+            "mi"
+          ]
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "width": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "dashed": {
+          "type": "boolean"
+        },
+        "animate": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
     },
     "amenities": {
       "type": "object",
@@ -2476,6 +2527,70 @@
               ],
               "additionalProperties": false
             }
+          },
+          "routes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "from": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "to": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "via": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "drive",
+                    "walk",
+                    "cycle",
+                    "transit"
+                  ]
+                },
+                "distance": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "minutes": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "color": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              },
+              "required": [
+                "id",
+                "from",
+                "to"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -2778,6 +2893,6 @@
     "scenes"
   ],
   "additionalProperties": false,
-  "$id": "https://interactive-map.local/contract/1.4.0/project.schema.json",
-  "title": "Interactive map project, contract 1.4.0"
+  "$id": "https://interactive-map.local/contract/1.5.0/project.schema.json",
+  "title": "Interactive map project, contract 1.5.0"
 }

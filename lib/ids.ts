@@ -77,3 +77,12 @@ export function readingOrder<T extends { points: Point[] }>(shapes: T[], order: 
     line.sort((a, b) => (reverse ? b.minor - a.minor : a.minor - b.minor)).map((i) => i.shape),
   );
 }
+
+/** A project's name as its folder name and id: "Façade Vidéo" → "facade-video". */
+export const projectSlug = (s: string) =>
+  s
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "project";

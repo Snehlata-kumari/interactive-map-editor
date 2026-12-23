@@ -19,6 +19,7 @@ import type { ContractHotspot, ContractMedia, ContractProject } from "../contrac
 import { checkUnitsResponse, PAGE_SIZE, type UnitsApiResponse, type UnitsApiUnit } from "../contract/units-api.ts";
 import { checkFiles, checkSheet, type Finding, workbook } from "../lib/client-kit.ts";
 import { sheetColumns, UNIT_ID } from "../lib/draft-import.ts";
+import { TRAVEL } from "../lib/landmark-sheet.ts";
 import { readWorkbook } from "../lib/sheet.ts";
 import { type WriteSheet, writeXlsx } from "../lib/xlsx-write.ts";
 import { loadTemplates } from "./kit-files.mts";
@@ -132,6 +133,15 @@ for (const [id, pack] of Object.entries(PACKS)) {
     ];
   } else
     sheets = [{ name: "Units", rows: [[UNIT_ID, "Building", "Floor", "Unit", "Type", "Status", "Built-up area (sq ft)", "Price", "Bedrooms", ...own.map(([l]) => l)], ...units.map((u) => [u.id, pack.place(u, "building"), pack.place(u, "floor"), u.name, u.type, u.status, text(u.areas?.total), text(u.price), text(u.bedrooms), ...own.map(([, get]) => text(get(u)))])] }];
+  // The landmarks of the scene with routes: a row per place and way to it.
+  const near = p.scenes.find((s) => s.routes?.length);
+  const page = sheets.find((s) => s.name === "Landmarks");
+  if (near && page) {
+    const name = (at: string) => near.markers?.find((m) => m.id === at)?.label;
+    for (const m of (near.markers ?? []).filter((x) => !x.link))
+      for (const r of [...(near.routes ?? []).filter((x) => x.to === m.id), undefined].filter((x, i) => x || i === 0))
+        page.rows.push([m.label, m.category && p.markerCategories?.[m.category]?.label, m.info?.description, ...m.point, r && name(r.from), r?.mode && TRAVEL[r.mode], r?.distance, r?.minutes, undefined, r?.color]);
+  }
   write("data/units.xlsx", writeXlsx(sheets));
   if (template) {
     const [sheet] = readWorkbook("units.xlsx", fs.readFileSync(path.join(dir, "data/units.xlsx")));

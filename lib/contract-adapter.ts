@@ -18,11 +18,14 @@
  * Unchanged in, unchanged out: `toContract(fromContract(f), f)` is `f`.
  */
 import type { ContractProject } from "@/contract/schema.ts";
+import { attachRoutes, isRoute } from "./routes";
 import type { Category, ContractPart, Orbit, PlotStyle, Point, Project, Scene, Shape, ShapeData } from "./types";
 
 type CScene = ContractProject["scenes"][number];
 type CHotspot = NonNullable<CScene["hotspots"]>[number];
 type CMarker = NonNullable<CScene["markers"]>[number];
+type CRoute = NonNullable<CScene["routes"]>[number];
+type CGroup = NonNullable<ContractProject["markerCategories"]>[string];
 type CInfo = NonNullable<CHotspot["info"]>;
 
 /** Shape fields the contract has no place for, kept in `editor`. */
@@ -30,7 +33,7 @@ type ShapeExtra = Partial<Pick<Shape, "color" | "hidden" | "style" | "category" 
 
 /** The project fields the editor holds as `project.contract`. The category /
  *  value definitions are there to read (labels, options); their colours are
- *  edited as the editor's categories; new definitions and options (a
+ *  edited as the editor's categories (a filter no scene colours by: here); new definitions and options (a
  *  spreadsheet's filters) are added by withDefinitions, never removed. */
 const CONTRACT_PART = ["dataSource", "ui", "template", "categories", "values", "entities", "resources", "use"] as const satisfies readonly (keyof ContractPart)[];
 const CONTRACT_EDITS = ["dataSource", "ui", "template", "entities", "resources", "use"] as const satisfies readonly (keyof ContractPart)[];
@@ -66,6 +69,7 @@ export interface EditorData {
 
 const NEUTRAL = "#94a3b8";
 const MARKER = "marker:";
+const HEX = /^#[0-9a-f]{6}$/i;
 
 /** Deep equality for JSON values; `undefined` fields count as absent. */
 export function same(a: unknown, b: unknown): boolean {
@@ -105,9 +109,12 @@ function derivedCategories(p: ContractProject, data: EditorData): Category[] {
     for (const o of p.categories?.[c]?.options ?? [])
       out.push(compact({ id: `${c}:${o.value}`, label: o.label, color: o.color ?? NEUTRAL, style: data.categoryStyles?.[`${c}:${o.value}`] }));
   for (const [k, m] of Object.entries(p.markerCategories ?? {}))
-    out.push(compact({ id: `${MARKER}${k}`, label: m.label, color: m.color ?? NEUTRAL, icon: m.icon, style: data.categoryStyles?.[`${MARKER}${k}`] }));
+    out.push(compact({ id: `${MARKER}${k}`, label: m.label, color: m.color ?? NEUTRAL, icon: m.icon, pinStyle: styleOf(m), pinSize: m.size, style: data.categoryStyles?.[`${MARKER}${k}`] }));
   return out;
 }
+
+/** How a group's pins look: its style, or what `landmark` / `compact` mean. */
+const styleOf = (m: CGroup): CGroup["style"] => m.style ?? (m.landmark ? "glyph" : m.compact ? "dot" : undefined);
 
 /** The card fields the editor shows, from a hotspot's or marker's info. */
 const cardOf = (info: CInfo | undefined) =>
@@ -151,7 +158,15 @@ function shapesOf(scene: CScene, data: EditorData): Shape[] {
         ...extra?.shapes?.[`pin:${m.id}`],
       }),
   );
-  const all = [...hotspots, ...pins, ...(extra?.lines ?? [])];
+  const drawn = [...hotspots, ...pins];
+  const routes = (scene.routes ?? []).map(
+    (r): Shape => ({
+      ...compact({ id: r.id, label: r.id, kind: "line" as const, points: [[0, 0], ...(r.via ?? []), [0, 0]] as Point[], color: r.color }),
+      route: compact({ from: r.from, to: r.to, mode: r.mode, distance: r.distance, minutes: r.minutes }),
+      ...extra?.shapes?.[`line:${r.id}`],
+    }),
+  );
+  const all = [...drawn, ...routes, ...(extra?.lines ?? [])];
   if (!extra?.order) return all;
   const at = new Map(extra.order.map((k, i) => [k, i]));
   return all.sort((a, b) => (at.get(shapeKey(a)) ?? Infinity) - (at.get(shapeKey(b)) ?? Infinity));
@@ -167,9 +182,10 @@ export function fromContract(p: ContractProject): Project {
     style: data.style,
     details: data.details,
     contract: pick(p, CONTRACT_PART),
+    routes: p.routes,
     scenes: p.scenes.map((s): Scene => {
       const extra = data.scenes?.[s.id];
-      return compact({
+      const scene: Scene = compact({
         id: s.id,
         title: s.title,
         image: s.image,
@@ -183,6 +199,7 @@ export function fromContract(p: ContractProject): Project {
         colorBy: s.colorBy,
         filters: s.filters,
       });
+      return s.routes?.length ? attachRoutes(scene) : scene;
     }),
   });
 }
@@ -232,14 +249,19 @@ function hotspotCategories(h: CHotspot, shape: Shape, given: Shape | undefined, 
   return Object.keys(categories).length ? categories : undefined;
 }
 
-/** `base` with the category / value definitions and options added in the editor. */
+/** `base` with the category / value definitions and options added in the editor, and its options' new colours. */
 function withDefinitions(base: ContractProject, added: ContractPart | undefined): ContractProject {
   let categories = base.categories;
   let values = base.values;
   for (const [id, c] of Object.entries(added?.categories ?? {})) {
     const was = categories?.[id];
     const options = c.options.filter((o) => !was?.options.some((x) => x.value === o.value));
-    if (!was) categories = { ...categories, [id]: c };
+    const recoloured = was && was.options.map((o) => {
+      const color = c.options.find((x) => x.value === o.value)?.color;
+      return color && color !== o.color ? { ...o, color } : o;
+    });
+    if (was && recoloured!.some((o, i) => o !== was.options[i])) categories = { ...categories, [id]: { ...was, options: [...recoloured!, ...options] } };
+    else if (!was) categories = { ...categories, [id]: c };
     else if (options.length) categories = { ...categories, [id]: { ...was, options: [...was.options, ...options] } };
   }
   for (const [id, v] of Object.entries(added?.values ?? {})) if (!values?.[id]) values = { ...values, [id]: v };
@@ -263,12 +285,16 @@ export function toContract(edited: Project, base?: ContractProject): ContractPro
   const markerCategories = { ...from.markerCategories };
   for (const [id, was] of derived) {
     const c = editedCategories.get(id);
-    if (!c) continue;
+    if (!c) {
+      // A removed group of pins is gone (its pins lost it in the editor); a filter's option stays.
+      if (id.startsWith(MARKER)) delete markerCategories[id.slice(MARKER.length)];
+      continue;
+    }
     if (c.style) (data.categoryStyles ??= {})[id] = c.style;
     if (same(compact({ ...c, style: undefined }), compact({ ...was, style: undefined }))) continue;
     if (id.startsWith(MARKER)) {
       const k = id.slice(MARKER.length);
-      markerCategories[k] = compact({ ...markerCategories[k], label: c.label, color: c.color, icon: c.icon });
+      markerCategories[k] = compact({ ...markerCategories[k], label: c.label, color: c.color, icon: c.icon, size: c.pinSize, ...(c.pinStyle !== was.pinStyle && { style: c.pinStyle }) });
     } else {
       const [cat, value] = [id.slice(0, id.indexOf(":")), id.slice(id.indexOf(":") + 1)];
       const category = categories[cat];
@@ -276,11 +302,28 @@ export function toContract(edited: Project, base?: ContractProject): ContractPro
     }
   }
   if (from.categories) out.categories = categories;
-  if (from.markerCategories) out.markerCategories = markerCategories;
-  const own = edited.categories.filter((c) => !derived.has(c.id));
+  // Groups of pins made here, and the editor's own categories used by pins
+  // (generated amenity types): the POC site draws pins by their group.
+  const kindsOf = (id: string) => new Set(edited.scenes.flatMap((s) => s.shapes.filter((x) => x.category === id).map((x) => (x.kind === "pin" ? "pin" : "other"))));
+  const own: Category[] = [];
+  const pinGroups = new Map<string, string>();
+  for (const c of edited.categories) {
+    if (derived.has(c.id)) continue;
+    const group = c.id.startsWith(MARKER);
+    const used = kindsOf(c.id);
+    if (group || used.has("pin")) {
+      const k = group ? c.id.slice(MARKER.length) : c.id;
+      markerCategories[k] = compact({ label: c.label, color: c.color, icon: c.icon, style: c.pinStyle, size: c.pinSize });
+      if (c.style) (data.categoryStyles ??= {})[`${MARKER}${k}`] = c.style;
+      pinGroups.set(c.id, k);
+    }
+    if (!group && (!used.has("pin") || used.has("other"))) own.push(c);
+  }
+  if (from.markerCategories || Object.keys(markerCategories).length) out.markerCategories = markerCategories;
   if (own.length) data.categories = own;
   if (edited.style) data.style = edited.style;
   if (edited.details && Object.keys(edited.details).length) data.details = edited.details;
+  out = patch(out, "routes", edited.routes, given.routes);
   for (const key of CONTRACT_EDITS) out = patch(out, key, edited.contract?.[key], given.contract?.[key]);
   // A new project (no base) takes its definitions as they are.
   if (!base) for (const key of ["categories", "values"] as const) out = patch(out, key, edited.contract?.[key], undefined);
@@ -310,11 +353,26 @@ export function toContract(edited: Project, base?: ContractProject): ContractPro
     const hotspots: CHotspot[] = [];
     const markers: CMarker[] = [];
     const lines: Shape[] = [];
+    const routes: CRoute[] = [];
+    const baseRoutes = new Map((scene.routes ?? []).map((r) => [r.id, r]));
+    const placeIds = new Set(s.shapes.filter((x) => x.kind !== "line").map((x) => x.id));
 
     for (const shape of s.shapes) {
       const before = givenShapes.get(shapeKey(shape));
       // Shape fields with no place in the contract.
       const kept = compact<ShapeExtra>({ color: shape.color, hidden: shape.hidden, style: shape.style, keys: shape.keys });
+      if (isRoute(shape) && placeIds.has(shape.route.from) && placeIds.has(shape.route.to)) {
+        let r: CRoute = baseRoutes.get(shape.id) ?? { id: shape.id, from: shape.route.from, to: shape.route.to };
+        for (const key of ["from", "to", "mode", "distance", "minutes"] as const) r = patch(r, key, shape.route[key], before?.route?.[key]);
+        const via = shape.points.slice(1, -1);
+        r = patch(r, "via", via.length ? via : undefined, baseRoutes.get(shape.id)?.via);
+        const color = shape.color && HEX.test(shape.color) ? shape.color : undefined;
+        r = patch(r, "color", color, before?.color);
+        routes.push(r);
+        const look = compact<ShapeExtra>({ hidden: shape.hidden, style: shape.style, category: shape.category });
+        if (Object.keys(look).length) (extra.shapes ??= {})[shapeKey(shape)] = look;
+        continue;
+      }
       if (shape.kind === "line") {
         lines.push(shape);
         continue;
@@ -339,11 +397,12 @@ export function toContract(edited: Project, base?: ContractProject): ContractPro
         m = patch(m, "label", shape.label, before?.label);
         m = patch(m, "link", shape.link, before?.link);
         m = patch(m, "icon", shape.icon, before?.icon);
-        if (!same(shape.category, before?.category)) {
-          const k = shape.category?.startsWith(MARKER) ? shape.category.slice(MARKER.length) : undefined;
+        // (a generated group kept in `editor` by an older save becomes a real one)
+        if (!same(shape.category, before?.category) || pinGroups.has(shape.category ?? "")) {
+          const k = shape.category && (derived.has(shape.category) && shape.category.startsWith(MARKER) ? shape.category.slice(MARKER.length) : pinGroups.get(shape.category));
           m = patch(m, "category", k, m.category);
         }
-        if (shape.category && !shape.category.startsWith(MARKER)) kept.category = shape.category;
+        if (shape.category && !shape.category.startsWith(MARKER) && !pinGroups.has(shape.category)) kept.category = shape.category;
         m = patch(m, "info", infoWith(m.info, shape, before), m.info);
         markers.push(m);
       }
@@ -352,9 +411,10 @@ export function toContract(edited: Project, base?: ContractProject): ContractPro
     // Rebuilt in the edited order, from the base's own objects where unchanged.
     if (hotspots.length || scene.hotspots) scene = { ...scene, hotspots };
     if (markers.length || scene.markers) scene = { ...scene, markers };
+    if (routes.length || scene.routes) scene = { ...scene, routes };
     if (lines.length) extra.lines = lines;
     const order = s.shapes.map(shapeKey);
-    const canonical = [...hotspots.map((h) => `polygon:${h.id}`), ...markers.map((m) => `pin:${m.id}`), ...lines.map(shapeKey)];
+    const canonical = [...hotspots.map((h) => `polygon:${h.id}`), ...markers.map((m) => `pin:${m.id}`), ...routes.map((r) => `line:${r.id}`), ...lines.map(shapeKey)];
     if (!same(order, canonical)) extra.order = order;
     if (Object.keys(extra).length) (data.scenes ??= {})[s.id] = extra;
     return scene;
@@ -369,14 +429,13 @@ export function toContract(edited: Project, base?: ContractProject): ContractPro
  * An editor-format project for the POC viewer (its preview): `toContract`,
  * plus what the viewer needs to show it as the editor does. Outlines are
  * coloured by their editor category (a contract category "category" that
- * each scene with categorised outlines colours by), pins grouped by theirs
- * (marker categories), hidden shapes left out. One-way: not saved anywhere.
+ * each scene with categorised outlines colours by; pins are already grouped by
+ * theirs), hidden shapes left out. One-way: not saved anywhere.
  */
 export function toPreviewContract(edited: Project): ContractProject {
   const out = toContract(edited);
   const byId = new Map(edited.categories.map((c) => [c.id, c]));
   const used = new Set<string>();
-  const pinCategories = new Set<string>();
   out.scenes = out.scenes.map((scene, i) => {
     const shapes = new Map(edited.scenes[i].shapes.map((s) => [`${s.kind}:${s.id}`, s]));
     const hotspots = (scene.hotspots ?? [])
@@ -387,26 +446,16 @@ export function toPreviewContract(edited: Project): ContractProject {
         used.add(category);
         return { ...h, categories: { ...h.categories, category } };
       });
-    const markers = (scene.markers ?? [])
-      .filter((m) => !shapes.get(`pin:${m.id}`)?.hidden)
-      .map((m) => {
-        const category = shapes.get(`pin:${m.id}`)?.category;
-        if (!category || !byId.has(category)) return m;
-        pinCategories.add(category);
-        return { ...m, category };
-      });
+    const markers = (scene.markers ?? []).filter((m) => !shapes.get(`pin:${m.id}`)?.hidden);
+    const gone = new Set(edited.scenes[i].shapes.filter((s) => s.hidden).map((s) => s.id));
+    const routes = scene.routes?.filter((r) => ![r.id, r.from, r.to].some((id) => gone.has(id)));
     const colored = hotspots.some((h) => h.categories?.category);
-    return compact({ ...scene, hotspots: scene.hotspots && hotspots, markers: scene.markers && markers, colorBy: colored ? "category" : scene.colorBy });
+    return compact({ ...scene, hotspots: scene.hotspots && hotspots, markers: scene.markers && markers, routes, colorBy: colored ? "category" : scene.colorBy });
   });
   if (used.size)
     out.categories = {
       ...out.categories,
       category: { label: "Category", options: [...used].map((id) => ({ value: id, label: byId.get(id)!.label, color: byId.get(id)!.color })) },
-    };
-  if (pinCategories.size)
-    out.markerCategories = {
-      ...out.markerCategories,
-      ...Object.fromEntries([...pinCategories].map((id) => [id, compact({ label: byId.get(id)!.label, color: byId.get(id)!.color, icon: byId.get(id)!.icon })])),
     };
   return out;
 }

@@ -21,6 +21,10 @@ import { Section } from "@/components/molecules/section";
 import { Menu, MENU_ITEM } from "@/components/molecules/menu";
 import { Select } from "@/components/molecules/select";
 import { PanelTabs, tabPanelProps } from "@/components/molecules/panel-tabs";
+import { isGroup } from "@/lib/amenities";
+import { AmenitiesSection } from "./amenities-section";
+import { FilterColoursSection } from "./filter-colours-section";
+import { RoutesSection } from "./routes-section";
 import { LayoutSection } from "./layout-section";
 import { TemplateSection } from "./template-section";
 
@@ -29,6 +33,8 @@ interface Props {
   sceneId?: string;
   onSelectScene: (id: string) => void;
   onChange: (project: Project) => void;
+  /** Start placing pins of a group on the image. */
+  onPlaceGroup: (groupId: string) => void;
   onStatus: (message: string, error?: boolean) => void;
   /** Opens the Projects dialog (new / open). */
   onProjects: () => void;
@@ -44,7 +50,9 @@ const pickFile = (e: React.KeyboardEvent<HTMLLabelElement>) => {
 };
 
 /** Left panel: project settings, scenes, categories. */
-export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStatus, onProjects, onShow }: Props) {
+export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onPlaceGroup, onStatus, onProjects, onShow }: Props) {
+  // Groups of pins have their own section.
+  const own = project.categories.filter((c) => !isGroup(c) && !(project.contract && c.id.includes(":")));
   const scene = project.scenes.find((s) => s.id === sceneId);
   const [tab, setTab] = useState<"scenes" | "project">("scenes");
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -358,9 +366,14 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStat
 
       <LayoutSection project={project} onChange={onChange} />
 
+      <AmenitiesSection project={project} onChange={onChange} onPlace={onPlaceGroup} onStatus={onStatus} />
+      <RoutesSection project={project} onChange={onChange} />
+      <FilterColoursSection project={project} onChange={onChange} />
+
+      {(!project.contract || own.length > 0) && (
       <Section title="Categories">
         <p className="text-[12px] leading-snug text-ink-48">A colour and legend entry, e.g. Available / Sold. Visitors can filter by them. The round button sets the icon its pins show.</p>
-        {project.categories.map((c) => (
+        {own.map((c) => (
           <div key={c.id} className="flex items-center gap-1.5">
             <input type="color" aria-label={`Colour for ${c.label}`} value={c.color} onChange={(e) => setCategory(c.id, { color: e.target.value })} className="h-8 w-8 shrink-0 cursor-pointer rounded border border-hairline" />
             <CategoryLabel category={c} onCommit={(label) => setCategory(c.id, { label })} />
@@ -372,6 +385,7 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onStat
         ))}
         <button type="button" className={`${BUTTON} w-full`} onClick={addCategory}><Plus className="size-3.5" aria-hidden />Add category</button>
       </Section>
+      )}
 
       <div className="p-3">
         <button type="button" className={`${BUTTON} w-full`} onClick={onProjects}>

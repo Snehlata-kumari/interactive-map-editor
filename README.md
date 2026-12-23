@@ -313,6 +313,36 @@ The token is never typed in or saved in the project. For this test it is read fr
 `.env.local`, one variable per host: `api.example.com` → `UNITS_API_TOKEN_API_EXAMPLE_COM`.
 The POC site that shows the project needs it too, as `UNITS_API_TOKEN_<SLUG>`.
 
+### Amenities, landmarks and routes
+
+**Project → Amenities and landmarks** holds the groups of pins (Shopping, Schools, Gym…):
+name, colour, icon (built-in or your own upload), style (name on a pill, coloured disc,
+see-through disc, small dot) and size. **Place on the image** (or the **Pin** tool, `I`)
+adds pins of a group with a click each. Removing a group keeps its pins, plain.
+
+**Routes.** Select a landmark → **Routes to here → Add a route from…**. The line's ends stay
+on the two places; drag the dots on it to follow the road, and fill in travel, distance and
+time (they are typed in, never worked out from the picture). Two routes between the same
+places (by car, on foot) become a choice for visitors. A drawn line can also become a route.
+**Project → Routes (viewer)** sets what visitors see: time, distance or both, km or miles,
+colour, width, dashed, drawn in or not. One route can have its own colour (Appearance).
+
+**Project → Filter colours** recolours the options of every filter, not only the one the
+outlines are coloured by (projects in the POC site's format).
+
+**Import → Landmarks and colours…** does all this from two sheets of the workbook (both
+optional; the dialog has a blank one to download):
+
+| Sheet | Columns |
+|---|---|
+| Landmarks | Landmark, Group, Description, X %, Y %, From, Travel, Distance (km), Time (min), Icon, Route colour |
+| Colours | Filter (`Amenities` for a group of pins), Option, Colour, Icon, Style, Size |
+
+Landmarks go onto the open scene. One that is there already (same ID or name) is updated;
+one without X and Y is put at the top left, to be dragged into place. Repeat a landmark's
+row for another route. Only filled cells change anything, nothing is removed, and the whole
+import is one undo step. Code: `lib/{amenities,routes,landmark-sheet}.ts`.
+
 ### Layout (projects in the POC site's format)
 
 **Project tab → Layout (viewer)** shows, hides and places the filters, unit list, legend

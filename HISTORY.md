@@ -3,6 +3,21 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-23 — Amenities, landmarks, routes and every colour
+
+Groups of pins can now be made, restyled and removed in the editor (own section, own or
+built-in icons, style, size) and reach the POC site; before, a new group lost its colour and
+icon there. Landmarks can have routes from other places, with time, distance, unit, colour
+and look all optional. Every filter's colours can be edited, not only the one outlines use.
+All of it can come from two new workbook sheets (Import → Landmarks and colours). Contract
+1.5.0. Also: accented project names keep their letters ("Façade" → `facade`).
+
+Files: `lib/{amenities,routes,landmark-sheet,client-kit,contract-adapter,types,style,icons,ids,use-history,scene-image,browser-store}.ts`,
+`lib/store/project-store.ts`, `components/organisms/editor/{amenities-section,filter-colours-section,routes-section,route-fields,pin-panel,landmark-sheet-dialog,project-panel,shape-panel,canvas,top-bar,icon-picker}.tsx`,
+`components/atoms/pin-icon.tsx`, `components/templates/editor/editor.tsx`, `contract/*`,
+`templates/*/schema.json`, `client-kit/*`, `scripts/kit-pack.mts`, `tests/landmarks.test.mts`,
+`data/projects/poc-coral-bay/project.json`, `README.md`, `CLAUDE.md`, `app/documentation/page.tsx`.
+
 ## 2026-12-22 — Skyline towers: a template for Verdes by Haven
 
 New template `skyline-towers` (format 1.2): location map → skyline photo with every tower
