@@ -134,6 +134,11 @@ code. There are no browser tests: verify the UI with the generators'
   viewer over the browser-saved project. On a browser's first visit the hosted
   editor copies the repo's `data/projects/*` into it once (`addSiteProjects`,
   via read-only `GET /api/projects?name=`; the files ship with that route).
+- "View on POC" (`lib/publish.ts`): the hosted editor sends the project (contract format)
+  and its files to Vercel Blob; the POC site's `/preview/live-<hash of the browser's key>`
+  reads them through `GET /api/projects/<id>` and `/published/…`. These are the hosted write
+  routes, each limited to the key's own folder. A browser project keeps the full contract
+  file it came from (`Project.baseId` → `baseOf`): convert with `toContract(p, await baseOf(p))`.
 - `components/` follows **atomic design** — a layer may import only from the
   layers below it (enforced by ESLint `no-restricted-imports`):
   - `atoms/` — smallest pieces, no composition: `styles.ts` (all Tailwind class

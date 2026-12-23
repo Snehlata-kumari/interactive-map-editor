@@ -4,11 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import { ErrorState } from "@/components/molecules/error-state";
 import { EditorSkeleton } from "@/components/templates/editor-skeleton";
 import { addSiteProjects, openedProject, setEditorStorage } from "@/lib/browser-store";
+import type { ContractProject } from "@/contract/schema.ts";
 import type { Project } from "@/lib/types";
 import { Editor } from "./editor";
 
 /** The site's projects: its open one (`starter`) and the waiting ones (data/projects/), read from the server. */
-async function siteProjects(starter?: Project): Promise<Project[]> {
+async function siteProjects(starter?: Project): Promise<{ project: Project; base?: ContractProject }[]> {
   const res = await fetch("/api/projects");
   if (!res.ok) throw new Error("Couldn't list the site's projects");
   const { projects } = (await res.json()) as { projects: { name: string }[] };
@@ -16,10 +17,18 @@ async function siteProjects(starter?: Project): Promise<Project[]> {
     projects.map(async ({ name }) => {
       const r = await fetch(`/api/projects?name=${encodeURIComponent(name)}`);
       if (!r.ok) throw new Error(`Couldn't load project "${name}"`);
-      return (await r.json()) as Project;
+      return withBase((await r.json()) as Project, name);
     }),
   );
-  return starter ? [starter, ...waiting] : waiting;
+  return starter ? [await withBase(starter, "current"), ...waiting] : waiting;
+}
+
+/** With the same project in the POC site's format, if it is stored so. */
+async function withBase(project: Project, name: string) {
+  if (!project.contract) return { project };
+  const r = await fetch(`/api/projects/${encodeURIComponent(name)}?format=contract`);
+  if (!r.ok) throw new Error(`Couldn't load project "${name}"`);
+  return { project, base: (await r.json()) as ContractProject };
 }
 
 /**
@@ -41,8 +50,8 @@ export function BrowserEditor({ initialSceneId, starter }: { initialSceneId?: st
     openedProject(starter)
       .then((p) =>
         addSiteProjects(() => siteProjects(starter))
-          .catch(() => {})
-          .then(() => p),
+          .catch(() => undefined)
+          .then((changed) => changed ?? p),
       )
       .then(
         (p) => {

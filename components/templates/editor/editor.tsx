@@ -7,7 +7,8 @@ import { routeSettings } from "@/contract/routes.ts";
 import { attachAll, isRoute, newRoute } from "@/lib/routes";
 import { applyAffine, composeAffine, fitAffine, fromPlacement, IDENTITY, invertAffine, type Placement, toPlacement } from "@/lib/affine";
 import { autoAlign, placementWarning } from "@/lib/auto-align";
-import { backupJson, editorStorage, restoreImages, saveProject } from "@/lib/browser-store";
+import { publish, publishSetup } from "@/lib/publish";
+import { backupJson, editorStorage, isPublished, restoreImages, saveProject } from "@/lib/browser-store";
 import { generateFromReference, type GenerateMode } from "@/lib/generate";
 import { centroid, pointInPolygon, round2 } from "@/lib/geometry";
 import { formatId, parseId, parseIdList, readingOrder } from "@/lib/ids";
@@ -621,6 +622,31 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   };
 
   // ---- JSON: save / download / copy / import ----
+  // "View on POC": from then on, each save goes to its page there too.
+  const [onPoc, setOnPoc] = useState(false);
+  const [pocUrl, setPocUrl] = useState<string>();
+  const [sending, setSending] = useState(false);
+  useEffect(() => {
+    publishSetup().then((s) => setPocUrl(s.pocUrl), () => {});
+    if (editorStorage() === "browser") isPublished().then(setOnPoc, () => {});
+  }, []);
+  const sendToPoc = useCallback(
+    async (done: string) => {
+      setSending(true);
+      try {
+        const url = await publish(project, say);
+        setOnPoc(true);
+        say(done);
+        return url;
+      } catch (e) {
+        say(`Saved in this browser, but not on the POC: ${(e as Error).message}`, true);
+        throw e;
+      } finally {
+        setSending(false);
+      }
+    },
+    [project, say],
+  );
   /** The saved file's version (files mode): a save is refused if it changed since. */
   const savedVersion = useRef(initialVersion);
   /** Writes data/project.json. Resolves true when saved. */
@@ -631,7 +657,8 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
         await saveProject(project);
         setSavedJson(json);
         markSaved();
-        say("Saved in this browser — Download backup (File menu) to keep a copy");
+        if (onPoc) void sendToPoc("Saved, and updated on the POC").catch(() => {});
+        else say("Saved in this browser — Download backup (File menu) to keep a copy");
         return true;
       }
       const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -658,7 +685,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     } finally {
       setSaving(false);
     }
-  }, [json, project, say, markSaved]);
+  }, [json, project, say, markSaved, onPoc, sendToPoc]);
 
   /** What "replace" would remove: the scene's earlier results of the same kinds —
    *  its areas (when adding areas / plots), its pins in the amenity types being
@@ -703,6 +730,25 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     }
     if (!scene.shapes.length) say("This scene has no shapes yet — detect or draw some, then Save", true);
     if (tab) tab.location.href = sceneHref(scene.id);
+  };
+
+  const viewOnPoc = async () => {
+    if (pendingWarning()) return;
+    const tab = window.open("about:blank", "_blank"); // now, inside the click, so popup blockers allow it
+    if (tab) tab.document.body.textContent = "Opening your project on the POC…";
+    try {
+      if (editorStorage() === "browser") {
+        await saveProject(project);
+        setSavedJson(json);
+        markSaved();
+        const url = await sendToPoc("On the POC. Every save updates it there");
+        if (tab) tab.location.href = url;
+        else say("It's on the POC, but your browser blocked the new tab. Allow pop-ups for this site, then press “View on POC” again.", true);
+      } else if (dirty && !(await save())) tab?.close();
+      else if (tab) tab.location.href = `${pocUrl}/preview/current`;
+    } catch {
+      tab?.close();
+    }
   };
 
   const copy = async (data: unknown, what: string) => {
@@ -1127,6 +1173,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
           onUndo={history.undo}
           onRedo={history.redo}
           onPreview={preview}
+          poc={project.scenes.length && (pocUrl || editorStorage() === "browser") ? { live: onPoc, busy: sending, onOpen: () => void viewOnPoc() } : undefined}
           onSave={save}
           onSearch={openSearch}
           onProjects={() => setProjectsOpen(true)}

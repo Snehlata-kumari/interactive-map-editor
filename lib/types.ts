@@ -239,6 +239,10 @@ export interface Project {
   /** Projects in the POC site's format only (absent for the editor's own):
    *  their template, data definitions and shared media (lib/contract-adapter.ts). */
   contract?: ContractPart;
+  /** Hosted editor: the full project in the POC site's format this one came
+   *  from, kept apart in the browser (lib/browser-store.ts `baseOf`): it holds
+   *  what the editor doesn't show (brand, gallery, card titles…). */
+  baseId?: string;
   /** How routes between places show: time, distance, colour (contract/routes.ts). */
   routes?: ContractRouteSettings;
 }

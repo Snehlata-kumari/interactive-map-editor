@@ -47,4 +47,6 @@ next-env.d.ts
 
 # Drafts of new projects (lib/draft.ts) and their uploads: local work in progress
 /data/drafts/
+# Projects sent to the POC site from /editor?browser in dev (lib/store/published-store.ts)
+/data/published/
 /public/drafts/

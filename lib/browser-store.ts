@@ -1,3 +1,4 @@
+import type { ContractProject } from "@/contract/schema.ts";
 import type { Draft } from "./draft";
 import type { Project } from "./types";
 
@@ -116,10 +117,14 @@ export async function loadLocal(srcs: Iterable<string>) {
 /** Makes the project's stored images loadable (call before showing it). */
 export const loadImages = (p: Project) => loadLocal(imagesOf(p));
 
+/** A stored file itself. */
+export const storedBlob = (src: string) => get<Blob>("images", src);
+
 /** Deletes those stored files no project and no draft (but `exceptDraft`) refers to. */
 async function dropUnused(srcs: Iterable<string>, exceptDraft?: string) {
   const used = new Set<string>();
   for (const k of await keys("projects")) localRefs((await get<{ project: Project }>("projects", k))?.project, used);
+  for (const k of await keys("meta")) if (k.startsWith(BASE)) localRefs(await get("meta", k), used);
   for (const k of await keys("drafts")) if (k !== exceptDraft) localRefs(await get<Draft>("drafts", k), used);
   for (const src of srcs) {
     if (!src.startsWith(LOCAL_PREFIX) || used.has(src)) continue;
@@ -133,6 +138,16 @@ async function dropUnused(srcs: Iterable<string>, exceptDraft?: string) {
 // ---- Projects -----------------------------------------------------------------
 
 const slug = (s: string) => s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "project";
+
+// The full project a browser project came from (Project.baseId), never changed:
+// what the editor shows is only part of it, the rest is needed to show it on the POC site.
+const BASE = "base:";
+async function storeBase(p: Project, base: ContractProject): Promise<Project> {
+  const baseId = crypto.randomUUID().slice(0, 8);
+  await put("meta", BASE + baseId, base);
+  return { ...p, baseId };
+}
+export const baseOf = async (p: Project) => (p.baseId ? get<ContractProject>("meta", BASE + p.baseId) : undefined);
 
 export interface StoredProjectEntry {
   name: string;
@@ -172,28 +187,45 @@ export async function saveProject(p: Project) {
   await put("projects", await currentName(p), { project: p, updated: new Date().toISOString() });
 }
 
-/** Stores another project (e.g. imported) without opening it; returns its name for openProject(). */
-export async function addProject(p: Project): Promise<string> {
+/** Stores another project (e.g. imported) without opening it; returns its name for openProject().
+ *  `base`: the same project in the POC site's format, if it has one. */
+export async function addProject(given: Project, base?: ContractProject): Promise<string> {
+  const p = base ? await storeBase(given, base) : given;
   const name = await freeName(p.title);
   await put("projects", name, { project: p, updated: new Date().toISOString() });
   return name;
 }
 
+/** One title can be both a simple project and one in the POC site's format: two projects. */
+const sameProject = (p: Project) => `${p.title}${p.contract ? " (POC)" : ""}`;
+
 /** Once per browser: adds the site's projects (data/project.json and
- *  data/projects/, from `load`) to this browser's list, skipping titles it
- *  already has. Not marked done if loading fails, so the next visit tries
+ *  data/projects/, from `load`) to this browser's list, skipping those it
+ *  already has (by title and format). Not marked done if loading fails, so the next visit tries
  *  again. (Round 2 brought back the site's open project, which round 1 left
- *  out and switching projects could lose.) */
-export async function addSiteProjects(load: () => Promise<Project[]>) {
-  if ((await get("meta", "siteProjectsAdded")) === 2) return;
-  const projects = await load();
+ *  out and switching projects could lose. Round 3 gives the ones already here
+ *  their `base`, and adds none to a browser that had round 2: they may have
+ *  been deleted on purpose.) Returns the open project if it changed. */
+export async function addSiteProjects(load: () => Promise<{ project: Project; base?: ContractProject }[]>): Promise<Project | undefined> {
+  const round = await get<number>("meta", "siteProjectsAdded");
+  if (round === 3) return;
+  const site = await load();
   const have = new Set<string>();
+  const current = await get<string>("meta", "current");
+  let opened: Project | undefined;
   for (const k of await keys("projects")) {
-    const rec = await get<{ project: Project }>("projects", k);
-    if (rec) have.add(rec.project.title);
+    const rec = await get<{ project: Project; updated: string }>("projects", k);
+    if (!rec) continue;
+    have.add(sameProject(rec.project));
+    const base = rec.project.contract && !rec.project.baseId && site.find((s) => s.base && s.project.title === rec.project.title)?.base;
+    if (!base) continue;
+    const project = await storeBase(rec.project, base);
+    await put("projects", k, { ...rec, project });
+    if (k === current) opened = project;
   }
-  for (const p of projects) if (p.scenes.length && !have.has(p.title)) await addProject(p);
-  await put("meta", "siteProjectsAdded", 2);
+  if (round !== 2) for (const s of site) if (s.project.scenes.length && !have.has(sameProject(s.project))) await addProject(s.project, s.base);
+  await put("meta", "siteProjectsAdded", 3);
+  return opened;
 }
 
 /** Every project in this browser except the open one. */
@@ -223,8 +255,39 @@ export async function openProject(name: string) {
 /** Deletes a project and the images only it used (not those a draft still has). */
 export async function deleteProject(name: string) {
   const rec = await get<{ project: Project }>("projects", name);
+  const base = rec && (await baseOf(rec.project));
+  const published = await get<{ key: string }>("meta", PUBLISH + name);
   await del("projects", name);
-  if (rec) await dropUnused(imagesOf(rec.project));
+  await del("meta", PUBLISH + name);
+  // Its page on the POC site goes too (best effort: it may be offline).
+  if (published) await fetch("/api/publish", { method: "DELETE", headers: { "X-Publish-Key": published.key } }).catch(() => {});
+  if (!rec) return;
+  if (base) {
+    const users = await Promise.all((await keys("projects")).map((k) => get<{ project: Project }>("projects", k)));
+    if (!users.some((u) => u?.project.baseId === rec.project.baseId)) await del("meta", BASE + rec.project.baseId);
+  }
+  await dropUnused(localRefs(base, localRefs(rec.project)));
+}
+
+// ---- On the POC site (lib/publish.ts) --------------------------------------------
+
+const PUBLISH = "publish:";
+/** The key of a project's page on the POC site, and the files sent there. */
+export interface PublishRecord {
+  name: string;
+  key: string;
+  files: Set<string>;
+}
+/** The open project's record, a new one if it was never published. */
+export async function publishRecord(p: Project): Promise<PublishRecord> {
+  const name = await currentName(p);
+  return (await get<PublishRecord>("meta", PUBLISH + name)) ?? { name, key: crypto.randomUUID(), files: new Set() };
+}
+export const savePublishRecord = (rec: PublishRecord) => put("meta", PUBLISH + rec.name, rec);
+/** Is the open project on the POC site, so that saves go there too? */
+export async function isPublished(): Promise<boolean> {
+  const name = await get<string>("meta", "current");
+  return !!name && !!(await get("meta", PUBLISH + name));
 }
 
 // ---- Drafts of new projects (lib/draft.ts) ---------------------------------------
@@ -280,21 +343,22 @@ const toDataUrl = (blob: Blob) =>
 /** The project as one JSON file, its browser-stored images embedded as data URLs (`images`). */
 export async function backupJson(p: Project): Promise<string> {
   const images: Record<string, string> = {};
-  for (const src of imagesOf(p)) {
+  const base = await baseOf(p);
+  for (const src of localRefs(base, localRefs(p))) {
     const blob = await get<Blob>("images", src);
     if (blob) images[src] = await toDataUrl(blob);
   }
-  return JSON.stringify({ ...p, images }, null, 2);
+  return JSON.stringify({ ...p, baseId: undefined, base, images }, null, 2);
 }
 
-/** Reads a backup's embedded images back into browser storage; returns the project without them. */
-export async function restoreImages(data: Project & { images?: Record<string, string> }): Promise<Project> {
-  const { images, ...project } = data;
+/** Reads a backup's embedded images (and its `base`) back into browser storage; returns the project without them. */
+export async function restoreImages(data: Project & { images?: Record<string, string>; base?: ContractProject }): Promise<Project> {
+  const { images, base, ...project } = data;
   for (const [src, dataUrl] of Object.entries(images ?? {})) {
     if (!src.startsWith(LOCAL_PREFIX)) continue;
     const blob = await (await fetch(dataUrl)).blob();
     await put("images", src, blob);
     urls.set(src, URL.createObjectURL(blob));
   }
-  return project as Project;
+  return base && mode === "browser" ? storeBase(project, base) : project;
 }

@@ -42,6 +42,8 @@ interface Props {
   /** Everything the File menu does, as the menu's own props. */
   jsonMenu: ComponentProps<typeof FileMenu>;
   onPreview: () => void;
+  /** Opens the project on the POC site; `live`: it is there, and saves update it. */
+  poc?: { live: boolean; busy: boolean; onOpen: () => void };
   onSave: () => void;
   onSearch: () => void;
   onProgress: () => void;
@@ -230,6 +232,15 @@ export function TopBar(p: Props) {
           <Tip label={p.dirty ? "Saves, then opens the viewer" : "Open the viewer"}>
             <button type="button" onClick={p.onPreview} aria-label={p.dirty ? "Save & preview" : "Preview"} className={`${BUTTON} max-md:!hidden`}>
               <span className="hidden xl:inline">{p.dirty ? "Save & preview" : "Preview"}</span>
+              <ExternalLink className="size-3.5" aria-hidden />
+            </button>
+          </Tip>
+        )}
+        {p.poc && (
+          <Tip label={p.poc.live ? "Open its page on the POC site. Every save updates it" : "Save, and see the project on the POC site"} align="end">
+            <button type="button" onClick={p.poc.onOpen} disabled={p.poc.busy} aria-busy={p.poc.busy} className={`${BUTTON} max-md:!hidden`}>
+              {p.poc.busy ? <Spinner className="size-3.5" /> : p.poc.live && <span className="size-2 rounded-full bg-success" aria-hidden />}
+              {p.poc.busy ? "Sending…" : "View on POC"}
               <ExternalLink className="size-3.5" aria-hidden />
             </button>
           </Tip>

@@ -110,6 +110,26 @@ visitor's own browser** (IndexedDB) instead of `data/` and `public/`:
   phase images and PDF are well over 4.5 MB together, so this needs the same
   **Vercel Blob** store. *Carry over plots* uses the open project as last saved.
 
+### View on POC (deployed editor → deployed POC site)
+
+**View on POC** (top bar) saves the project, sends it with its files to this site's storage
+and opens it on the POC site at `/preview/live-…`. From then on every **Save** updates that
+page within a few seconds, so the two can be open side by side. Each project has its own
+link, which can't be guessed but works for anyone who has it; only the browser that made the
+project can change it. Deleting the project (Projects list) removes its page.
+
+Setup on Vercel, once:
+
+| Project | Do |
+|---|---|
+| Editor | Storage → Blob: create and connect a **private** store (sets `BLOB_READ_WRITE_TOKEN`). Variable `POC_URL` = the POC site's address |
+| POC | Variables `EDITOR_URL` = the editor's address, `PREVIEW` = `1` |
+
+Redeploy both, and turn off Vercel's Deployment Protection for the addresses you share.
+Anyone who can open the editor can use its storage. In dev, `/editor?browser` with `POC_URL`
+in `.env.local` does the same with files in `data/published/`. Code: `lib/publish.ts`,
+`lib/publish-id.ts`, `lib/store/published-store.ts`, `app/api/publish/`, `app/published/`.
+
 The public viewer (`/`, `/scene/<id>`) still shows the deployed `data/project.json`.
 To publish a map there, download it from the hosted editor, put it in
 `data/project.json` (and its images in `public/scenes/`), commit and deploy.

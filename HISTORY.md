@@ -3,6 +3,21 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-23 — View on POC, for the deployed sites
+
+People can make a project in the deployed editor and see it on the deployed POC site, with
+nothing to install: **View on POC** sends it to Vercel Blob and opens it there, and each Save
+updates the open page. Also fixed: a project kept in the browser lost what the editor doesn't
+show (brand colour, gallery, card titles, hotspot styles) because the original file wasn't
+kept; it is now, in backups too. A first visit now also gets the full Maserati Island demo,
+skipped before for having the same name as the site's open project.
+
+Files: `lib/{publish,publish-id,browser-store,draft-client,types}.ts`, `lib/store/published-store.ts`,
+`app/api/publish/`, `app/published/`, `app/api/projects/[id]/route.ts`,
+`components/templates/editor/{editor,browser-editor}.tsx`, `components/organisms/editor/top-bar.tsx`,
+`next.config.ts`, `.example.env`, `.gitignore`, `tests/publish.test.mts`, `README.md`, `CLAUDE.md`,
+`app/documentation/page.tsx`.
+
 ## 2026-12-23 — No size limits on images and videos
 
 New project uploads no longer refuse an image or video for its file size, pixels or shape

@@ -113,7 +113,7 @@ export async function makeFromDraft(t: ContractTemplate, draftId: string): Promi
   if (built.errors.length) throw new Error(built.errors.join("\n"));
   const invalid = validateProject(built.project).filter((i) => i.severity === "error");
   if (invalid.length) throw new Error(invalid.map((i) => `${i.path}: ${i.message}`).join("\n"));
-  const slug = await addProject(fromContract(built.project));
+  const slug = await addProject(fromContract(built.project), built.project);
   const updated = await saveDraft({ ...d, made: { slug, at: new Date().toISOString() } }, d.updated);
   return { slug, notes: built.notes, updated };
 }
