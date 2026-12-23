@@ -9,8 +9,8 @@ import { loadTemplate } from "@/lib/templates/registry";
 /**
  * Uploads for a draft (public/drafts/<id>/<asset>/<name>). Dev only.
  * POST form { file, asset: "<level>/<asset id>", entity? | resource? } → the DraftFile
- *   (refused if the template's rules for that asset aren't met: format, size,
- *   pixels, aspect). The form adds it to the draft and saves.
+ *   (refused if the template's rules for that asset aren't met: its
+ *   format). The form adds it to the draft and saves.
  * DELETE ?src=<its URL> → removes the file (after the form dropped it).
  */
 type Ctx = { params: Promise<{ id: string }> };
@@ -41,12 +41,13 @@ export async function POST(request: Request, { params }: Ctx) {
   // The type is read from the bytes where we can (a browser's or curl's guess
   // can be empty or wrong); the declared one is kept only for videos and models.
   const meta = await sharp(data, { limitInputPixels: false }).metadata().catch(() => null);
-  const sniffed = meta?.format ? IMAGE_MIME[meta.format] : data.subarray(0, 5).toString("latin1") === "%PDF-" ? "application/pdf" : undefined;
+  // HEIC (iPhone photos) is "heif" too, but browsers don't show it.
+  const sniffed = meta?.format === "heif" && meta.compression !== "av1" ? "image/heic" : meta?.format ? IMAGE_MIME[meta.format] : data.subarray(0, 5).toString("latin1") === "%PDF-" ? "application/pdf" : undefined;
   const mime = sniffed ?? (file.type && !file.type.startsWith("image/") && file.type !== "application/pdf" ? file.type : "application/octet-stream");
   if (!sniffed && file.type.startsWith("image/")) return Response.json({ error: `“${file.name}” isn't a readable image` }, { status: 400 });
   const width = sniffed?.startsWith("image/") ? meta?.width : undefined;
   const height = sniffed?.startsWith("image/") ? meta?.height : undefined;
-  const problem = fileIssue(asset, { mime, bytes: data.length, width, height });
+  const problem = fileIssue(asset, { mime, bytes: data.length });
   if (problem) return Response.json({ error: `${asset.label}: ${problem}` }, { status: 400 });
 
   const folder = resource ? `shared-${resource}` : entity ? `${asset.id}-${entity}` : asset.id;

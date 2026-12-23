@@ -259,10 +259,8 @@
     "image/png"
    ],
    "required": true,
-   "spec": "Top-down aerial of the whole community, at least 6000 px wide, north up",
-   "use": "scene-image",
-   "maxBytes": 26214400,
-   "minWidth": 6000
+   "spec": "Top-down aerial of the whole community, best at 6000 px wide or more, north up",
+   "use": "scene-image"
   },
   {
    "level": "cluster",
@@ -273,10 +271,8 @@
     "image/jpeg"
    ],
    "required": true,
-   "spec": "One image per cluster in which every plot is visible, at least 4000 px wide",
+   "spec": "One image per cluster in which every plot is visible, best at 4000 px wide or more",
    "use": "scene-image",
-   "maxBytes": 26214400,
-   "minWidth": 4000,
    "multiple": true
   },
   {
@@ -291,7 +287,6 @@
    "required": true,
    "spec": "Per typology: a façade render, floor plans per level, a cutsheet PDF and interior images",
    "use": "scene-image",
-   "maxBytes": 26214400,
    "multiple": true
   },
   {
@@ -301,8 +296,7 @@
    "mime": [
     "image/svg+xml"
    ],
-   "spec": "One SVG per landmark shown on the map",
-   "maxBytes": 26214400
+   "spec": "One SVG per landmark shown on the map"
   },
   {
    "level": "project",
@@ -312,11 +306,9 @@
     "image/webp",
     "image/jpeg"
    ],
-   "spec": "Renders and photos of the project, at least 1920 px wide",
+   "spec": "Renders and photos of the project, best at 1920 px wide or more",
    "use": "gallery",
-   "multiple": true,
-   "maxBytes": 26214400,
-   "minWidth": 1920
+   "multiple": true
   },
   {
    "level": "project",

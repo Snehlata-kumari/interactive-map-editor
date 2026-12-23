@@ -1,5 +1,6 @@
 "use client";
 
+import { acceptedMime } from "@/lib/draft";
 import { useDeferredValue, useMemo } from "react";
 import { toContract } from "@/lib/contract-adapter";
 import { checkProject, gaps, issueTarget, outlineLevels, templateOf } from "@/lib/template-data";
@@ -54,7 +55,7 @@ export function TemplateSection({ project, onChange, onShow }: Props) {
                   {a.required ? "" : " · optional"}
                 </span>
                 <span className={`block ${HINT}`}>
-                  {a.spec} ({a.mime.map((m) => m.split("/")[1].toUpperCase().replace("SVG+XML", "SVG")).join(", ")})
+                  {a.spec} ({acceptedMime(a).map((m) => m.split("/")[1].toUpperCase().replace("SVG+XML", "SVG")).join(", ")})
                 </span>
               </li>
             ))}

@@ -152,11 +152,8 @@ export const AssetSpec = z.strictObject({
   mime: z.array(z.string().regex(/^[a-z]+\/[a-z0-9.+*-]+$/)).min(1),
   required: z.boolean().optional(),
   spec: z.string(),
-  /** 1.1 upload rules: largest file, smallest size in pixels, width:height. */
+  /** 1.1: largest file, for documents, audio and models only (images and videos have no limits). */
   maxBytes: z.number().int().positive().optional(),
-  minWidth: z.number().int().positive().optional(),
-  minHeight: z.number().int().positive().optional(),
-  aspect: z.string().regex(/^\d+(\.\d+)?:\d+(\.\d+)?$/, "width:height, e.g. 16:9").optional(),
   /** 1.1: several files (a gallery, one plan per floor). */
   multiple: z.boolean().optional(),
   /** 1.1: one file may serve several entities (a typical floor plan). */

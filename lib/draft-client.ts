@@ -56,7 +56,7 @@ export async function removeDraft(id: string) {
   await json(await fetch(`/api/drafts/${id}`, { method: "DELETE" }), "Deleting");
 }
 
-/** Checks a file against the asset's rules (format, size, pixels, aspect) and keeps it for the draft. */
+/** Checks a file against the asset's format and keeps it for the draft. */
 export async function uploadDraftFile(draftId: string, asset: ContractTemplate["assets"][number], file: File, where: { entity?: string; resource?: string }): Promise<DraftFile> {
   const key = `${asset.level}/${asset.id}`;
   if (!inBrowser()) {
@@ -69,7 +69,7 @@ export async function uploadDraftFile(draftId: string, asset: ContractTemplate["
   }
   const seen = await inspectFile(file);
   if (seen.problem) throw new Error(seen.problem);
-  const problem = fileIssue(asset, { mime: seen.mime, bytes: file.size, width: seen.width, height: seen.height });
+  const problem = fileIssue(asset, { mime: seen.mime, bytes: file.size });
   if (problem) throw new Error(`${asset.label}: ${problem}`);
   const src = await storeImage(new Blob([file], { type: seen.mime }), file.name);
   return { id: `file-${crypto.randomUUID().slice(0, 8)}`, asset: key, ...where, src, name: file.name, mime: seen.mime, bytes: file.size, width: seen.width, height: seen.height };

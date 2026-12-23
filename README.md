@@ -31,7 +31,7 @@ Everything the site shows lives in one file: `data/project.json`.
    in** opens a form generated from the template: the project's data by
    section, branding, project files, then the hierarchy (add buildings,
    floors, units… several at once), each with its data and files. Uploads are
-   checked against the template's rules (format, size, pixels, aspect); a
+   checked against the template's rules (any common image or video format, no size limits); a
    reusable file (a typical floor plan) can be picked for several items. Every
    change is saved as a draft (`data/drafts/`, uploads in `public/drafts/`,
    both git-ignored), listed under **Continue a draft**; the side list shows

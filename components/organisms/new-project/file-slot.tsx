@@ -2,7 +2,7 @@
 
 import { FileText, Upload, X } from "lucide-react";
 import { useId, useRef, useState } from "react";
-import { assetKey, fileIssue, type DraftFile } from "@/lib/draft";
+import { acceptedMime, assetKey, fileIssue, type DraftFile } from "@/lib/draft";
 import { imageUrl } from "@/lib/browser-store";
 import { uploadDraftFile } from "@/lib/draft-client";
 import type { ContractTemplate } from "@/lib/templates/manifest";
@@ -18,9 +18,9 @@ const short = (m: string) => (m === "image/svg+xml" ? "SVG" : m === "model/gltf-
 
 /**
  * The files of one template asset for one entity (or the project): upload,
- * see them, remove them. A file is checked against the asset's rules here
- * (format, size), then in full (pixels, aspect) before it is kept: by the
- * server in dev, here in the browser on a deployed site. A
+ * see them, remove them. A file's format is checked here by its declared type,
+ * then by its content before it is kept: by the server in dev, here in the
+ * browser on a deployed site. A
  * reusable asset (a typical floor plan) can take a file already uploaded for
  * another entity.
  */
@@ -68,7 +68,7 @@ export function FileSlot({ draftId, asset, entity, resource, label, files, onAdd
     }
   };
 
-  const rules = [asset.mime.map(short).join(" / "), asset.maxBytes && `up to ${mb(asset.maxBytes)}`, asset.minWidth && `at least ${asset.minWidth} px wide`, asset.aspect].filter(Boolean).join(" · ");
+  const rules = [acceptedMime(asset).map(short).join(" / "), asset.maxBytes && `up to ${mb(asset.maxBytes)}`].filter(Boolean).join(" · ");
   return (
     <div className="space-y-1.5" data-path={entity ? `files.${key}.${entity}` : resource ? undefined : `files.${key}`}>
       <span className={LABEL} id={id}>
@@ -114,7 +114,7 @@ export function FileSlot({ draftId, asset, entity, resource, label, files, onAdd
           }}
           className={`flex flex-wrap items-center gap-2 rounded-lg border border-dashed p-2 ${over ? "border-action bg-selected" : "border-hairline-strong"}`}
         >
-          <input ref={input} type="file" className="sr-only" accept={asset.mime.join(",")} multiple={asset.multiple} aria-labelledby={id} onChange={(e) => upload(e.target.files)} />
+          <input ref={input} type="file" className="sr-only" accept={acceptedMime(asset).join(",")} multiple={asset.multiple} aria-labelledby={id} onChange={(e) => upload(e.target.files)} />
           <button type="button" className={BUTTON} disabled={busy} onClick={() => input.current?.click()}>
             {busy ? <Spinner className="size-3.5" /> : <Upload className="size-3.5" aria-hidden />}
             {busy ? "Uploading…" : mine.length ? "Add more" : asset.multiple ? "Upload files" : "Upload"}

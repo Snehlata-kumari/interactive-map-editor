@@ -1,3 +1,4 @@
+import { acceptedMime } from "@/lib/draft";
 import type { ContractTemplate } from "@/lib/templates/manifest";
 import { SURFACE } from "@/components/atoms/styles";
 import { Badge } from "@/components/atoms/badge";
@@ -37,10 +38,8 @@ function fieldNote(f: Field) {
 }
 
 function assetNote(a: Asset) {
-  const parts = [a.required ? "required" : "optional", a.mime.map(format).join(" / ")];
+  const parts = [a.required ? "required" : "optional", acceptedMime(a).map(format).join(" / ")];
   if (a.maxBytes) parts.push(`up to ${mb(a.maxBytes)}`);
-  if (a.minWidth || a.minHeight) parts.push(`at least ${a.minWidth ?? "?"}${a.minHeight ? ` × ${a.minHeight}` : ""} px`);
-  if (a.aspect) parts.push(`${a.aspect}`);
   if (a.multiple) parts.push("several files");
   if (a.reusable) parts.push("one file can serve several");
   return parts.join(" · ");

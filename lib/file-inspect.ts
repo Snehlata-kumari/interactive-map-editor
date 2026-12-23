@@ -21,7 +21,8 @@ export function sniffMime(b: Uint8Array): string | undefined {
   if (b[0] === 0x89 && ascii(b, 1, 4) === "PNG") return "image/png";
   if (ascii(b, 0, 4) === "RIFF" && ascii(b, 8, 12) === "WEBP") return "image/webp";
   if (ascii(b, 0, 4) === "GIF8") return "image/gif";
-  if (ascii(b, 4, 8) === "ftyp" && /^(avif|avis|heic|heix|mif1)$/.test(ascii(b, 8, 12))) return "image/avif";
+  if (ascii(b, 4, 8) === "ftyp" && /^(avif|avis|mif1)$/.test(ascii(b, 8, 12))) return "image/avif";
+  if (ascii(b, 4, 8) === "ftyp" && /^(heic|heix)$/.test(ascii(b, 8, 12))) return "image/heic";
   if (ascii(b, 0, 4) === "II*\0" || ascii(b, 0, 4) === "MM\0*") return "image/tiff";
   if (ascii(b, 0, 5) === "%PDF-") return "application/pdf";
   const head = new TextDecoder().decode(b.subarray(0, 1024)).trimStart();

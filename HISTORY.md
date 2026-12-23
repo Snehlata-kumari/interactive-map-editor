@@ -3,6 +3,19 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-23 — No size limits on images and videos
+
+New project uploads no longer refuse an image or video for its file size, pixels or shape
+(2:1), and every image slot takes JPG, PNG, WebP, AVIF and GIF, every video slot MP4 and
+WebM. The recommended sizes stay as advice in the templates. Still checked: that the file is
+what it says and that browsers can show it (iPhone HEIC photos passed as AVIF before and
+then didn't show; they are refused now). PDFs, audio and 3D models keep their limits.
+
+Files: `lib/{draft,draft-client,file-inspect}.ts`, `lib/templates/manifest.ts`,
+`app/api/drafts/[id]/files/route.ts`, `components/organisms/new-project/{file-slot,template-requirements}.tsx`,
+`components/organisms/editor/template-section.tsx`, `templates/*`, `client-kit/FILES.md`,
+`README.md`, `tests/uploads.test.mts`.
+
 ## 2026-12-23 — Amenities, landmarks, routes and every colour
 
 Groups of pins can now be made, restyled and removed in the editor (own section, own or

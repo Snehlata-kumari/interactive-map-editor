@@ -218,17 +218,20 @@ export function fieldIssue(f: Field, v: FieldInput | undefined): string | undefi
   }
 }
 
-/** A problem with an uploaded file against its template asset, if any. */
-export function fileIssue(a: Asset, f: Pick<DraftFile, "mime" | "bytes" | "width" | "height">): string | undefined {
-  const accepted = a.mime.some((m) => m === f.mime || (m.endsWith("/*") && f.mime.startsWith(m.slice(0, -1))));
-  if (!accepted) return `Not an accepted format (${a.mime.join(", ")})`;
-  if (a.maxBytes && f.bytes > a.maxBytes) return `Larger than ${Math.round(a.maxBytes / 1048576)} MB`;
-  if (a.minWidth && f.width !== undefined && f.width < a.minWidth) return `${f.width} px wide; at least ${a.minWidth}`;
-  if (a.minHeight && f.height !== undefined && f.height < a.minHeight) return `${f.height} px high; at least ${a.minHeight}`;
-  if (a.aspect && f.width && f.height) {
-    const [w, h] = a.aspect.split(":").map(Number);
-    if (Math.abs(f.width / f.height - w / h) > 0.02 * (w / h)) return `Not ${a.aspect} (${f.width} × ${f.height})`;
-  }
+/** Formats every browser shows: a slot for one image (or video) format takes them all. */
+const SHOWN = { image: ["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"], video: ["video/mp4", "video/webm"] };
+
+/** The formats a slot takes. */
+export const acceptedMime = (a: Pick<Asset, "mime">): string[] => [
+  ...new Set([...a.mime, ...(["image", "video"] as const).flatMap((k) => (a.mime.some((m) => m.startsWith(`${k}/`)) ? SHOWN[k] : []))]),
+];
+
+/** A problem with an uploaded file against its template asset, if any. Images and
+ *  videos have no size, pixel or shape limits: the asset's `spec` says what looks best. */
+export function fileIssue(a: Asset, f: Pick<DraftFile, "mime" | "bytes">): string | undefined {
+  const accepted = acceptedMime(a);
+  if (!accepted.some((m) => m === f.mime || (m.endsWith("/*") && f.mime.startsWith(m.slice(0, -1))))) return `Not an accepted format (${accepted.join(", ")})`;
+  if (a.maxBytes && !/^(image|video)\//.test(f.mime) && f.bytes > a.maxBytes) return `Larger than ${Math.round(a.maxBytes / 1048576)} MB`;
   return undefined;
 }
 

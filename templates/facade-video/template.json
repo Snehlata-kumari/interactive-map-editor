@@ -153,8 +153,7 @@
    ],
    "required": true,
    "spec": "Fixed camera, no cuts, 1080p or better, 10–30 s; two views per tower; its first frame becomes the poster",
-   "use": "scene-video",
-   "maxBytes": 314572800
+   "use": "scene-video"
   },
   {
    "level": "city",
@@ -165,10 +164,8 @@
     "image/jpeg"
    ],
    "required": true,
-   "spec": "City or district photo with every tower visible, at least 4000 px wide",
-   "use": "scene-image",
-   "maxBytes": 26214400,
-   "minWidth": 4000
+   "spec": "City or district photo with every tower visible, best at 4000 px wide or more",
+   "use": "scene-image"
   },
   {
    "level": "city",
@@ -191,7 +188,6 @@
    "required": true,
    "spec": "One per tower, apartments readable",
    "use": "scene-image",
-   "maxBytes": 26214400,
    "multiple": true,
    "reusable": true
   },
@@ -203,14 +199,11 @@
     "image/jpeg",
     "image/webp"
    ],
-   "spec": "2:1 equirectangular, at least 6000 × 3000, one per room",
+   "spec": "2:1 equirectangular, best at 6000 × 3000 or more, one per room",
    "use": "resource",
    "kind": "tour",
    "multiple": true,
-   "reusable": true,
-   "maxBytes": 26214400,
-   "minWidth": 6000,
-   "aspect": "2:1"
+   "reusable": true
   },
   {
    "level": "project",
@@ -220,11 +213,9 @@
     "image/webp",
     "image/jpeg"
    ],
-   "spec": "Renders and photos of the project, at least 1920 px wide",
+   "spec": "Renders and photos of the project, best at 1920 px wide or more",
    "use": "gallery",
-   "multiple": true,
-   "maxBytes": 26214400,
-   "minWidth": 1920
+   "multiple": true
   },
   {
    "level": "project",

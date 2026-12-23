@@ -21,5 +21,5 @@
 - Project files (masterplan, building and floor images, brochure, logo) go in a
   folder named `project/`, with any clear name.
 
-**Sizes:** plans at least 2400 px wide, photos 1920 px, 360° photos 4096 × 2048 px or
-more; at most 100 MB per file.
+**Sizes (advice, nothing is refused for its size):** plans at least 2400 px wide, photos 1920 px, 360° photos 4096 × 2048 px or
+more. Smaller files load faster for visitors.
