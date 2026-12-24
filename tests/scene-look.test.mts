@@ -5,6 +5,7 @@ import type { ContractProject } from "../contract/schema.ts";
 import { validateProject } from "../contract/validate.ts";
 import { fromContract, isContractProject, toContract, toPreviewContract } from "../lib/contract-adapter.ts";
 import { fillLooks, lookId, lookOf, LOOKS, withLook, withPreset } from "../lib/scene-look.ts";
+import { filmOf, withFilm } from "../lib/scene-films.ts";
 import type { Project } from "../lib/types.ts";
 
 const blinking = { hotspotStyle: "outline", hotspotColor: "#F59E0B", hotspotBlink: true, showLabels: true, labelStyle: "callout" } as const;
@@ -67,4 +68,28 @@ test("the POC projects in this repo go through unchanged", () => {
     const json: unknown = JSON.parse(readFileSync(new URL(`${d}/project.json`, dir), "utf8"));
     if (isContractProject(json)) assert.deepEqual(toContract(fromContract(json), json).scenes, json.scenes, d);
   }
+});
+
+test("day and night clips reach the preview, day first, and go when removed", () => {
+  const drone = { id: "drone", label: "Drone View", video: "/d.mp4", icon: "drone" as const };
+  let films = withFilm([drone], "night", { video: "/n.mp4", poster: "/n.jpg" });
+  films = withFilm(films, "day", { video: "/day.mp4", poster: "/day.jpg" });
+  assert.deepEqual(films.map((f) => f.id), ["day", "night", "drone"]);
+  assert.equal(filmOf(withFilm(films, "night", { video: "/n2.mp4" }), "night")!.video, "/n2.mp4");
+  const p = own();
+  const out = toPreviewContract({ ...p, scenes: [{ ...p.scenes[0], films }] });
+  assert.deepEqual(out.scenes[0].films, films);
+  assert.deepEqual(errors(out), []);
+  assert.deepEqual(withFilm(withFilm(films, "day", undefined), "night", undefined), [drone]);
+});
+
+test("a file's clips stay when the editor doesn't know them, and go when emptied", () => {
+  const f = file();
+  f.scenes[0].films = [{ id: "night", label: "Night View", video: "/n.mp4", icon: "night" }];
+  const p = fromContract(f);
+  assert.deepEqual(toContract(p, f), f);
+  const old: Project = { ...p, scenes: p.scenes.map((s) => ({ ...s, films: undefined })) };
+  assert.deepEqual(toContract(old, f), f);
+  assert.deepEqual(fillLooks(old, f).scenes[0].films, f.scenes[0].films);
+  assert.ok(!("films" in toContract({ ...p, scenes: [{ ...p.scenes[0], films: [] }] }, f).scenes[0]));
 });

@@ -51,11 +51,15 @@ export const withLook = (project: Project, sceneId: string, patch: SceneLook): P
   scenes: project.scenes.map((s) => (s.id === sceneId ? { ...s, look: clean({ ...lookOf(project, s), ...patch }) } : s)),
 });
 
-/** A project saved before the editor knew looks: each scene's from the file it came from. */
+/** A project saved before the editor knew looks and films: each scene's from the file it came from. */
 export function fillLooks(project: Project, base: ContractProject | undefined): Project {
-  if (!base || project.scenes.every((s) => s.look)) return project;
-  const from = new Map(base.scenes.map((s) => [s.id, s]));
-  return { ...project, scenes: project.scenes.map((s) => (s.look || !from.has(s.id) ? s : { ...s, look: sceneLook(from.get(s.id)!) })) };
+  const from = new Map((base?.scenes ?? []).map((s) => [s.id, s]));
+  const lacks = (s: Scene) => {
+    const was = from.get(s.id);
+    return !!was && (!s.look || (!s.films && !!was.films));
+  };
+  if (!project.scenes.some(lacks)) return project;
+  return { ...project, scenes: project.scenes.map((s) => (lacks(s) ? { ...s, look: s.look ?? sceneLook(from.get(s.id)!), films: s.films ?? from.get(s.id)!.films } : s)) };
 }
 
 /** The look settings of a scene in the contract's format. */

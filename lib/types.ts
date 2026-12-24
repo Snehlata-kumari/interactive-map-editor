@@ -210,6 +210,9 @@ export interface Scene {
   filters?: { categories?: string[]; ranges?: string[]; search?: boolean };
   /** How it looks on the POC site (lib/scene-look.ts). Absent: not known here, so what its file says stays. */
   look?: import("./scene-look").SceneLook;
+  /** Clips visitors can play over it on the POC site (day, night, drone): a strip of cards.
+   *  Absent: not known here, so what its file says stays; empty: none. */
+  films?: ContractProject["scenes"][number]["films"];
 }
 
 export interface Category {

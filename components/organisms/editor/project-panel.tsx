@@ -16,6 +16,7 @@ import { SceneFiltersSection } from "./scene-filters-section";
 import { SceneLookSection } from "./scene-look-section";
 import { PlotDetails } from "./plot-details";
 import { PlotLook } from "./plot-look";
+import { DayNightField } from "./day-night-field";
 import { SceneVideoField } from "./scene-video-field";
 import { OrbitField } from "./orbit-field";
 import { Modal } from "@/components/organisms/common/modal";
@@ -311,8 +312,8 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onPlac
           </Section>
           <SceneLookSection project={project} scene={scene} onChange={onChange} />
           <SceneFiltersSection project={project} scene={scene} onChange={onChange} />
-          {/* Rarely needed, and long to explain: closed unless this scene already uses one. */}
-          <Section title="Video & turning view" defaultOpen={!!(scene.video || scene.orbit)}>
+          <Section title="Day / night, video & turning view" defaultOpen>
+            <DayNightField films={scene.films} onChange={(films) => setScene({ films })} onStatus={onStatus} />
             {!scene.orbit && <SceneVideoField video={scene.video} onChange={(video) => setScene({ video })} onStatus={onStatus} />}
             <OrbitField scene={scene} onChange={setScene} onStatus={onStatus} />
           </Section>

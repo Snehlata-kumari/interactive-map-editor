@@ -202,6 +202,7 @@ export function fromContract(p: ContractProject): Project {
         colorBy: s.colorBy,
         filters: s.filters,
         look: sceneLook(s),
+        films: s.films,
       });
       return s.routes?.length ? attachRoutes(scene) : scene;
     }),
@@ -346,6 +347,7 @@ export function toContract(edited: Project, base?: ContractProject): ContractPro
     scene = patch(scene, "video", s.video, was?.video);
     if (s.colorBy) scene = patch(scene, "colorBy", s.colorBy, was?.colorBy);
     if (s.filters) scene = patch(scene, "filters", s.filters, was?.filters);
+    if (s.films) scene = patch(scene, "films", s.films.length ? s.films : undefined, was?.films);
     if (s.look) for (const key of LOOK_KEYS) scene = patch(scene, key, s.look[key], was?.look?.[key]);
     if (!same(s.orbit, was?.orbit)) scene = patch(scene, "orbit", s.orbit as CScene["orbit"], undefined);
 
