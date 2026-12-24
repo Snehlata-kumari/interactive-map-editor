@@ -223,6 +223,7 @@
     "audio/mpeg"
    ],
    "spec": "Optional loop, under 2 MB",
+   "use": "scene-audio",
    "maxBytes": 2097152
   },
   {

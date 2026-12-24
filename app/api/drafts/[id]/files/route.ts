@@ -8,7 +8,7 @@ import { loadTemplate } from "@/lib/templates/registry";
 
 /**
  * Uploads for a draft (public/drafts/<id>/<asset>/<name>). Dev only.
- * POST form { file, asset: "<level>/<asset id>", entity? | resource? } → the DraftFile
+ * POST form { file, asset: "<level>/<asset id>", entity? | resource?, still? (a video's first frame), frames? } → the DraftFile
  *   (refused if the template's rules for that asset aren't met: its
  *   format). The form adds it to the draft and saves.
  * DELETE ?src=<its URL> → removes the file (after the form dropped it).
@@ -54,7 +54,20 @@ export async function POST(request: Request, { params }: Ctx) {
   const { file: target, src } = draftStore.uploadPath(id, folder, file.name);
   await mkdir(/*turbopackIgnore: true*/ path.dirname(target), { recursive: true });
   await writeFile(/*turbopackIgnore: true*/ target, data);
-  const out: DraftFile = { id: `file-${randomBytes(4).toString("hex")}`, asset: key, entity, resource, src, name: file.name, mime, bytes: data.length, width, height };
+  let first: DraftFile["still"];
+  const still = form.get("still");
+  if (still instanceof File && mime.startsWith("video/")) {
+    const picture = Buffer.from(await still.arrayBuffer());
+    const size = await sharp(picture).metadata().catch(() => null);
+    if (size?.format === "jpeg" && size.width && size.height) {
+      const to = draftStore.uploadPath(id, folder, still.name);
+      await writeFile(/*turbopackIgnore: true*/ to.file, picture);
+      first = { src: to.src, width: size.width, height: size.height };
+    }
+  }
+  const steps = Number(form.get("frames"));
+  const frames = Number.isInteger(steps) && steps > 1 ? steps : undefined;
+  const out: DraftFile = { id: `file-${randomBytes(4).toString("hex")}`, asset: key, entity, resource, src, name: file.name, mime, bytes: data.length, width, height, still: first, frames };
   return Response.json(out, { status: 201 });
 }
 

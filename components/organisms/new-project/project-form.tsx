@@ -116,7 +116,9 @@ export function ProjectForm({ template, initial }: { template: ContractTemplate;
   const removeFile = (f: DraftFile) => {
     update((d) => ({ ...d, files: d.files.filter((x) => x.id !== f.id) }));
     // The upload itself goes only when nothing else uses it (a reused plan).
-    if (!latest.current.files.some((x) => x.src === f.src)) void dropFile(draft.id, f.src);
+    if (latest.current.files.some((x) => x.src === f.src)) return;
+    void dropFile(draft.id, f.src);
+    if (f.still) void dropFile(draft.id, f.still.src);
   };
   const setEntities = (entities: DraftEntity[], files?: DraftFile[]) => update((d) => ({ ...d, entities, files: files ?? d.files }));
 

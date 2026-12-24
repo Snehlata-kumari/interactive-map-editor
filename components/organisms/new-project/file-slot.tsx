@@ -79,9 +79,9 @@ export function FileSlot({ draftId, asset, entity, resource, label, files, onAdd
         <ul className="space-y-1">
           {mine.map((f) => (
             <li key={f.id} data-path={`files.${f.id}`} className="flex items-center gap-2 rounded-md bg-parchment px-2 py-1 text-xs">
-              {f.mime.startsWith("image/") ? (
+              {f.mime.startsWith("image/") || f.still ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={imageUrl(f.src)} alt="" className="size-8 shrink-0 rounded object-cover" />
+                <img src={imageUrl(f.still?.src ?? f.src)} alt="" className="size-8 shrink-0 rounded object-cover" />
               ) : (
                 <FileText className="size-4 shrink-0 text-ink-48" aria-hidden />
               )}

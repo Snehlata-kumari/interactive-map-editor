@@ -81,7 +81,7 @@ code. There are no browser tests: verify the UI with the generators'
   project / branding / settings fields with a `target` path in the project
   file, upload rules, shared-media kinds, `status`, `cover`, `example`;
   format 1.4: `side-view` / `day-film` / `night-film` assets and levels' `labelStyles`, written by
-  `buildProject` only when filled in; format 1.2: `uiComponents`, plus a generated `schema.json`, `npm run templates:schema`),
+  `buildProject` only when filled in (a video's first frame is kept with the upload, `DraftFile.still`); format 1.2: `uiComponents`, plus a generated `schema.json`, `npm run templates:schema`),
   checked with each template's example project by `npm run templates:check`.
   `lib/templates/registry.ts` (server) loads the registry for `/api/templates`
   and the New project screens (`app/editor/new`, `/editor/new/<template>`,

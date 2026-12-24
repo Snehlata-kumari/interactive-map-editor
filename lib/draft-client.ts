@@ -4,9 +4,10 @@ import { fromContract } from "./contract-adapter";
 import { checkDraft, emptyDraft, fileIssue, type Draft, type DraftFile } from "./draft";
 import { inspectFile } from "./file-inspect";
 import { buildProject } from "./project-init";
+import { readStill } from "./scene-image";
 import { readSheetInBrowser } from "./sheet-browser";
 import type { Sheet } from "./sheet-parse";
-import type { ContractTemplate } from "./templates/manifest";
+import { isViewUse, type ContractTemplate } from "./templates/manifest";
 
 /**
  * Where the New project form keeps its drafts, as the editor keeps projects
@@ -59,12 +60,17 @@ export async function removeDraft(id: string) {
 /** Checks a file against the asset's format and keeps it for the draft. */
 export async function uploadDraftFile(draftId: string, asset: ContractTemplate["assets"][number], file: File, where: { entity?: string; resource?: string }): Promise<DraftFile> {
   const key = `${asset.level}/${asset.id}`;
+  // A video that becomes a scene (or a card of one) comes with its first frame. One this browser can't play goes without.
+  const shows = file.type.startsWith("video/") && (asset.use === "scene-video" || asset.use === "orbit-video" || isViewUse(asset.use));
+  const read = shows ? await readStill(file, asset.use === "orbit-video").catch(() => undefined) : undefined;
   if (!inBrowser()) {
     const body = new FormData();
     body.append("file", file);
     body.append("asset", key);
     if (where.entity) body.append("entity", where.entity);
     if (where.resource) body.append("resource", where.resource);
+    if (read) body.append("still", read.still);
+    if (read?.frames) body.append("frames", String(read.frames));
     return json<DraftFile>(await fetch(`/api/drafts/${draftId}/files`, { method: "POST", body }), "Upload");
   }
   const seen = await inspectFile(file);
@@ -72,7 +78,8 @@ export async function uploadDraftFile(draftId: string, asset: ContractTemplate["
   const problem = fileIssue(asset, { mime: seen.mime, bytes: file.size });
   if (problem) throw new Error(`${asset.label}: ${problem}`);
   const src = await storeImage(new Blob([file], { type: seen.mime }), file.name);
-  return { id: `file-${crypto.randomUUID().slice(0, 8)}`, asset: key, ...where, src, name: file.name, mime: seen.mime, bytes: file.size, width: seen.width, height: seen.height };
+  const still = read && { src: await storeImage(read.still, read.still.name), width: read.width, height: read.height };
+  return { id: `file-${crypto.randomUUID().slice(0, 8)}`, asset: key, ...where, src, name: file.name, mime: seen.mime, bytes: file.size, width: seen.width, height: seen.height, still, frames: read?.frames };
 }
 
 /** An upload the draft no longer has (and nothing else uses). */

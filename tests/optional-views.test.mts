@@ -3,12 +3,12 @@ import { test } from "node:test";
 import { validateProject } from "../contract/validate.ts";
 import { fromContract, toContract } from "../lib/contract-adapter.ts";
 import { checkDraft, emptyDraft, type Draft } from "../lib/draft.ts";
-import { buildProject } from "../lib/project-init.ts";
-import { FEATURES, validateTemplate, type ContractTemplate } from "../lib/templates/manifest.ts";
+import { buildProject, floorNumber } from "../lib/project-init.ts";
+import { FEATURE_IDS, FEATURES, validateTemplate, type ContractTemplate } from "../lib/templates/manifest.ts";
 import { loadTemplates } from "../scripts/kit-files.mts";
 
 const templates = loadTemplates();
-const file = (level: string, asset: string, mime: string, entity = level) => ({ id: `${asset}-${entity}`, asset: `${level}/${asset}`, entity, src: `/${asset}-${entity}`, name: asset, mime, bytes: 1, width: 10, height: 10 });
+const file = (level: string, asset: string, mime: string, entity = level) => ({ id: `${asset}-${entity}`, asset: `${level}/${asset}`, entity, src: `/${asset}-${entity}`, name: asset, mime, bytes: 1, ...(mime.startsWith("video/") ? { still: { src: `/${asset}-${entity}.jpg`, width: 10, height: 10 }, frames: 48 } : { width: 10, height: 10 }) });
 
 /** One item per level, each inside the last it may be in, with every scene's own file. */
 function draft(t: ContractTemplate): Draft {
@@ -16,17 +16,24 @@ function draft(t: ContractTemplate): Draft {
   d.values.name = "P";
   t.levels.forEach((l, i) => {
     const parent = l.parents ? l.parents[0] : i ? t.levels.slice(0, i).findLast((x) => !x.parents)?.type : undefined;
-    d.entities.push({ id: l.type, type: l.type, label: l.label, parent });
+    d.entities.push({ id: l.type, type: l.type, label: `${l.label} 1`, parent });
   });
   for (const a of t.assets) if (a.use === "scene-image" || a.use === "scene-video" || a.use === "orbit-video") d.files.push(file(a.level, a.id, a.mime[0]));
   return d;
 }
-const errors = (p: unknown) => validateProject(p).filter((i) => i.severity === "error" && !/image|size/.test(i.path));
+const errors = (p: unknown) => validateProject(p).filter((i) => i.severity === "error");
 
 for (const t of templates) {
   test(`${t.id}: nothing given, nothing shown`, () => {
     const { project } = buildProject(t, draft(t), (f) => f.src);
     assert.ok(!FEATURES.films.uses(project) && !FEATURES.angles.uses(project));
+    // Every scene has its picture, a video's too; nothing the template doesn't offer is on.
+    assert.deepEqual(project.scenes.filter((s) => !s.image || !s.size).map((s) => s.id), []);
+    assert.deepEqual(FEATURE_IDS.filter((f) => FEATURES[f].uses(project) && !t.features.includes(f)), []);
+    for (const a of t.assets) if (a.use === "orbit-video") assert.equal(project.scenes.find((s) => s.id === a.level)!.orbit!.frames, 48);
+    // Every scene can be reached: from an outline or a pin, the floor picker, or as another side.
+    const linked = new Set(project.scenes.flatMap((s) => [...(s.hotspots ?? []), ...(s.markers ?? [])].map((x) => x.link)));
+    assert.deepEqual(project.scenes.filter((s) => s.id !== project.rootScene && !linked.has(s.id) && s.floor === undefined).map((s) => s.id), []);
     for (const s of project.scenes) assert.ok(![...(s.hotspots ?? [])].some((h) => h.labelStyle) && !(s.markers ?? []).some((m) => m.style || m.callout));
   });
 
@@ -34,13 +41,14 @@ for (const t of templates) {
     const styled = t.levels.filter((l) => l.labelStyles && t.levels.some((x) => x !== l));
     for (const n of [0, 1, 2, 3, 4]) {
       const d = draft(t);
-      for (const a of t.assets) if (a.use === "side-view" || a.use === "day-film" || a.use === "night-film") d.files.push(file(a.level, a.id, a.mime[0]));
+      for (const a of t.assets) if (a.use === "side-view" || a.use === "day-film" || a.use === "night-film" || a.use === "scene-audio") d.files.push(file(a.level, a.id, a.mime[0]));
       d.labels = Object.fromEntries(styled.map((l) => [l.type, l.labelStyles![n % l.labelStyles!.length]]));
       const { project } = buildProject(t, d, (f) => f.src);
       assert.deepEqual(errors(project), []);
       for (const a of t.assets) {
         const s = project.scenes.find((x) => x.id === a.level);
         if (a.use === "day-film" || a.use === "night-film") assert.ok(s!.films!.some((f) => f.video === `/${a.id}-${a.level}`));
+        if (a.use === "scene-audio") assert.equal(s!.audio, `/${a.id}-${a.level}`);
         if (a.use !== "side-view") continue;
         const side = project.scenes.find((x) => x.id === s!.angles!.find((x) => x.label === a.view)!.scene)!;
         assert.deepEqual(side.angles, s!.angles);
@@ -65,7 +73,7 @@ test("one night video only, and a side without its front", () => {
   const d = draft(t);
   d.files.push(file("building", "night-video", "video/mp4"));
   const { project } = buildProject(t, d, (f) => f.src);
-  assert.deepEqual(project.scenes.find((s) => s.id === "building")!.films, [{ id: "night", label: "Night View", icon: "night", video: "/night-video-building" }]);
+  assert.deepEqual(project.scenes.find((s) => s.id === "building")!.films, [{ id: "night", label: "Night View", icon: "night", video: "/night-video-building", poster: "/night-video-building.jpg" }]);
   const lone = { ...d, files: d.files.filter((f) => f.asset !== "building/facade").concat(file("building", "back", "image/webp")) };
   assert.ok(checkDraft(t, lone).some((i) => i.path === "files.building/back.building"));
 });
@@ -75,4 +83,18 @@ test("a template can't offer a view its features or shapes don't have", () => {
   assert.deepEqual(validateTemplate(t).filter((i) => i.severity === "error"), []);
   assert.ok(validateTemplate({ ...t, features: t.features.filter((f) => f !== "angles") }).some((i) => i.path === "assets.back"));
   assert.ok(validateTemplate({ ...t, levels: t.levels.map((l) => (l.type === "building" ? { ...l, labelStyles: ["dot"] } : l)) }).some((i) => i.path === "levels.building.labelStyles"));
+});
+
+test("floor plans get the floor picker and Explore Plan, and same-named floors stay apart in the to-do list", () => {
+  assert.deepEqual(["Floor 12", "3rd floor", "Ground floor", "G", "Basement 2", "B1", "Garden", "Penthouse"].map((label) => floorNumber({ label })), [12, 3, 0, 0, -2, -1, undefined, undefined]);
+  assert.equal(floorNumber({ label: "Penthouse", values: { floor: 30 } }), 30);
+  const t = templates.find((x) => x.id === "skyline-towers")!;
+  const d = draft(t);
+  const at = (id: string, type: string, label: string, parent?: string) => ({ id, type, label, parent });
+  d.entities = [at("skyline", "skyline", "S"), ...["a", "b"].flatMap((x) => [at(x, "building", `Tower ${x}`, "skyline"), at(`${x}1`, "floor", "Floor 1", x), at(`${x}1u`, "unit", "101", `${x}1`)])];
+  d.files = [file("skyline", "skyline", "image/webp"), ...["a", "b"].flatMap((x) => [file("building", "facade", "image/webp", x), file("floor", "plan", "image/webp", `${x}1`)])];
+  const { project, notes } = buildProject(t, d, (f) => f.src);
+  const floor = project.scenes.find((s) => s.id === "a1")!;
+  assert.deepEqual([floor.floor, floor.fit, floor.explore], [1, "contain", "Explore Plan"]);
+  assert.ok(notes.some((n) => n.startsWith("Tower a · Floor 1: 1 item")) && notes.some((n) => n.startsWith("Tower b · Floor 1: 1 item")));
 });

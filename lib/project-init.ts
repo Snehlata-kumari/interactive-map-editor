@@ -14,6 +14,8 @@
  * - Optional views only when their files were given: another side becomes a
  *   scene of its own joined by `angles` (Change View), with the same outlines
  *   to place; day / night videos become the scene's `films`.
+ * - A floor plan is shown whole, with the features the template offers: its
+ *   floor number (from its data or its name) for the floor picker, Explore Plan.
  * - Shared media become `resources` and `use`; project rules naming media of
  *   one building move onto that building (the contract allows project rules
  *   only for project media; the result is the same). A unit's card lists the
@@ -70,6 +72,15 @@ function mediaType(mime: string, hint?: string): ContractMedia["type"] {
   return "image";
 }
 
+/** A floor's number: its own data, else from its name ("Floor 12", "12th floor", "Ground floor", "Basement 1"). */
+export function floorNumber(e: Pick<DraftEntity, "label" | "values">): number | undefined {
+  if (e.values?.floor !== undefined) return e.values.floor;
+  const n = /\d+/.exec(e.label);
+  if (/\bbasement\b|^b\d+$/i.test(e.label.trim())) return -(n ? Number(n[0]) : 1);
+  if (n) return Number(n[0]);
+  return /\bground\b|^gf?$/i.test(e.label.trim()) ? 0 : undefined;
+}
+
 /** Squares in rows from the top-left: the n-th untraced outline. */
 function square(n: number): [number, number][] {
   const perRow = Math.floor((100 - 2 * GAP) / (SQUARE + GAP));
@@ -117,6 +128,9 @@ export function buildProject(t: ContractTemplate, d: Draft, fileSrc: (f: DraftFi
     else notes.push(`${a.label}: kept in the project's folder; add it where it belongs in the editor`);
   }
 
+  // Files of an item with no place of their own yet: say so, rather than drop them silently.
+  for (const a of t.assets) if (a.level !== "project" && !a.use && d.files.some((f) => f.asset === `${a.level}/${a.id}`)) notes.push(`${a.label}: not placed automatically; add ${a.multiple ? "them" : "it"} where needed in the editor`);
+
   // Shared media.
   const resources = d.resources ?? [];
   if (resources.length)
@@ -150,6 +164,16 @@ export function buildProject(t: ContractTemplate, d: Draft, fileSrc: (f: DraftFi
   const level = (type: string) => t.levels.find((l) => l.type === type);
   const viewFiles = (e: DraftEntity) => t.assets.filter((a) => a.level === e.type && a.use && SCENE_USES.has(a.use)).flatMap((a) => d.files.filter((f) => f.asset === `${a.level}/${a.id}` && f.entity === e.id).map((f) => ({ a, f })));
   const sceneOf = new Map<string, ContractScene>();
+  const stillSrc = (f: DraftFile) => f.still && fileSrc({ ...f, src: f.still.src });
+  const pictureOf = (f: DraftFile): Pick<ContractScene, "image" | "size"> => {
+    const of = f.mime.startsWith("video/") ? f.still : f;
+    return { image: f.mime.startsWith("video/") ? (stillSrc(f) ?? "") : fileSrc(f), ...(of?.width && of.height && { size: [of.width, of.height] }) };
+  };
+  /** Its name, with its parent's when another item has the same ("Tower B · Floor 1"). */
+  const named = (e: DraftEntity) => {
+    const up = e.parent ? byId.get(e.parent) : undefined;
+    return up && d.entities.some((x) => x !== e && x.type === e.type && x.label === e.label) ? `${up.label} · ${e.label}` : e.label;
+  };
   /** An item's other sides, by its id: scenes beside its own. */
   const sidesOf = new Map<string, ContractScene[]>();
   const taken = new Set(d.entities.map((e) => e.id));
@@ -161,17 +185,31 @@ export function buildProject(t: ContractTemplate, d: Draft, fileSrc: (f: DraftFi
     const image = views.find((v) => v.a.use === "scene-image");
     const video = views.find((v) => v.a.use === "scene-video");
     const orbit = views.find((v) => v.a.use === "orbit-video");
-    const scene: ContractScene = { id: e.id, title: e.label, image: image ? fileSrc(image.f) : "" };
-    if (image?.f.width && image.f.height) scene.size = [image.f.width, image.f.height];
+    // The picture shapes are traced on: the image given, else the video's first frame.
+    const scene: ContractScene = { id: e.id, title: e.label, ...pictureOf((image ?? orbit ?? video)!.f) };
     if (video) scene.video = fileSrc(video.f);
-    if (orbit) notes.push(`${e.label}: set up its turning video in the editor (Orbit tool); the file is in the project's folder`);
-    if (!image && video) notes.push(`${e.label}: add a still of the video as the scene image in the editor, to trace on`);
+    if (orbit?.f.frames) {
+      scene.orbit = { video: fileSrc(orbit.f), frames: orbit.f.frames };
+      notes.push(`${e.label}: visitors can turn it; draw its floors or units on the video in the editor`);
+    } else if (orbit) notes.push(`${e.label}: set up its turning video in the editor (Views & video); the file is in the project's folder`);
+    if (!scene.image && video) notes.push(`${e.label}: add a still of the video as the scene image in the editor, to trace on`);
     const more = views.filter((v) => v.a.use === "scene-image").slice(1);
     if (more.length) notes.push(`${e.label}: ${more.length} more view${more.length > 1 ? "s" : ""} uploaded; the first is the scene, the rest are in the project's folder`);
+    if (level(e.type)?.scene === "floorplan") {
+      scene.fit = "contain";
+      if (t.features.includes("explore-plan")) scene.explore = "Explore Plan";
+      if (t.features.includes("floor-picker")) {
+        const n = floorNumber(e);
+        if (n !== undefined) scene.floor = n;
+        else notes.push(`${named(e)}: no floor number in its name, so it isn't in the floor picker`);
+      }
+    }
     for (const time of ["day", "night"] as const) {
       const film = filesFor(e, `${time}-film`).flatMap((x) => x.files)[0];
-      if (film) scene.films = withFilm(scene.films, time, { video: fileSrc(film) });
+      if (film) scene.films = withFilm(scene.films, time, { video: fileSrc(film), ...(film.still && { poster: stillSrc(film)! }) });
     }
+    const sound = filesFor(e, "scene-audio").flatMap((x) => x.files)[0];
+    if (sound) scene.audio = fileSrc(sound);
     const sides: { label: string; scene: ContractScene }[] = [];
     for (const { a, files } of filesFor(e, "side-view"))
       for (const [n, f] of files.entries()) {
@@ -180,11 +218,9 @@ export function buildProject(t: ContractTemplate, d: Draft, fileSrc: (f: DraftFi
         for (let i = 2; taken.has(id); i++) id = `${e.id}-${slug(label)}-${i}`;
         taken.add(id);
         const isVideo = f.mime.startsWith("video/");
-        const side: ContractScene = { id, title: `${e.label} · ${label}`, image: isVideo ? "" : fileSrc(f) };
-        if (isVideo) {
-          side.video = fileSrc(f);
-          notes.push(`${side.title}: add a still of the video as the scene image in the editor, to trace on`);
-        } else if (f.width && f.height) side.size = [f.width, f.height];
+        const side: ContractScene = { id, title: `${e.label} · ${label}`, ...pictureOf(f) };
+        if (isVideo) side.video = fileSrc(f);
+        if (!side.image) notes.push(`${side.title}: add a still of the video as the scene image in the editor, to trace on`);
         sides.push({ label, scene: side });
       }
     if (sides.length) {
@@ -236,10 +272,23 @@ export function buildProject(t: ContractTemplate, d: Draft, fileSrc: (f: DraftFi
       ...(keepDataOnEntity && e.values && { values: e.values }),
       ...(own && Object.keys(own).length && { use: own }),
     };
-    if (!shape || !host) continue;
+    if (!host) continue;
+    if (!shape) {
+      // A view of its own that nothing on the scene above would open (a skyline under a location
+      // map): a pin leads there. A floor is reached from the floor picker instead.
+      const own = sceneOf.get(e.id);
+      if (!own || own.floor !== undefined) continue;
+      const n = counts.get(host.id) ?? 0;
+      counts.set(host.id, n + 1);
+      untraced.set(named(byId.get(host.id)!), (untraced.get(named(byId.get(host.id)!)) ?? 0) + 1);
+      const [x, y] = square(n)[0];
+      (host.markers ??= []).push({ id: e.id, label: e.label, point: [x + SQUARE / 2, y + SQUARE / 2], link: e.id });
+      continue;
+    }
     const n = counts.get(host.id) ?? 0;
     counts.set(host.id, n + 1);
-    untraced.set(host.title, (untraced.get(host.title) ?? 0) + 1);
+    const where = named(byId.get(host.id)!);
+    untraced.set(where, (untraced.get(where) ?? 0) + 1);
     const link = sceneOf.has(e.id) ? e.id : undefined;
     const label = l?.labelStyles?.find((x) => x === d.labels?.[e.type]);
     if (shape === "marker") {
@@ -293,7 +342,7 @@ export function buildProject(t: ContractTemplate, d: Draft, fileSrc: (f: DraftFi
     if (colour) s.colorBy = colour.id;
     const categories = fields.filter((f) => f.kind === "category").map((f) => f.id);
     const ranges = fields.filter((f) => f.kind === "value").map((f) => f.id);
-    if (s.hotspots?.length && (categories.length > 1 || ranges.length)) s.filters = { ...(categories.length && { categories }), ...(ranges.length && { ranges }), search: true };
+    if (s.hotspots?.length && t.features.includes("filters") && (categories.length > 1 || ranges.length)) s.filters = { ...(categories.length && { categories }), ...(ranges.length && { ranges }), ...(t.features.includes("search") && { search: true }) };
     if (s.hotspots?.length) s.showLabels = true;
   }
   // Scenes in hierarchy order (parents first), as the viewer lists them.

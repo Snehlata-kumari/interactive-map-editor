@@ -40,7 +40,7 @@ export async function makeProject(t: ContractTemplate, d: Draft, root = process.
 
   const own = path.join(/*turbopackIgnore: true*/ publicDir, slug);
   try {
-    for (const src of new Set(d.files.map((f) => f.src).filter((s) => s.startsWith(prefix)))) {
+    for (const src of new Set(d.files.flatMap((f) => (f.still ? [f.src, f.still.src] : [f.src])).filter((s) => s.startsWith(prefix)))) {
       const rel = src.slice(prefix.length).split("/");
       if (rel.some((p) => p === ".." || !p)) throw new Error(`Bad file path ${src}`);
       await mkdir(/*turbopackIgnore: true*/ path.join(/*turbopackIgnore: true*/ own, ...rel.slice(0, -1)), { recursive: true });

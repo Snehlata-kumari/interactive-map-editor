@@ -822,7 +822,7 @@ export function EditorCanvas(props: Props) {
                       className={`shrink-0 overflow-hidden rounded px-1 text-[11px] text-ellipsis whitespace-nowrap text-white ${tool === "number" ? "bg-action/90" : "bg-black/60"}`}
                       style={{ transform: `scale(${1 / k})`, maxWidth: `${k * 100}%` }}
                     >
-                      {s.id}
+                      {tool === "number" ? s.id : s.label || s.id}
                     </div>
                   </div>
                 );

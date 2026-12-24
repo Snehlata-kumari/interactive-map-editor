@@ -172,8 +172,8 @@ export const AssetSpec = z.strictObject({
   reusable: z.boolean().optional(),
   /** 1.1: what the file becomes: the level's scene image / video / orbit
    *  video, the project gallery, or the items of a shared resource kind. 1.4:
-   *  another side of it (a scene of its own), its day or night video. */
-  use: z.enum(["scene-image", "scene-video", "orbit-video", "gallery", "resource", "brochure", "side-view", "day-film", "night-film"]).optional(),
+   *  another side of it (a scene of its own), its day or night video, its sound. */
+  use: z.enum(["scene-image", "scene-video", "orbit-video", "gallery", "resource", "brochure", "side-view", "day-film", "night-film", "scene-audio"]).optional(),
   /** 1.4: the name of this side on the Change View buttons (scene image / video: "Front View"; a side view: its label). */
   view: z.string().min(1).optional(),
   /** 1.1: with use "resource", the resource kind its files make. */
@@ -288,6 +288,7 @@ export function validateTemplate(json: unknown): Issue[] {
     if (!t.features.includes(feature)) out.push({ severity: "error", path, message: `needs the feature "${feature}"` });
   };
   for (const a of t.assets) {
+    if (a.use === "scene-audio") needs(`assets.${a.id}`, "audio");
     if (!isViewUse(a.use)) continue;
     needs(`assets.${a.id}`, VIEW_USES[a.use]);
     if (!t.assets.some((x) => x.level === a.level && (x.use === "scene-image" || x.use === "scene-video" || x.use === "orbit-video")))

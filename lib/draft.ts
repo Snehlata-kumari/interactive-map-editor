@@ -61,6 +61,10 @@ export interface DraftFile {
   bytes: number;
   width?: number;
   height?: number;
+  /** A video's first frame, as a picture: what its scene is traced on, or its card. */
+  still?: { src: string; width: number; height: number };
+  /** A turning video: the steps it turns in. */
+  frames?: number;
 }
 
 export interface Draft {

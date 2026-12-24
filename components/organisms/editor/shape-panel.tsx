@@ -120,8 +120,8 @@ export function ShapePanel({ project, scene, selected, onSelect, onChange, onSty
                   className={`flex h-8 w-full cursor-pointer items-center gap-2 rounded-lg px-2 text-left text-xs ${on ? "bg-selected shadow-[inset_0_0_0_1px_rgba(8,114,201,0.35)]" : "hover:bg-black/5"}`}
                 >
                   <Icon className="size-3.5 shrink-0" style={{ color: shapeColor(project, s) }} aria-label={s.kind} />
-                  <span className={`max-w-[75%] shrink-0 truncate font-mono text-[12px] ${on ? "font-semibold text-action-focus" : "font-medium text-ink"}`}>{s.id}</span>
-                  {s.label !== s.id && <span className="min-w-0 truncate text-ink-48">{s.label}</span>}
+                  <span className={`max-w-[75%] shrink-0 truncate ${on ? "font-semibold text-action-focus" : "font-medium text-ink"}`}>{s.label || s.id}</span>
+                  {s.label && s.label !== s.id && <span className="min-w-0 truncate font-mono text-[12px] text-ink-48" title={s.id}>{s.id}</span>}
                   {s.link && <ArrowRight className="ml-auto size-3.5 shrink-0 text-action" aria-label={`Opens ${s.link}`} />}
                 </button>
               </li>

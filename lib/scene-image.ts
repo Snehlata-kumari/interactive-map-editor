@@ -79,6 +79,16 @@ async function withVideo<T>(file: File, read: (v: HTMLVideoElement) => Promise<T
   }
 }
 
+/** Puts a turning video at frame 0 as OrbitVideo shows it (the middle of the first step); returns its steps. */
+async function toFirstStep(v: HTMLVideoElement): Promise<number> {
+  const frames = Math.min(MAX_ORBIT_FRAMES, Math.max(2, Math.round(v.duration * 24)));
+  await new Promise<void>((resolve) => {
+    v.addEventListener("seeked", () => resolve(), { once: true });
+    v.currentTime = (0.5 / frames) * v.duration;
+  });
+  return frames;
+}
+
 /** The frame a video shows now, as a picture file (at most `maxWidth` wide). */
 async function frameOf(v: HTMLVideoElement, file: File, maxWidth = Infinity): Promise<File> {
   const scale = Math.min(1, maxWidth / v.videoWidth);
@@ -88,6 +98,13 @@ async function frameOf(v: HTMLVideoElement, file: File, maxWidth = Infinity): Pr
   if (!blob) throw new Error("Couldn't take the video's first frame");
   return new File([blob], file.name.replace(/\.[^.]+$/, "") + "-frame-0.jpg", { type: "image/jpeg" });
 }
+
+/** A video's first frame as a picture, for a draft's file; a turning one's also says how many steps it turns in. */
+export const readStill = (file: File, turning: boolean): Promise<{ still: File; width: number; height: number; frames?: number }> =>
+  withVideo(file, async (v) => {
+    const frames = turning ? await toFirstStep(v) : undefined;
+    return { still: await frameOf(v, file), width: v.videoWidth, height: v.videoHeight, frames };
+  });
 
 /** A clip played over a scene (day, night): uploads it and its first frame, the picture on its card. */
 export const uploadFilm = (file: File): Promise<{ video: string; poster: string }> =>
@@ -104,12 +121,7 @@ export const uploadFilm = (file: File): Promise<{ video: string; poster: string 
  */
 export async function uploadOrbitVideo(file: File): Promise<{ video: string; frames: number; image: string; width: number; height: number }> {
   return withVideo(file, async (v) => {
-    const frames = Math.min(MAX_ORBIT_FRAMES, Math.max(2, Math.round(v.duration * 24)));
-    // Frame 0 as OrbitVideo shows it (the middle of the first step).
-    await new Promise<void>((resolve) => {
-      v.addEventListener("seeked", () => resolve(), { once: true });
-      v.currentTime = (0.5 / frames) * v.duration;
-    });
+    const frames = await toFirstStep(v);
     const first = await frameOf(v, file);
     const [video, still] = await Promise.all([uploadVideo(file), uploadImage(first)]);
     return { video, frames, image: still.src, width: still.width, height: still.height };
