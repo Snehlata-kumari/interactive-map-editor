@@ -29,11 +29,11 @@ The schema is `TemplateManifest` in `lib/templates/manifest.ts`. Format 1.1
 | Field | What |
 |---|---|
 | `id`, `version` | Kebab-case id = the folder name; semver. A project pins `template: { id, version }`. |
-| `levels` | `{ type, label, scene?, shape?, optional? }`, top to bottom. `type` is the entity type (`entities[].type`); `scene` how the level is shown; `shape` how it's picked on its parent's scene (`hotspot`, `marker`, `slot`). |
+| `levels` | `{ type, label, scene?, shape?, optional? }`, top to bottom. `type` is the entity type (`entities[].type`); `scene` how the level is shown; `shape` how it's picked on its parent's scene (`hotspot`, `marker`, `slot`). 1.4: `labelStyles`, the label styles the form offers (outlines: `none`, `tag`, `callout`; markers: `label`, `badge`, `glyph`, `dot`, `card`). |
 | `features` | Viewer features the template offers (`FEATURE_IDS`). A project using one that isn't listed fails the check. |
 | `fields` | Per level: `{ id, kind: category \| value, label, required?, min?, max?, integer?, unit? }`. `id` is the project's category / value id; units come from the project (m², sq ft, AED…). |
 | `slots` | Per level: `{ id, kind, label, required? }`: the shared media it takes (`{ "use": id }` in a media list), filled by a resource of that `kind`. `label` is what the viewer shows the items under. |
-| `assets` | Files a client supplies, per level (or `project`), with MIME types and a plain-English spec (goes into the data request). Images and videos have no size, pixel or shape limits (write what looks best in `spec`), and any common image / video format is taken. 1.1: `maxBytes` (documents, audio, models only), `multiple`, `reusable`, `use` (what the file becomes: `scene-image`, `scene-video`, `orbit-video`, `gallery`, `brochure`, `resource` + its `kind`). |
+| `assets` | Files a client supplies, per level (or `project`), with MIME types and a plain-English spec (goes into the data request). Images and videos have no size, pixel or shape limits (write what looks best in `spec`), and any common image / video format is taken. 1.1: `maxBytes` (documents, audio, models only), `multiple`, `reusable`, `use` (what the file becomes: `scene-image`, `scene-video`, `orbit-video`, `gallery`, `brochure`, `resource` + its `kind`). 1.4: optional views of an item's scene, `side-view` (another side, a scene of its own; `view` names its button), `day-film`, `night-film`; they need the features `angles` / `films`. |
 | `fields` kinds (1.1) | Level fields are unit data (`category`, `value`); a category's `options` (with colours) become a new project's definition, a value's `unit` / `prefix` too. |
 | `project`, `branding`, `settings` (1.1) | Fields for the project as a whole, each with a `target`: where its value goes in the project file (`about.tagline`, `contact.email`, `theme.brand`, `paymentPlans`). Kinds: `text`, `longtext`, `url`, `email`, `tel`, `color`, `number`, `select`, `multi`, `rows` (label · value), `json`, `boolean`; `section`, `default`, `pattern`, `help`, `options`. |
 | `resources` (1.1) | The kinds of shared media a project may have: `{ kind, label, scopes, items }`. `scopes` = `project` and / or level types a resource may belong to (its units inherit it). |
@@ -46,6 +46,10 @@ project contract with `ui` narrowed to those choices: `npm run templates:schema`
 after changing the template or the contract) and `sample/project.json`, a
 complete project on it. `floors-first` (sample: Coral Bay, using the files in
 `public/projects/coral-bay/`) and `skyline-towers` have `uiComponents`.
+
+Format 1.4 adds the optional views and label styles above. The form shows them as tick
+boxes and menus; what the client leaves empty is not written to the project, so the
+site shows no button for it.
 
 What the check reports against a template: features the project uses that
 the template doesn't offer; template fields the project doesn't define (or

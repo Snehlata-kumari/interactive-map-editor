@@ -57,7 +57,7 @@ const anyMedia = (p: ContractProject, type: string) =>
 export const FEATURES: Record<FeatureId, { label: string; uses: (p: ContractProject) => boolean }> = {
   markers: { label: "Map markers", uses: (p) => anyScene(p, (s) => !!s.markers?.length) },
   "marker-callouts": { label: "Destination callouts (photo cards on markers)", uses: (p) => anyScene(p, (s) => !!s.markers?.some((m) => m.callout)) },
-  "callout-labels": { label: "Callout names on outlines", uses: (p) => anyScene(p, (s) => s.labelStyle === "callout") },
+  "callout-labels": { label: "Callout names on outlines", uses: (p) => anyScene(p, (s) => s.labelStyle === "callout" || !!s.hotspots?.some((h) => h.labelStyle === "callout")) },
   blink: { label: "Blinking outlines", uses: (p) => anyScene(p, (s) => !!s.hotspotBlink) },
   palette: { label: "Per-scene status colours", uses: (p) => anyScene(p, (s) => !!s.palette) },
   filters: { label: "Filters", uses: (p) => anyScene(p, (s) => !!(s.filters?.categories?.length || s.filters?.ranges?.length)) },
@@ -81,6 +81,15 @@ export const FEATURES: Record<FeatureId, { label: string; uses: (p: ContractProj
   nearby: { label: "Nearby places", uses: (p) => !!p.nearby?.length },
 };
 
+/** Label styles by how a level is picked on its parent's scene ("card": a photo card on a marker). */
+export const LABEL_STYLES_BY_SHAPE = { hotspot: ["none", "tag", "callout"], marker: ["label", "badge", "glyph", "dot", "card"] } as const;
+const LABEL_STYLE_IDS = [...LABEL_STYLES_BY_SHAPE.hotspot, ...LABEL_STYLES_BY_SHAPE.marker] as const;
+export type LabelStyleId = (typeof LABEL_STYLE_IDS)[number];
+
+/** 1.4: optional files that add a way to look at an item's scene, and the viewer feature each turns on. */
+export const VIEW_USES = { "side-view": "angles", "day-film": "films", "night-film": "films" } as const;
+export const isViewUse = (use: string | undefined): use is keyof typeof VIEW_USES => !!use && use in VIEW_USES;
+
 /** One level of the hierarchy (site, building, floor, unit…). */
 export const Level = z.strictObject({
   /** The entity type (entities[].type) for this level. */
@@ -91,6 +100,9 @@ export const Level = z.strictObject({
   scene: Kebab.optional(),
   /** How it's picked on its parent's scene: an outline, a marker, or an orbit slot. */
   shape: z.enum(["hotspot", "marker", "slot"]).optional(),
+  /** 1.4: the label styles the form offers for this level (none chosen: the
+   *  viewer's standard). Outlines: none, tag, callout; markers: label, badge, glyph, dot, card. */
+  labelStyles: z.array(z.enum(LABEL_STYLE_IDS)).min(1).optional(),
   optional: z.boolean().optional(),
   /** 1.3: the levels it goes directly under, when that isn't simply the one
    *  above (villas and apartment buildings are both inside a cluster). */
@@ -159,8 +171,11 @@ export const AssetSpec = z.strictObject({
   /** 1.1: one file may serve several entities (a typical floor plan). */
   reusable: z.boolean().optional(),
   /** 1.1: what the file becomes: the level's scene image / video / orbit
-   *  video, the project gallery, or the items of a shared resource kind. */
-  use: z.enum(["scene-image", "scene-video", "orbit-video", "gallery", "resource", "brochure"]).optional(),
+   *  video, the project gallery, or the items of a shared resource kind. 1.4:
+   *  another side of it (a scene of its own), its day or night video. */
+  use: z.enum(["scene-image", "scene-video", "orbit-video", "gallery", "resource", "brochure", "side-view", "day-film", "night-film"]).optional(),
+  /** 1.4: the name of this side on the Change View buttons (scene image / video: "Front View"; a side view: its label). */
+  view: z.string().min(1).optional(),
   /** 1.1: with use "resource", the resource kind its files make. */
   kind: Kebab.optional(),
 });
@@ -194,8 +209,8 @@ export const UiComponentSpec = z.strictObject({
 export const TemplateManifest = z.strictObject({
   id: Kebab,
   version: SemVer,
-  /** The manifest format: 1.0 (absent), 1.1 (project fields, uploads, resources) or 1.2 (uiComponents). */
-  format: z.enum(["1.0", "1.1", "1.2", "1.3"]).optional(),
+  /** The manifest format: 1.0 (absent), 1.1 (project fields, uploads, resources) 1.2 (uiComponents), 1.3 (levels' parents) or 1.4 (side views, day / night videos, label styles). */
+  format: z.enum(["1.0", "1.1", "1.2", "1.3", "1.4"]).optional(),
   name: z.string(),
   description: z.string(),
   /** 1.1: draft templates aren't offered for new projects. */
@@ -267,6 +282,23 @@ export function validateTemplate(json: unknown): Issue[] {
   for (const list of Object.values(t.slots))
     for (const s of list)
       if (t.resources && !kinds.has(s.kind)) out.push({ severity: "warning", path: `slots.${s.id}`, message: `takes "${s.kind}", which isn't in resources` });
+
+  // 1.4: other views need a scene to add to, and the feature that shows them; label styles fit the shape.
+  const needs = (path: string, feature: FeatureId) => {
+    if (!t.features.includes(feature)) out.push({ severity: "error", path, message: `needs the feature "${feature}"` });
+  };
+  for (const a of t.assets) {
+    if (!isViewUse(a.use)) continue;
+    needs(`assets.${a.id}`, VIEW_USES[a.use]);
+    if (!t.assets.some((x) => x.level === a.level && (x.use === "scene-image" || x.use === "scene-video" || x.use === "orbit-video")))
+      out.push({ severity: "error", path: `assets.${a.id}`, message: `level "${a.level}" has no view of its own to add this to` });
+  }
+  for (const l of t.levels) {
+    const fit: readonly string[] = l.shape === "hotspot" || l.shape === "marker" ? LABEL_STYLES_BY_SHAPE[l.shape] : [];
+    for (const s of l.labelStyles ?? []) if (!fit.includes(s)) out.push({ severity: "error", path: `levels.${l.type}.labelStyles`, message: `"${s}" doesn't fit a level shown as ${l.shape ?? "no shape"}` });
+    if (l.labelStyles?.includes("callout")) needs(`levels.${l.type}.labelStyles`, "callout-labels");
+    if (l.labelStyles?.includes("card")) needs(`levels.${l.type}.labelStyles`, "marker-callouts");
+  }
 
   // 1.2: each default is valid for its component, and one of the choices offered.
   const seen = new Set<string>();

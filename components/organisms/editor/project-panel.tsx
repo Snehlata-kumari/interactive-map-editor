@@ -17,6 +17,8 @@ import { SceneLookSection } from "./scene-look-section";
 import { PlotDetails } from "./plot-details";
 import { PlotLook } from "./plot-look";
 import { DayNightField } from "./day-night-field";
+import { sidesAfter } from "@/lib/scene-sides";
+import { SidesField } from "./sides-field";
 import { SceneVideoField } from "./scene-video-field";
 import { OrbitField } from "./orbit-field";
 import { Modal } from "@/components/organisms/common/modal";
@@ -146,7 +148,7 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onPlac
       ...project,
       startScene: project.startScene === scene.id ? id : project.startScene,
       scenes: project.scenes.map((s) => ({
-        ...s,
+        ...sidesAfter(s, scene.id, id),
         id: s.id === scene.id ? id : s.id,
         shapes: s.shapes.map((sh) => (sh.link === scene.id ? { ...sh, link: id } : sh)),
       })),
@@ -161,7 +163,7 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onPlac
       ...project,
       startScene: project.startScene === scene.id ? (scenes[0]?.id ?? "") : project.startScene,
       scenes: scenes.map((s) => ({
-        ...s,
+        ...sidesAfter(s, scene.id),
         shapes: s.shapes.map((sh) => (sh.link === scene.id ? { ...sh, link: undefined } : sh)),
       })),
     });
@@ -312,7 +314,8 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onPlac
           </Section>
           <SceneLookSection project={project} scene={scene} onChange={onChange} />
           <SceneFiltersSection project={project} scene={scene} onChange={onChange} />
-          <Section title="Day / night, video & turning view" defaultOpen>
+          <Section title="Views & video" defaultOpen>
+            <SidesField project={project} scene={scene} onChange={onChange} onStatus={onStatus} />
             <DayNightField films={scene.films} onChange={(films) => setScene({ films })} onStatus={onStatus} />
             {!scene.orbit && <SceneVideoField video={scene.video} onChange={(video) => setScene({ video })} onStatus={onStatus} />}
             <OrbitField scene={scene} onChange={setScene} onStatus={onStatus} />

@@ -1,7 +1,7 @@
 {
  "id": "facade-video",
- "version": "1.1.0",
- "format": "1.1",
+ "version": "1.2.0",
+ "format": "1.4",
  "name": "Façade video",
  "description": "Towers on a city photo, each opening as a fixed-camera façade clip with every unit outlined (Change View between angles), then floor plans with a floor picker, the unit card and a 360° tour.",
  "status": "registered",
@@ -18,18 +18,33 @@
    "type": "building",
    "label": "Tower",
    "scene": "facade-video",
-   "shape": "hotspot"
+   "shape": "hotspot",
+   "labelStyles": [
+    "none",
+    "tag",
+    "callout"
+   ]
   },
   {
    "type": "floor",
    "label": "Floor",
    "scene": "floorplan",
-   "shape": "hotspot"
+   "shape": "hotspot",
+   "labelStyles": [
+    "none",
+    "tag",
+    "callout"
+   ]
   },
   {
    "type": "unit",
    "label": "Unit",
-   "shape": "hotspot"
+   "shape": "hotspot",
+   "labelStyles": [
+    "none",
+    "tag",
+    "callout"
+   ]
   }
  ],
  "features": [
@@ -43,7 +58,8 @@
   "scene-video",
   "audio",
   "tour",
-  "gallery"
+  "gallery",
+  "films"
  ],
  "fields": {
   "unit": [
@@ -147,18 +163,50 @@
   {
    "level": "building",
    "id": "facade-video",
-   "label": "Façade clip per view",
+   "label": "Façade clip (front)",
    "mime": [
     "video/mp4"
    ],
    "required": true,
-   "spec": "Fixed camera, no cuts, 1080p or better, 10–30 s; two views per tower; its first frame becomes the poster",
-   "use": "scene-video"
+   "spec": "Fixed camera, no cuts, 1080p or better, 10–30 s; its first frame becomes the poster",
+   "use": "scene-video",
+   "view": "Front View"
+  },
+  {
+   "level": "building",
+   "id": "back",
+   "label": "Back view",
+   "mime": [
+    "video/mp4"
+   ],
+   "spec": "The tower's other side: fixed camera, no cuts, 1080p or better, 10–30 s",
+   "use": "side-view",
+   "view": "Back View"
+  },
+  {
+   "level": "building",
+   "id": "day-video",
+   "label": "Day video",
+   "mime": [
+    "video/mp4"
+   ],
+   "spec": "A clip of the same place by day, 10–30 s, 1080p or better; it plays in a loop, without sound",
+   "use": "day-film"
+  },
+  {
+   "level": "building",
+   "id": "night-video",
+   "label": "Night video",
+   "mime": [
+    "video/mp4"
+   ],
+   "spec": "A clip of the same place by night, 10–30 s, 1080p or better; it plays in a loop, without sound",
+   "use": "night-film"
   },
   {
    "level": "city",
    "id": "aerial",
-   "label": "Day and night aerials",
+   "label": "City aerial",
    "mime": [
     "image/webp",
     "image/jpeg"
@@ -176,6 +224,26 @@
    ],
    "spec": "Optional loop, under 2 MB",
    "maxBytes": 2097152
+  },
+  {
+   "level": "city",
+   "id": "day-video",
+   "label": "Day video",
+   "mime": [
+    "video/mp4"
+   ],
+   "spec": "A clip of the same place by day, 10–30 s, 1080p or better; it plays in a loop, without sound",
+   "use": "day-film"
+  },
+  {
+   "level": "city",
+   "id": "night-video",
+   "label": "Night video",
+   "mime": [
+    "video/mp4"
+   ],
+   "spec": "A clip of the same place by night, 10–30 s, 1080p or better; it plays in a loop, without sound",
+   "use": "night-film"
   },
   {
    "level": "floor",

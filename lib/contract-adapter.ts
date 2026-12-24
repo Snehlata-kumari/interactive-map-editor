@@ -138,6 +138,7 @@ function shapesOf(scene: CScene, data: EditorData): Shape[] {
       points: h.points,
       category: value !== undefined ? `${scene.colorBy}:${value}` : undefined,
       color: h.color,
+      labelStyle: h.labelStyle,
       link: h.link,
       slot: h.slot,
       // The colour category is the shape's `category`, not repeated here.
@@ -155,6 +156,8 @@ function shapesOf(scene: CScene, data: EditorData): Shape[] {
         points: [m.point],
         category: m.category ? `${MARKER}${m.category}` : undefined,
         color: m.color,
+        labelStyle: m.callout ? ("card" as const) : m.style,
+        callout: m.callout,
         link: m.link,
         icon: m.icon,
         ...cardOf(m.info),
@@ -203,6 +206,7 @@ export function fromContract(p: ContractProject): Project {
         filters: s.filters,
         look: sceneLook(s),
         films: s.films,
+        angles: s.angles,
       });
       return s.routes?.length ? attachRoutes(scene) : scene;
     }),
@@ -348,6 +352,7 @@ export function toContract(edited: Project, base?: ContractProject): ContractPro
     if (s.colorBy) scene = patch(scene, "colorBy", s.colorBy, was?.colorBy);
     if (s.filters) scene = patch(scene, "filters", s.filters, was?.filters);
     if (s.films) scene = patch(scene, "films", s.films.length ? s.films : undefined, was?.films);
+    if (s.angles) scene = patch(scene, "angles", s.angles.length > 1 ? s.angles : undefined, was?.angles);
     if (s.look) for (const key of LOOK_KEYS) scene = patch(scene, key, s.look[key], was?.look?.[key]);
     if (!same(s.orbit, was?.orbit)) scene = patch(scene, "orbit", s.orbit as CScene["orbit"], undefined);
 
@@ -390,6 +395,8 @@ export function toContract(edited: Project, base?: ContractProject): ContractPro
         h = patch(h, "points", shape.points, before?.points);
         h = patch(h, "label", shape.label, before?.label);
         h = patch(h, "color", ownColor, h.color);
+        const name = shape.labelStyle;
+        if (name) h = patch(h, "labelStyle", name === "none" || name === "tag" || name === "callout" ? name : undefined, h.labelStyle);
         h = patch(h, "link", shape.link, before?.link);
         h = patch(h, "slot", shape.slot, before?.slot);
         for (const key of ["values", "entity", "use"] as const) h = patch(h, key, shape.data?.[key], before?.data?.[key]);
@@ -405,6 +412,14 @@ export function toContract(edited: Project, base?: ContractProject): ContractPro
         m = patch(m, "point", shape.points[0] as Point, before?.points[0]);
         m = patch(m, "label", shape.label, before?.label);
         m = patch(m, "color", ownColor, m.color);
+        const pin = shape.labelStyle;
+        if (pin) {
+          // The photo card stands for a scene to go to, so it needs one (and shows its picture unless it has its own).
+          const photo = shape.callout?.image || edited.scenes.find((x) => x.id === shape.link)?.image;
+          const { subtitle, cta } = shape.callout ?? {};
+          m = patch(m, "callout", pin === "card" && photo && shape.link ? compact({ image: photo, subtitle: subtitle || undefined, cta: cta || undefined }) : undefined, m.callout);
+          if (pin !== "card") m = patch(m, "style", pin === "label" || pin === "badge" || pin === "glyph" || pin === "dot" ? pin : undefined, m.style);
+        }
         m = patch(m, "link", shape.link, before?.link);
         m = patch(m, "icon", shape.icon, before?.icon);
         // (a generated group kept in `editor` by an older save becomes a real one)

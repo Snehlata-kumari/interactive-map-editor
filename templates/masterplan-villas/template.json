@@ -1,7 +1,7 @@
 {
  "id": "masterplan-villas",
- "version": "1.3.0",
- "format": "1.3",
+ "version": "1.4.0",
+ "format": "1.4",
  "name": "Masterplan and villas",
  "description": "A community masterplan: zones and districts on an aerial, clusters of villa plots coloured by status, then a villa's façade, details page and floor plans. Apartments, if any, as a building outlined unit by unit.",
  "status": "registered",
@@ -19,19 +19,36 @@
    "label": "District",
    "scene": "aerial",
    "shape": "marker",
-   "optional": true
+   "optional": true,
+   "labelStyles": [
+    "label",
+    "badge",
+    "glyph",
+    "dot",
+    "card"
+   ]
   },
   {
    "type": "cluster",
    "label": "Cluster",
    "scene": "aerial",
-   "shape": "hotspot"
+   "shape": "hotspot",
+   "labelStyles": [
+    "none",
+    "tag",
+    "callout"
+   ]
   },
   {
    "type": "villa",
    "label": "Villa plot",
    "scene": "page",
-   "shape": "hotspot"
+   "shape": "hotspot",
+   "labelStyles": [
+    "none",
+    "tag",
+    "callout"
+   ]
   },
   {
    "type": "building",
@@ -43,6 +60,11 @@
     "site",
     "district",
     "cluster"
+   ],
+   "labelStyles": [
+    "none",
+    "tag",
+    "callout"
    ]
   },
   {
@@ -53,6 +75,11 @@
    "optional": true,
    "parents": [
     "building"
+   ],
+   "labelStyles": [
+    "none",
+    "tag",
+    "callout"
    ]
   }
  ],
@@ -66,7 +93,10 @@
   "unit-page",
   "payment-plans",
   "gallery",
-  "nearby"
+  "nearby",
+  "angles",
+  "films",
+  "marker-callouts"
  ],
  "fields": {
   "villa": [
@@ -276,6 +306,26 @@
    "multiple": true
   },
   {
+   "level": "cluster",
+   "id": "day-video",
+   "label": "Day video",
+   "mime": [
+    "video/mp4"
+   ],
+   "spec": "A clip of the same place by day, 10–30 s, 1080p or better; it plays in a loop, without sound",
+   "use": "day-film"
+  },
+  {
+   "level": "cluster",
+   "id": "night-video",
+   "label": "Night video",
+   "mime": [
+    "video/mp4"
+   ],
+   "spec": "A clip of the same place by night, 10–30 s, 1080p or better; it plays in a loop, without sound",
+   "use": "night-film"
+  },
+  {
    "level": "villa",
    "id": "facade",
    "label": "Villa façade, plans, cutsheet and interiors",
@@ -290,6 +340,18 @@
    "multiple": true
   },
   {
+   "level": "villa",
+   "id": "back",
+   "label": "Back view",
+   "mime": [
+    "image/webp",
+    "image/jpeg"
+   ],
+   "spec": "The villa from the garden side, framed like the front",
+   "use": "side-view",
+   "view": "Back View"
+  },
+  {
    "level": "site",
    "id": "landmark-icons",
    "label": "Landmark icons",
@@ -297,6 +359,26 @@
     "image/svg+xml"
    ],
    "spec": "One SVG per landmark shown on the map"
+  },
+  {
+   "level": "site",
+   "id": "day-video",
+   "label": "Day video",
+   "mime": [
+    "video/mp4"
+   ],
+   "spec": "A clip of the same place by day, 10–30 s, 1080p or better; it plays in a loop, without sound",
+   "use": "day-film"
+  },
+  {
+   "level": "site",
+   "id": "night-video",
+   "label": "Night video",
+   "mime": [
+    "video/mp4"
+   ],
+   "spec": "A clip of the same place by night, 10–30 s, 1080p or better; it plays in a loop, without sound",
+   "use": "night-film"
   },
   {
    "level": "project",

@@ -1,7 +1,7 @@
 {
  "id": "floors-first",
- "version": "1.3.0",
- "format": "1.2",
+ "version": "1.4.0",
+ "format": "1.4",
  "name": "Floors first",
  "description": "Residential buildings where every floor is a band on the façade: a click opens the floor plan with each residence by type and status, then the residence card (plan, photos, VR) and its full page.",
  "status": "registered",
@@ -19,19 +19,36 @@
    "type": "building",
    "label": "Building",
    "scene": "facade",
-   "shape": "marker"
+   "shape": "marker",
+   "labelStyles": [
+    "label",
+    "badge",
+    "glyph",
+    "dot",
+    "card"
+   ]
   },
   {
    "type": "floor",
    "label": "Floor",
    "scene": "floorplan",
-   "shape": "hotspot"
+   "shape": "hotspot",
+   "labelStyles": [
+    "none",
+    "tag",
+    "callout"
+   ]
   },
   {
    "type": "unit",
    "label": "Residence",
    "scene": "page",
-   "shape": "hotspot"
+   "shape": "hotspot",
+   "labelStyles": [
+    "none",
+    "tag",
+    "callout"
+   ]
   }
  ],
  "features": [
@@ -45,7 +62,10 @@
   "tour",
   "payment-plans",
   "gallery",
-  "nearby"
+  "nearby",
+  "angles",
+  "films",
+  "callout-labels"
  ],
  "fields": {
   "unit": [
@@ -178,6 +198,38 @@
    "spec": "Straight-on render of the whole building, every floor visible (we draw the floor bands on it)",
    "use": "scene-image",
    "multiple": true
+  },
+  {
+   "level": "building",
+   "id": "back",
+   "label": "Back view",
+   "mime": [
+    "image/webp",
+    "image/jpeg"
+   ],
+   "spec": "The same building from the other side, framed like the front, best at 3840 px wide or more",
+   "use": "side-view",
+   "view": "Back View"
+  },
+  {
+   "level": "building",
+   "id": "day-video",
+   "label": "Day video",
+   "mime": [
+    "video/mp4"
+   ],
+   "spec": "A clip of the same place by day, 10–30 s, 1080p or better; it plays in a loop, without sound",
+   "use": "day-film"
+  },
+  {
+   "level": "building",
+   "id": "night-video",
+   "label": "Night video",
+   "mime": [
+    "video/mp4"
+   ],
+   "spec": "A clip of the same place by night, 10–30 s, 1080p or better; it plays in a loop, without sound",
+   "use": "night-film"
   },
   {
    "level": "floor",

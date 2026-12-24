@@ -1,7 +1,7 @@
 {
  "id": "orbit-tower",
- "version": "1.1.0",
- "format": "1.1",
+ "version": "1.2.0",
+ "format": "1.4",
  "name": "Orbit tower",
  "description": "Buildings in a drone orbit the visitor turns, units outlined on the façade as it turns, then floor plans and the unit card with plan, photos, videos, 3D model and VR.",
  "status": "registered",
@@ -19,7 +19,12 @@
    "type": "building",
    "label": "Building",
    "scene": "orbit",
-   "shape": "hotspot"
+   "shape": "hotspot",
+   "labelStyles": [
+    "none",
+    "tag",
+    "callout"
+   ]
   },
   {
    "type": "floor",
@@ -191,6 +196,26 @@
    "required": true,
    "spec": "One full turn round the building at constant speed and height, no cuts, 1080p or better (we measure the floors on it)",
    "use": "orbit-video"
+  },
+  {
+   "level": "building",
+   "id": "day-video",
+   "label": "Day video",
+   "mime": [
+    "video/mp4"
+   ],
+   "spec": "A clip of the same place by day, 10–30 s, 1080p or better; it plays in a loop, without sound",
+   "use": "day-film"
+  },
+  {
+   "level": "building",
+   "id": "night-video",
+   "label": "Night video",
+   "mime": [
+    "video/mp4"
+   ],
+   "spec": "A clip of the same place by night, 10–30 s, 1080p or better; it plays in a loop, without sound",
+   "use": "night-film"
   },
   {
    "level": "floor",

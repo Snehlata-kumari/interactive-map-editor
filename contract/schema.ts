@@ -148,6 +148,8 @@ export const Hotspot = z.strictObject({
   use: ResourceUse.optional(),
   /** 1.6: its own colour, instead of its category's. */
   color: Hex.optional(),
+  /** 1.7: its name on the map, instead of the scene's `showLabels` / `labelStyle`. */
+  labelStyle: z.enum(["none", "tag", "callout"]).optional(),
 });
 
 export const Marker = z.strictObject({
@@ -158,6 +160,8 @@ export const Marker = z.strictObject({
   category: z.string().optional(),
   /** 1.6: its own colour, instead of its category's. */
   color: Hex.optional(),
+  /** 1.7: how this pin looks, instead of its category's `style`. */
+  style: z.enum(["label", "badge", "glyph", "dot"]).optional(),
   link: z.string().optional(),
   info: Info.optional(),
   callout: z.strictObject({ image: z.string(), subtitle: z.string().optional(), cta: z.string().optional() }).optional(),

@@ -62,6 +62,12 @@ export interface Shape {
    *  outline's unit data and shared-media choices, as in the file. Edited in
    *  the Unit data panel, by the project's template (lib/contract-adapter.ts). */
   data?: ShapeData;
+  /** Its label on the POC site. Areas: none, tag, callout; pins: label, badge, glyph, dot, or "card"
+   *  (`callout`, for a pin that opens a scene). "default": as the scene's / group's.
+   *  Absent: not known here, so what its file says stays. */
+  labelStyle?: "default" | "none" | "tag" | "callout" | NonNullable<ContractMarkerCategory["style"]> | "card";
+  /** Pins with labelStyle "card": the photo (default: the picture of the scene it opens), a second line, the button's words. */
+  callout?: { image?: string; subtitle?: string; cta?: string };
   /** Lines: the way from one place of the scene to another (shape ids), shown
    *  to visitors who pick `to`. Its ends stay on them (lib/routes.ts). */
   route?: ShapeRoute;
@@ -213,6 +219,9 @@ export interface Scene {
   /** Clips visitors can play over it on the POC site (day, night, drone): a strip of cards.
    *  Absent: not known here, so what its file says stays; empty: none. */
   films?: ContractProject["scenes"][number]["films"];
+  /** The scenes showing the same place from its sides, this one included ("Change View" on the POC site).
+   *  Absent: not known here; empty: none (lib/scene-sides.ts). */
+  angles?: ContractProject["scenes"][number]["angles"];
 }
 
 export interface Category {

@@ -2073,6 +2073,14 @@
                 "color": {
                   "type": "string",
                   "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                "labelStyle": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "tag",
+                    "callout"
+                  ]
                 }
               },
               "required": [
@@ -2117,6 +2125,15 @@
                 "color": {
                   "type": "string",
                   "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                "style": {
+                  "type": "string",
+                  "enum": [
+                    "label",
+                    "badge",
+                    "glyph",
+                    "dot"
+                  ]
                 },
                 "link": {
                   "type": "string"
@@ -2904,6 +2921,6 @@
     "scenes"
   ],
   "additionalProperties": false,
-  "$id": "https://interactive-map.local/contract/1.6.0/project.schema.json",
-  "title": "Interactive map project, contract 1.6.0"
+  "$id": "https://interactive-map.local/contract/1.7.0/project.schema.json",
+  "title": "Interactive map project, contract 1.7.0"
 }

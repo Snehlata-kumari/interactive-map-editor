@@ -87,9 +87,9 @@ export function findings(project: Project): FindingGroup[] {
     }
   }
 
-  // Template projects also reach scenes in ways the editor doesn't hold (floor lists, angles), so only our own are checked.
+  // Template projects also reach scenes in ways the editor doesn't hold (floor lists), so only our own are checked.
   if (!project.contract && ids.has(project.startScene)) {
-    const links = new Map(project.scenes.map((s) => [s.id, s.shapes.flatMap((x) => (x.link ? [x.link] : []))]));
+    const links = new Map(project.scenes.map((s) => [s.id, [...s.shapes.flatMap((x) => (x.link ? [x.link] : [])), ...(s.angles ?? []).map((a) => a.scene)]]));
     const seen = new Set<string>();
     const queue = [project.startScene];
     while (queue.length) {

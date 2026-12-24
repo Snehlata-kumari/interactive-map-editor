@@ -8,9 +8,12 @@
  * - An item whose files include its view (an asset used as `scene-image`,
  *   `scene-video` or `orbit-video`) gets a scene; the others are shown on the
  *   nearest scene above. Each item becomes an entity, and a hotspot or marker
- *   on its parent's scene (the level's `shape`) carrying its data and a link
+ *   on its parent's scene (the level's `shape`, in the label style chosen for it) carrying its data and a link
  *   to its own scene. Shapes are not traced yet: hotspots start as small
  *   labelled squares in a row, markers as points, to be redrawn in the editor.
+ * - Optional views only when their files were given: another side becomes a
+ *   scene of its own joined by `angles` (Change View), with the same outlines
+ *   to place; day / night videos become the scene's `films`.
  * - Shared media become `resources` and `use`; project rules naming media of
  *   one building move onto that building (the contract allows project rules
  *   only for project media; the result is the same). A unit's card lists the
@@ -23,7 +26,8 @@
  */
 import { CONTRACT_VERSION } from "@/contract/version.ts";
 import type { ContractHotspot, ContractMedia, ContractMediaEntry, ContractProject, ContractResourceRule, ContractScene } from "@/contract/schema.ts";
-import { resourceFor, SCENE_USES, slotsOf, type Draft, type DraftEntity, type DraftFile } from "./draft";
+import { resourceFor, SCENE_USES, slotsOf, slug, type Draft, type DraftEntity, type DraftFile } from "./draft";
+import { withFilm } from "./scene-films";
 import type { ContractTemplate } from "./templates/manifest";
 
 type Field = ContractTemplate["fields"][string][number];
@@ -146,6 +150,11 @@ export function buildProject(t: ContractTemplate, d: Draft, fileSrc: (f: DraftFi
   const level = (type: string) => t.levels.find((l) => l.type === type);
   const viewFiles = (e: DraftEntity) => t.assets.filter((a) => a.level === e.type && a.use && SCENE_USES.has(a.use)).flatMap((a) => d.files.filter((f) => f.asset === `${a.level}/${a.id}` && f.entity === e.id).map((f) => ({ a, f })));
   const sceneOf = new Map<string, ContractScene>();
+  /** An item's other sides, by its id: scenes beside its own. */
+  const sidesOf = new Map<string, ContractScene[]>();
+  const taken = new Set(d.entities.map((e) => e.id));
+  /** Files of an item for a use the template has at its level, in the template's order. */
+  const filesFor = (e: DraftEntity, use: string) => t.assets.filter((a) => a.level === e.type && a.use === use).map((a) => ({ a, files: d.files.filter((f) => f.asset === `${a.level}/${a.id}` && f.entity === e.id) }));
   for (const e of d.entities) {
     const views = viewFiles(e);
     if (!views.length) continue;
@@ -159,6 +168,30 @@ export function buildProject(t: ContractTemplate, d: Draft, fileSrc: (f: DraftFi
     if (!image && video) notes.push(`${e.label}: add a still of the video as the scene image in the editor, to trace on`);
     const more = views.filter((v) => v.a.use === "scene-image").slice(1);
     if (more.length) notes.push(`${e.label}: ${more.length} more view${more.length > 1 ? "s" : ""} uploaded; the first is the scene, the rest are in the project's folder`);
+    for (const time of ["day", "night"] as const) {
+      const film = filesFor(e, `${time}-film`).flatMap((x) => x.files)[0];
+      if (film) scene.films = withFilm(scene.films, time, { video: fileSrc(film) });
+    }
+    const sides: { label: string; scene: ContractScene }[] = [];
+    for (const { a, files } of filesFor(e, "side-view"))
+      for (const [n, f] of files.entries()) {
+        const label = `${a.view ?? a.label}${files.length > 1 ? ` ${n + 1}` : ""}`;
+        let id = `${e.id}-${slug(label)}`;
+        for (let i = 2; taken.has(id); i++) id = `${e.id}-${slug(label)}-${i}`;
+        taken.add(id);
+        const isVideo = f.mime.startsWith("video/");
+        const side: ContractScene = { id, title: `${e.label} · ${label}`, image: isVideo ? "" : fileSrc(f) };
+        if (isVideo) {
+          side.video = fileSrc(f);
+          notes.push(`${side.title}: add a still of the video as the scene image in the editor, to trace on`);
+        } else if (f.width && f.height) side.size = [f.width, f.height];
+        sides.push({ label, scene: side });
+      }
+    if (sides.length) {
+      const angles = [{ label: views[0].a.view ?? "Front View", scene: e.id }, ...sides.map((s) => ({ label: s.label, scene: s.scene.id }))];
+      for (const s of [scene, ...sides.map((x) => x.scene)]) s.angles = angles.map((x) => ({ ...x }));
+      sidesOf.set(e.id, sides.map((s) => s.scene));
+    }
     sceneOf.set(e.id, scene);
   }
   /** The nearest scene above an item (its own excluded). */
@@ -208,9 +241,15 @@ export function buildProject(t: ContractTemplate, d: Draft, fileSrc: (f: DraftFi
     counts.set(host.id, n + 1);
     untraced.set(host.title, (untraced.get(host.title) ?? 0) + 1);
     const link = sceneOf.has(e.id) ? e.id : undefined;
+    const label = l?.labelStyles?.find((x) => x === d.labels?.[e.type]);
     if (shape === "marker") {
       const [x, y] = square(n)[0];
       const marker: ContractMarker = { id: e.id, label: e.label, point: [x + SQUARE / 2, y + SQUARE / 2], ...(link && { link }) };
+      const photo = sceneOf.get(e.id)?.image;
+      if (label === "card") {
+        // The photo card is a button to the item's own view, with its picture.
+        if (photo) marker.callout = { image: photo };
+      } else if (label === "label" || label === "badge" || label === "glyph" || label === "dot") marker.style = label;
       (host.markers ??= []).push(marker);
       continue;
     }
@@ -227,14 +266,27 @@ export function buildProject(t: ContractTemplate, d: Draft, fileSrc: (f: DraftFi
       ...(e.categories && { categories: e.categories }),
       ...(e.values && { values: e.values }),
       ...(link && { link }),
+      ...((label === "none" || label === "tag" || label === "callout") && { labelStyle: label }),
       ...(media.length && { info: { title: e.label, media } }),
     };
     (host.hotspots ??= []).push(hotspot);
     if (shape === "slot") notes.push(`${e.label}: an orbit slot; place it on the turning building in the editor`);
   }
 
+  // Each side shows the same items, to place where they are seen from there.
+  for (const [id, sides] of sidesOf) {
+    const main = sceneOf.get(id)!;
+    for (const s of sides) {
+      if (main.parent) s.parent = main.parent;
+      if (main.hotspots) s.hotspots = structuredClone(main.hotspots);
+      if (main.markers) s.markers = structuredClone(main.markers);
+      const n = (s.hotspots?.length ?? 0) + (s.markers?.length ?? 0);
+      if (n) notes.push(`${s.title}: the same ${n} item${n > 1 ? "s" : ""} to trace or place as seen from this side; delete the ones it doesn't show`);
+    }
+  }
+
   // How each scene shows what's on it: colour by the first coloured choice, filters on the data.
-  for (const s of sceneOf.values()) {
+  for (const s of [...sceneOf.values(), ...[...sidesOf.values()].flat()]) {
     const childLevels = new Set((s.hotspots ?? []).map((h) => byId.get(h.id)?.type));
     const fields = t.levels.filter((l) => childLevels.has(l.type)).flatMap((l) => t.fields[l.type] ?? []);
     const colour = fields.find((f) => f.kind === "category" && f.options?.some((o) => o.color));
@@ -245,7 +297,7 @@ export function buildProject(t: ContractTemplate, d: Draft, fileSrc: (f: DraftFi
     if (s.hotspots?.length) s.showLabels = true;
   }
   // Scenes in hierarchy order (parents first), as the viewer lists them.
-  project.scenes = d.entities.filter((e) => sceneOf.has(e.id)).map((e) => sceneOf.get(e.id)!);
+  project.scenes = d.entities.filter((e) => sceneOf.has(e.id)).flatMap((e) => [sceneOf.get(e.id)!, ...(sidesOf.get(e.id) ?? [])]);
 
   for (const [title, n] of untraced) notes.unshift(`${title}: ${n} item${n > 1 ? "s" : ""} to trace or place (put in a row at the top left)`);
   return { project, notes: [...new Set(notes)], errors };

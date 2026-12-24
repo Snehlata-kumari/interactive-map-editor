@@ -6,6 +6,7 @@ import { validateProject } from "../contract/validate.ts";
 import { fromContract, isContractProject, toContract, toPreviewContract } from "../lib/contract-adapter.ts";
 import { fillLooks, lookId, lookOf, LOOKS, withLook, withPreset } from "../lib/scene-look.ts";
 import { filmOf, withFilm } from "../lib/scene-films.ts";
+import { sidesAfter, withSides } from "../lib/scene-sides.ts";
 import type { Project } from "../lib/types.ts";
 
 const blinking = { hotspotStyle: "outline", hotspotColor: "#F59E0B", hotspotBlink: true, showLabels: true, labelStyle: "callout" } as const;
@@ -92,4 +93,40 @@ test("a file's clips stay when the editor doesn't know them, and go when emptied
   assert.deepEqual(toContract(old, f), f);
   assert.deepEqual(fillLooks(old, f).scenes[0].films, f.scenes[0].films);
   assert.ok(!("films" in toContract({ ...p, scenes: [{ ...p.scenes[0], films: [] }] }, f).scenes[0]));
+});
+
+const blank = (id: string) => ({ id, title: id, image: `/${id}.webp`, width: 10, height: 10, shapes: [] });
+
+test("sides are listed on every one, and follow a rename, a removal and a new group", () => {
+  const p = own({ startScene: "a", scenes: ["a", "b", "c"].map(blank) });
+  const pair = [{ label: "Front View", scene: "a" }, { label: "Back View", scene: "b" }];
+  const joined = withSides(p, "a", pair);
+  assert.deepEqual(joined.scenes.map((s) => s.angles), [pair, pair, undefined]);
+  const out = toPreviewContract(joined);
+  assert.deepEqual(out.scenes.map((s) => s.angles), [pair, pair, undefined]);
+  assert.deepEqual(errors(out), []);
+  assert.deepEqual(sidesAfter(joined.scenes[0], "b", "rear").angles![1], { label: "Back View", scene: "rear" });
+  assert.deepEqual(sidesAfter(joined.scenes[0], "b").angles, []);
+  assert.deepEqual(withSides(joined, "a", []).scenes.map((s) => s.angles), [[], [], undefined]);
+  const moved = withSides(joined, "c", [{ label: "Front View", scene: "c" }, { label: "Back View", scene: "b" }]);
+  assert.deepEqual(moved.scenes[0].angles, []);
+  assert.equal(moved.scenes[1].angles![0].scene, "c");
+});
+
+test("one place's label style and photo card reach the preview and can be cleared", () => {
+  const p = own();
+  const pin = { id: "p", label: "P", kind: "pin" as const, points: [[5, 5]] as [number, number][], labelStyle: "card" as const, callout: { subtitle: "3 towers" } };
+  const shapes = [{ ...p.scenes[0].shapes[0], labelStyle: "callout" as const }, { ...pin, link: "t" }, { ...pin, id: "q" }, { ...pin, id: "r", labelStyle: "badge" as const }];
+  const out = toPreviewContract({ ...p, scenes: [{ ...p.scenes[0], shapes }, blank("t")] });
+  assert.equal(out.scenes[0].hotspots![0].labelStyle, "callout");
+  const [card, linkless, badge] = out.scenes[0].markers!;
+  assert.deepEqual(card.callout, { image: "/t.webp", subtitle: "3 towers" });
+  assert.ok(!linkless.callout && badge.style === "badge" && !badge.callout);
+  assert.deepEqual(errors(out), []);
+  const back = fromContract(out);
+  assert.deepEqual(toContract(back, out), out);
+  const cleared = toContract({ ...back, scenes: back.scenes.map((s) => ({ ...s, shapes: s.shapes.map((x) => ({ ...x, labelStyle: "default" as const })) })) }, out).scenes[0];
+  assert.ok(!cleared.markers![0].callout && !cleared.markers![2].style && !cleared.hotspots![0].labelStyle);
+  const old = { ...back, scenes: back.scenes.map((s) => ({ ...s, shapes: s.shapes.map((x) => ({ ...x, labelStyle: undefined, callout: undefined })) })) };
+  assert.deepEqual(toContract(old, out), out);
 });

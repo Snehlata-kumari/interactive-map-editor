@@ -340,7 +340,11 @@ holds the looks the POCs use (blinking buildings with name cards, blinking marke
 areas…); every setting it is made of can then be changed: how areas are drawn, highlight colour,
 blinking, strength, names, picture fit, zoom button. **Use this look on every scene** copies it.
 **Scenes → Filters (POC site)** picks the tick boxes, sliders and search box visitors get.
-**Scenes → Day / night view**: tick it and upload a day and / or a night video; visitors switch
+**Scenes → Views & video → Front / back view**: tick it and upload the other side (or pick a scene);
+each side is a scene of its own, and visitors switch with buttons at the bottom.
+**Inspector → Appearance → Label style** sets one area's or pin's label: on hover, on the area, a
+card above it; for pins a name, icon, dot or a photo card with a button to the scene it opens.
+**Day / night view** (same section): tick it and upload a day and / or a night video; visitors switch
 between the scene and the videos with cards at the bottom.
 **Project → Layout (POC site)** says which parts of the viewer show, and where. See them with
 **View on POC**. Code: `lib/scene-look.ts`, `scene-look-section.tsx`, `scene-filters-section.tsx`.
@@ -581,6 +585,10 @@ was. Reference images, styles, lines and shape colours are kept in the file's
 `editor` field, which the POC site ignores. Renaming a unit's id makes it a new
 unit: its POC data stays with the old id. Copy the file back to the POC repo's
 `data/pocs/<slug>/project.json` to publish it there.
+
+**Optional views in the form.** Where the template offers them, an item has tick boxes **Front /
+back view** and **Day / night view** (they open the uploads), and each level a **Label style**
+menu. Anything left empty isn't in the project, and the site shows no button for it.
 
 **Templates.** A POC project is built on a template (`templates/<id>/template.json`,
 the editor's own; see `templates/README.md`): the levels a visitor walks

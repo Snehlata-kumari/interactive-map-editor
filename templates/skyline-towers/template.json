@@ -1,7 +1,7 @@
 {
  "id": "skyline-towers",
- "version": "1.0.0",
- "format": "1.2",
+ "version": "1.1.0",
+ "format": "1.4",
  "name": "Skyline towers",
  "description": "A country or city map down to one skyline photo with every tower outlined by stage, each tower in several real photos (Change View) with its floors marked, then floor plans with a floor picker, filters and a unit list, and each apartment's plan, photos and 360° tour.",
  "status": "registered",
@@ -24,18 +24,33 @@
    "type": "building",
    "label": "Tower",
    "scene": "facade",
-   "shape": "hotspot"
+   "shape": "hotspot",
+   "labelStyles": [
+    "none",
+    "tag",
+    "callout"
+   ]
   },
   {
    "type": "floor",
    "label": "Floor",
    "scene": "floorplan",
-   "shape": "hotspot"
+   "shape": "hotspot",
+   "labelStyles": [
+    "none",
+    "tag",
+    "callout"
+   ]
   },
   {
    "type": "unit",
    "label": "Apartment",
-   "shape": "hotspot"
+   "shape": "hotspot",
+   "labelStyles": [
+    "none",
+    "tag",
+    "callout"
+   ]
   }
  ],
  "features": [
@@ -50,7 +65,8 @@
   "angles",
   "tour",
   "gallery",
-  "nearby"
+  "nearby",
+  "films"
  ],
  "fields": {
   "building": [
@@ -203,17 +219,93 @@
    "use": "scene-image"
   },
   {
+   "level": "skyline",
+   "id": "day-video",
+   "label": "Day video",
+   "mime": [
+    "video/mp4"
+   ],
+   "spec": "A clip of the same place by day, 10–30 s, 1080p or better; it plays in a loop, without sound",
+   "use": "day-film"
+  },
+  {
+   "level": "skyline",
+   "id": "night-video",
+   "label": "Night video",
+   "mime": [
+    "video/mp4"
+   ],
+   "spec": "A clip of the same place by night, 10–30 s, 1080p or better; it plays in a loop, without sound",
+   "use": "night-film"
+  },
+  {
    "level": "building",
    "id": "facade",
-   "label": "Tower photos",
+   "label": "Tower photo (front)",
    "mime": [
     "image/webp",
     "image/jpeg"
    ],
    "required": true,
-   "spec": "Two or more photos per tower from different sides, straight on, as many floors visible as possible (floors hidden in a photo open from the floor picker)",
+   "spec": "The tower from its main side, straight on, as many floors visible as possible (floors hidden in a photo open from the floor picker)",
    "use": "scene-image",
-   "multiple": true
+   "view": "Front View"
+  },
+  {
+   "level": "building",
+   "id": "back",
+   "label": "Back view",
+   "mime": [
+    "image/webp",
+    "image/jpeg"
+   ],
+   "spec": "The same building from the other side, framed like the front, best at 3840 px wide or more",
+   "use": "side-view",
+   "view": "Back View"
+  },
+  {
+   "level": "building",
+   "id": "left",
+   "label": "Left view",
+   "mime": [
+    "image/webp",
+    "image/jpeg"
+   ],
+   "spec": "The same building from this side, framed like the front, best at 3840 px wide or more",
+   "use": "side-view",
+   "view": "Left View"
+  },
+  {
+   "level": "building",
+   "id": "right",
+   "label": "Right view",
+   "mime": [
+    "image/webp",
+    "image/jpeg"
+   ],
+   "spec": "The same building from this side, framed like the front, best at 3840 px wide or more",
+   "use": "side-view",
+   "view": "Right View"
+  },
+  {
+   "level": "building",
+   "id": "day-video",
+   "label": "Day video",
+   "mime": [
+    "video/mp4"
+   ],
+   "spec": "A clip of the same place by day, 10–30 s, 1080p or better; it plays in a loop, without sound",
+   "use": "day-film"
+  },
+  {
+   "level": "building",
+   "id": "night-video",
+   "label": "Night video",
+   "mime": [
+    "video/mp4"
+   ],
+   "spec": "A clip of the same place by night, 10–30 s, 1080p or better; it plays in a loop, without sound",
+   "use": "night-film"
   },
   {
    "level": "floor",

@@ -3,7 +3,7 @@
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { childLevels, entityId, formAssets, lower, plural, resourceFor, setEntityUse, slotsOf, type Draft, type DraftEntity, type DraftFile, type FieldInput as Value } from "@/lib/draft";
-import type { ContractTemplate } from "@/lib/templates/manifest";
+import { isViewUse, type ContractTemplate } from "@/lib/templates/manifest";
 import { BUTTON, LABEL } from "@/components/atoms/styles";
 import { Select } from "@/components/molecules/select";
 import { Badge } from "@/components/atoms/badge";
@@ -11,6 +11,7 @@ import { ConfirmButton } from "@/components/molecules/confirm-button";
 import { FieldInput } from "./field-input";
 import { FileSlot } from "./file-slot";
 import { FORM_INPUT } from "./form-ui";
+import { OptionalViews } from "./optional-views";
 
 type Level = ContractTemplate["levels"][number];
 
@@ -151,11 +152,12 @@ function EntityCard(props: Props & { entity: DraftEntity }) {
         </div>
         {assets.length > 0 && (
           <div className="grid gap-3 sm:grid-cols-2">
-            {assets.map((a) => (
+            {assets.filter((a) => !isViewUse(a.use)).map((a) => (
               <FileSlot key={a.id} draftId={draft.id} asset={a} entity={e.id} files={draft.files} onAdd={onAddFile} onRemove={onRemoveFile} beforeUpload={beforeUpload} />
             ))}
           </div>
         )}
+        <OptionalViews assets={assets} draftId={draft.id} entity={e.id} files={draft.files} onAdd={onAddFile} onRemove={onRemoveFile} beforeUpload={beforeUpload} />
         <OwnMedia {...props} />
         {(children.length > 0 || childLevels(template, e.type).length > 0) && (
           <div className="space-y-2 border-l-2 border-hairline pl-3">

@@ -1,4 +1,5 @@
 import { acceptedMime } from "@/lib/draft";
+import { labelStyleName } from "@/lib/label-styles";
 import type { ContractTemplate } from "@/lib/templates/manifest";
 import { SURFACE } from "@/components/atoms/styles";
 import { Badge } from "@/components/atoms/badge";
@@ -111,6 +112,7 @@ export function TemplateRequirements({ template }: { template: ContractTemplate 
                 <span className="font-normal text-ink-48"> · add as many as needed</span>
               </p>
               {template.fields[l.type]?.length ? <FieldList fields={template.fields[l.type]} /> : <p className="text-[12px] text-ink-48">A name; no other data.</p>}
+              {l.labelStyles && <p className="text-[12px] text-ink-48">Label styles (optional): {l.labelStyles.map(labelStyleName).join(", ")}</p>}
             </li>
           ))}
         </ol>

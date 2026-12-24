@@ -12,6 +12,7 @@ import { Step } from "@/components/molecules/step";
 import { FieldInput } from "./field-input";
 import { FileSlot } from "./file-slot";
 import { HierarchyEditor } from "./hierarchy-editor";
+import { LevelLabels } from "./level-labels";
 import { SharedMedia } from "./shared-media";
 import { SheetImport } from "./sheet-import";
 import { MakeProject } from "./make-project";
@@ -214,6 +215,7 @@ export function ProjectForm({ template, initial }: { template: ContractTemplate;
             </p>
             <SheetImport template={template} draft={draft} onApply={(entities) => setEntities(entities)} />
             <HierarchyEditor template={template} draft={draft} problems={problems} onEntities={setEntities} onAddFile={addFile} onRemoveFile={removeFile} beforeUpload={flush} />
+            <LevelLabels template={template} draft={draft} onChange={(labels) => update((d) => ({ ...d, labels }))} />
           </Step>
         </section>
         {!!template.resources?.length && (

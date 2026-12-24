@@ -88,6 +88,8 @@ project's own: nothing is worked out from the picture.
 **Version 1.6.0** adds `color` (#rrggbb) on hotspots and markers: that one's own colour, which
 wins over its category's. A scene's `markerFilter: true` shows the show / hide bar for a single
 marker category too (unset: from two). A marker category's `pulse` makes its pins ripple, or not.
+**Version 1.7.0** adds a label style for one place: `labelStyle` on a hotspot (`none`, `tag`,
+`callout`; wins over the scene's) and `style` on a marker (as a marker category's; wins over it).
 
 ## Shared resources
 

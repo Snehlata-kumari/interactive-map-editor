@@ -11,7 +11,7 @@
 import type { Issue } from "@/contract/validate.ts";
 import type { ContractEntity, ContractResourceRule, ContractResourceUse } from "@/contract/schema.ts";
 import { pickResource } from "@/contract/resolve.ts";
-import type { ContractTemplate } from "./templates/manifest";
+import { isViewUse, type ContractTemplate, type LabelStyleId } from "./templates/manifest.ts";
 
 type Field = ContractTemplate["fields"][string][number];
 type Asset = ContractTemplate["assets"][number];
@@ -77,6 +77,8 @@ export interface Draft {
   use?: ContractResourceUse;
   /** The item whose view the map opens on, when several at the top have one (else the first). */
   start?: string;
+  /** The label style chosen for a level (template levels[].labelStyles); none: the viewer's standard. */
+  labels?: Record<string, LabelStyleId>;
   /** Set when the project was made from it (data/projects/<slug>/). */
   made?: { slug: string; at: string };
 }
@@ -291,6 +293,13 @@ export function checkDraft(t: ContractTemplate, d: Draft): Issue[] {
     for (const e of d.entities.filter((x) => x.type === a.level))
       if (!files.some((f) => f.entity === e.id)) error(`files.${assetKey(a)}.${e.id}`, `${e.label} · ${a.label}: required`);
   }
+
+  // Another side or a day / night video is a view beside the item's own.
+  const views = new Set(viewItems(t, d).map((e) => e.id));
+  for (const a of t.assets.filter((x) => isViewUse(x.use)))
+    for (const e of d.entities)
+      if (e.type === a.level && !views.has(e.id) && d.files.some((f) => f.asset === assetKey(a) && f.entity === e.id))
+        error(`files.${assetKey(a)}.${e.id}`, `${e.label} · ${a.label}: add its main picture or video first`);
 
   // Shared media: each one well placed and filled, each slot answered.
   const resources = new Map((d.resources ?? []).map((r) => [r.id, r]));

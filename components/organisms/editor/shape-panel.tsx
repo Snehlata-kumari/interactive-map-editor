@@ -13,6 +13,7 @@ import { Field } from "@/components/molecules/field";
 import { LabelTip } from "@/components/molecules/label-tip";
 import { Select } from "@/components/molecules/select";
 import { IconPicker } from "./icon-picker";
+import { LabelField } from "./label-field";
 import { OrbitKeys } from "./orbit-keys";
 import { RouteFields } from "./route-fields";
 import { UnitData } from "./unit-data";
@@ -231,6 +232,8 @@ export function ShapePanel({ project, scene, selected, onSelect, onChange, onSty
           {selected.every((s) => s.kind === "pin") && (
             <PinIconField project={project} selected={selected} onChange={onChange} />
           )}
+
+          <LabelField selected={selected} onChange={onChange} />
 
           {selected.some((s) => s.kind !== "pin" && !isRoute(s)) && (
             <div className="space-y-1.5">
