@@ -12,6 +12,8 @@ import { Field } from "@/components/molecules/field";
 import { LabelTip } from "@/components/molecules/label-tip";
 import { slugify, uploadImage, uploadOrbitVideo } from "@/lib/scene-image";
 import { IconPicker } from "./icon-picker";
+import { SceneFiltersSection } from "./scene-filters-section";
+import { SceneLookSection } from "./scene-look-section";
 import { PlotDetails } from "./plot-details";
 import { PlotLook } from "./plot-look";
 import { SceneVideoField } from "./scene-video-field";
@@ -307,6 +309,8 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onPlac
               </button>
             </div>
           </Section>
+          <SceneLookSection project={project} scene={scene} onChange={onChange} />
+          <SceneFiltersSection project={project} scene={scene} onChange={onChange} />
           {/* Rarely needed, and long to explain: closed unless this scene already uses one. */}
           <Section title="Video & turning view" defaultOpen={!!(scene.video || scene.orbit)}>
             {!scene.orbit && <SceneVideoField video={scene.video} onChange={(video) => setScene({ video })} onStatus={onStatus} />}
@@ -366,7 +370,7 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onPlac
 
       <LayoutSection project={project} onChange={onChange} />
 
-      <AmenitiesSection project={project} onChange={onChange} onPlace={onPlaceGroup} onStatus={onStatus} />
+      <AmenitiesSection project={project} scene={scene} onChange={onChange} onPlace={onPlaceGroup} onStatus={onStatus} />
       <RoutesSection project={project} onChange={onChange} />
       <FilterColoursSection project={project} onChange={onChange} />
 

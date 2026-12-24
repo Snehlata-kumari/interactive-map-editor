@@ -25,10 +25,9 @@ type Settings = { visible: boolean; position?: string; mode?: string; collapsed?
 export function LayoutSection({ project, onChange }: { project: Project; onChange: (project: Project) => void }) {
   const templates = useTemplates();
   const [screen, setScreen] = useState<Screen>("components");
-  if (!project.contract) return null;
   const parts = partsOf(templateOf(project, templates ?? []));
-  const ui = project.contract.ui;
-  const write = (next: ContractUi | undefined) => onChange({ ...project, contract: { ...project.contract, ui: next } });
+  const ui = project.contract ? project.contract.ui : project.ui;
+  const write = (next: ContractUi | undefined) => onChange(project.contract ? { ...project, contract: { ...project.contract, ui: next } } : { ...project, ui: next });
   const phone = screen === "mobile";
   const now = resolveUi(ui)[phone ? "mobile" : "desktop"] as unknown as Record<LayoutSpec["id"], Settings>;
   const presets = presetsFor(parts);
@@ -38,7 +37,7 @@ export function LayoutSection({ project, onChange }: { project: Project; onChang
     );
   return (
     <Section
-      title="Layout (viewer)"
+      title="Layout (POC site)"
       defaultOpen={false}
       action={
         ui && (

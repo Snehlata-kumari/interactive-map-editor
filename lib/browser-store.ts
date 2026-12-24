@@ -1,3 +1,4 @@
+import { fillLooks } from "./scene-look";
 import type { ContractProject } from "@/contract/schema.ts";
 import type { Draft } from "./draft";
 import type { Project } from "./types";
@@ -164,7 +165,7 @@ export async function openedProject(starter?: Project): Promise<Project> {
   if (!name && starter?.scenes.length) await saveProject(starter);
   const p = (name && (await get<{ project: Project }>("projects", name))?.project) || starter || EMPTY_PROJECT;
   await loadImages(p);
-  return p;
+  return fillLooks(p, await baseOf(p));
 }
 
 /** A name no stored project has yet, from the title. */
@@ -225,7 +226,7 @@ export async function addSiteProjects(load: () => Promise<{ project: Project; ba
   }
   if (round !== 2) for (const s of site) if (s.project.scenes.length && !have.has(sameProject(s.project))) await addProject(s.project, s.base);
   await put("meta", "siteProjectsAdded", 3);
-  return opened;
+  return opened && fillLooks(opened, await baseOf(opened));
 }
 
 /** Every project in this browser except the open one. */

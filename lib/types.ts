@@ -208,6 +208,8 @@ export interface Scene {
   colorBy?: string;
   /** Contract projects: the filters visitors get here, by category / value id. */
   filters?: { categories?: string[]; ranges?: string[]; search?: boolean };
+  /** How it looks on the POC site (lib/scene-look.ts). Absent: not known here, so what its file says stays. */
+  look?: import("./scene-look").SceneLook;
 }
 
 export interface Category {
@@ -220,6 +222,8 @@ export interface Category {
   /** How its pins look on the POC site, and the icon disc's size (px). */
   pinStyle?: ContractMarkerCategory["style"];
   pinSize?: number;
+  /** Its pins ripple. Unset: names and dots do, icons only where the pin opens a scene. */
+  pinPulse?: boolean;
   /** Look of every plot in this category (e.g. Sold = grey, dashed). */
   style?: PlotStyle;
 }
@@ -243,6 +247,8 @@ export interface Project {
    *  from, kept apart in the browser (lib/browser-store.ts `baseOf`): it holds
    *  what the editor doesn't show (brand, gallery, card titles…). */
   baseId?: string;
+  /** The editor's own projects: the viewer's layout on the POC site (contract projects: `contract.ui`). */
+  ui?: ContractPart["ui"];
   /** How routes between places show: time, distance, colour (contract/routes.ts). */
   routes?: ContractRouteSettings;
 }

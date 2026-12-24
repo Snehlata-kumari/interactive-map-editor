@@ -19,6 +19,7 @@
  */
 import type { ContractProject } from "@/contract/schema.ts";
 import { attachRoutes, isRoute } from "./routes";
+import { LOOK_KEYS, lookOf, sceneLook } from "./scene-look";
 import type { Category, ContractPart, Orbit, PlotStyle, Point, Project, Scene, Shape, ShapeData } from "./types";
 
 type CScene = ContractProject["scenes"][number];
@@ -109,7 +110,7 @@ function derivedCategories(p: ContractProject, data: EditorData): Category[] {
     for (const o of p.categories?.[c]?.options ?? [])
       out.push(compact({ id: `${c}:${o.value}`, label: o.label, color: o.color ?? NEUTRAL, style: data.categoryStyles?.[`${c}:${o.value}`] }));
   for (const [k, m] of Object.entries(p.markerCategories ?? {}))
-    out.push(compact({ id: `${MARKER}${k}`, label: m.label, color: m.color ?? NEUTRAL, icon: m.icon, pinStyle: styleOf(m), pinSize: m.size, style: data.categoryStyles?.[`${MARKER}${k}`] }));
+    out.push(compact({ id: `${MARKER}${k}`, label: m.label, color: m.color ?? NEUTRAL, icon: m.icon, pinStyle: styleOf(m), pinSize: m.size, pinPulse: m.pulse, style: data.categoryStyles?.[`${MARKER}${k}`] }));
   return out;
 }
 
@@ -136,6 +137,7 @@ function shapesOf(scene: CScene, data: EditorData): Shape[] {
       kind: "polygon" as const,
       points: h.points,
       category: value !== undefined ? `${scene.colorBy}:${value}` : undefined,
+      color: h.color,
       link: h.link,
       slot: h.slot,
       // The colour category is the shape's `category`, not repeated here.
@@ -152,6 +154,7 @@ function shapesOf(scene: CScene, data: EditorData): Shape[] {
         kind: "pin" as const,
         points: [m.point],
         category: m.category ? `${MARKER}${m.category}` : undefined,
+        color: m.color,
         link: m.link,
         icon: m.icon,
         ...cardOf(m.info),
@@ -198,6 +201,7 @@ export function fromContract(p: ContractProject): Project {
         style: extra?.style,
         colorBy: s.colorBy,
         filters: s.filters,
+        look: sceneLook(s),
       });
       return s.routes?.length ? attachRoutes(scene) : scene;
     }),
@@ -294,7 +298,7 @@ export function toContract(edited: Project, base?: ContractProject): ContractPro
     if (same(compact({ ...c, style: undefined }), compact({ ...was, style: undefined }))) continue;
     if (id.startsWith(MARKER)) {
       const k = id.slice(MARKER.length);
-      markerCategories[k] = compact({ ...markerCategories[k], label: c.label, color: c.color, icon: c.icon, size: c.pinSize, ...(c.pinStyle !== was.pinStyle && { style: c.pinStyle }) });
+      markerCategories[k] = compact({ ...markerCategories[k], label: c.label, color: c.color, icon: c.icon, size: c.pinSize, pulse: c.pinPulse, ...(c.pinStyle !== was.pinStyle && { style: c.pinStyle }) });
     } else {
       const [cat, value] = [id.slice(0, id.indexOf(":")), id.slice(id.indexOf(":") + 1)];
       const category = categories[cat];
@@ -313,7 +317,7 @@ export function toContract(edited: Project, base?: ContractProject): ContractPro
     const used = kindsOf(c.id);
     if (group || used.has("pin")) {
       const k = group ? c.id.slice(MARKER.length) : c.id;
-      markerCategories[k] = compact({ label: c.label, color: c.color, icon: c.icon, style: c.pinStyle, size: c.pinSize });
+      markerCategories[k] = compact({ label: c.label, color: c.color, icon: c.icon, style: c.pinStyle, size: c.pinSize, pulse: c.pinPulse });
       if (c.style) (data.categoryStyles ??= {})[`${MARKER}${k}`] = c.style;
       pinGroups.set(c.id, k);
     }
@@ -342,6 +346,7 @@ export function toContract(edited: Project, base?: ContractProject): ContractPro
     scene = patch(scene, "video", s.video, was?.video);
     if (s.colorBy) scene = patch(scene, "colorBy", s.colorBy, was?.colorBy);
     if (s.filters) scene = patch(scene, "filters", s.filters, was?.filters);
+    if (s.look) for (const key of LOOK_KEYS) scene = patch(scene, key, s.look[key], was?.look?.[key]);
     if (!same(s.orbit, was?.orbit)) scene = patch(scene, "orbit", s.orbit as CScene["orbit"], undefined);
 
     const extra: NonNullable<EditorData["scenes"]>[string] = {};
@@ -359,8 +364,9 @@ export function toContract(edited: Project, base?: ContractProject): ContractPro
 
     for (const shape of s.shapes) {
       const before = givenShapes.get(shapeKey(shape));
-      // Shape fields with no place in the contract.
-      const kept = compact<ShapeExtra>({ color: shape.color, hidden: shape.hidden, style: shape.style, keys: shape.keys });
+      // Shape fields with no place in the contract (its colours are #rrggbb).
+      const ownColor = shape.color && HEX.test(shape.color) ? shape.color : undefined;
+      const kept = compact<ShapeExtra>({ color: ownColor ? undefined : shape.color, hidden: shape.hidden, style: shape.style, keys: shape.keys });
       if (isRoute(shape) && placeIds.has(shape.route.from) && placeIds.has(shape.route.to)) {
         let r: CRoute = baseRoutes.get(shape.id) ?? { id: shape.id, from: shape.route.from, to: shape.route.to };
         for (const key of ["from", "to", "mode", "distance", "minutes"] as const) r = patch(r, key, shape.route[key], before?.route?.[key]);
@@ -381,6 +387,7 @@ export function toContract(edited: Project, base?: ContractProject): ContractPro
         let h: CHotspot = baseHotspots.get(shape.id) ?? { id: shape.id, points: shape.points };
         h = patch(h, "points", shape.points, before?.points);
         h = patch(h, "label", shape.label, before?.label);
+        h = patch(h, "color", ownColor, h.color);
         h = patch(h, "link", shape.link, before?.link);
         h = patch(h, "slot", shape.slot, before?.slot);
         for (const key of ["values", "entity", "use"] as const) h = patch(h, key, shape.data?.[key], before?.data?.[key]);
@@ -395,6 +402,7 @@ export function toContract(edited: Project, base?: ContractProject): ContractPro
         let m: CMarker = baseMarkers.get(shape.id) ?? { id: shape.id, point: shape.points[0] ?? [50, 50], label: shape.label };
         m = patch(m, "point", shape.points[0] as Point, before?.points[0]);
         m = patch(m, "label", shape.label, before?.label);
+        m = patch(m, "color", ownColor, m.color);
         m = patch(m, "link", shape.link, before?.link);
         m = patch(m, "icon", shape.icon, before?.icon);
         // (a generated group kept in `editor` by an older save becomes a real one)
@@ -430,7 +438,9 @@ export function toContract(edited: Project, base?: ContractProject): ContractPro
  * plus what the viewer needs to show it as the editor does. Outlines are
  * coloured by their editor category (a contract category "category" that
  * each scene with categorised outlines colours by; pins are already grouped by
- * theirs), hidden shapes left out. One-way: not saved anywhere.
+ * theirs), with those categories as filters, a show / hide bar for the groups
+ * of pins and the editor's Plot look, unless the scene says otherwise; hidden
+ * shapes left out. One-way: not saved anywhere.
  */
 export function toPreviewContract(edited: Project): ContractProject {
   const out = toContract(edited);
@@ -450,8 +460,19 @@ export function toPreviewContract(edited: Project): ContractProject {
     const gone = new Set(edited.scenes[i].shapes.filter((s) => s.hidden).map((s) => s.id));
     const routes = scene.routes?.filter((r) => ![r.id, r.from, r.to].some((id) => gone.has(id)));
     const colored = hotspots.some((h) => h.categories?.category);
-    return compact({ ...scene, hotspots: scene.hotspots && hotspots, markers: scene.markers && markers, routes, colorBy: colored ? "category" : scene.colorBy });
+    const filters = scene.filters ?? { categories: ["category"], search: true };
+    return compact({
+      ...scene,
+      ...lookOf(edited, edited.scenes[i]),
+      hotspots: scene.hotspots && hotspots,
+      markers: scene.markers && markers,
+      routes,
+      colorBy: colored ? "category" : scene.colorBy,
+      filters: colored ? filters : undefined,
+      markerFilter: scene.markerFilter ?? (markers.some((m) => m.category) || undefined),
+    });
   });
+  if (edited.ui) out.ui = edited.ui;
   if (used.size)
     out.categories = {
       ...out.categories,

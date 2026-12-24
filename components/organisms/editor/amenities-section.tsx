@@ -8,8 +8,9 @@ import { LabelTip } from "@/components/molecules/label-tip";
 import { Section } from "@/components/molecules/section";
 import { Select } from "@/components/molecules/select";
 import { Slider } from "@/components/molecules/slider";
-import { isGroup, newGroup, PIN_SIZE, PIN_STYLES, pinsIn, type PinStyle } from "@/lib/amenities";
-import type { Category, Project } from "@/lib/types";
+import { hasGroupBar, isGroup, newGroup, PIN_SIZE, PIN_STYLES, pinsIn, type PinStyle } from "@/lib/amenities";
+import type { Category, Project, Scene } from "@/lib/types";
+import { withLook } from "@/lib/scene-look";
 import { IconPicker } from "./icon-picker";
 
 /**
@@ -17,8 +18,10 @@ import { IconPicker } from "./icon-picker";
  * icon (built-in or uploaded) and how the pins look. "Place on the image"
  * picks the Pin tool for that group.
  */
-export function AmenitiesSection({ project, onChange, onPlace, onStatus }: {
+export function AmenitiesSection({ project, scene, onChange, onPlace, onStatus }: {
   project: Project;
+  /** The open scene: its show / hide bar is set here. */
+  scene?: Scene;
   onChange: (project: Project) => void;
   /** Start placing pins of this group. */
   onPlace: (groupId: string) => void;
@@ -73,6 +76,10 @@ export function AmenitiesSection({ project, onChange, onPlace, onStatus }: {
                     <Select aria-label={`Style of ${g.label}`} value={style} options={[...PIN_STYLES]} onChange={(v) => set(g.id, { pinStyle: v as PinStyle })} />
                   </label>
                   <Slider label="Icon size" min={12} max={72} step={2} value={g.pinSize ?? PIN_SIZE[style]} format={(v) => `${v}px`} onChange={(v) => set(g.id, { pinSize: v === PIN_SIZE[style] ? undefined : v })} />
+                  <label className="flex cursor-pointer items-center gap-1.5 text-xs">
+                    <input type="checkbox" checked={g.pinPulse ?? (style === "label" || style === "dot")} onChange={(e) => set(g.id, { pinPulse: e.target.checked })} />
+                    Pulsing pins
+                  </label>
                   <button type="button" className={`${ICON_ACTION_DANGER} !w-auto gap-1 px-1.5 text-[12px]`} onClick={() => remove(g.id)}>
                     <X className="size-3.5" aria-hidden />
                     Remove group{pins ? ` (its ${pins} ${pins === 1 ? "pin stays" : "pins stay"}, plain)` : ""}
@@ -83,6 +90,19 @@ export function AmenitiesSection({ project, onChange, onPlace, onStatus }: {
           );
         })}
       </ul>
+      {scene?.shapes.some((s) => s.kind === "pin" && s.category) && (
+        <label className="flex cursor-pointer items-start gap-1.5 text-xs">
+          <input
+            type="checkbox"
+            className="mt-0.5"
+            checked={hasGroupBar(project, scene)}
+            onChange={(e) => onChange(withLook(project, scene.id, { markerFilter: e.target.checked }))}
+          />
+          <span>
+            Show / hide bar on “{scene.title}” <span className="text-ink-48">— visitors switch its groups on and off (POC site)</span>
+          </span>
+        </label>
+      )}
       <form
         className="flex gap-1.5"
         onSubmit={(e) => {

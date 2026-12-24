@@ -70,6 +70,9 @@ code. There are no browser tests: verify the UI with the generators'
   token in a project file: it is `UNITS_API_TOKEN_<HOST>` in `.env.local`, per host so
   it can't go to another address. `ui` is edited in Project → Layout
   (`layout-section.tsx`, `lib/ui-layout.ts`: only differences are written).
+  A scene's display settings (blink, rings, name cards, tint…) are `scene.look`
+  (`lib/scene-look.ts`, edited in `scene-look-section.tsx`); absent = unknown, the base's stay.
+  A new display option in the contract gets its control in the editor in the same change.
   `client-kit/` — the standard clients follow (API, workbook, file names): guides by
   hand, `workbooks/` and the OpenAPI file by `npm run kit:build` (a test fails while
   they're stale), checks in `lib/client-kit.ts`. One Unit ID everywhere = `unitRef`.

@@ -85,6 +85,9 @@ of the filter panel. Off unless a project turns it on.
 The project's `routes` say how (`routes.ts` has the defaults): `visible`, `showDistance`,
 `showTime`, `unit` (km or mi), `color`, `width`, `dashed`, `animate`. The figures are the
 project's own: nothing is worked out from the picture.
+**Version 1.6.0** adds `color` (#rrggbb) on hotspots and markers: that one's own colour, which
+wins over its category's. A scene's `markerFilter: true` shows the show / hide bar for a single
+marker category too (unset: from two). A marker category's `pulse` makes its pins ripple, or not.
 
 ## Shared resources
 

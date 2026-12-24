@@ -333,12 +333,26 @@ The token is never typed in or saved in the project. For this test it is read fr
 `.env.local`, one variable per host: `api.example.com` → `UNITS_API_TOKEN_API_EXAMPLE_COM`.
 The POC site that shows the project needs it too, as `UNITS_API_TOKEN_<SLUG>`.
 
+### Look, effects and filters on the POC site
+
+**Scenes → Look & effects (POC site)** sets how the open scene looks to visitors. **Ready look**
+holds the looks the POCs use (blinking buildings with name cards, blinking markers, coloured
+areas…); every setting it is made of can then be changed: how areas are drawn, highlight colour,
+blinking, strength, names, picture fit, zoom button. **Use this look on every scene** copies it.
+**Scenes → Filters (POC site)** picks the tick boxes, sliders and search box visitors get.
+**Project → Layout (POC site)** says which parts of the viewer show, and where. See them with
+**View on POC**. Code: `lib/scene-look.ts`, `scene-look-section.tsx`, `scene-filters-section.tsx`.
+
 ### Amenities, landmarks and routes
 
 **Project → Amenities and landmarks** holds the groups of pins (Shopping, Schools, Gym…):
 name, colour, icon (built-in or your own upload), style (name on a pill, coloured disc,
 see-through disc, small dot) and size. **Place on the image** (or the **Pin** tool, `I`)
 adds pins of a group with a click each. Removing a group keeps its pins, plain.
+A pin's **Own colour** (Inspector → Appearance) wins over its group's. **Show / hide bar**
+gives visitors of the open scene a bar at the bottom to switch its groups on and off (on the
+POC site; on by default from two groups, or one in a project made here). In **View on POC**,
+outlines with categories also get a filter panel.
 
 **Routes.** Select a landmark → **Routes to here → Add a route from…**. The line's ends stay
 on the two places; drag the dots on it to follow the road, and fill in travel, distance and

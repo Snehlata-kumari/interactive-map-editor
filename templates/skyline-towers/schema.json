@@ -778,6 +778,9 @@
             "type": "integer",
             "minimum": 12,
             "maximum": 72
+          },
+          "pulse": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -2107,6 +2110,10 @@
                       }
                     ]
                   }
+                },
+                "color": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
                 }
               },
               "required": [
@@ -2147,6 +2154,10 @@
                 },
                 "category": {
                   "type": "string"
+                },
+                "color": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
                 },
                 "link": {
                   "type": "string"
@@ -2935,5 +2946,5 @@
   ],
   "additionalProperties": false,
   "$id": "https://interactive-map.local/templates/skyline-towers/1.0.0/schema.json",
-  "title": "Skyline towers project, template 1.0.0, contract 1.5.0"
+  "title": "Skyline towers project, template 1.0.0, contract 1.6.0"
 }

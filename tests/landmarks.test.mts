@@ -129,3 +129,40 @@ test("a landmark sheet adds and updates places and their routes", () => {
 test("project names keep their letters without accents", () => {
   assert.equal(projectSlug("Façade Vidéo"), "facade-video");
 });
+
+test("a pin's and an outline's own colour reach the POC site, and go when cleared", () => {
+  const p = edit(fromContract(base()), (s) => s.shapes.map((x) => (x.id === "mall" || x.id === "tower" ? { ...x, color: "#12ab9f" } : x)));
+  const out = toContract(p, base());
+  assert.equal(out.scenes[0].markers![1].color, "#12ab9f");
+  assert.equal(out.scenes[0].hotspots![0].color, "#12ab9f");
+  assert.equal(out.editor, undefined);
+  assert.deepEqual(errors(out), []);
+  assert.deepEqual(toContract(fromContract(out), out), out);
+  assert.deepEqual(toContract(edit(fromContract(out), (s) => s.shapes.map((x) => ({ ...x, color: undefined }))), out), base());
+  // Saved by an older editor, which kept the colour to itself.
+  const old = { ...base(), editor: { scenes: { city: { shapes: { "pin:mall": { color: "#12ab9f" } } } } } };
+  assert.equal(toContract(fromContract(old), old).scenes[0].markers![1].color, "#12ab9f");
+});
+
+test("a preview has filters for its categories and a bar for its pins", () => {
+  const own: Project = {
+    title: "Own", startScene: "s",
+    categories: [{ id: "sold", label: "Sold", color: "#ef4444" }, { id: "marker:gym", label: "Gym", color: "#7c3aed" }],
+    scenes: [{ id: "s", title: "S", image: "/s.webp", width: 10, height: 10, shapes: [
+      { id: "a", label: "A", kind: "polygon", points: [[0, 0], [9, 0], [9, 9]], category: "sold" },
+      { id: "g", label: "G", kind: "pin", points: [[5, 5]], category: "marker:gym" },
+    ] }],
+  };
+  const [s] = toPreviewContract(own).scenes;
+  assert.deepEqual(s.filters, { categories: ["category"], search: true });
+  assert.equal(s.markerFilter, true);
+  assert.deepEqual(errors(toPreviewContract(own)), []);
+  assert.equal(toPreviewContract({ ...own, scenes: [{ ...own.scenes[0], look: { markerFilter: false } }] }).scenes[0].markerFilter, false);
+});
+
+test("the show / hide bar can be switched on for a file's scene", () => {
+  const p = fromContract(base());
+  const out = toContract({ ...p, scenes: [{ ...p.scenes[0], look: { markerFilter: true } }] }, base());
+  assert.equal(out.scenes[0].markerFilter, true);
+  assert.deepEqual(errors(out), []);
+});

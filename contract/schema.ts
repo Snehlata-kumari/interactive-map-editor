@@ -125,6 +125,8 @@ export const ResourceUse = z.record(Kebab, z.union([Id, z.array(ResourceRule).mi
 
 const ShapeStyle = z.enum(["fill", "outline", "hidden", "invisible"]);
 
+const Hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "use a #rrggbb colour");
+
 export const Hotspot = z.strictObject({
   id: Id,
   points: z.array(Point),
@@ -144,6 +146,8 @@ export const Hotspot = z.strictObject({
   entity: Id.optional(),
   /** v1: this hotspot's own resource assignments (override inherited ones). */
   use: ResourceUse.optional(),
+  /** 1.6: its own colour, instead of its category's. */
+  color: Hex.optional(),
 });
 
 export const Marker = z.strictObject({
@@ -152,12 +156,12 @@ export const Marker = z.strictObject({
   label: z.string(),
   icon: z.string().optional(),
   category: z.string().optional(),
+  /** 1.6: its own colour, instead of its category's. */
+  color: Hex.optional(),
   link: z.string().optional(),
   info: Info.optional(),
   callout: z.strictObject({ image: z.string(), subtitle: z.string().optional(), cta: z.string().optional() }).optional(),
 });
-
-const Hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "use a #rrggbb colour");
 
 /** 1.5: the way from one place on the scene to another (marker or hotspot
  *  ids), shown when a visitor picks `to`. Several may join the same two
@@ -224,6 +228,8 @@ export const Scene = z.strictObject({
   floor: z.number().optional(),
   showLabels: z.boolean().optional(),
   labelStyle: z.enum(["tag", "callout"]).optional(),
+  /** The show / hide bar of the marker categories. Unset: with two or more on
+   *  the scene; true (1.6): with one, too; false: never. */
   markerFilter: z.boolean().optional(),
   colorBy: z.string().optional(),
   filters: z
@@ -266,6 +272,9 @@ export const MarkerCategory = z.strictObject({
   style: z.enum(["label", "badge", "glyph", "dot"]).optional(),
   /** 1.5: the icon disc's size, screen pixels. */
   size: z.number().int().min(12).max(72).optional(),
+  /** 1.6: its pins ripple. Unset: labels and dots do, badges and glyphs only
+   *  where the pin opens a scene. */
+  pulse: z.boolean().optional(),
 });
 
 export const PaymentPlan = z.strictObject({ name: z.string(), steps: z.array(LabelValue) });

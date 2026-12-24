@@ -218,8 +218,6 @@ export function ShapePanel({ project, scene, selected, onSelect, onChange, onSty
           {single && <UnitData key={`${scene.id}/${single.id}`} project={project} scene={scene} shape={single} onChange={onChange} />}
 
           <Section title="Appearance">
-          {/* The POC site colours pins by their group. */}
-          {!(project.contract && selected.every((s) => s.kind === "pin")) && (
           <div className="flex items-center gap-2">
             <label className="flex items-center gap-1.5 text-xs">
               <input type="checkbox" checked={selected.every((s) => !!s.color)} onChange={(e) => onChange({ color: e.target.checked ? shapeColor(project, selected[0]) : undefined })} />
@@ -229,7 +227,6 @@ export function ShapePanel({ project, scene, selected, onSelect, onChange, onSty
               <input type="color" aria-label="Shape colour" value={selected[0].color} onChange={(e) => onChange({ color: e.target.value })} className="h-7 w-10 cursor-pointer rounded border border-hairline" />
             )}
           </div>
-          )}
 
           {selected.every((s) => s.kind === "pin") && (
             <PinIconField project={project} selected={selected} onChange={onChange} />

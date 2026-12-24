@@ -32,6 +32,11 @@ export function newGroup(project: Project, label: string, look: Partial<Category
 
 export const pinsIn = (project: Project, id: string) => project.scenes.reduce((n, s) => n + s.shapes.filter((x) => x.kind === "pin" && x.category === id).length, 0);
 
+/** Do visitors get the bar that shows / hides groups of pins on this scene? The
+ *  scene's own choice, else from two groups (one, for the editor's own projects). */
+export const hasGroupBar = (project: Project, scene: Scene) =>
+  scene.look?.markerFilter ?? new Set(scene.shapes.flatMap((s) => (s.kind === "pin" && s.category ? [s.category] : []))).size >= (project.contract ? 2 : 1);
+
 /** The categories a shape can have: in the POC site's format, pins have groups and outlines have filters. */
 export const categoriesFor = (project: Project, kinds: Shape["kind"][]): Category[] => {
   if (!project.contract) return project.categories;
