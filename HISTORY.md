@@ -3,6 +3,15 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-26 — Editor panels and top bar on phones
+
+Opened panels were 156px at 390px wide and the inspector toggle was cut off. Under 640px a
+panel now lies over the canvas at up to 85% of the screen, one at a time; the top bar is
+tighter, with the save state as a dot (hidden under 360px).
+
+Files: `components/molecules/side-panel.tsx`, `components/templates/editor/editor.tsx`,
+`components/organisms/editor/top-bar.tsx`.
+
 ## 2026-12-26 — Resizable panels, shorter top bar, dark theme
 
 The rest of the redesign. Both side panels resize (drag, arrow keys, double-click to reset;

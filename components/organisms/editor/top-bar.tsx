@@ -77,7 +77,7 @@ export function TopBar(p: Props) {
   const mod = useModKey();
   const theme = useTheme();
   return (
-    <header className="z-30 flex h-12 min-w-0 shrink-0 items-center gap-1 border-b border-hairline bg-surface px-3">
+    <header className="z-30 flex h-12 min-w-0 shrink-0 items-center gap-1 border-b border-hairline bg-surface px-3 max-sm:px-2">
       <div className="mr-1 flex shrink-0 items-center gap-2 pr-2 max-sm:hidden">
         <span className="flex size-7 items-center justify-center rounded-lg bg-action text-white">
           <MapPinned className="size-4" aria-hidden />
@@ -114,15 +114,15 @@ export function TopBar(p: Props) {
       <span
         role="status"
         title={p.dirty ? "Unsaved changes" : "Saved"}
-        className={`ml-2 flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[12px] font-medium ${p.dirty ? "bg-warning/10 text-warning" : "bg-success/10 text-success"}`}
+        className={`ml-2 max-sm:ml-0 max-[359px]:hidden flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[12px] font-medium ${p.dirty ? "bg-warning/10 text-warning" : "bg-success/10 text-success"}`}
       >
         <span className={`size-1.5 rounded-full ${p.dirty ? "bg-warning" : "bg-success"}`} aria-hidden />
-        <span>{p.dirty ? "Unsaved" : "Saved"}</span>
+        <span className="max-[419px]:sr-only">{p.dirty ? "Unsaved" : "Saved"}</span>
       </span>
       <div className="flex-1" />
 
       <Tip label="Search scenes, shapes and actions" keys={`${mod} K`}>
-        <button type="button" onClick={p.onSearch} aria-label="Search" className={`${BUTTON} mr-2 shrink-0 text-ink-48 2xl:w-44 2xl:justify-start`}>
+        <button type="button" onClick={p.onSearch} aria-label="Search" className={`${BUTTON} mr-2 max-sm:mr-0 shrink-0 text-ink-48 2xl:w-44 2xl:justify-start`}>
           <Search className="size-3.5" aria-hidden />
           <span className="hidden 2xl:inline">Search…</span>
           <kbd className="ml-auto hidden text-[12px] 2xl:inline">{mod} K</kbd>

@@ -827,7 +827,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   };
 
   const runStep = (to: StepTarget) => {
-    if (to === "project") setLeftOpen(true);
+    if (to === "project") showPanel("left");
     else if (to === "preview") {
       checklist.markPreviewed();
       void preview();
@@ -837,6 +837,14 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
 
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
+  /** Open one side panel. On a phone they lie over the canvas, so only one at a time. */
+  const showPanel = (side: "left" | "right") => {
+    const phone = window.matchMedia("(max-width: 639px)").matches;
+    (side === "left" ? setLeftOpen : setRightOpen)(true);
+    if (phone) (side === "left" ? setRightOpen : setLeftOpen)(false);
+  };
+  const toggleLeft = () => (leftOpen ? setLeftOpen(false) : showPanel("left"));
+  const toggleRight = () => (rightOpen ? setRightOpen(false) : showPanel("right"));
   // Small windows: keep the canvas usable by starting with the side panels closed
   // (the toggles in the top bar, or [ and ], bring them back).
   useEffect(() => {
@@ -904,8 +912,8 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     ...(canCopyFloors ? [{ id: "copy-floors", group: "Actions", label: "Copy to other floors", icon: Layers, run: () => setCopyingFloors(true) }] : []),
     { id: "progress", group: "Actions", label: "Progress: what is left to do", icon: ListChecks, run: () => setProgressOpen(true) },
     { id: "labels", group: "Actions", label: showLabels ? "Hide labels" : "Show labels", icon: Tag, run: () => setShowLabels((on) => !on) },
-    { id: "left", group: "Actions", label: leftOpen ? "Hide project panel" : "Show project panel", keys: "[", icon: PanelLeft, run: () => setLeftOpen((o) => !o) },
-    { id: "right", group: "Actions", label: rightOpen ? "Hide inspector" : "Show inspector", keys: "]", icon: PanelRight, run: () => setRightOpen((o) => !o) },
+    { id: "left", group: "Actions", label: leftOpen ? "Hide project panel" : "Show project panel", keys: "[", icon: PanelLeft, run: toggleLeft },
+    { id: "right", group: "Actions", label: rightOpen ? "Hide inspector" : "Show inspector", keys: "]", icon: PanelRight, run: toggleRight },
     { id: "json", group: "Actions", label: "Edit JSON", icon: Maximize2, run: () => setJsonScope(selectedIds.length ? "selection" : "scene") },
     { id: "keys", group: "Actions", label: "Keyboard shortcuts", keys: "?", icon: Keyboard, run: () => setShortcutsOpen(true) },
     ...TOOLS.map((t) => ({ id: `tool-${t.id}`, group: "Tools", label: t.label, detail: t.title, keys: t.key, icon: TOOL_ICONS[t.id], run: () => setTool(t.id) })),
@@ -918,7 +926,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
       icon: Pentagon,
       run: () => {
         setSelectedIds([s.id]);
-        setRightOpen(true);
+        showPanel("right");
         setFocusRequest((r) => ({ id: s.id, n: (r?.n ?? 0) + 1 }));
       },
     })),
@@ -936,7 +944,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   useKeyboardShortcuts({
     save, selectedIds, scene, updateScene, reshape, frame: orbitShown, deleteSelected, duplicateSelected, history, openSearch,
     select: setSelectedIds, clearDetection: () => setDetection(null), setTool,
-    showShortcuts: () => setShortcutsOpen(true), toggleLeft: () => setLeftOpen((o) => !o), toggleRight: () => setRightOpen((o) => !o),
+    showShortcuts: () => setShortcutsOpen(true), toggleLeft, toggleRight,
   });
 
   /** The floating panel for the current tool / placement. */
@@ -1058,9 +1066,9 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
           saving={saving}
           storage={editorStorage()}
           leftOpen={leftOpen}
-          onToggleLeft={() => setLeftOpen((o) => !o)}
+          onToggleLeft={toggleLeft}
           rightOpen={rightOpen}
-          onToggleRight={() => setRightOpen((o) => !o)}
+          onToggleRight={toggleRight}
           onProgress={() => setProgressOpen(true)}
           onAlignSvg={loadSvg}
           onFacilities={() => setImporting("facilities")}
@@ -1105,7 +1113,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
           }}
         />
 
-      <div className="flex min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1">
       <SidePanel side="left" open={leftOpen} name="left" label="the project panel" width={272} min={220} max={440}>
       <ProjectPanel
         project={project}
@@ -1380,7 +1388,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
             onClose={() => setProgressOpen(false)}
             onShow={(id, shape) => {
               setProgressOpen(false);
-              if (shape) setRightOpen(true);
+              if (shape) showPanel("right");
               showAt(id, shape);
             }}
           />

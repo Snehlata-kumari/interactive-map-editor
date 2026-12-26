@@ -22,8 +22,9 @@ export function SidePanel({ side, open, name, label, width, min, max, children }
   const [dragged, setDragged] = useState<number | null>(null);
   const clamp = (w: number) => Math.round(Math.min(max, Math.max(min, w)));
   const current = dragged ?? clamp(Number(stored) || width);
-  // Never so wide that a small window loses its canvas.
-  const size = `min(${current}px, 40vw)`;
+  // Never so wide that a small window loses its canvas; on a phone the panel
+  // lies over the canvas instead, so it can take most of the screen.
+  const size = `min(${current}px, var(--panel-cap))`;
   const grow = side === "left" ? 1 : -1;
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -45,7 +46,7 @@ export function SidePanel({ side, open, name, label, width, min, max, children }
   };
 
   return (
-    <div className={`relative shrink-0 ${dragged === null ? "transition-[width] duration-300 ease-out-soft" : ""}`} style={{ width: open ? size : 0 }} inert={!open}>
+    <div className={`relative shrink-0 [--panel-cap:40vw] max-sm:absolute max-sm:inset-y-0 max-sm:z-30 max-sm:[--panel-cap:85vw] ${side === "left" ? "max-sm:left-0" : "max-sm:right-0"} ${dragged === null ? "transition-[width] duration-300 ease-out-soft" : ""}`} style={{ width: open ? size : 0 }} inert={!open}>
       <div className="h-full w-full overflow-hidden">
         <div className="flex h-full" style={{ width: size }}>
           {children}
