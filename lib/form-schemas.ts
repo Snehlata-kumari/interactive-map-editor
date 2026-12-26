@@ -1,4 +1,5 @@
 import * as yup from "yup";
+import { isSlug } from "./publish-id";
 import { MAX_NAME, MIN_PASSWORD } from "@/lib/server/access";
 
 /** What each form on the screen accepts, with what to tell the person. The
@@ -27,4 +28,11 @@ export const NOTHING = yup.object({});
 export const INVITE = yup.object({ email, role: yup.string().oneOf(["member", "admin"] as const).required() });
 export const SHARE = yup.object({ email, role: yup.string().oneOf(["editor", "viewer"] as const).required() });
 export const NEW_PROJECT = yup.object({ title: projectName, template: yup.string().default("") });
+export const PUBLISH = yup.object({
+  slug: yup.string().default("").test("slug", "Use small letters, numbers and hyphens", (s) => !s || isSlug(s)),
+  note: yup.string().default("").max(500, "Use up to 500 characters"),
+});
+/** One unit on the Units screen; empty = as published. */
+const amountText = yup.string().default("").test("amount", "Use a number, such as 2450000", (s) => !s || /^\d[\d,]*(\.\d+)?$/.test(s.trim()));
+export const UNIT_EDIT = yup.object({ status: yup.string().default(""), price: amountText, area: amountText });
 export const NEW_GROUP = yup.object({ name: yup.string().trim().required("Name the group").max(100, "Use up to 100 characters") });

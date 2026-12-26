@@ -31,7 +31,7 @@ export function ProjectRow({ project: p, onSend }: { project: ProjectSummary; on
           <MapIcon className="size-4" aria-hidden />
         )}
       </span>
-      <span className="min-w-0 flex-1">
+      <span className="min-w-40 flex-1">
         {p.deletedAt ? (
           <span className="block truncate font-medium">{p.title}</span>
         ) : (
@@ -60,6 +60,14 @@ export function ProjectRow({ project: p, onSend }: { project: ProjectSummary; on
           <Button asChild variant="ghost" size="sm">
             <Link href={`/projects/${p.id}`}>View</Link>
           </Button>
+          <Button asChild variant="ghost" size="sm">
+            <Link href={`/projects/${p.id}/units`}>Units</Link>
+          </Button>
+          {p.access !== "viewer" && (
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/projects/${p.id}/publish`}>Publish</Link>
+            </Button>
+          )}
           <Button asChild variant="outline" size="sm">
             <Link href={`/projects/${p.id}/share`}>{canManage ? "Share" : "People"}</Link>
           </Button>

@@ -52,6 +52,8 @@ interface Props {
   onProjects: () => void;
   /** A shared project: its "who has access" page. */
   shareHref?: string;
+  /** A server project: its publishing page. */
+  publishHref?: string;
   onGuide: () => void;
   onNextSteps: () => void;
 }
@@ -270,6 +272,14 @@ export function TopBar(p: Props) {
               </button>
             </Tip>
           )
+        )}
+        {p.publishHref && (
+          <Tip label={p.dirty ? "Save first: only saved work is published" : "Publish what you last saved"} align="end">
+            {/* A new tab, like Share. */}
+            <a href={p.publishHref} target="_blank" rel="noreferrer" className={`${BUTTON} max-md:!hidden`}>
+              Publish
+            </a>
+          </Tip>
         )}
         {p.shareHref && (
           <Tip label="Who has access" align="end">

@@ -74,7 +74,7 @@ export function decide(site: { accounts: boolean; dev: boolean }, user: SignedIn
 }
 
 /** Where to go after signing in: a path on this site only. */
-export const safeNext = (next: string | null | undefined, fallback = "/editor") => (next && /^\/(?![/\\])/.test(next) ? next : fallback);
+export const safeNext = (next: string | null | undefined, fallback = "/projects") => (next && /^\/(?![/\\])/.test(next) ? next : fallback);
 
 /** Why an admin's change is refused, or null. Stops an admin locking everyone out. */
 export function refusedChange(actor: string, target: string, change: { role?: Role; disabled?: boolean; resetTwoStep?: boolean }): string | null {

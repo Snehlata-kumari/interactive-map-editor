@@ -38,7 +38,7 @@ export function DayNightField({ films, onChange, onStatus }: {
     setBusy(time);
     try {
       onChange(withFilm(films, time, await uploadFilm(file)));
-      onStatus(`${time === "day" ? "Day" : "Night"} video added. Save, then see it with View on POC.`);
+      onStatus(`${time === "day" ? "Day" : "Night"} video added. Save, then see it on the POC site.`);
     } catch (e) {
       onStatus((e as Error).message, true);
     } finally {

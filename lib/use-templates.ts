@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { ContractTemplate } from "@/lib/templates/manifest";
 import type { ContractProject } from "@/contract/schema.ts";
 import { isContractProject } from "./contract-adapter";
-import { editorStorage } from "./browser-store";
+import { editorStorage, serverProject } from "./browser-store";
 
 /** One request per page load (app/api/templates/route.ts). */
 let request: Promise<ContractTemplate[]> | undefined;
@@ -20,24 +20,31 @@ const load = () =>
 /**
  * The open project's file as stored, when the editor saves to files and it is
  * in the contract's format (GET /api/projects/current?format=contract): what
- * the template checks apply the edits to. Undefined while loading or when
+ * the template checks apply the edits to; a server project's is the data its
+ * `baseId` names. Undefined while loading or when
  * there is none (the browser editor). Read once: edits since are applied on
  * top, so a later save doesn't make it wrong.
  */
-export function useStoredContract(): { base?: ContractProject; loading: boolean } {
-  const files = editorStorage() === "files";
-  const [state, setState] = useState<{ base?: ContractProject; loading: boolean }>({ loading: files });
+export function useStoredContract(baseId?: string): { base?: ContractProject; loading: boolean } {
+  const mode = editorStorage();
+  const url =
+    mode === "files"
+      ? "/api/projects/current?format=contract"
+      : mode === "server" && baseId
+        ? `/api/team/projects/${serverProject().id}/base?id=${encodeURIComponent(baseId)}`
+        : "";
+  const [state, setState] = useState<{ base?: ContractProject; loading: boolean }>({ loading: !!url });
   useEffect(() => {
-    if (!files) return;
+    if (!url) return;
     let live = true;
-    fetch("/api/projects/current?format=contract", { cache: "no-store" })
+    fetch(url, { cache: "no-store" })
       .then((r) => (r.ok ? (r.json() as Promise<unknown>) : undefined))
       .catch(() => undefined)
       .then((json) => live && setState({ base: isContractProject(json) ? json : undefined, loading: false }));
     return () => {
       live = false;
     };
-  }, [files]);
+  }, [url]);
   return state;
 }
 

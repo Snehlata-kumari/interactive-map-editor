@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { acceptedMime, fileIssue } from "../lib/draft.ts";
+import { isSiteFile } from "../lib/asset-types.ts";
 import { sniffMime } from "../lib/file-inspect.ts";
 
 const slot = (mime: string[], maxBytes?: number) => ({ level: "unit", id: "x", label: "X", spec: "", mime, maxBytes });
@@ -22,4 +23,9 @@ test("an iPhone HEIC photo isn't taken for AVIF", () => {
   const head = (brand: string) => new TextEncoder().encode(`\0\0\0\x18ftyp${brand}`);
   assert.equal(sniffMime(head("heic")), "image/heic");
   assert.equal(sniffMime(head("avif")), "image/avif");
+});
+
+test("only this site's own pictures are fetched into a server project", () => {
+  for (const ok of ["/projects/uae/villa/interior/kitchen-1.webp", "/scenes/a/map.PNG", "/projects/x/cutsheet.pdf"]) assert.ok(isSiteFile(ok), ok);
+  for (const no of ["https://example.com/a.png", "//example.com/projects/a.png", "/api/assets/abc", "/projects/../api/me.png", "/projects/a.png?x=1", "/projects/a.html", "builtin:park"]) assert.ok(!isSiteFile(no), no);
 });

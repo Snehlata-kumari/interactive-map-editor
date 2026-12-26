@@ -133,7 +133,7 @@ export function CopyFloorsDialog({ project, source, shapes, onCopy, onClose }: P
                   <Checkbox checked={picked.has(scene.id)} onCheckedChange={() => toggle(scene.id)} />
                   <span className="h-9 w-12 shrink-0 overflow-hidden rounded-md bg-parchment">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={imageUrl(scene.image)} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    <img src={imageUrl(scene.image) || undefined} alt="" loading="lazy" className="h-full w-full object-cover" />
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate text-xs font-medium">{sceneName(project.scenes, scene)}</span>

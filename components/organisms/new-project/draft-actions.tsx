@@ -6,7 +6,7 @@ import { useState } from "react";
 import { ConfirmButton } from "@/components/molecules/confirm-button";
 import { PRIMARY_BUTTON } from "@/components/atoms/styles";
 import { Spinner } from "@/components/atoms/spinner";
-import { createDraft, draftHref, removeDraft } from "@/lib/draft-client";
+import { createDraft, draftPage, removeDraft } from "@/lib/draft-client";
 import type { ContractTemplate } from "@/lib/templates/manifest";
 
 /** Starts a draft on a template and opens its form. */
@@ -24,7 +24,7 @@ export function StartDraft({ template }: { template: ContractTemplate }) {
           setBusy(true);
           setError(undefined);
           try {
-            router.push(draftHref(`/editor/drafts/${await createDraft(template)}`));
+            router.push(draftPage(await createDraft(template)));
           } catch (e) {
             setError((e as Error).message);
             setBusy(false);

@@ -29,7 +29,17 @@ paths:
   `asset-store.ts` served by `/api/assets/<id>`. These write routes work hosted. Every one
   checks access with `findProject(user, id, "view" | "edit" | "manage")` (rules:
   `project-access.ts`; no access = 404) after `gate(request, { account: true })`. Saves send
-  gzipped JSON with `If-Match`; browser side `lib/team-client.ts`. Outside `files` mode,
+  gzipped JSON with `If-Match`; browser side `lib/team-client.ts`.
+  Templates: drafts in `team-drafts.ts` (`/api/team/drafts`, the same shapes as `/api/drafts`, used
+  by `lib/draft-client.ts` in `server` mode; pages `/projects/drafts/<id>`). A draft's assets move to
+  the project when it is made; the contract data is `project_bases`, named by `Project.baseId`.
+  Publishing: `team-publish.ts` keeps each publish as a `project_versions` row (contract format);
+  `projects.published_version_id` is what `GET /api/projects/<slug>` serves. Assets are copied into
+  the published store (id from `projects.publish_key`). Preview links (`pre-…`, hash stored) show
+  the saved draft and serve assets through `/published/`. Unit data (`unit_data`, `team-units.ts`,
+  `lib/unit-data.ts`) is laid over published and preview documents when read; `units_rev` is part
+  of their version. `units-sync.ts` calls a project's API: allow-listed hosts only. Never change the draft when publishing
+  or restoring. Trash unpublishes and drops preview links. Outside `files` mode,
   branch with `editorStorage() !== "files"`.
 - `app/api/*` — `project` (GET with ETag; PUT = Save, If-Match), `upload`, `generate` (runs a
   generator script), `projects` (new / open; others wait in `data/projects/`),
@@ -48,7 +58,7 @@ paths:
   viewer over the browser-saved project. On a browser's first visit the hosted
   editor copies the repo's `data/projects/*` into it once (`addSiteProjects`,
   via read-only `GET /api/projects?name=`; the files ship with that route).
-- "View on POC" (`lib/publish.ts`): the hosted editor sends the project (contract format)
+- "View on POC" (`lib/publish.ts`, browser and files modes only): the hosted editor sends the project (contract format)
   and its files to Vercel Blob; the POC site's `/preview/live-<hash of the browser's key>`
   reads them through `GET /api/projects/<id>` and `/published/…`. These are the hosted write
   routes, each limited to the key's own folder. A browser project keeps the full contract

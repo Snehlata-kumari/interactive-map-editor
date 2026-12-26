@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { editorStorage, listDrafts } from "@/lib/browser-store";
-import { draftHref } from "@/lib/draft-client";
+import { draftPage } from "@/lib/draft-client";
 import type { Draft } from "@/lib/draft";
 import type { ContractTemplate } from "@/lib/templates/manifest";
 import { SURFACE } from "@/components/atoms/styles";
@@ -12,7 +12,7 @@ import { DeleteDraft } from "./draft-actions";
 const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 /** Drafts of new projects to go back to: name, template, last saved. In
- *  `npm run dev` the page gives them (data/drafts/); in the browser they're read here. */
+ *  `npm run dev` and for server drafts the page gives them; in the browser they're read here. */
 export function DraftList({ drafts: given, templates }: { drafts: Draft[]; templates: ContractTemplate[] }) {
   const [stored, setStored] = useState<Draft[]>();
   const reload = useCallback(() => {
@@ -35,7 +35,7 @@ export function DraftList({ drafts: given, templates }: { drafts: Draft[]; templ
       <ul className={`${SURFACE} divide-y divide-hairline`}>
         {drafts.map((d) => (
           <li key={d.id} className="flex items-center gap-3 px-4 py-2 text-xs">
-            <Link href={draftHref(`/editor/drafts/${d.id}`)} className="min-w-0 flex-1 truncate font-medium text-action hover:underline">
+            <Link href={draftPage(d.id)} className="min-w-0 flex-1 truncate font-medium text-action hover:underline">
               {nameOf(d)}
             </Link>
             <span className="text-ink-48">{templates.find((t) => t.id === d.template.id)?.name ?? d.template.id}</span>

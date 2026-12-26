@@ -8,7 +8,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { PRIMARY_BUTTON } from "@/components/atoms/styles";
 import { Spinner } from "@/components/atoms/spinner";
 import { Select } from "@/components/molecules/select";
-import { createDraft, draftHref, newBlankProject } from "@/lib/draft-client";
+import { createDraft, draftHref, draftPage, newBlankProject } from "@/lib/draft-client";
 import { NEW_PROJECT } from "@/lib/form-schemas";
 import type { ContractTemplate } from "@/lib/templates/manifest";
 import { FORM_INPUT } from "./form-ui";
@@ -29,7 +29,7 @@ export function NewProjectForm({ templates }: { templates: ContractTemplate[] })
     setError(undefined);
     try {
       const chosen = templates.find((t) => t.id === template);
-      if (chosen) return router.push(draftHref(`/editor/drafts/${await createDraft(chosen, title)}`));
+      if (chosen) return router.push(draftPage(await createDraft(chosen, title)));
       await newBlankProject(title);
       router.push(draftHref("/editor"));
     } catch (e) {

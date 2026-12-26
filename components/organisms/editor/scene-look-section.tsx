@@ -118,7 +118,7 @@ export function SceneLookSection({ project, scene, onChange }: { project: Projec
       >
         Use this look on every scene
       </button>
-      <p className={HINT}>Shows on the POC site (View on POC), not on the image here.</p>
+      <p className={HINT}>Shows on the POC site, not on the image here.</p>
     </Section>
   );
 }

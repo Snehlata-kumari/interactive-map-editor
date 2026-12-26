@@ -37,6 +37,12 @@ export async function peekUploaded(assetPath: string): Promise<{ bytes: number; 
   return { bytes: info.size, start: value ?? new Uint8Array() };
 }
 
+/** The whole of a file the browser sent straight to Blob; null if it isn't there. */
+export async function readUploaded(assetPath: string): Promise<Buffer | null> {
+  const blob = await get(assetPath, { access: "private", useCache: false });
+  return blob?.statusCode === 200 ? Buffer.from(await new Response(blob.stream).arrayBuffer()) : null;
+}
+
 export async function removeAssets(paths: string[]) {
   if (!paths.length) return;
   if (assetsOnBlob()) return void (await del(paths));

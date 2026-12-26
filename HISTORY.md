@@ -3,6 +3,148 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-26 — Unit data without the editor (backend phase 6)
+
+What changed: a shared project has **Units**: status, price and area set by hand, from a
+spreadsheet (previewed first) or from the client's units API on demand. They are laid over what
+the application reads, so they show without publishing. Plot details saved in a project made
+here are now part of what is published.
+The projects list no longer squeezes a project's name on a phone.
+
+Why: a price or a sale shouldn't need someone to open the editor and publish.
+
+Needs `npm run db:migrate` (`0009_unit_data.sql`). New: `UNITS_API_HOSTS` for the API button on a
+deployed site.
+
+Files: `db/migrations/0009_unit_data.sql`, `lib/unit-data.ts`,
+`lib/server/{team-units,unit-project,units-sync,team-publish}.ts`,
+`app/api/team/projects/[id]/units`, `app/projects/[id]/units`,
+`components/organisms/team/{units-screen,unit-row-form,unit-sources-card,project-row,publish-screen}.tsx`,
+`lib/{form-schemas,request-schemas}.ts`, `tests/unit-data.test.mts`, `public/openapi.json`,
+`.example.env`, README and docs.
+
+## 2026-12-26 — Publishing shared projects (backend phase 5)
+
+What changed: a shared project now has **Publish**. Each publish is a kept version with an
+address the application reads; saving alone no longer changes what visitors see. Earlier
+versions can be restored, a preview link shows saved work for 7 days, and a project can be
+unpublished. "View on POC" is gone for shared projects (it stays for work kept in the browser).
+
+Why: View on POC followed every save, so unfinished work showed at once and there was no way back.
+
+Needs `npm run db:migrate` (`0008_versions.sql`). Pages made earlier with View on POC from a
+shared project are no longer updated.
+
+Files: `db/migrations/0008_versions.sql`, `lib/server/{team-publish,publish-request,team-projects}.ts`,
+`lib/{publish-id,form-schemas,request-schemas,team-client}.ts`,
+`app/api/team/projects/[id]/{publish,versions,preview-links}`, `app/api/projects/[id]`,
+`app/published/[id]/[name]`, `app/projects/[id]/publish`,
+`components/organisms/team/{publish-screen,preview-link-card,version-list,project-row,shared-view}.tsx`,
+editor top bar and `use-poc.ts`, `tests/publish.test.mts`, `public/openapi.json`, README and docs.
+
+## 2026-12-26 — API reference and deploy guide
+
+Why: there was no API reference, and deploy steps were spread through the README.
+
+Files: `public/openapi.json`, `public/api-docs.html` (Swagger UI from unpkg,
+pinned with integrity hashes), `tests/openapi.test.mts`, `docs/deploy.md`,
+`README.md`.
+
+## 2026-12-26 — POC files keep their pictures; GIS import on small sites; missing UAE plan
+
+- A POC-format file opened in a server project now uploads its pictures (bundled
+  ones, and `/projects/…` or `/scenes/…` files this site has); any it can't
+  find are named.
+- GIS import placed the masterplan far off (flipped) on a site a few hundred
+  metres across: the fit lost precision on raw map coordinates.
+- The UAE demo's gallery pointed at a floor plan that doesn't exist; it now
+  shows the 6-bedroom plan.
+
+Files: `lib/asset-types.ts`, `lib/team-client.ts`,
+`components/templates/editor/editor.tsx`, `scripts/import-facilities.mjs`,
+`data/projects/poc-uae/project.json`, `tests/uploads.test.mts`.
+
+## 2026-12-26 — Server projects keep the order of filters and pin groups; Saffron Dunes demo
+
+Why: saving to the server reshuffled the pin-group bar and filter groups on the
+POC site, because `jsonb` does not keep the order of object keys. The three
+document columns are now `json`. Run `npm run db:migrate`. Projects already
+saved keep the reshuffled order until saved again from the original.
+
+Files: `db/migrations/0007_keep_key_order.sql`, `lib/server/team-projects.ts`.
+
+Also: a fictional demo, Saffron Dunes, with the structure of the UAE demo and
+drawn pictures (`data/projects/saffron-dunes/`, `public/projects/saffron-dunes/`).
+
+## 2026-12-26 — Hidden areas stay hidden on the POC; POC files open in server projects
+
+Why: an area or pin hidden in a template project still showed on the POC site,
+and server projects refused a project file in the POC's format.
+
+Files: `lib/contract-adapter.ts`, `lib/publish.ts`, `lib/server/team-publish.ts`,
+`app/api/projects/[id]/route.ts`, `components/templates/editor/editor.tsx`,
+`tests/optional-views.test.mts`.
+
+Also: a scene with no picture yet no longer asks for an empty image address
+(`components/organisms/editor/scene-tree.tsx`, `copy-floors-dialog.tsx`).
+
+## 2026-12-26 — Each filter listed once
+
+Why: a scene holding two levels (villas and units) listed their shared fields,
+such as Status, twice in its filters, so the POC site showed a repeated-key
+warning. Projects made before this keep the repeat.
+
+Files: `lib/project-init.ts`, `tests/optional-views.test.mts`.
+
+## 2026-12-26 — View on POC for server projects
+
+Why: server projects couldn't be shown on the POC site.
+
+- **Preview → View on POC** on a server project: the server writes it in the POC
+  format and copies its files beside it. From then on each save updates the page.
+  **Take it off the POC** removes it; deleting the project does too. Editors and
+  the owner can do both; the page is public to anyone with its link.
+- New migration `0006_publish.sql`: run `npm run db:migrate`.
+- Fixed: a published project read in `npm run dev` arrived compressed without
+  saying so (also View on POC from the browser editor); it is now sent unpacked there.
+
+Files: `db/migrations/0006_publish.sql`, `lib/server/team-publish.ts`,
+`app/api/team/projects/[id]/`, `app/api/projects/[id]/`, `lib/store/published-store.ts`,
+`lib/server/team-projects.ts`, `lib/team-client.ts`, `components/`, `README.md`,
+`.claude/rules/storage.md`, `docs/proposal-editor-backend.md`.
+
+## 2026-12-26 — Server projects from templates
+
+Why: server projects could only start blank; templates worked only with local files
+or in the browser.
+
+- **Shared projects** has a template choice. The same form as before, with drafts and
+  uploads on the server (only their owner sees them); making the project hands the
+  files over, all or nothing.
+- The full template data is kept beside the project (`project_bases`, named by
+  `baseId`), for the template panel, the checks and backups. Importing a backup keeps it.
+- New migration `0005_drafts.sql`: run `npm run db:migrate`.
+- Draft upload checks are shared by the local and server routes.
+
+Files: `db/migrations/0005_drafts.sql`, `app/api/team/drafts/`,
+`app/api/team/projects/[id]/base/`, `app/api/assets/`, `app/api/drafts/[id]/files/`,
+`app/projects/`, `lib/server/`, `lib/draft-client.ts`, `lib/team-client.ts`,
+`lib/use-templates.ts`, `components/`, `next.config.ts`, `README.md`,
+`.claude/rules/storage.md`, `docs/proposal-editor-backend.md`.
+
+## 2026-12-26 — GIS facilities on server projects; sign-in opens the projects
+
+Why: on a deployed site, adding GIS facilities to a scene of a server project was
+refused ("Read the map PDF in the browser first"). Signing in opened `/editor`,
+which saves to files or to the browser, not the server.
+
+- `facilitiesForScene` reads the PDF in the browser everywhere but the files editor.
+- After sign-in the default page is `/projects`, also when `/editor` asked for it.
+  Other pages are returned to as before; `/editor` still opens once signed in.
+
+Files: `lib/gis-import.ts`, `lib/server/access.ts`, `lib/server/gate.ts`,
+`tests/sign-in.test.mts`, `README.md`.
+
 ## 2026-12-26 — Input validation: yup on the routes, react-hook-form on the forms
 
 Why: several routes trusted the request body; bad input crashed them or was saved.

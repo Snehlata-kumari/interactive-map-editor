@@ -115,3 +115,17 @@ export const PERSON_CHANGE = yup
   .required();
 export const SITE_INVITE = yup.object({ email, role: yup.string().oneOf(["member", "admin"] as const) }).required();
 export const UPLOADED_ASSET = yup.object({ path: yup.string().required().max(300) }).required();
+
+/** Publishing a server project: an optional note, and the address the first time. */
+export const PUBLISH_PROJECT = yup.object({ note: yup.string().max(500), slug: yup.string().max(80) }).required();
+
+/** Unit data set by hand or by a client's system; null puts a field back to "as published". */
+const amount = yup.number().nullable().min(0).max(1e12);
+const unitValues = {
+  status: yup.string().nullable().max(100),
+  price: amount,
+  area: amount,
+  extra: yup.object().nullable().default(undefined).test("text", "Card lines are text", (o) => o == null || (Object.keys(o).length <= 30 && Object.entries(o).every(([k, v]) => k.length <= 100 && typeof v === "string" && v.length <= 500))),
+};
+export const UNIT_VALUES = yup.object(unitValues).required();
+export const UNIT_LIST = yup.object({ units: yup.array(yup.object({ id, ...unitValues }).required()).required().max(5000) }).required();

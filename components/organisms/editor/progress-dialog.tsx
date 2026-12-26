@@ -23,7 +23,7 @@ const FIRST = 8;
 /** What is left to do before publishing, unsaved edits included. */
 export function ProgressDialog({ project, onShow, onClose }: Props) {
   const templates = useTemplates();
-  const stored = useStoredContract();
+  const stored = useStoredContract(project.baseId);
   const loading = !!project.contract && (!templates || stored.loading);
   const [open, setOpen] = useState(new Set<string>());
 

@@ -1,0 +1,3516 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "Interactive Map Editor API",
+  "version": "1.0.0",
+  "description": "Sign in on this site first: the browser's session cookie is what authorises **Try it out**. Calls change real data."
+ },
+ "components": {
+  "securitySchemes": {
+   "session": {
+    "type": "apiKey",
+    "in": "cookie",
+    "name": "better-auth.session_token",
+    "description": "Set by signing in (named __Secure-… over https)."
+   }
+  }
+ },
+ "security": [
+  {
+   "session": []
+  }
+ ],
+ "paths": {
+  "/api/auth/sign-up/email": {
+   "post": {
+    "tags": [
+     "Sign-in"
+    ],
+    "summary": "Create an account",
+    "description": "Served by better-auth. POSTs must come from the site's own address.\n\nPublic.",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "email": {
+          "type": "string"
+         },
+         "password": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "name",
+         "email",
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     }
+    }
+   }
+  },
+  "/api/auth/sign-in/email": {
+   "post": {
+    "tags": [
+     "Sign-in"
+    ],
+    "summary": "Sign in",
+    "description": "Served by better-auth. POSTs must come from the site's own address.\n\nPublic.",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string"
+         },
+         "password": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "email",
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     }
+    }
+   }
+  },
+  "/api/auth/sign-out": {
+   "post": {
+    "tags": [
+     "Sign-in"
+    ],
+    "summary": "Sign out",
+    "description": "Served by better-auth. POSTs must come from the site's own address.\n\nPublic.",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {}
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     }
+    }
+   }
+  },
+  "/api/auth/get-session": {
+   "get": {
+    "tags": [
+     "Sign-in"
+    ],
+    "summary": "The current session",
+    "description": "Served by better-auth. POSTs must come from the site's own address.\n\nPublic.",
+    "security": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     }
+    }
+   }
+  },
+  "/api/auth/request-password-reset": {
+   "post": {
+    "tags": [
+     "Sign-in"
+    ],
+    "summary": "Email a link to set a password",
+    "description": "Served by better-auth. POSTs must come from the site's own address.\n\nPublic.",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string"
+         },
+         "redirectTo": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "email"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     }
+    }
+   }
+  },
+  "/api/auth/reset-password": {
+   "post": {
+    "tags": [
+     "Sign-in"
+    ],
+    "summary": "Set the password from that link",
+    "description": "Served by better-auth. POSTs must come from the site's own address.\n\nPublic.",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "newPassword": {
+          "type": "string"
+         },
+         "token": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "newPassword",
+         "token"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     }
+    }
+   }
+  },
+  "/api/auth/two-factor/enable": {
+   "post": {
+    "tags": [
+     "Sign-in"
+    ],
+    "summary": "Start two-step sign-in",
+    "description": "Served by better-auth. POSTs must come from the site's own address.\n\nPublic.",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "password": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "password"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     }
+    }
+   }
+  },
+  "/api/auth/two-factor/verify-totp": {
+   "post": {
+    "tags": [
+     "Sign-in"
+    ],
+    "summary": "Check an authenticator code",
+    "description": "Served by better-auth. POSTs must come from the site's own address.\n\nPublic.",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "code": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "code"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     }
+    }
+   }
+  },
+  "/api/auth/two-factor/verify-backup-code": {
+   "post": {
+    "tags": [
+     "Sign-in"
+    ],
+    "summary": "Use a backup code",
+    "description": "Served by better-auth. POSTs must come from the site's own address.\n\nPublic.",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "code": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "code"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     }
+    }
+   }
+  },
+  "/api/auth/sign-in/social": {
+   "post": {
+    "tags": [
+     "Sign-in"
+    ],
+    "summary": "Start Google sign-in",
+    "description": "Served by better-auth. POSTs must come from the site's own address.\n\nPublic.",
+    "security": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "provider": {
+          "type": "string",
+          "enum": [
+           "google"
+          ]
+         },
+         "callbackURL": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "provider"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     }
+    }
+   }
+  },
+  "/api/team/projects": {
+   "get": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "List the projects you can open",
+    "description": "Needs a signed-in person.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "401": {
+      "description": "Sign in first"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Create an empty project",
+    "description": "Needs a signed-in person.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "title"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Created"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     }
+    }
+   }
+  },
+  "/api/team/projects/{id}": {
+   "get": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Read a project (version in ETag)",
+    "description": "Needs a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Save a project",
+    "description": "Needs a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "If-Match",
+      "in": "header",
+      "required": true,
+      "description": "The version from ETag, e.g. \"3\"",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/gzip": {
+       "schema": {
+        "type": "string",
+        "format": "binary"
+       }
+      },
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "description": "A project in the editor's format (lib/types.ts)",
+        "required": [
+         "title",
+         "scenes",
+         "categories"
+        ],
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "412": {
+      "description": "Saved elsewhere since you read it"
+     },
+     "413": {
+      "description": "Too large"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Move to trash, or remove for good",
+    "description": "Needs a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "forever",
+      "in": "query",
+      "description": "1 removes a trashed project and its files",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Restore from trash",
+    "description": "Needs a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "restore": {
+          "type": "boolean",
+          "enum": [
+           true
+          ]
+         }
+        },
+        "required": [
+         "restore"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/team/projects/{id}/members": {
+   "get": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Who it is shared with",
+    "description": "Needs a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Share, or change access",
+    "description": "Needs a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string"
+         },
+         "role": {
+          "type": "string",
+          "enum": [
+           "editor",
+           "viewer"
+          ]
+         }
+        },
+        "required": [
+         "email",
+         "role"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Hand the project to a member",
+    "description": "Needs a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "owner": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "owner"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Stop sharing with someone",
+    "description": "Needs a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "email"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/team/projects/{id}/assets": {
+   "post": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Upload a file",
+    "description": "Send the file, or the `path` of one already sent to Blob.\n\nNeeds a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string",
+          "format": "binary"
+         }
+        },
+        "required": [
+         "file"
+        ]
+       }
+      },
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "path": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "path"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Created"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "413": {
+      "description": "Too large"
+     },
+     "503": {
+      "description": "Not set up on this site"
+     }
+    }
+   }
+  },
+  "/api/team/projects/{id}/assets/upload": {
+   "post": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Token to send a large file to Blob",
+    "description": "Needs a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "type": {
+          "type": "string"
+         },
+         "payload": {
+          "type": "object"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "503": {
+      "description": "Not set up on this site"
+     }
+    }
+   }
+  },
+  "/api/team/projects/{id}/base": {
+   "get": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Read the kept template data",
+    "description": "Needs a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "id",
+      "in": "query",
+      "description": "The project's baseId",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Keep the template data of an imported file",
+    "description": "Needs a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Created"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "415": {
+      "description": "Wrong content type"
+     }
+    }
+   }
+  },
+  "/api/team/projects/{id}/publish": {
+   "get": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "What is published",
+    "description": "Needs a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Publish the saved project as a new version",
+    "description": "Needs a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "note": {
+          "type": "string",
+          "maxLength": 500
+         },
+         "slug": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "The address, chosen the first time"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "409": {
+      "description": "Address taken"
+     },
+     "422": {
+      "description": "The project doesn't pass validation"
+     },
+     "502": {
+      "description": "Storage failed"
+     },
+     "503": {
+      "description": "Not set up on this site"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Unpublish",
+    "description": "Needs a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/assets/{id}": {
+   "get": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "A project's file (supports Range)",
+    "description": "Needs a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "206": {
+      "description": "Part of the file"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/team/drafts": {
+   "get": {
+    "tags": [
+     "Shared drafts (New project from a template)"
+    ],
+    "summary": "Your drafts",
+    "description": "Needs a signed-in person.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "401": {
+      "description": "Sign in first"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Shared drafts (New project from a template)"
+    ],
+    "summary": "New draft",
+    "description": "Needs a signed-in person.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "template": {
+          "type": "string"
+         },
+         "name": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "template"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Created"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/team/drafts/{id}": {
+   "get": {
+    "tags": [
+     "Shared drafts (New project from a template)"
+    ],
+    "summary": "Read a draft",
+    "description": "Needs a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "Shared drafts (New project from a template)"
+    ],
+    "summary": "Save a draft",
+    "description": "Needs a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "If-Match",
+      "in": "header",
+      "required": true,
+      "description": "The version from ETag, e.g. \"3\"",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "412": {
+      "description": "Saved elsewhere since you read it"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Shared drafts (New project from a template)"
+    ],
+    "summary": "Delete a draft and its uploads",
+    "description": "Needs a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "401": {
+      "description": "Sign in first"
+     }
+    }
+   }
+  },
+  "/api/team/drafts/{id}/files": {
+   "post": {
+    "tags": [
+     "Shared drafts (New project from a template)"
+    ],
+    "summary": "Upload a file for a draft",
+    "description": "Save the building, floor or unit in the draft before attaching a file to it.\n\nNeeds a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string",
+          "format": "binary"
+         },
+         "path": {
+          "type": "string"
+         },
+         "asset": {
+          "type": "string"
+         },
+         "entity": {
+          "type": "string"
+         },
+         "resource": {
+          "type": "string"
+         },
+         "still": {
+          "type": "string",
+          "format": "binary"
+         },
+         "frames": {
+          "type": "number"
+         }
+        },
+        "required": [
+         "asset"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Created"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "409": {
+      "description": "Conflict"
+     },
+     "413": {
+      "description": "Too large"
+     },
+     "503": {
+      "description": "Not set up on this site"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Shared drafts (New project from a template)"
+    ],
+    "summary": "Remove an upload",
+    "description": "Needs a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "src",
+      "in": "query",
+      "description": "The file's address",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/team/drafts/{id}/files/upload": {
+   "post": {
+    "tags": [
+     "Shared drafts (New project from a template)"
+    ],
+    "summary": "Token to send a large file to Blob",
+    "description": "Needs a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "type": {
+          "type": "string"
+         },
+         "payload": {
+          "type": "object"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "503": {
+      "description": "Not set up on this site"
+     }
+    }
+   }
+  },
+  "/api/team/drafts/{id}/create": {
+   "post": {
+    "tags": [
+     "Shared drafts (New project from a template)"
+    ],
+    "summary": "Make the project from a draft",
+    "description": "Needs a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "Created"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "409": {
+      "description": "Conflict"
+     },
+     "412": {
+      "description": "Saved elsewhere since you read it"
+     },
+     "422": {
+      "description": "Not complete yet"
+     }
+    }
+   }
+  },
+  "/api/me": {
+   "get": {
+    "tags": [
+     "People"
+    ],
+    "summary": "Who is signed in",
+    "description": "Needs a signed-in person where sign-in is on; open in `npm run dev` without it.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "401": {
+      "description": "Sign in first"
+     }
+    }
+   }
+  },
+  "/api/users": {
+   "get": {
+    "tags": [
+     "People"
+    ],
+    "summary": "Everyone and open invitations",
+    "description": "Admins only.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     }
+    }
+   }
+  },
+  "/api/users/{id}": {
+   "patch": {
+    "tags": [
+     "People"
+    ],
+    "summary": "Change role, disable, reset two-step",
+    "description": "Admins only.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "role": {
+          "type": "string",
+          "enum": [
+           "member",
+           "admin"
+          ]
+         },
+         "disabled": {
+          "type": "boolean"
+         },
+         "resetTwoStep": {
+          "type": "boolean",
+          "enum": [
+           true
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "409": {
+      "description": "Conflict"
+     }
+    }
+   }
+  },
+  "/api/users/invites": {
+   "post": {
+    "tags": [
+     "People"
+    ],
+    "summary": "Invite someone",
+    "description": "Admins only.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string"
+         },
+         "role": {
+          "type": "string",
+          "enum": [
+           "member",
+           "admin"
+          ]
+         }
+        },
+        "required": [
+         "email"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Created"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "409": {
+      "description": "Conflict"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "People"
+    ],
+    "summary": "Take an invitation back",
+    "description": "Admins only.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "email"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     }
+    }
+   }
+  },
+  "/api/health": {
+   "get": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "Is the backend ready?",
+    "description": "503 until the database and Blob answer and no migration is pending.\n\nPublic.",
+    "security": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "503": {
+      "description": "Not set up on this site"
+     }
+    }
+   }
+  },
+  "/api/templates": {
+   "get": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "Project templates",
+    "description": "Needs a signed-in person where sign-in is on; open in `npm run dev` without it.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "401": {
+      "description": "Sign in first"
+     }
+    }
+   }
+  },
+  "/api/sheet": {
+   "post": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "Read a spreadsheet",
+    "description": "Needs a signed-in person where sign-in is on; open in `npm run dev` without it.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string",
+          "format": "binary"
+         }
+        },
+        "required": [
+         "file"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     }
+    }
+   }
+  },
+  "/api/generate": {
+   "post": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "Generate from reference",
+    "description": "`npm run dev` also takes JSON and reads the images from public/.\n\nWrites storage or spends compute: signed in, and off on a deployed site without sign-in.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "mode": {
+          "type": "string",
+          "enum": [
+           "areas",
+           "plots",
+           "lines",
+           "amenities"
+          ]
+         },
+         "scene": {
+          "type": "string",
+          "description": "The scene as JSON"
+         },
+         "prefix": {
+          "type": "string"
+         },
+         "image": {
+          "type": "string",
+          "format": "binary"
+         },
+         "reference": {
+          "type": "string",
+          "format": "binary"
+         }
+        },
+        "required": [
+         "mode",
+         "scene"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "500": {
+      "description": "Failed"
+     },
+     "503": {
+      "description": "Not set up on this site"
+     }
+    }
+   }
+  },
+  "/api/generate/upload": {
+   "post": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "Token to send large images to Blob",
+    "description": "Writes storage or spends compute: signed in, and off on a deployed site without sign-in.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "type": {
+          "type": "string"
+         },
+         "payload": {
+          "type": "object"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "501": {
+      "description": "Storage not connected"
+     }
+    }
+   }
+  },
+  "/api/import-facilities": {
+   "post": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "Import from GIS files",
+    "description": "A deployed site needs `page` and `words` (the PDF read in the browser).\n\nWrites storage or spends compute: signed in, and off on a deployed site without sign-in.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "title": {
+          "type": "string"
+         },
+         "xlsx": {
+          "type": "string",
+          "format": "binary"
+         },
+         "pdf": {
+          "type": "string",
+          "format": "binary"
+         },
+         "masterplan": {
+          "type": "string",
+          "format": "binary"
+         },
+         "phases": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "format": "binary"
+          }
+         },
+         "page": {
+          "type": "string",
+          "format": "binary"
+         },
+         "words": {
+          "type": "string"
+         },
+         "world": {
+          "type": "string",
+          "format": "binary"
+         },
+         "size": {
+          "type": "string"
+         },
+         "fit": {
+          "type": "string"
+         },
+         "carryPlots": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "xlsx",
+         "pdf"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "500": {
+      "description": "Failed"
+     },
+     "503": {
+      "description": "Not set up on this site"
+     }
+    }
+   }
+  },
+  "/api/units-preview": {
+   "post": {
+    "tags": [
+     "Tools"
+    ],
+    "summary": "Read a client's units API",
+    "description": "`npm run dev` only.\n\nNeeds a signed-in person where sign-in is on; open in `npm run dev` without it.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "url": {
+          "type": "string"
+         },
+         "auth": {
+          "type": "string"
+         },
+         "header": {
+          "type": "string"
+         },
+         "list": {
+          "type": "string"
+         },
+         "paging": {
+          "type": "object"
+         },
+         "all": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "url"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     }
+    }
+   }
+  },
+  "/api/publish": {
+   "get": {
+    "tags": [
+     "Publishing (browser editor)"
+    ],
+    "summary": "Is publishing set up?",
+    "description": "Writes storage or spends compute: signed in, and off on a deployed site without sign-in.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "503": {
+      "description": "Not set up on this site"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "Publishing (browser editor)"
+    ],
+    "summary": "Publish a project (gzipped, POC format)",
+    "description": "Writes storage or spends compute: signed in, and off on a deployed site without sign-in.",
+    "parameters": [
+     {
+      "name": "X-Publish-Key",
+      "in": "header",
+      "required": true,
+      "description": "The project's secret publish key",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "check",
+      "in": "query",
+      "description": "Also list media not stored yet",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/gzip": {
+       "schema": {
+        "type": "string",
+        "format": "binary"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "501": {
+      "description": "Storage not connected"
+     },
+     "502": {
+      "description": "Storage refused it"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Publishing (browser editor)"
+    ],
+    "summary": "Remove it",
+    "description": "Writes storage or spends compute: signed in, and off on a deployed site without sign-in.",
+    "parameters": [
+     {
+      "name": "X-Publish-Key",
+      "in": "header",
+      "required": true,
+      "description": "The project's secret publish key",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     }
+    }
+   }
+  },
+  "/api/publish/upload": {
+   "post": {
+    "tags": [
+     "Publishing (browser editor)"
+    ],
+    "summary": "Token to send a file to Blob",
+    "description": "Writes storage or spends compute: signed in, and off on a deployed site without sign-in.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "type": {
+          "type": "string"
+         },
+         "payload": {
+          "type": "object"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "501": {
+      "description": "Storage not connected"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "Publishing (browser editor)"
+    ],
+    "summary": "Send a file (when there is no Blob)",
+    "description": "Writes storage or spends compute: signed in, and off on a deployed site without sign-in.",
+    "parameters": [
+     {
+      "name": "X-Publish-Key",
+      "in": "header",
+      "required": true,
+      "description": "The project's secret publish key",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "name",
+      "in": "query",
+      "description": "File name",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/octet-stream": {
+       "schema": {
+        "type": "string",
+        "format": "binary"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     }
+    }
+   }
+  },
+  "/api/project": {
+   "get": {
+    "tags": [
+     "Local files (npm run dev)"
+    ],
+    "summary": "The open project",
+    "description": "Public.",
+    "security": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "Local files (npm run dev)"
+    ],
+    "summary": "Save the open project",
+    "description": "Needs a signed-in person where sign-in is on; open in `npm run dev` without it.",
+    "parameters": [
+     {
+      "name": "If-Match",
+      "in": "header",
+      "required": true,
+      "description": "The version from ETag, e.g. \"3\"",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "description": "A project in the editor's format (lib/types.ts)",
+        "required": [
+         "title",
+         "scenes",
+         "categories"
+        ],
+        "additionalProperties": true
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "412": {
+      "description": "Saved elsewhere since you read it"
+     }
+    }
+   }
+  },
+  "/api/projects": {
+   "get": {
+    "tags": [
+     "Local files (npm run dev)"
+    ],
+    "summary": "Projects in data/",
+    "description": "Needs a signed-in person where sign-in is on; open in `npm run dev` without it.",
+    "parameters": [
+     {
+      "name": "name",
+      "in": "query",
+      "description": "Return this one",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Local files (npm run dev)"
+    ],
+    "summary": "New, open or delete a project",
+    "description": "Needs a signed-in person where sign-in is on; open in `npm run dev` without it.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "action": {
+          "type": "string",
+          "enum": [
+           "new",
+           "open",
+           "delete"
+          ]
+         },
+         "title": {
+          "type": "string"
+         },
+         "name": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "action"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     }
+    }
+   }
+  },
+  "/api/projects/{id}": {
+   "get": {
+    "tags": [
+     "Public"
+    ],
+    "summary": "What the application reads",
+    "description": "Public. {id} is a published project's address, a preview link's id (pre-…), a file name in dev, or a View on POC id (live-…).",
+    "security": [],
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "format",
+      "in": "query",
+      "description": "contract",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "version",
+      "in": "query",
+      "description": "Only the version",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/plot-details": {
+   "get": {
+    "tags": [
+     "Local files (npm run dev)"
+    ],
+    "summary": "Plot details by hotspot ID",
+    "description": "Public.",
+    "security": [],
+    "responses": {
+     "200": {
+      "description": "OK"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Local files (npm run dev)"
+    ],
+    "summary": "Check a plot spreadsheet",
+    "description": "Needs a signed-in person where sign-in is on; open in `npm run dev` without it.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string",
+          "format": "binary"
+         }
+        },
+        "required": [
+         "file"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "Local files (npm run dev)"
+    ],
+    "summary": "Save plot details",
+    "description": "Needs a signed-in person where sign-in is on; open in `npm run dev` without it.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "units": {
+          "type": "array",
+          "items": {
+           "type": "object"
+          }
+         },
+         "publish": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "units"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     }
+    }
+   }
+  },
+  "/api/upload": {
+   "post": {
+    "tags": [
+     "Local files (npm run dev)"
+    ],
+    "summary": "Upload into public/",
+    "description": "Needs a signed-in person where sign-in is on; open in `npm run dev` without it.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string",
+          "format": "binary"
+         },
+         "units": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "file"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     }
+    }
+   }
+  },
+  "/api/drafts": {
+   "get": {
+    "tags": [
+     "Local files (npm run dev)"
+    ],
+    "summary": "Drafts",
+    "description": "Needs a signed-in person where sign-in is on; open in `npm run dev` without it.",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Local files (npm run dev)"
+    ],
+    "summary": "New draft",
+    "description": "Needs a signed-in person where sign-in is on; open in `npm run dev` without it.",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "template": {
+          "type": "string"
+         },
+         "name": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "template"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Created"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/drafts/{id}": {
+   "get": {
+    "tags": [
+     "Local files (npm run dev)"
+    ],
+    "summary": "Read a draft",
+    "description": "Needs a signed-in person where sign-in is on; open in `npm run dev` without it.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "Local files (npm run dev)"
+    ],
+    "summary": "Save a draft",
+    "description": "Needs a signed-in person where sign-in is on; open in `npm run dev` without it.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "If-Match",
+      "in": "header",
+      "required": true,
+      "description": "The version from ETag, e.g. \"3\"",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "412": {
+      "description": "Saved elsewhere since you read it"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Local files (npm run dev)"
+    ],
+    "summary": "Delete a draft",
+    "description": "Needs a signed-in person where sign-in is on; open in `npm run dev` without it.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     }
+    }
+   }
+  },
+  "/api/drafts/{id}/files": {
+   "post": {
+    "tags": [
+     "Local files (npm run dev)"
+    ],
+    "summary": "Upload a draft file",
+    "description": "Needs a signed-in person where sign-in is on; open in `npm run dev` without it.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string",
+          "format": "binary"
+         },
+         "asset": {
+          "type": "string"
+         },
+         "entity": {
+          "type": "string"
+         },
+         "resource": {
+          "type": "string"
+         },
+         "still": {
+          "type": "string",
+          "format": "binary"
+         },
+         "frames": {
+          "type": "number"
+         }
+        },
+        "required": [
+         "file",
+         "asset"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Created"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "413": {
+      "description": "Too large"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Local files (npm run dev)"
+    ],
+    "summary": "Remove a draft file",
+    "description": "Needs a signed-in person where sign-in is on; open in `npm run dev` without it.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "src",
+      "in": "query",
+      "description": "The file's address",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/drafts/{id}/sheet": {
+   "post": {
+    "tags": [
+     "Local files (npm run dev)"
+    ],
+    "summary": "Read a sheet for a draft",
+    "description": "Needs a signed-in person where sign-in is on; open in `npm run dev` without it.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string",
+          "format": "binary"
+         },
+         "sheet": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "file"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     }
+    }
+   }
+  },
+  "/api/drafts/{id}/create": {
+   "post": {
+    "tags": [
+     "Local files (npm run dev)"
+    ],
+    "summary": "Make the project",
+    "description": "Needs a signed-in person where sign-in is on; open in `npm run dev` without it.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "Created"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "409": {
+      "description": "Conflict"
+     },
+     "422": {
+      "description": "Not complete yet"
+     }
+    }
+   }
+  },
+  "/api/team/projects/{id}/versions": {
+   "get": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Published versions, newest first",
+    "description": "Needs a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/team/projects/{id}/versions/{number}/restore": {
+   "post": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Publish an earlier version again",
+    "description": "Needs a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "502": {
+      "description": "Storage failed"
+     },
+     "503": {
+      "description": "Not set up on this site"
+     }
+    }
+   }
+  },
+  "/api/team/projects/{id}/preview-links": {
+   "post": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Make a private link to the saved draft (7 days)",
+    "description": "Needs a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "Created"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     },
+     "503": {
+      "description": "Not set up on this site"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Stop every preview link",
+    "description": "Needs a signed-in person.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/api/team/projects/{id}/units": {
+   "get": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Every unit: published values and what was set over them",
+    "description": "Needs a signed-in person. null puts a field back to what was published.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "404": {
+      "description": "No such project or unit"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Set several units",
+    "description": "Needs a signed-in person. null puts a field back to what was published.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "units"
+        ],
+        "properties": {
+         "units": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "required": [
+            "id"
+           ],
+           "properties": {
+            "id": {
+             "type": "string"
+            },
+            "status": {
+             "type": "string",
+             "nullable": true
+            },
+            "price": {
+             "type": "number",
+             "nullable": true
+            },
+            "area": {
+             "type": "number",
+             "nullable": true
+            },
+            "extra": {
+             "type": "object",
+             "nullable": true,
+             "additionalProperties": {
+              "type": "string"
+             },
+             "description": "More lines for the details card"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "No such project or unit"
+     }
+    }
+   }
+  },
+  "/api/team/projects/{id}/units/{hotspotId}": {
+   "patch": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Set one unit",
+    "description": "Needs a signed-in person. null puts a field back to what was published.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "hotspotId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "status": {
+          "type": "string",
+          "nullable": true
+         },
+         "price": {
+          "type": "number",
+          "nullable": true
+         },
+         "area": {
+          "type": "number",
+          "nullable": true
+         },
+         "extra": {
+          "type": "object",
+          "nullable": true,
+          "additionalProperties": {
+           "type": "string"
+          },
+          "description": "More lines for the details card"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "No such project or unit"
+     }
+    }
+   }
+  },
+  "/api/team/projects/{id}/units/import": {
+   "post": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Read a spreadsheet of units; apply=1 changes them",
+    "description": "Needs a signed-in person. null puts a field back to what was published.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "file"
+        ],
+        "properties": {
+         "file": {
+          "type": "string",
+          "format": "binary"
+         },
+         "apply": {
+          "type": "string",
+          "enum": [
+           "1"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Bad request"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "No such project or unit"
+     },
+     "413": {
+      "description": "Too large"
+     }
+    }
+   }
+  },
+  "/api/team/projects/{id}/units/sync": {
+   "post": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Update units from the client's API",
+    "description": "Needs a signed-in person. null puts a field back to what was published.",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "401": {
+      "description": "Sign in first"
+     },
+     "403": {
+      "description": "Not allowed"
+     },
+     "404": {
+      "description": "No such project or unit"
+     },
+     "409": {
+      "description": "Not connected to a units API"
+     },
+     "502": {
+      "description": "The API couldn't be read"
+     },
+     "503": {
+      "description": "Token missing"
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,192 @@
+# Deploying the editor to Vercel
+
+This guide takes the editor from this repo to a working site with accounts,
+shared projects and publishing. Follow it in order.
+
+## 1. What you will have
+
+| Part | Service | Needed for |
+|---|---|---|
+| The app | Vercel (Next.js) | everything |
+| Database | Postgres, for example [Neon](https://neon.com) | accounts, shared projects |
+| File store | Vercel Blob, **private** | project images, publishing, large uploads |
+| Email | [Resend](https://resend.com) | creating accounts, resetting passwords, invitations |
+| POC site | a second Vercel project | preview links, showing published projects |
+| Google sign-in | Google Cloud Console | optional |
+
+Without a database and sign-in settings the site still runs: the viewer works and
+`/editor` keeps projects in each visitor's browser, with View on POC, Generate
+and the GIS import switched off.
+
+## 2. Before you start
+
+- **Node 22.6 or newer** on the computer that runs the database migrations.
+- The code committed and pushed. Vercel deploys what is in Git, not your folder.
+- Checks passing:
+
+```bash
+npm install
+npm run type-check && npm run lint && npm test && npm run check:structure
+npm run build
+```
+
+### What becomes public
+
+These need **no sign-in** on a deployed site, so put nothing confidential in them:
+
+- everything in `public/`;
+- the viewer (`/`, `/scene/<id>`), which shows `data/project.json`;
+- every project in `data/projects/` and the open one, through
+  `/api/projects/<name>`, `/api/project` and `/api/plot-details`;
+- every published shared project, at `/api/projects/<address>`;
+- a preview link or a View on POC page, to anyone who has its link;
+- this API reference (`/api-docs.html`).
+
+Shared projects are private to their members until someone publishes them.
+
+## 3. Create the database
+
+1. Create a Postgres database. Use a **separate one for production and for
+   preview deployments**.
+2. Copy the **pooled** connection string
+   (`postgres://user:password@host/database?sslmode=require`).
+
+## 4. Create the Vercel project
+
+1. **Add New → Project**, import the Git repository. The framework is detected as
+   Next.js (`vercel.json`); keep the default build settings.
+2. Choose a function region close to the database.
+3. **Storage → Blob**: create a **private** store and connect it. This adds
+   `BLOB_READ_WRITE_TOKEN`.
+
+## 5. Set the environment variables
+
+**Settings → Environment Variables.** Set them for Production, and separately for
+Preview if you use it.
+
+| Variable | Required | Value |
+|---|---|---|
+| `DATABASE_URL` | yes | the pooled connection string |
+| `BETTER_AUTH_SECRET` | yes | `openssl rand -base64 32`; different per environment |
+| `BETTER_AUTH_URL` | yes | the site's exact address, `https://maps.example.com`, no trailing slash |
+| `ADMIN_EMAILS` | yes | your address; comma-separated for more |
+| `ALLOWED_EMAILS` | no | who may create an account: addresses or `@company.com` |
+| `BLOB_READ_WRITE_TOKEN` | yes | added by connecting the Blob store |
+| `RESEND_API_KEY` | yes | from Resend |
+| `EMAIL_FROM` | yes | `Map Editor <no-reply@your-domain.com>`, on a domain verified in Resend |
+| `POC_URL` | for preview links | the POC site's address |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | no | see step 7 |
+| `CONTENTFUL_SPACE_ID`, `CONTENTFUL_DELIVERY_TOKEN`, `CONTENTFUL_ENVIRONMENT`, `CONTENTFUL_LOCALE` | no | plot details in the viewer |
+| `UNITS_API_TOKEN_<HOST>` | no | a client's units API, see `.example.env` |
+| `UNITS_API_HOSTS` | for **Update from the client's API** | the hosts it may call, comma-separated |
+
+Sign-in switches on only when `DATABASE_URL`, `BETTER_AUTH_SECRET` and
+`BETTER_AUTH_URL` are all set. Sign-in requests from any other address are
+refused, so a preview deployment on a changing URL can't sign people in: give
+previews a fixed domain.
+
+Never commit these values or paste them into chats or tickets.
+
+## 6. Create the tables
+
+Migrations are **not** run by the build. Run them yourself against the target
+database, before the new code takes traffic:
+
+```bash
+DATABASE_URL='<that environment's connection string>' npm run db:migrate
+```
+
+A value given this way takes priority over `.env.local`. The command prints what
+it applied. Running it again is safe.
+
+## 7. Email and Google
+
+**Email.** In Resend, add your domain, create the DNS records it shows, wait until
+it is verified, then create an API key. Without email a deployed site can't
+create accounts, so nobody can get in.
+
+**Google (optional).** In
+[Google Cloud Console](https://console.cloud.google.com/apis/credentials) create
+an OAuth client of type *Web application* with the redirect address
+`<site>/api/auth/callback/google`.
+
+## 8. Deploy
+
+Deploy from Vercel (or push to the connected branch). Redeploy after changing any
+environment variable.
+
+## 9. Connect the POC site (optional)
+
+On the **POC site's** Vercel project set `EDITOR_URL` (this site's address) and
+`PREVIEW=1`, then redeploy it. Turn off Vercel Deployment Protection for any
+address you share with people outside your Vercel team.
+
+## 10. Check the deployment
+
+| Check | Expected |
+|---|---|
+| `GET /api/health` | `{"ok":true,"database":"ok","storage":"ok","pendingMigrations":0}` |
+| `/sign-up` with an `ADMIN_EMAILS` address | an email arrives; the link sets a password |
+| Sign in | lands on **Shared projects** |
+| Create a project, add an image, **Save**, reload | the image is still there |
+| Upload an image over 4 MB | it uploads (goes straight to Blob) |
+| Share with a second address as **Can view** | they can open it and can't save |
+| **Publish**, then **Open it there** | the POC page shows the project |
+| Save a change without publishing | the published page stays as it was |
+| **Restore** an earlier version | the published page shows it |
+| **Units**: set a price | the published page shows it without publishing |
+| **Generate from reference** on a real map | areas are returned |
+| **Import → Add facilities** (GIS) | facilities land on the image |
+| Signed out, open `/projects` | redirected to sign in |
+| Google button, if set | signs in and returns |
+| **Help → Profile** → two-step sign-in | asks for a code next time |
+
+The API reference is at `<site>/api-docs.html` (locally
+`http://localhost:3001/api-docs.html`). Sign in first to try calls; they change
+real data.
+
+## Limits
+
+- **Request size:** Vercel takes at most 4.5 MB per request. Larger files go
+  straight to Blob, which is why the store is needed.
+- **Long runs:** Generate and the GIS import may run up to 300 s
+  (`maxDuration`). Check that your Vercel plan allows it. Numbered plots on a big
+  map also need memory; if a run is cut off, raise the function memory or run it
+  in `npm run dev`.
+- **Read-only disk:** a deployed site can't write `data/` or `public/`. To change
+  the public viewer, commit `data/project.json` and `public/scenes/` and deploy.
+- **Not on a deployed site:** GIS import of a whole project into shared projects
+  (it works in the browser editor).
+
+## Updating and rolling back
+
+1. Back up the database (or take a Neon branch).
+2. Run `npm run db:migrate` against it.
+3. Deploy, then repeat `GET /api/health`.
+
+Vercel can promote an earlier deployment, but migrations only go forward. Older
+code may not work with a newer schema: after `0007_keep_key_order.sql`, a build
+from before it can't list shared projects. `0008_versions.sql` also needs
+this code or newer. Restore the database backup together
+with the older code. Never edit a migration that has run; add a new one.
+
+## If something is wrong
+
+| Symptom | Cause and fix |
+|---|---|
+| `database: "unreachable"` | wrong `DATABASE_URL`, or the database refuses the connection |
+| `storage: "unset"` | no Blob store connected; connect it and redeploy |
+| `pendingMigrations` above 0 | run step 6 |
+| Sign-in answers 403 | `BETTER_AUTH_URL` differs from the address in the browser |
+| "Switched off until sign-in is set up" | one of the three sign-in variables is missing |
+| No email arrives | domain not verified, or wrong `EMAIL_FROM`; see Resend's logs |
+| "Your account isn't allowed" | the account was disabled; an admin enables it in **Help → People** |
+| Publishing or preview links answer 503 | the Blob store or `POC_URL` is missing |
+| Publishing answers 422 | the project fails the contract's checks; the message names the field |
+
+## Tested and not yet tested
+
+Tested on a local production build (26 Dec 2026): refusal of signed-out
+requests, sign-in, creating and importing a project, saving, Generate (areas).
+**Not yet tested on Vercel:** Blob storage, Resend email, a real Google sign-in
+and the function limits. Run the step 10 table on your first deployment.

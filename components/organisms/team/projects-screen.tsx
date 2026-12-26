@@ -4,7 +4,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { FormProvider, useForm } from "react-hook-form";
+import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/atoms/button";
 import { Card, CardDescription, CardTitle } from "@/components/atoms/card";
 import { MapLoader } from "@/components/atoms/map-loader";
@@ -12,9 +12,12 @@ import { Spinner } from "@/components/atoms/spinner";
 import { ExampleShots } from "@/components/molecules/example-shots";
 import { FormInput } from "@/components/molecules/form-field";
 import { Notice } from "@/components/molecules/notice";
+import { Select } from "@/components/molecules/select";
+import { createDraft, draftPage } from "@/lib/draft-client";
 import { NEW_PROJECT } from "@/lib/form-schemas";
 import type { ProjectSummary } from "@/lib/server/team-projects";
 import { answer } from "@/lib/team-client";
+import type { ContractTemplate } from "@/lib/templates/manifest";
 import { ProjectRow } from "./project-row";
 
 const SECTIONS = [
@@ -25,7 +28,7 @@ const SECTIONS = [
 ];
 
 /** The projects the signed-in person can open: new, open, delete, restore. */
-export function ProjectsScreen() {
+export function ProjectsScreen({ templates }: { templates: ContractTemplate[] }) {
   const router = useRouter();
   const [projects, setProjects] = useState<ProjectSummary[]>();
   const form = useForm({ resolver: yupResolver(NEW_PROJECT), defaultValues: { title: "", template: "" } });
@@ -55,10 +58,14 @@ export function ProjectsScreen() {
     await load();
   };
 
-  const handleCreate = form.handleSubmit(async ({ title }) => {
+  const chosen = useWatch({ control: form.control, name: "template" });
+  const handleCreate = form.handleSubmit(async ({ title, template }) => {
     setIsBusy(true);
     setError(undefined);
     try {
+      const picked = templates.find((t) => t.id === template);
+      // A template's form first; the project is made from it at the end.
+      if (picked) return router.push(draftPage(await createDraft(picked, title)));
       const res = await fetch("/api/team/projects", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title }) });
       router.push(`/editor/p/${(await answer<{ id: string }>(res, "Creating")).id}`);
     } catch (e) {
@@ -79,9 +86,25 @@ export function ProjectsScreen() {
           <div className="min-w-48 flex-1">
             <FormInput label="Name" name="title" required maxLength={200} placeholder="e.g. Marina Residences" />
           </div>
+          <div className="w-56 space-y-1">
+            <span className="block text-xs font-medium">Template</span>
+            <Controller
+              control={form.control}
+              name="template"
+              render={({ field }) => (
+                <Select
+                  value={field.value ?? ""}
+                  onChange={field.onChange}
+                  aria-label="Template for the new project"
+                  className="h-8! w-full!"
+                  options={[{ value: "", label: "Blank (no template)" }, ...templates.map((t) => ({ value: t.id, label: t.name }))]}
+                />
+              )}
+            />
+          </div>
           <Button type="submit" className="mt-4.5" disabled={isBusy}>
             {isBusy && <Spinner className="size-3.5" />}
-          {isBusy ? "Creating…" : "Create"}
+          {isBusy ? "Creating…" : chosen ? "Continue" : "Create"}
           </Button>
           <p className="basis-full text-muted-foreground">
             To move work you made earlier: download it from <Link href="/editor" className="underline">the editor</Link>, create a project here, then open that file in it.

@@ -27,6 +27,7 @@ export function MakeProject({ template, draft, ready, beforeMake, onMade }: {
   onMade: (made: NonNullable<Draft["made"]>, updated: string) => void;
 }) {
   const inBrowser = editorStorage() === "browser";
+  const onServer = editorStorage() === "server";
   const router = useRouter();
   const [busy, setBusy] = useState<"make" | "open">();
   const [errors, setErrors] = useState<string[]>([]);
@@ -52,7 +53,7 @@ export function MakeProject({ template, draft, ready, beforeMake, onMade }: {
     setBusy("open");
     try {
       await openMadeProject(draft.made.slug);
-      router.push(draftHref("/editor"));
+      router.push(onServer ? `/editor/p/${draft.made.slug}` : draftHref("/editor"));
     } catch (e) {
       setErrors([(e as Error).message]);
       setBusy(undefined);
@@ -63,7 +64,14 @@ export function MakeProject({ template, draft, ready, beforeMake, onMade }: {
     return (
       <div className="space-y-2">
         <Notice tone="success">
-          Made as <strong>{draft.made.slug}</strong> ({inBrowser ? "in this browser's project list" : "saved with your projects"}). Changes here no longer reach it.
+          {onServer ? (
+            "Made, and in your projects."
+          ) : (
+            <>
+              Made as <strong>{draft.made.slug}</strong> ({inBrowser ? "in this browser's project list" : "saved with your projects"}).
+            </>
+          )}{" "}
+          Changes here no longer reach it.
         </Notice>
         {notes.length > 0 && (
           <div className="space-y-1">
@@ -79,7 +87,7 @@ export function MakeProject({ template, draft, ready, beforeMake, onMade }: {
           {busy === "open" ? <Spinner className="size-3.5" /> : <FolderOpen className="size-3.5" aria-hidden />}
           Open in the editor
         </button>
-        <p className={HINT}>The project open in the editor now is filed away in the project list, as when switching. Save any editor tab first.</p>
+        {!onServer && <p className={HINT}>The project open in the editor now is filed away in the project list, as when switching. Save any editor tab first.</p>}
         {errors.length > 0 && <Notice tone="error">{errors.join(" · ")}</Notice>}
       </div>
     );
@@ -93,8 +101,10 @@ export function MakeProject({ template, draft, ready, beforeMake, onMade }: {
       <p className={HINT}>
         {!ready
           ? "Once everything above is filled in."
-          : inBrowser
-            ? "Makes the project in this browser, where the editor keeps its projects; the template isn't changed."
+          : onServer
+            ? "Makes a project only you can open until you share it; the template isn't changed."
+            : inBrowser
+              ? "Makes the project in this browser, where the editor keeps its projects; the template isn't changed."
             : "Copies the files into the project's own folder and writes its file; the template isn't changed."}
       </p>
       {errors.length > 0 && (

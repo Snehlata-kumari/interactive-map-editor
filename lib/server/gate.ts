@@ -32,7 +32,8 @@ export async function requireUser(path: string, need: Need = {}): Promise<Signed
   const where = site();
   const user = where.accounts ? await signedIn(await headers()) : null;
   const status = decide(where, user, need);
-  if (status === 401) redirect(`/sign-in?next=${encodeURIComponent(path)}`);
+  // "/editor" is the way in, not a page to come back to: signing in opens the projects.
+  if (status === 401) redirect(path === "/editor" ? "/sign-in" : `/sign-in?next=${encodeURIComponent(path)}`);
   if (status === 403) redirect(user?.disabled ? "/sign-in?error=disabled" : "/editor");
   if (status === 503) redirect("/editor");
   return user;

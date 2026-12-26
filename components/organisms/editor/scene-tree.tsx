@@ -59,7 +59,7 @@ export function SceneTree({ project, sceneId, onSelect }: { project: Project; sc
               <button type="button" onClick={() => onSelect(s.id)} aria-current={on ? "true" : undefined} title={`${s.title} (${s.id}) · ${s.shapes.length} shapes`} className="flex h-8 min-w-0 flex-1 cursor-pointer items-center gap-2 pr-2 text-left">
                 <span className="h-6 w-8 shrink-0 overflow-hidden rounded bg-parchment">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={imageUrl(s.image)} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover" onError={(e) => (e.currentTarget.style.visibility = "hidden")} />
+                  <img src={imageUrl(s.image) || undefined} alt="" loading="lazy" draggable={false} className="h-full w-full object-cover" onError={(e) => (e.currentTarget.style.visibility = "hidden")} />
                 </span>
                 <span className={`min-w-0 flex-1 truncate text-xs ${on ? "font-semibold text-action-focus" : "font-medium text-ink"}`}>
                   {s.title}

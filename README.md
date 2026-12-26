@@ -118,6 +118,9 @@ deployed site has them switched off until sign-in is set up ([Backend setup](#ba
 
 ### View on POC (deployed editor → deployed POC site)
 
+For work kept in the browser (and `npm run dev`). Shared projects are published instead
+([Shared projects](#shared-projects)).
+
 **Preview → View on POC** (top bar) saves the project, sends it with its files to this site's storage
 and opens it on the POC site at `/preview/live-…`. From then on every **Save** updates that
 page within a few seconds, so the two can be open side by side. Each project has its own
@@ -144,7 +147,7 @@ In `npm run dev`, open `/editor?browser` to try the hosted mode locally.
 ## Shared projects
 
 With sign-in set up, **Help → Shared projects** (`/projects`) keeps projects on the server, so
-they open on any computer. Add people by email on a project's **Share** page:
+they open on any computer. Signing in opens this page. Add people by email on a project's **Share** page:
 
 | Access | Open, download | Edit, upload | Share, hand over, delete |
 |---|---|---|---|
@@ -157,8 +160,47 @@ Someone without an account yet sees the project once they create one with that a
 is sent for this). Deleted projects can be restored for 30 days. To move earlier work: download
 it from the editor, create a shared project, then open that file in it.
 
-Needs `npm run db:migrate`, and on Vercel a private Blob store for images. Not yet for shared
-projects: templates and drafts, GIS import, POC-format files, View on POC.
+**From a template:** choose one next to the name, fill in its form (saved on the server, only
+yours), then **Make the project**. Features of the POC site that the template sets show only
+there.
+
+### Publishing a shared project
+
+**Publish** (top bar of the editor, or in the projects list) opens the project's page:
+
+- **Publish** puts what was last saved live as a new version. Saving alone changes nothing for
+  visitors. The application reads `/api/projects/<address>?format=contract` (the POC site:
+  `/preview/<address>`); the address is chosen at the first publish and then stays.
+- **Restore** makes an earlier version the live one again. Your work in the editor isn't
+  changed, so publishing afterwards puts the newer work back.
+- **Preview link** shows the saved, unpublished work to anyone with the link, for 7 days.
+- **Unpublish**, or deleting the project, stops showing it. Versions are kept.
+
+A project that doesn't pass the contract's checks isn't published; the message says what to fix.
+`POC_URL` is needed for preview links and the "Open it there" link.
+
+### Unit data
+
+**Units** (projects list) changes status, price and area without the editor. A change shows in
+the application at once, with no publish; an empty field means "as published", and changes stay
+when you publish or restore a version.
+
+- **By hand:** one row per unit, with search.
+- **Spreadsheet:** `.xlsx` or `.csv` with a Unit (or Plot) column and Status, Price or Area. You
+  see what will change before applying; other columns aren't read.
+- **Client's API:** **Update from the client's API** reads the project's **Connect API**
+  settings when you press it. A deployed site calls only hosts listed in `UNITS_API_HOSTS`,
+  never a private address. Where the application reads that API itself, its values win.
+
+A price the API settings hold back (for a sold unit, say) stays held back.
+
+Needs `npm run db:migrate`, and on Vercel a private Blob store for images and publishing. Not yet for shared
+projects: GIS import of a whole project.
+
+## Deploying
+
+Full steps for Vercel: [docs/deploy.md](docs/deploy.md). API reference (Swagger UI):
+`/api-docs.html`, from `public/openapi.json`; a test fails when a route is missing from it.
 
 ## Backend setup (being built)
 

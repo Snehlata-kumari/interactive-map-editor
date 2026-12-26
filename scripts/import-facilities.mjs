@@ -126,15 +126,19 @@ function utm(lat, lon) {
 }
 /** Least-squares affine from pairs [from, to] (2D). */
 function fitAffine(pairs) {
+  // Solved about the middle of the points: map coordinates are millions of
+  // metres, and on a small site the raw sums lose all their precision.
+  const mean = (i) => pairs.reduce((s, p) => s + p[0][i] / pairs.length, 0);
+  const mx = mean(0), my = mean(1);
   const S = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], bx = [0, 0, 0], by = [0, 0, 0];
-  for (const [[x, y], [X, Y]] of pairs) { const r = [x, y, 1]; for (let i = 0; i < 3; i++) { for (let j = 0; j < 3; j++) S[i][j] += r[i] * r[j]; bx[i] += r[i] * X; by[i] += r[i] * Y; } }
+  for (const [[x, y], [X, Y]] of pairs) { const r = [x - mx, y - my, 1]; for (let i = 0; i < 3; i++) { for (let j = 0; j < 3; j++) S[i][j] += r[i] * r[j]; bx[i] += r[i] * X; by[i] += r[i] * Y; } }
   const solve = (b) => { // 3x3 Cramer
     const det = (m) => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
     const D = det(S);
     return [0, 1, 2].map((k) => det(S.map((row, i) => row.map((v, j) => (j === k ? b[i] : v)))) / D);
   };
   const [a, b, c] = solve(bx), [d, e, f] = solve(by);
-  return [a, b, c, d, e, f];
+  return [a, b, c - a * mx - b * my, d, e, f - d * mx - e * my];
 }
 const apply = ([a, b, c, d, e, f], [x, y]) => [a * x + b * y + c, d * x + e * y + f];
 const invert = ([a, b, c, d, e, f]) => { const det = a * e - b * d; return [e / det, -b / det, (b * f - c * e) / det, -d / det, a / det, (c * d - a * f) / det]; };

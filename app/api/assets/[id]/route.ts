@@ -1,6 +1,7 @@
 import { serveAsset } from "@/lib/server/asset-store";
 import { gate } from "@/lib/server/gate";
 import { findAsset } from "@/lib/server/team-assets";
+import { findDraft } from "@/lib/server/team-drafts";
 import { findProject } from "@/lib/server/team-projects";
 
 /** A project's uploaded file, for the people the project is shared with. */
@@ -10,8 +11,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const asset = await findAsset((await params).id);
   const none = () => Response.json({ error: "No such file", code: 404 }, { status: 404 });
   if (!asset) return none();
-  const found = await findProject(user!, asset.projectId, "view");
-  if (found instanceof Response) return none();
+  // A draft's files are only its owner's; a project's, anyone's it is shared with.
+  const allowed = asset.draftId ? !!(await findDraft(user!.id, asset.draftId)) : !((await findProject(user!, asset.projectId!, "view")) instanceof Response);
+  if (!allowed) return none();
   const headers = {
     "Content-Type": asset.type,
     "Accept-Ranges": "bytes",

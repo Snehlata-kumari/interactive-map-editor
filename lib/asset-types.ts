@@ -22,3 +22,9 @@ export function assetType(name: string, start: Uint8Array): string | null {
   if (type === "application/pdf") return found === type ? type : null;
   return found && Object.values(ASSET_TYPES).includes(found) && found.startsWith("image/") ? found : null;
 }
+
+const SITE_FILE = new RegExp(`^/(projects|scenes)/[\\w\\-./ %]+\\.(${Object.keys(ASSET_TYPES).join("|")})$`, "i");
+
+/** A file a POC site or dev project keeps under public/: the only addresses a
+ *  server project may fetch to take a copy of. */
+export const isSiteFile = (src: string) => SITE_FILE.test(src) && !src.includes("..");

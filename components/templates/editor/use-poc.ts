@@ -5,13 +5,16 @@ import { editorStorage, isPublished } from "@/lib/browser-store";
 import { publish, publishSetup } from "@/lib/publish";
 import type { Project } from "@/lib/types";
 
-/** "View on POC": whether the project has a page there, and sending it. */
+/** "View on POC", for work kept in this browser or in the repo's files: whether
+ *  the project has a page there, and sending it. Server projects are published
+ *  from their own page instead (/projects/<id>/publish). */
 export function usePoc(project: Project, say: (message: string, error?: boolean) => void) {
-  // "View on POC": from then on, each save goes to its page there too.
+  // From then on, each save goes to its page there too.
   const [onPoc, setOnPoc] = useState(false);
   const [pocUrl, setPocUrl] = useState<string>();
   const [sending, setSending] = useState(false);
   useEffect(() => {
+    if (editorStorage() === "server") return;
     publishSetup().then((s) => setPocUrl(s.pocUrl), () => {});
     if (editorStorage() === "browser") isPublished().then(setOnPoc, () => {});
   }, []);

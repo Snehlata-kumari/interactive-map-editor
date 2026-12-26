@@ -498,6 +498,25 @@ export function toPreviewContract(edited: Project): ContractProject {
   return out;
 }
 
+/** `toContract`'s output as visitors get it: what is hidden in the editor left out. */
+export function forVisitors(out: ContractProject): ContractProject {
+  const data = editorData(out);
+  return {
+    ...out,
+    scenes: out.scenes.map((s) => {
+      const gone = new Set(Object.entries(data.scenes?.[s.id]?.shapes ?? {}).filter(([, x]) => x.hidden).map(([key]) => key));
+      if (!gone.size) return s;
+      const places = new Set([...gone].filter((k) => !k.startsWith("line:")).map((k) => k.slice(k.indexOf(":") + 1)));
+      return compact({
+        ...s,
+        hotspots: s.hotspots?.filter((h) => !gone.has(`polygon:${h.id}`)),
+        markers: s.markers?.filter((m) => !gone.has(`pin:${m.id}`)),
+        routes: s.routes?.filter((r) => !gone.has(`line:${r.id}`) && !places.has(r.from) && !places.has(r.to)),
+      });
+    }),
+  };
+}
+
 /** Every `asset:<id>` string swapped for that file's path. */
 function withPaths<T>(node: T, assets: NonNullable<ContractProject["assets"]>): T {
   if (typeof node === "string") return (node.startsWith("asset:") ? (assets[node.slice(6)]?.path ?? node) : node) as T;

@@ -52,7 +52,7 @@ test("requests without sign-in: as before in dev, costly tools off when deployed
 
 test("after sign-in only paths on this site; an admin can't lock themselves out", () => {
   assert.equal(safeNext("/editor/new"), "/editor/new");
-  for (const bad of ["//evil.com", "/\\evil.com", "https://evil.com", "", null]) assert.equal(safeNext(bad), "/editor");
+  for (const bad of ["//evil.com", "/\\evil.com", "https://evil.com", "", null]) assert.equal(safeNext(bad), "/projects");
   assert.ok(refusedChange("1", "1", { disabled: true }));
   assert.ok(refusedChange("1", "1", { role: "member" }));
   assert.ok(refusedChange("1", "1", { resetTwoStep: true }));

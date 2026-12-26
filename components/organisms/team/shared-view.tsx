@@ -45,6 +45,11 @@ export function SharedView({ id, project, shown, canEdit, sceneId }: { id: strin
           <Link href={`/projects/${id}/share`}>People</Link>
         </Button>
         {canEdit && (
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/projects/${id}/publish`}>Publish</Link>
+          </Button>
+        )}
+        {canEdit && (
           <Button asChild size="sm">
             <a href={`/editor/p/${id}`}>Edit</a>
           </Button>

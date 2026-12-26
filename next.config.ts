@@ -34,6 +34,11 @@ const nextConfig: NextConfig = {
     "/api/drafts": ["./templates/*/template.json"],
     "/api/drafts/[id]/files": ["./templates/*/template.json"],
     "/editor/drafts/[id]": ["./templates/*/template.json"],
+    "/projects": ["./templates/*/template.json"],
+    "/projects/drafts/[id]": ["./templates/*/template.json"],
+    "/api/team/drafts": ["./templates/*/template.json"],
+    "/api/team/drafts/[id]/files": ["./templates/*/template.json", ...packageFiles("sharp")],
+    "/api/team/drafts/[id]/create": ["./templates/*/template.json"],
   },
 };
 

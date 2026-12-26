@@ -29,7 +29,7 @@ interface Props {
  */
 export function TemplateSection({ project, onChange, onShow }: Props) {
   const templates = useTemplates();
-  const stored = useStoredContract();
+  const stored = useStoredContract(project.baseId);
   if (!project.contract) return null;
   const template = templateOf(project, templates ?? []);
   const named = project.contract.template;

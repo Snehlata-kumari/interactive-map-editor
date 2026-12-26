@@ -4,6 +4,7 @@ import type { Project } from "@/lib/types";
 import type { SignedIn } from "./access";
 import { removeAssets } from "./asset-store";
 import { db } from "./db";
+import { removePreviews, unpublish, unpublishProject } from "./team-publish";
 import { accessTo, can, TRASH_DAYS, type Access, type Action, type MemberRole } from "./project-access";
 
 /** Server projects in the database. Every function that takes a person checks their access. */
@@ -39,6 +40,7 @@ async function claimInvites(user: SignedIn) {
 /** Deletes those projects for good, with their files. */
 async function destroy(where: string, params: unknown[]) {
   const pool = db()!;
+  await unpublish(where, params);
   const { rows } = await pool.query<{ path: string }>(`SELECT path FROM assets WHERE project_id IN (SELECT id FROM projects WHERE ${where})`, params);
   await pool.query(`DELETE FROM projects WHERE ${where}`, params);
   await removeAssets(rows.map((r) => r.path));
@@ -48,7 +50,7 @@ export async function listProjects(user: SignedIn): Promise<ProjectSummary[]> {
   await claimInvites(user);
   await destroy(`deleted_at < now() - make_interval(days => $1)`, [TRASH_DAYS]);
   const { rows } = await db()!.query<Omit<ProjectSummary, "access"> & { ownerId: string; memberRole: MemberRole | null }>(
-    `SELECT p.id, p.title, jsonb_array_length(p.data->'scenes') AS scenes, p.data->'scenes'->0->>'image' AS cover, p.updated_at AS "updatedAt", p.deleted_at AS "deletedAt",
+    `SELECT p.id, p.title, json_array_length((p.data->'scenes')::json) AS scenes, p.data->'scenes'->0->>'image' AS cover, p.updated_at AS "updatedAt", p.deleted_at AS "deletedAt",
             o.name AS owner, p.owner_id AS "ownerId", m.role AS "memberRole"
        FROM projects p JOIN "user" o ON o.id = p.owner_id
        LEFT JOIN project_members m ON m.project_id = p.id AND m.user_id = $1
@@ -98,7 +100,12 @@ export async function saveProject(id: string, data: Project, version: number, by
   return rows[0]?.version ?? null;
 }
 
-export const trashProject = (id: string) => db()!.query("UPDATE projects SET deleted_at = now() WHERE id = $1", [id]);
+/** A deleted project stops being shown at once: published version and preview links. */
+export async function trashProject(id: string) {
+  await db()!.query("UPDATE projects SET deleted_at = now() WHERE id = $1", [id]);
+  await unpublishProject(id);
+  await removePreviews(id);
+}
 export const restoreProject = (id: string) => db()!.query("UPDATE projects SET deleted_at = NULL WHERE id = $1", [id]);
 export const deleteForGood = (id: string) => destroy("id = $1", [id]);
 

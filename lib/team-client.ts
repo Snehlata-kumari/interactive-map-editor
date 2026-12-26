@@ -2,7 +2,8 @@
  * The browser's side of a server project (app/api/team): saving it, sending
  * its files, and backups that carry those files.
  */
-import { extensionFor, extensionOf } from "./asset-types";
+import type { ContractProject } from "@/contract/schema.ts";
+import { extensionFor, extensionOf, isSiteFile } from "./asset-types";
 import { serverProject } from "./browser-store";
 import { mapStrings } from "./publish-id";
 import type { Project } from "./types";
@@ -57,8 +58,15 @@ const toDataUrl = (blob: Blob) =>
     reader.readAsDataURL(blob);
   });
 
+/** The full template data behind a server project (Project.baseId). */
+export async function serverBase(projectId: string, baseId: string): Promise<ContractProject> {
+  return answer<ContractProject>(await fetch(`${api(projectId)}/base?id=${encodeURIComponent(baseId)}`), "Reading the template data");
+}
+
 /** A backup with the files inside, in the same form as the browser editor's. */
-export async function serverBackup(project: Project): Promise<string> {
+export async function serverBackup(given: Project): Promise<string> {
+  const { baseId, ...rest } = given;
+  const project = baseId ? { ...rest, base: await serverBase(serverProject().id, baseId) } : rest;
   const names = new Map<string, string>();
   const images: Record<string, string> = {};
   for (const src of stringsOf(project, ASSET)) {
@@ -72,9 +80,15 @@ export async function serverBackup(project: Project): Promise<string> {
   return JSON.stringify({ ...mapStrings(project, (s) => names.get(s) ?? s), images }, null, 2);
 }
 
-/** Sends a backup's files to the open project; returns it pointing at them. */
-export async function restoreToServer(data: Project & { images?: Record<string, string> }): Promise<Project> {
+/**
+ * Sends a file's pictures to the open project; returns it pointing at them.
+ * They come inside it (a backup) or from this site (a POC file or a dev
+ * project's /projects/…, /scenes/…). `missing`: ones this site doesn't have.
+ */
+export async function restoreToServer(data: Project & { images?: Record<string, string>; base?: ContractProject }): Promise<{ project: Project; missing: string[] }> {
+  // A baseId from elsewhere means nothing here: the data itself comes as `base`.
   const { images = {}, ...project } = data;
+  delete project.baseId;
   const sources = new Map<string, string>();
   for (const [name, dataUrl] of Object.entries(images)) {
     // Only data URLs: a backup must not make the browser fetch other addresses.
@@ -84,5 +98,20 @@ export async function restoreToServer(data: Project & { images?: Record<string, 
     const file = new File([blob], `${name.replace(/^local:/, "").replace(/\.[a-z0-9]+$/i, "")}.${extension}`, { type: blob.type });
     sources.set(name, await uploadAsset(file));
   }
-  return mapStrings(project, (s) => sources.get(s) ?? s) as Project;
+  const missing: string[] = [];
+  const onThisSite = new Set<string>();
+  mapStrings(project, (s) => (isSiteFile(s) && !sources.has(s) && onThisSite.add(s), s));
+  for (const src of onThisSite) {
+    const res = await fetch(src);
+    if (!res.ok) {
+      missing.push(src);
+      continue;
+    }
+    const blob = await res.blob();
+    sources.set(src, await uploadAsset(new File([blob], src.slice(src.lastIndexOf("/") + 1), { type: blob.type })));
+  }
+  const { base, ...restored } = mapStrings(project, (s) => sources.get(s) ?? s) as Project & { base?: ContractProject };
+  if (!base) return { project: restored, missing };
+  const res = await fetch(`${api(serverProject().id)}/base`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(base) });
+  return { project: { ...restored, baseId: (await answer<{ baseId: string }>(res, "Keeping the template data")).baseId }, missing };
 }

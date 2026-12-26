@@ -7,6 +7,7 @@ import { PostgresDialect } from "kysely";
 import { canSendMail, emailList, googleConfigured, isValidName, joinAs, MIN_PASSWORD, type Role, type SignedIn } from "./access";
 import { db } from "./db";
 import { sendLater } from "./mail";
+import { removeOwnDrafts } from "./team-drafts";
 import { deleteOwnTrash, ownsProjects } from "./team-projects";
 
 /**
@@ -96,6 +97,7 @@ function make() {
         beforeDelete: async (user) => {
           await mayDelete(user);
           await deleteOwnTrash(user.id);
+          await removeOwnDrafts(user.id);
         },
       },
       additionalFields: {

@@ -142,6 +142,16 @@ Phase 2 is built, with Phase 4's sharing and handover (not its activity list). D
 the plan: projects are addressed by id (no slug yet), routes are under `/api/team/projects`, there
 is no duplicate, and deleted projects are cleared when someone next opens the list.
 
+From phase 3, templates and drafts for server projects are built (`/api/team/drafts`).
+
+Phase 5 is built (26 Dec 2026). Differences from the plan: unpublish is
+`DELETE /api/team/projects/:id/publish`; "View on POC" is removed for server projects only and
+stays for work kept in the browser until that mode is retired (phase 7).
+
+Phase 6 is built (26 Dec 2026) for server projects. Differences: the client's API is read when
+someone presses the button, not on a schedule, and `/plot-details` stays for the repo's own
+files (a server project's saved plot details are included when it is published).
+
 | # | Work | Done when |
 |---|---|---|
 | 0 | Merge PR #7. Neon, Blob and Google sign-in set up. Migration runner, env check, `GET /api/health` | A preview deploy reports the database and storage as reachable |

@@ -9,6 +9,7 @@ import { applyAffine, composeAffine, fitAffine, fromPlacement, IDENTITY, invertA
 import { autoAlign, placementWarning } from "@/lib/auto-align";
 import { backupJson, editorStorage, restoreImages, saveProject, serverProject } from "@/lib/browser-store";
 import { restoreToServer, saveToServer, serverBackup } from "@/lib/team-client";
+import type { ContractProject } from "@/contract/schema.ts";
 import { isContractProject, openContract } from "@/lib/contract-adapter";
 import { generateFromReference, type GenerateMode } from "@/lib/generate";
 import { centroid, pointInPolygon, round2 } from "@/lib/geometry";
@@ -756,10 +757,15 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     }
     try {
       let data: Project = parsed;
+      let missing: string[] = [];
       if (editorStorage() === "server") {
-        if (isContractProject(parsed)) return say("A project in the POC site's format can't be opened in a shared project yet", true);
         say("Sending the project's images…");
-        data = await restoreToServer(parsed);
+        if (isContractProject(parsed)) {
+          // The POC site's format: the file is kept too, for what the editor doesn't show.
+          const { images, ...file } = parsed;
+          const { project: opened, base } = openContract(file as unknown as ContractProject);
+          ({ project: data, missing } = await restoreToServer({ ...opened, base, images }));
+        } else ({ project: data, missing } = await restoreToServer(parsed));
       } else if (isContractProject(parsed)) {
         // The POC site's format. In the browser the file is kept too, for what the editor doesn't show.
         const { project: opened, base } = openContract(parsed);
@@ -770,7 +776,8 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
       }
       history.set({ ...data, categories: data.categories ?? [] });
       setSceneId(data.startScene || data.scenes[0]?.id);
-      say("Imported — Save to keep it");
+      if (missing.length) say(`Imported, but ${missing.length} file(s) aren't on this site, for example ${missing[0]}. Add them again, then Save.`, true);
+      else say("Imported — Save to keep it");
     } catch (e) {
       say(`Couldn't open that file: ${(e as Error).message}`, true);
     }
@@ -1129,11 +1136,12 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
           onUndo={history.undo}
           onRedo={history.redo}
           onPreview={preview}
-          poc={editorStorage() !== "server" && project.scenes.length && (pocUrl || editorStorage() === "browser") ? { live: onPoc, busy: sending, onOpen: () => void viewOnPoc() } : undefined}
+          poc={project.scenes.length && editorStorage() !== "server" && (pocUrl || editorStorage() !== "files") ? { live: onPoc, busy: sending, onOpen: () => void viewOnPoc() } : undefined}
           onSave={save}
           onSearch={openSearch}
           onProjects={() => void openProjects()}
           shareHref={editorStorage() === "server" ? `/projects/${serverProject().id}/share` : undefined}
+          publishHref={editorStorage() === "server" ? `/projects/${serverProject().id}/publish` : undefined}
           onGuide={() => setGuideOpen(true)}
           onNextSteps={() => checklist.setShown(true)}
           onShortcuts={() => setShortcutsOpen(true)}
