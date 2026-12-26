@@ -42,7 +42,7 @@ export function SceneTree({ project, sceneId, onSelect }: { project: Project; sc
           const on = s.id === sceneId;
           const open = isOpen(s.id, depth);
           return (
-            <li key={s.id} className={`flex items-center rounded-md ${on ? "bg-selected" : "hover:bg-black/5"}`} style={{ paddingLeft: wanted ? 0 : depth * 12 }}>
+            <li key={s.id} className={`flex items-center rounded-md ${on ? "bg-selected" : "hover:bg-hover"}`} style={{ paddingLeft: wanted ? 0 : depth * 12 }}>
               {children && !wanted ? (
                 <button
                   type="button"

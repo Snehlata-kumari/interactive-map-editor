@@ -102,7 +102,7 @@ npm run dev
 
       <Section id="quick-start" title="Quick start" lead="From an empty project to a clickable map in eight steps.">
         <Steps>
-          <li>Open <C>/editor</C>. To start fresh: <b>New project (top bar)</b>.</li>
+          <li>Open <C>/editor</C>. To start fresh: <b>Projects (top bar) → New project</b>.</li>
           <li><b>Scenes → + Add scene (image)</b> for each image (overview, masterplan, phases…).</li>
           <li><b>Categories</b> → add e.g. <i>Available</i>, <i>Reserved</i>, <i>Sold</i> with colours.</li>
           <li>On each scene, <b>Auto-detect</b> <Kbd>D</Kbd> the areas and click <b>Add N areas</b>.</li>
@@ -124,7 +124,7 @@ npm run dev
             [<b key="w">Left panel</b>, <><b>Scenes</b> tab: every picture, nested under the one that links to it, and below it the open picture’s <b>Layers</b> (its shapes), with copy to other floors. <b>Project</b> tab: title, start scene, categories, how plots look to visitors, template data. Hide it with <Kbd>[</Kbd>.</>],
             [<b key="w">Middle</b>, <>The picture. Draw, select and edit shapes here. The tool bar at the bottom holds the tools; <b>Space</b>+drag or the wheel pans and zooms.</>],
             [<b key="w">Right panel</b>, <>With nothing selected, the open scene’s settings: title, picture, look, filters, reference image, plot details. With a shape selected, its ID, name, category, <b>Opens scene</b>, outline, description, details and unit data. Hide it with <Kbd>]</Kbd>.</>],
-            [<b key="w">Top bar</b>, <>Projects, New project, File, Import, undo / redo, search <Kbd>Ctrl</Kbd>+<Kbd>K</Kbd>, Help, <b>Progress</b>, Preview ↗ and Save.</>],
+            [<b key="w">Top bar</b>, <>Projects, search <Kbd>Ctrl</Kbd>+<Kbd>K</Kbd>, Import, undo / redo, Help (with <b>Progress</b> and the light / dark theme), File, Preview and Save. Drag the inner edge of either side panel to change its width; double-click the edge to put it back.</>],
           ]}
         />
         <Bullets>
@@ -144,7 +144,7 @@ npm run dev
             ["Auto-detect", <Kbd key="k">D</Kbd>, <>One click finds every similar area. <a href="#auto-detect" className="text-action underline">More ↓</a></>],
             ["Line", <Kbd key="k">L</Kbd>, "Routes, roads, metro lines."],
             ["Pin", <Kbd key="k">I</Kbd>, "A single marker, e.g. an amenity."],
-            ["View on POC", "", "Deployed editor: opens the project on the POC site. Every Save then updates it there."],
+            ["Preview → View on POC", "", "Deployed editor: opens the project on the POC site. Every Save then updates it there."],
             ["Import → Landmarks and colours…", "", "Places nearby with their routes, and the colours of filters and pins, from a spreadsheet. The dialog has a blank one."],
             ["Import → Areas from an SVG…", "", "Load an SVG a designer traced, drag the yellow box onto the image, Apply."],
           ]}
@@ -266,7 +266,7 @@ npm run dev
         </Steps>
         <p>Steps tick themselves. <b>Hide</b> puts the list away; bring it back with <b>Help → What next?</b>.</p>
         <H3>Progress</H3>
-        <p>The <b>Progress</b> button (top bar, or <Kbd>Ctrl</Kbd>+<Kbd>K</Kbd>) lists what is unfinished before publishing, unsaved edits included: links that lead nowhere, scenes with nothing marked or that no link reaches, areas with no category, link or details and, for template projects, file errors and missing required data. Click a name to go to it.</p>
+        <p><b>Help → Progress</b> (or <Kbd>Ctrl</Kbd>+<Kbd>K</Kbd>) lists what is unfinished before publishing, unsaved edits included: links that lead nowhere, scenes with nothing marked or that no link reaches, areas with no category, link or details and, for template projects, file errors and missing required data. Click a name to go to it.</p>
       </Section>
 
       <Section id="saving" title="Save & export" lead={<>Everything is in <C>data/project.json</C>. The <b>File</b> menu:</>}>

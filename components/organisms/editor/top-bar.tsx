@@ -1,13 +1,14 @@
 "use client";
 
-import { BookOpen, Building2, ChevronDown, ChevronRight, CircleHelp, Compass, ExternalLink, FileSpreadsheet,
-  Plug, Table2, FolderOpen, Plus, ImageUp, Import, Keyboard, ListChecks, MapPinned, PanelLeft, PanelRight, Redo2, Search, Undo2 } from "lucide-react";
+import { BookOpen, Building2, Eye, Gauge, Moon, Sun, ChevronDown, ChevronRight, CircleHelp, Compass, ExternalLink, FileSpreadsheet,
+  Plug, Table2, FolderOpen, ImageUp, Import, Keyboard, ListChecks, MapPinned, PanelLeft, PanelRight, Redo2, Search, Undo2 } from "lucide-react";
 import { type ComponentProps, useRef } from "react";
 import { Spinner } from "@/components/atoms/spinner";
 import { BUTTON, GHOST, PRIMARY_BUTTON } from "@/components/atoms/styles";
 import { Menu, MENU_ITEM } from "@/components/molecules/menu";
 import { Tip } from "@/components/molecules/tooltip";
 import { useModKey } from "@/lib/use-mod-key";
+import { useTheme } from "@/lib/use-theme";
 import { FileMenu } from "./tool-panels";
 
 interface Props {
@@ -47,7 +48,6 @@ interface Props {
   onProgress: () => void;
   onShortcuts: () => void;
   onProjects: () => void;
-  onNewProject: () => void;
   onGuide: () => void;
   onNextSteps: () => void;
 }
@@ -61,7 +61,7 @@ function PanelToggle({ open, onClick, label, hide, show, keys, align, children }
         onClick={onClick}
         aria-label={label}
         aria-pressed={open}
-        className={`flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg ${open ? "bg-selected text-action" : "text-ink-48"} hover:bg-black/5`}
+        className={`flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg ${open ? "bg-selected text-action" : "text-ink-48"} hover:bg-hover`}
       >
         {children}
       </button>
@@ -75,6 +75,7 @@ const Divider = () => <div className="mx-1.5 max-sm:hidden h-4 w-px bg-hairline-
 export function TopBar(p: Props) {
   const svgInput = useRef<HTMLInputElement>(null);
   const mod = useModKey();
+  const theme = useTheme();
   return (
     <header className="z-30 flex h-12 min-w-0 shrink-0 items-center gap-1 border-b border-hairline bg-surface px-3">
       <div className="mr-1 flex shrink-0 items-center gap-2 pr-2 max-sm:hidden">
@@ -110,10 +111,6 @@ export function TopBar(p: Props) {
           ))}
         </nav>
       )}
-      <button type="button" onClick={p.onNewProject} aria-label="New project" className={`${BUTTON} ml-1 shrink-0 max-md:!hidden`}>
-        <Plus className="size-3.5" aria-hidden />
-        <span className="hidden 2xl:inline">New project</span>
-      </button>
       <span
         role="status"
         title={p.dirty ? "Unsaved changes" : "Saved"}
@@ -214,39 +211,62 @@ export function TopBar(p: Props) {
           <button type="button" className={MENU_ITEM} onClick={p.onGuide}>
             <Compass className="size-4 shrink-0 text-ink-48" aria-hidden /> How it works
           </button>
+          <button type="button" className={MENU_ITEM} onClick={p.onProgress}>
+            <Gauge className="size-4 shrink-0 text-ink-48" aria-hidden /> Progress: what is left to do
+          </button>
           <button type="button" className={MENU_ITEM} onClick={p.onNextSteps}>
             <ListChecks className="size-4 shrink-0 text-ink-48" aria-hidden /> What next? checklist
           </button>
           <button type="button" className={MENU_ITEM} onClick={p.onShortcuts}>
             <Keyboard className="size-4 shrink-0 text-ink-48" aria-hidden /> Keyboard shortcuts <span className="ml-auto text-ink-48">?</span>
           </button>
+          <button type="button" className={MENU_ITEM} onClick={theme.toggle}>
+            {theme.dark ? <Sun className="size-4 shrink-0 text-ink-48" aria-hidden /> : <Moon className="size-4 shrink-0 text-ink-48" aria-hidden />}
+            {theme.dark ? "Light theme" : "Dark theme"}
+          </button>
           <a className={MENU_ITEM} href="/documentation" target="_blank" rel="noreferrer">
             <BookOpen className="size-4 shrink-0 text-ink-48" aria-hidden /> Documentation
           </a>
         </Menu>
-        <Tip label="What is left to do before publishing">
-          <button type="button" onClick={p.onProgress} aria-label="Progress" className={`${GHOST} shrink-0 max-md:!hidden`}>
-            <ListChecks className="size-4" aria-hidden />
-            <span className="hidden 2xl:inline">Progress</span>
-          </button>
-        </Tip>
         <FileMenu {...p.jsonMenu} />
-        {p.hasScene && (
-          <Tip label={p.dirty ? "Saves, then opens the viewer" : "Open the viewer"}>
-            <button type="button" onClick={p.onPreview} aria-label={p.dirty ? "Save & preview" : "Preview"} className={`${BUTTON} max-md:!hidden`}>
-              <span className="hidden xl:inline">{p.dirty ? "Save & preview" : "Preview"}</span>
-              <ExternalLink className="size-3.5" aria-hidden />
+        {p.poc ? (
+          <Menu
+            label="Preview"
+            width="w-72"
+            triggerClass={`${BUTTON} max-md:!hidden`}
+            trigger={
+              <>
+                {p.poc.busy ? <Spinner className="size-3.5" /> : p.poc.live && <span className="size-2 rounded-full bg-success" aria-hidden />}
+                {p.poc.busy ? "Sending…" : "Preview"}
+              </>
+            }
+          >
+            {p.hasScene && (
+              <button type="button" className={MENU_ITEM} onClick={p.onPreview}>
+                <Eye className="size-4 shrink-0 text-ink-48" aria-hidden />
+                <span>
+                  <span className="block font-medium">{p.dirty ? "Save and open the viewer" : "Open the viewer"}</span>
+                  <span className="block text-ink-48">How visitors see it here</span>
+                </span>
+              </button>
+            )}
+            <button type="button" className={MENU_ITEM} onClick={p.poc.onOpen} disabled={p.poc.busy}>
+              <ExternalLink className="size-4 shrink-0 text-ink-48" aria-hidden />
+              <span>
+                <span className="block font-medium">View on POC</span>
+                <span className="block text-ink-48">{p.poc.live ? "Every save updates its page there" : "Save, and see it on the POC site"}</span>
+              </span>
             </button>
-          </Tip>
-        )}
-        {p.poc && (
-          <Tip label={p.poc.live ? "Open its page on the POC site. Every save updates it" : "Save, and see the project on the POC site"} align="end">
-            <button type="button" onClick={p.poc.onOpen} disabled={p.poc.busy} aria-busy={p.poc.busy} className={`${BUTTON} max-md:!hidden`}>
-              {p.poc.busy ? <Spinner className="size-3.5" /> : p.poc.live && <span className="size-2 rounded-full bg-success" aria-hidden />}
-              {p.poc.busy ? "Sending…" : "View on POC"}
-              <ExternalLink className="size-3.5" aria-hidden />
-            </button>
-          </Tip>
+          </Menu>
+        ) : (
+          p.hasScene && (
+            <Tip label={p.dirty ? "Saves, then opens the viewer" : "Open the viewer"}>
+              <button type="button" onClick={p.onPreview} aria-label={p.dirty ? "Save & preview" : "Preview"} className={`${BUTTON} max-md:!hidden`}>
+                <span className="hidden xl:inline">{p.dirty ? "Save & preview" : "Preview"}</span>
+                <ExternalLink className="size-3.5" aria-hidden />
+              </button>
+            </Tip>
+          )
         )}
         <Tip label={p.storage === "browser" ? "Save in this browser" : "Save the project"} keys={`${mod} S`} align="end">
           <button type="button" className={PRIMARY_BUTTON} onClick={p.onSave} disabled={!p.dirty || p.saving} aria-busy={p.saving}>

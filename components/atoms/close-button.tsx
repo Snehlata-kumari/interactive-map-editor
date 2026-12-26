@@ -20,7 +20,7 @@ export function CloseButton({
   className?: string;
 }) {
   const box = size === "sm" ? "size-6" : "size-7";
-  const colour = tone === "inverse" ? "text-white/80 hover:bg-white/15 hover:text-white" : "text-ink-48 hover:bg-black/5 hover:text-ink";
+  const colour = tone === "inverse" ? "text-white/80 hover:bg-white/15 hover:text-white" : "text-ink-48 hover:bg-hover hover:text-ink";
   return (
     <button
       type="button"

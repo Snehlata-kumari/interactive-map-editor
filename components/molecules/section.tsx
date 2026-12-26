@@ -30,7 +30,7 @@ export function Section({
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-controls={id}
-          className="flex h-7 min-w-0 flex-1 cursor-pointer items-center gap-1 rounded-md px-1.5 text-left text-xs font-semibold text-ink hover:bg-black/5"
+          className="flex h-7 min-w-0 flex-1 cursor-pointer items-center gap-1 rounded-md px-1.5 text-left text-xs font-semibold text-ink hover:bg-hover"
         >
           <ChevronDown className={`size-3.5 shrink-0 text-ink-48 transition-transform duration-150 ${open ? "" : "-rotate-90"}`} aria-hidden />
           <span className="truncate">{title}</span>

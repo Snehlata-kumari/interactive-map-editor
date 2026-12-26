@@ -187,7 +187,7 @@ export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Pro
         ) : (
           <ul className="-mx-1 max-h-48 overflow-y-auto">
             {projects.map((p) => (
-              <li key={p.name} className="group flex min-h-10 py-1 items-center gap-2 rounded-lg px-1.5 hover:bg-black/5 focus-within:bg-black/5">
+              <li key={p.name} className="group flex min-h-10 py-1 items-center gap-2 rounded-lg px-1.5 hover:bg-hover focus-within:bg-hover">
                 <Folder className="size-4 shrink-0 text-ink-48" aria-hidden />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-xs font-medium text-ink" title={p.title}>

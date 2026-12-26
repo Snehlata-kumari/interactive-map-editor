@@ -118,7 +118,7 @@ it those three are switched off on a deployed site; `npm run dev` needs none.
 
 ### View on POC (deployed editor → deployed POC site)
 
-**View on POC** (top bar) saves the project, sends it with its files to this site's storage
+**Preview → View on POC** (top bar) saves the project, sends it with its files to this site's storage
 and opens it on the POC site at `/preview/live-…`. From then on every **Save** updates that
 page within a few seconds, so the two can be open side by side. Each project has its own
 link, which can't be guessed but works for anyone who has it; only the browser that made the
@@ -544,7 +544,7 @@ One Undo reverses the whole copy. Turning buildings aren't included.
 
 ## Progress — what is left before publishing
 
-**Progress** (top bar, or ⌘K) lists what is unfinished, unsaved edits
+**Progress** (Help menu, or ⌘K) lists what is unfinished, unsaved edits
 included: links that lead nowhere, template placeholders still to trace,
 scenes with nothing marked or that no link reaches, areas with no category,
 link or details, and, for template projects, file errors and missing required

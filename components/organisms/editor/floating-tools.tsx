@@ -37,7 +37,7 @@ export function FloatingTools({ tool, onTool }: { tool: Tool; onTool: (t: Tool) 
           onClick={() => onTool(t.id)}
           aria-label={t.label}
           aria-pressed={tool === t.id}
-          className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg ${tool === t.id ? "bg-white text-ink" : "text-white/75 hover:bg-white/10 hover:text-white"}`}
+          className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg ${tool === t.id ? "bg-white text-black" : "text-white/75 hover:bg-white/10 hover:text-white"}`}
         >
           {(() => { const Icon = ICONS[t.id]; return <Icon className="size-4" aria-hidden />; })()}
         </button>

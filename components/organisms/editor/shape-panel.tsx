@@ -70,7 +70,7 @@ const sameStyle = <K extends keyof PlotStyle>(shapes: Shape[], key: K) =>
 export function ShapePanel({ project, scene, sceneSettings, selected, onSelect, onChange, onStyle, onRename, onReplacePrefix, onDelete, onCombine, onClearSelection, frame, onFrame, onAddRoute }: Props) {
   const single = selected.length === 1 ? selected[0] : null;
   return (
-    <aside aria-label="Inspector" className="flex w-72 shrink-0 flex-col border-l border-hairline bg-surface">
+    <aside aria-label="Inspector" className="flex w-full min-w-0 flex-col border-l border-hairline bg-surface">
       {selected.length === 0 && <div className="animate-fade min-h-0 flex-1 overflow-y-auto pb-6">{sceneSettings}</div>}
 
       {selected.length > 0 && (

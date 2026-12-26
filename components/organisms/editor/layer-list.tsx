@@ -52,7 +52,7 @@ export function LayerList({ project, scene, selectedIds, onSelect, onCopyFloors 
                 onClick={(e) => onSelect(s.id, e.shiftKey || e.ctrlKey || e.metaKey)}
                 aria-pressed={on}
                 title={`${s.id} · Shift or ${mod} click selects several`}
-                className={`flex h-7 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-left text-xs ${on ? "bg-selected" : "hover:bg-black/5"}`}
+                className={`flex h-7 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-left text-xs ${on ? "bg-selected" : "hover:bg-hover"}`}
               >
                 <Icon className="size-3.5 shrink-0" style={{ color: shapeColor(project, s) }} aria-label={s.kind} />
                 <span className={`max-w-[75%] shrink-0 truncate ${on ? "font-semibold text-action-focus" : "font-medium text-ink"}`}>{s.label || s.id}</span>

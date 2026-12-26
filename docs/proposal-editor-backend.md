@@ -81,7 +81,7 @@ the draft with a signed link, which replaces the `live-<key>` publish path.
 
 ## Editor redesign
 
-**Built:** scene tree and layers, one inspector, scene path, status bar. **Open:** resizable panels, fewer top bar controls, dark theme, splitting `editor.tsx`.
+**Built:** scene tree and layers, one inspector, scene path, status bar, resizable panels, shorter top bar, dark theme, and the first split of `editor.tsx` (still large: its state and handlers remain).
 
 ### Problems the old layout had at 1440×900
 

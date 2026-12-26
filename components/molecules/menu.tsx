@@ -6,7 +6,7 @@ import { SURFACE } from "@/components/atoms/styles";
 
 /** One row of a Menu. */
 export const MENU_ITEM =
-  "flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-xs text-ink hover:bg-black/5 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent";
+  "flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-xs text-ink hover:bg-hover disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent";
 
 /**
  * A button that opens a list of actions. Closes after a choice, on Escape and

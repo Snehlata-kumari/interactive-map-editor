@@ -3,6 +3,19 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-26 — Resizable panels, shorter top bar, dark theme
+
+The rest of the redesign. Both side panels resize (drag, arrow keys, double-click to reset;
+remembered). "New project" and "Progress" left the top bar (Projects menu, Help menu), and
+Preview and View on POC are one menu. Help has a dark theme for the editor only; the viewer is
+unchanged. `editor.tsx` lost its shortcuts, exports, import dialogs, reference bar and
+detection banner to files beside it, with no change in behaviour.
+
+Files: `app/globals.css`, `components/molecules/side-panel.tsx`, `components/templates/editor/`,
+`components/organisms/editor/`, `components/{atoms,molecules}` (hover colour tokens),
+`lib/use-stored.ts`, `lib/use-theme.ts`, `app/documentation/page.tsx`, `README.md`,
+`.claude/rules/ui.md`, `docs/proposal-editor-backend.md`.
+
 ## 2026-12-26 — Team password on the deployed editor's costly routes
 
 View on POC, Generate and the GIS import ask for `EDITOR_PASSWORD` (HTTP Basic, so no new

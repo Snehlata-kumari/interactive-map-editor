@@ -111,7 +111,7 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onPlac
     });
 
   return (
-    <aside aria-label="Project" className="flex w-[272px] shrink-0 flex-col border-r border-hairline bg-surface">
+    <aside aria-label="Project" className="flex w-full min-w-0 flex-col border-r border-hairline bg-surface">
       <PanelTabs
         tabs={[
           { id: "scenes", label: "Scenes", badge: project.scenes.length },

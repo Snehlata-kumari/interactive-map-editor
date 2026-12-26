@@ -648,7 +648,7 @@ export function EditorCanvas(props: Props) {
       role="region"
       tabIndex={-1}
       aria-label="Map canvas. Draw and move shapes with the pointer; every shape is also listed in the Layers panel."
-      className="relative min-h-0 min-w-0 flex-1 overflow-hidden bg-canvas bg-[radial-gradient(circle,rgba(0,0,0,0.11)_1px,transparent_1px)] [background-size:18px_18px] outline-none"
+      className="relative min-h-0 min-w-0 flex-1 overflow-hidden bg-canvas bg-[radial-gradient(circle,var(--color-dot)_1px,transparent_1px)] [background-size:18px_18px] outline-none"
     >
       <div
         ref={containerRef}
