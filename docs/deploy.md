@@ -9,7 +9,7 @@ shared projects and publishing. Follow it in order.
 
 | Item | Note |
 |---|---|
-| Code: accounts, shared projects, publishing, unit data, activity, API keys, cleanup, rate limits, backups | committed on `feature/server-projects` |
+| Code: accounts, shared projects, publishing, unit data, activity, API keys, cleanup, rate limits, backups | committed and pushed on `feature/server-projects` |
 | Checks and production build | pass (256 tests) |
 | Database migrations `0001`–`0010` | applied to the **local** database only |
 | Email through Resend | one set-password email received in a real inbox, sent from the local app |
@@ -19,7 +19,7 @@ shared projects and publishing. Follow it in order.
 
 | # | Step | Who | Details |
 |---|---|---|---|
-| 1 | Push `feature/server-projects` and merge it into `main` | developer | GitHub has an older state of the branch, and `main` has none of the backend |
+| 1 | Merge `feature/server-projects` into `main` with a pull request | developer | `main` has none of the backend yet |
 | 2 | Choose the Vercel plan | project owner | step 2: the free plan is for non-commercial use |
 | 3 | Create the production database | project owner | step 3 |
 | 4 | Create or reuse the Vercel project and a **private** Blob store | project owner | step 4. An earlier commit mentions a Blob store, so look in Vercel before creating one |
@@ -148,15 +148,53 @@ Never commit these values or paste them into chats or tickets.
 
 ## 6. Create the tables
 
-Migrations are **not** run by the build. Run them yourself against the target
-database, before the new code takes traffic:
+The database you made in step 3 is empty. One command builds every table, and the
+same command applies later changes. Migrations are **not** run by the build: run
+it yourself against the target database, before the new code takes traffic:
 
 ```bash
-DATABASE_URL='<that environment's connection string>' npm run db:migrate
+export DATABASE_URL='<that environment's connection string>'
+npm run db:status    # reads only: which database, what is pending
+npm run db:migrate   # applies what is pending
+npm run db:status    # should say "Pending: none"
+unset DATABASE_URL
 ```
 
-A value given this way takes priority over `.env.local`. The command prints what
-it applied. Running it again is safe.
+Check the `Database:` line it prints before migrating. A value given this way takes priority over `.env.local`. The first time it lists
+every file as `Applied: 0001_sign_in.sql, …`; after that only new ones, or
+`Nothing to apply`. Then `GET /api/health` shows `"pendingMigrations": 0`.
+
+**How it works.** Each change is a SQL file in `db/migrations/`, numbered in order.
+The command runs the files that aren't listed in the table `schema_migrations`,
+each in its own transaction: a file that fails is rolled back and nothing after it
+runs. Two runs at once take turns.
+
+**A database on your own computer** (needs Docker):
+
+```bash
+docker run -d --name map-editor-db -e POSTGRES_PASSWORD=<a password> -e POSTGRES_DB=mapeditor \
+  -p 127.0.0.1:5434:5432 -v map-editor-db:/var/lib/postgresql/data postgres:16-alpine
+# .env.local: DATABASE_URL=postgres://postgres:<a password>@127.0.0.1:5434/mapeditor
+npm run db:migrate
+```
+
+If you already have a `map-editor-db` container, start it with
+`docker start map-editor-db`.
+
+## Changing the database later
+
+1. Add a new file in `db/migrations/` with the next number, such as
+   `0011_project_tags.sql`. **Never edit a file that has already run**: it won't
+   run again, so databases would differ.
+2. Run `npm run db:migrate` on your local database and test.
+3. Commit the file with the code that needs it.
+4. For preview and then production, with that database's connection string:
+   `npm run db:status`, take a copy (a Neon branch, or `npm run backup`),
+   `npm run db:migrate`, then deploy.
+
+Prefer changes the running code can live with, such as a new table or a new
+optional column, because the old code keeps serving until the deploy finishes.
+There is no "undo" migration: to go back, restore the copy.
 
 ## 7. Email and Google
 

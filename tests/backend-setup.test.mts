@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { health } from "../lib/server/health.ts";
-import { type Connection, migrate, migrationFiles } from "../lib/server/migrate.ts";
+import { type Connection, migrate, migrationFiles, migrationStatus, target } from "../lib/server/migrate.ts";
 
 const folder = (files: Record<string, string>) => {
   const dir = mkdtempSync(path.join(tmpdir(), "migrations-"));
@@ -49,6 +49,18 @@ test("a failing migration is rolled back and stops the run", async () => {
 
 test("a badly named migration is refused", async () => {
   await assert.rejects(migrationFiles(folder({ "add-users.sql": "" })), /0001_projects/);
+});
+
+test("status says what is missing and what is newer, without writing", async () => {
+  const dir = folder({ "0001_a.sql": "A", "0002_b.sql": "B" });
+  const { db, log } = fake(["0001_a.sql", "0009_later.sql"]);
+  assert.deepEqual(await migrationStatus(db, dir), { applied: ["0001_a.sql"], pending: ["0002_b.sql"], unknown: ["0009_later.sql"] });
+  assert.ok(log.every((sql) => sql.startsWith("SELECT")));
+});
+
+test("a connection string is shown without its user or password", () => {
+  assert.equal(target("postgres://admin:s3cret@db.example.com:5432/maps?sslmode=require"), "db.example.com:5432/maps");
+  assert.equal(target("not an address"), "(unreadable address)");
 });
 
 test("health: ready only when both parts answer and nothing is pending", async () => {

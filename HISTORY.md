@@ -3,6 +3,21 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-26 — `npm run db:status`
+
+What: a read-only command showing which database is targeted, what is applied and what is
+pending (and whether the database is newer than the code). `db:migrate` also names its target.
+Why: to check before changing a live database.
+Files: `lib/server/migrate.ts`, `scripts/db-migrate.mts`, `package.json`,
+`tests/backend-setup.test.mts`, `docs/deploy.md`, `README.md`.
+
+## 2026-12-26 — Deploy guide: how the database is created and changed
+
+What: step 6 explains what `npm run db:migrate` does and how to make a local database; a
+new section says how to add a schema change and apply it to preview and production.
+Why: the guide only gave the command.
+Files: `docs/deploy.md`.
+
 ## 2026-12-26 — Deploy guide: status and what is needed
 
 What: `docs/deploy.md` starts with what is done, what is pending (in order, with who does it),

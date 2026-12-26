@@ -234,7 +234,7 @@ built; projects are not yet kept in the database. With nothing configured the ap
    make an OAuth client of type *Web application* with the redirect address
    `<site>/api/auth/callback/google`; put its ID and secret in `GOOGLE_CLIENT_ID` and
    `GOOGLE_CLIENT_SECRET`.
-6. **Tables:** `npm run db:migrate`. Run it again after pulling changes that add migrations.
+6. **Tables:** `npm run db:migrate` (`npm run db:status` shows what is pending first). Run it again after pulling changes that add migrations.
 7. **Check:** open `/api/health` (`{ "ok": true }`), then `/sign-up`: create your account with an
    address from `ADMIN_EMAILS` and set the password from the email.
 

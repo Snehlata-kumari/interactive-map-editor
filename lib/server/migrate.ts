@@ -30,6 +30,21 @@ export async function applied(db: Connection): Promise<Set<string>> {
   return new Set(done.rows.map((r) => (r as { name: string }).name));
 }
 
+/** What a database has and lacks; reads only. `unknown`: applied there but not
+ *  in this code, so the database is newer than what is checked out. */
+export async function migrationStatus(db: Connection, dir = MIGRATIONS_DIR) {
+  const files = await migrationFiles(dir);
+  const done = await applied(db);
+  return { applied: files.filter((f) => done.has(f)), pending: files.filter((f) => !done.has(f)), unknown: [...done].filter((f) => !files.includes(f)).sort() };
+}
+
+/** "host:port/database" of a connection string: what to show, never the password. */
+export function target(url: string): string {
+  if (!URL.canParse(url)) return "(unreadable address)";
+  const { host, pathname } = new URL(url);
+  return `${host}${pathname}`;
+}
+
 /** Applies what hasn't been; returns the names applied now. */
 export async function migrate(db: Connection, dir = MIGRATIONS_DIR): Promise<string[]> {
   const files = await migrationFiles(dir);
