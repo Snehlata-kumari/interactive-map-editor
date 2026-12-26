@@ -2,6 +2,7 @@ import { canPublish, canRead, publishUnits } from "@/lib/contentful";
 import { parseRow, type UnitDetails } from "@/lib/plot-details";
 import { getDetails, getProject, saveLocalDetails } from "@/lib/project";
 import { readSheet } from "@/lib/sheet";
+import { gate } from "@/lib/server/gate";
 
 /**
  * Plot details (lib/plot-details.ts).
@@ -16,6 +17,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const { refused } = await gate(request);
+  if (refused) return refused;
   const file = (await request.formData()).get("file");
   if (!(file instanceof File)) return Response.json({ error: "No spreadsheet" }, { status: 400 });
   try {
@@ -28,6 +31,8 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
+  const { refused } = await gate(request);
+  if (refused) return refused;
   if (process.env.NODE_ENV !== "development") return Response.json({ error: "Saving is only available in `npm run dev`" }, { status: 403 });
   const { units, publish = false } = (await request.json()) as { units: UnitDetails[]; publish?: boolean };
   if (!Array.isArray(units)) return Response.json({ error: "No units" }, { status: 400 });

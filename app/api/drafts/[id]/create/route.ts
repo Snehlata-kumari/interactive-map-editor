@@ -1,6 +1,7 @@
 import { draftStore } from "@/lib/store/draft-store";
 import { makeProject } from "@/lib/store/project-create";
 import { loadTemplate } from "@/lib/templates/registry";
+import { gate } from "@/lib/server/gate";
 
 /**
  * Makes the project from a draft (lib/store/project-create.ts): POST →
@@ -8,7 +9,9 @@ import { loadTemplate } from "@/lib/templates/registry";
  * or the result fails the contract. The new project waits in data/projects/
  * like any other; the form then offers to open it. Dev only.
  */
-export async function POST(_: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { refused } = await gate(request);
+  if (refused) return refused;
   if (process.env.NODE_ENV !== "development") return Response.json({ error: "New projects are made in `npm run dev`" }, { status: 403 });
   const draft = await draftStore.get((await params).id);
   if (!draft) return Response.json({ error: "No such draft" }, { status: 404 });

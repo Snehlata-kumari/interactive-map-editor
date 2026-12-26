@@ -1,6 +1,7 @@
 import { emptyDraft } from "@/lib/draft";
 import { draftStore } from "@/lib/store/draft-store";
 import { loadTemplate } from "@/lib/templates/registry";
+import { gate } from "@/lib/server/gate";
 
 /**
  * Drafts of new projects (lib/draft.ts, data/drafts/). Dev only.
@@ -11,11 +12,15 @@ import { loadTemplate } from "@/lib/templates/registry";
 const devOnly = () =>
   process.env.NODE_ENV !== "development" ? Response.json({ error: "New projects are made in `npm run dev`" }, { status: 403 }) : null;
 
-export async function GET() {
+export async function GET(request: Request) {
+  const { refused: denied } = await gate(request);
+  if (denied) return denied;
   return devOnly() ?? Response.json({ drafts: await draftStore.list() });
 }
 
 export async function POST(request: Request) {
+  const { refused: denied } = await gate(request);
+  if (denied) return denied;
   const refused = devOnly();
   if (refused) return refused;
   const { template: id, name } = (await request.json()) as { template?: string; name?: string };

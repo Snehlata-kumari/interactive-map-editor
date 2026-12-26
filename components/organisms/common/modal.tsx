@@ -28,6 +28,8 @@ export function Modal({ children, onClose }: { children: React.ReactNode; onClos
     // The dialog's own autofocus wins; otherwise the first control.
     if (!box.current?.contains(document.activeElement)) items()[0]?.focus();
     const onKey = (e: KeyboardEvent) => {
+      // An open dropdown (drawn outside the dialog) takes its own Escape and Tab.
+      if ((e.target as HTMLElement).closest?.('[role="listbox"]')) return;
       if (e.key === "Escape" && close.current) {
         e.stopPropagation();
         close.current();

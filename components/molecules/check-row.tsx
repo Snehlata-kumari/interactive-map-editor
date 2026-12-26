@@ -1,5 +1,7 @@
 "use client";
 
+import { Checkbox } from "@/components/atoms/checkbox";
+
 /** A labelled checkbox or radio that's a whole clickable row, tinted when on. */
 export function CheckRow({
   checked,
@@ -21,7 +23,11 @@ export function CheckRow({
     <label
       className={`flex items-start gap-2.5 rounded-lg border px-3 py-2 text-xs leading-snug text-ink ${disabled ? "cursor-default opacity-60" : "cursor-pointer"} ${checked && type === "radio" ? on : "border-hairline hover:bg-parchment/60"}`}
     >
-      <input type={type} className="mt-0.5 shrink-0" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+      {type === "checkbox" ? (
+        <Checkbox className="mt-0.5" checked={checked} disabled={disabled} onCheckedChange={(isOn) => onChange(isOn === true)} />
+      ) : (
+        <input type="radio" className="mt-0.5 shrink-0" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+      )}
       <span className="min-w-0">{children}</span>
     </label>
   );

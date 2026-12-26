@@ -1,7 +1,7 @@
 /** Shared class recipes, so every floating control looks the same. Change the
- *  look of the whole app here. Colour tokens live in app/globals.css (@theme):
- *  black primary action, white / off-white surfaces, black ink, hairlines.
- *  Rounding: full pill = buttons, lg (8px) = inputs, xl (12px) = cards and panels. 1px borders, only very light shadows. */
+ *  look of the whole app here. Colour tokens live in app/globals.css (@theme).
+ *  Controls are 28px (h-7) in the editor, 40px for visitors and on the sign-in pages.
+ *  Rounding: 5px controls, 13px floating panels. 1px borders, only very light shadows. */
 
 export const SURFACE =
   "rounded-xl border border-hairline bg-surface text-ink shadow-[0_4px_16px_rgba(0,0,0,0.06)]";
@@ -39,7 +39,7 @@ export const ICON_ACTION_DANGER = "flex size-6 shrink-0 cursor-pointer items-cen
 
 /** Figma-style field: soft fill, no border until hovered, a 1px black border when focused. */
 export const INPUT =
-  "h-7 w-full min-w-0 rounded-md border border-transparent bg-parchment px-2 text-xs text-ink outline-none placeholder:text-ink-48 hover:border-hairline-strong focus:border-action focus:bg-surface focus:shadow-[0_0_0_3px_rgba(8,114,201,0.15)]";
+  "h-7 w-full min-w-0 rounded-md border border-transparent bg-parchment px-2 text-xs text-ink outline-none placeholder:text-ink-48 hover:border-hairline-strong focus:border-action focus:bg-surface focus:shadow-[0_0_0_1px_var(--color-action)]";
 export const LABEL = "text-[12px] font-medium text-ink-48";
 /** Panel section: flat, divided by a hairline, never a nested card. */
 export const SECTION = "space-y-2 border-b border-hairline px-3 py-3";

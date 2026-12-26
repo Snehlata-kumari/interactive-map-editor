@@ -3,6 +3,75 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-26 — Opening a POC-format file no longer crashes the editor
+
+**File → Open** read every file as the editor's own format. A contract file is now converted
+(`openContract`: `asset:` references become paths); in the browser the original is kept with the
+project, as for template projects.
+
+Files: `lib/contract-adapter.ts`, `components/templates/editor/editor.tsx`,
+`tests/open-contract.test.mts`.
+
+## 2026-12-26 — shadcn/ui controls across the editor
+
+Dropdowns, checkboxes, switches, sliders and tooltips are now shadcn/ui (Radix), behind the same
+molecules as before where there was one. Dialogs let an open dropdown take Escape and Tab.
+Radios, colour pickers, dialogs and menus are still the app's own.
+
+Files: `components/atoms/{select,checkbox,switch,slider,tooltip}.tsx`, `components/molecules/`
+(`select`, `slider`, `tooltip`, `check-row`, `orbit-turn`, new `toggle`), `components/organisms/`,
+`components/templates/editor/{detection-banner,reference-bar}.tsx`, `package.json`.
+
+## 2026-12-26 — New look, after Figma's interface
+
+The earlier colours, then an indigo redesign that looked generated, were rejected. Now: Figma-like
+neutral greys and one blue in both themes, Inter at 12px, 28–32px controls, 5px corners. Sign-in
+pages are a plain white column; Profile and People are flat sections and rows divided by hairlines.
+
+Files: `app/globals.css`, `app/layout.tsx`, `app/icon.svg`, `components/atoms/`,
+`components/templates/{auth-shell,new-project-shell}.tsx`, `components/organisms/account/`,
+`app/{sign-in,sign-up,forgot-password,reset-password}/`, `.claude/skills/editor-ui/SKILL.md`.
+
+## 2026-12-26 — Safer sign-up, email change, account deletion, two-step sign-in; security upgrades
+
+- Sign-up no longer takes a password (a stranger could have set one for a colleague's address);
+  it is chosen from the emailed link. This replaces the confirmation email described below.
+- Profile: change email (approve from old, confirm from new), delete account (emailed link),
+  two-step sign-in with authenticator app and backup codes; admins can reset it for someone.
+- `npm audit` had critical findings: Next.js 16.3.5 → 16.5.3, `@vercel/blob` 2 → 3, and
+  `overrides` for `uuid` and `unzipper` under `exceljs` (npm's own fix was a downgrade). Now 0.
+
+Files: `lib/server/`, `lib/auth-fetch.ts`, `components/organisms/account/`, `app/{sign-in,sign-up,
+reset-password}/`, `app/editor/profile/`, `app/api/users/`, `db/migrations/0003_two_step.sql`,
+`tests/sign-in.test.mts`, `package.json` (+`qrcode`), README, `.example.env`.
+
+## 2026-12-26 — Email and password accounts, password reset, profile
+
+Sign-in no longer depends on Google, which is now optional. New: create account with email
+confirmation, forgot and reset password, a profile page (name, password, sign out other devices),
+and invitation emails. Emails go through Resend; `npm run dev` without it prints them. Attempts are
+rate-limited in the database. `BETTER_AUTH_URL` is now required, so emailed links never follow the
+request's Host header. The account screens use shadcn/ui's Button, Input and Label
+(`components.json`, in `components/atoms/`), coloured by the editor's own tokens; the rest of the
+editor is unchanged.
+
+Files: `lib/server/`, `lib/auth-fetch.ts`, `app/{sign-in,sign-up,forgot-password,reset-password}/`,
+`app/editor/profile/`, `components/organisms/account/`, `components/templates/auth-shell.tsx`,
+`components/molecules/form-field.tsx`, `db/migrations/0002_rate_limit.sql`, `tests/sign-in.test.mts`,
+README, `.example.env`, `components.json`, `components/atoms/{button,input,label}.tsx`,
+`app/globals.css`, `.claude/rules/ui.md`.
+
+## 2026-12-26 — Sign-in with Google
+
+Second backend phase. Only named or invited addresses get an account; admins manage people on a
+People screen. Every private API route and editor page checks the session. Replaces the team
+password: without sign-in configured, a deployed site keeps View on POC, Generate and the GIS
+import switched off, and `npm run dev` is as before.
+
+Files: `lib/server/`, `app/api/{auth,me,users}/`, `app/sign-in/`, `app/editor/`,
+`components/organisms/account/`, `db/migrations/0001_sign_in.sql`, `tests/sign-in.test.mts`,
+`package.json` (`better-auth`), README, `.example.env`; removed `proxy.ts`, `lib/editor-auth.ts`.
+
 ## 2026-12-26 — Backend setup phase
 
 The ground for the backend: a database connection, SQL migrations (`npm run db:migrate`) and

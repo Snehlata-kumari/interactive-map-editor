@@ -8,6 +8,7 @@ import { attachAll, isRoute, newRoute } from "@/lib/routes";
 import { applyAffine, composeAffine, fitAffine, fromPlacement, IDENTITY, invertAffine, type Placement, toPlacement } from "@/lib/affine";
 import { autoAlign, placementWarning } from "@/lib/auto-align";
 import { backupJson, editorStorage, restoreImages, saveProject } from "@/lib/browser-store";
+import { isContractProject, openContract } from "@/lib/contract-adapter";
 import { generateFromReference, type GenerateMode } from "@/lib/generate";
 import { centroid, pointInPolygon, round2 } from "@/lib/geometry";
 import { formatId, parseId, parseIdList, readingOrder } from "@/lib/ids";
@@ -727,8 +728,15 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     try {
       const parsed = JSON.parse(await file.text()) as Project & { images?: Record<string, string> };
       if (!Array.isArray(parsed.scenes)) throw new Error("no scenes");
-      // A backup from the hosted editor carries its images inline.
-      const data = parsed.images ? await restoreImages(parsed) : parsed;
+      let data: Project = parsed;
+      if (isContractProject(parsed)) {
+        // The POC site's format. In the browser the file is kept too, for what the editor doesn't show.
+        const { project: opened, base } = openContract(parsed);
+        data = await restoreImages({ ...opened, base });
+      } else if (parsed.images) {
+        // A backup from the hosted editor carries its images inline.
+        data = await restoreImages(parsed);
+      }
       history.set({ ...data, categories: data.categories ?? [] });
       setSceneId(data.startScene || data.scenes[0]?.id);
       say("Imported — Save to keep it");

@@ -1,6 +1,7 @@
 import { fileStore } from "@/lib/store/file-store";
 import { OPEN_PROJECT, projectSlug } from "@/lib/store/project-store";
 import type { Project } from "@/lib/types";
+import { gate } from "@/lib/server/gate";
 
 /**
  * Several projects, one open at a time: the open one is data/project.json
@@ -24,6 +25,8 @@ async function fileAwayCurrent() {
 }
 
 export async function GET(request: Request) {
+  const { refused } = await gate(request);
+  if (refused) return refused;
   // ?name=<name> → that waiting project itself (the hosted editor copies them into the browser)
   const name = new URL(request.url).searchParams.get("name");
   if (name) {
@@ -35,6 +38,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const { refused } = await gate(request);
+  if (refused) return refused;
   if (process.env.NODE_ENV !== "development") {
     return Response.json({ error: "Switching projects is only available in `npm run dev`" }, { status: 403 });
   }

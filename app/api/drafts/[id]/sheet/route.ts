@@ -1,4 +1,5 @@
 import { readSheet } from "@/lib/sheet";
+import { gate } from "@/lib/server/gate";
 
 /**
  * Reads a client's spreadsheet (.xlsx or .csv, first sheet) for the New
@@ -9,6 +10,8 @@ import { readSheet } from "@/lib/sheet";
 const MAX_BYTES = 10 * 1048576;
 
 export async function POST(request: Request) {
+  const { refused } = await gate(request);
+  if (refused) return refused;
   if (process.env.NODE_ENV !== "development") return Response.json({ error: "New projects are made in `npm run dev`" }, { status: 403 });
   const form = await request.formData();
   const file = form.get("file");

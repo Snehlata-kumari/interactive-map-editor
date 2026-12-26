@@ -3,6 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { sniffMime } from "@/lib/file-inspect";
 import { FILE_TYPES } from "@/lib/unit-files";
+import { gate } from "@/lib/server/gate";
 
 const UPLOAD_DIR = path.join(process.cwd(), "public", "scenes");
 const ALLOWED = /\.(png|jpe?g|webp|avif|gif|svg|mp4|webm)$/i;
@@ -30,6 +31,8 @@ async function saveUnitFile(file: File, project: string) {
  *  public URL. Dev only. An existing file with the same name is replaced.
  *  With `units` (the project's slug): a unit's file, see saveUnitFile. */
 export async function POST(request: Request) {
+  const { refused } = await gate(request);
+  if (refused) return refused;
   if (process.env.NODE_ENV !== "development") {
     return Response.json({ error: "Uploading is only available in `npm run dev`" }, { status: 403 });
   }

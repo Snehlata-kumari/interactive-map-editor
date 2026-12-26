@@ -1,5 +1,6 @@
 "use client";
 
+import { Checkbox } from "@/components/atoms/checkbox";
 import { HINT, INPUT, LINK } from "@/components/atoms/styles";
 import { LabelTip } from "@/components/molecules/label-tip";
 import { Section } from "@/components/molecules/section";
@@ -49,18 +50,18 @@ export function SceneLookSection({ project, scene, onChange }: { project: Projec
 
       <div className="flex h-7 items-center gap-2">
         <label className={CHECK}>
-          <input type="checkbox" checked={!!look.hotspotColor} onChange={(e) => set({ hotspotColor: e.target.checked ? "#f59e0b" : undefined })} />
+          <Checkbox checked={!!look.hotspotColor} onCheckedChange={(isOn) => set({ hotspotColor: isOn === true ? "#f59e0b" : undefined })} />
           Highlight colour
         </label>
         {look.hotspotColor && <input type="color" aria-label="Highlight colour value" value={look.hotspotColor} onChange={(e) => set({ hotspotColor: e.target.value })} className="h-7 w-10 cursor-pointer rounded border border-hairline" />}
       </div>
 
       <label className={CHECK}>
-        <input type="checkbox" checked={!!look.hotspotBlink} onChange={(e) => set({ hotspotBlink: e.target.checked || undefined })} />
+        <Checkbox checked={!!look.hotspotBlink} onCheckedChange={(isOn) => set({ hotspotBlink: isOn === true || undefined })} />
         Areas blink (breathe in and out)
       </label>
       <label className={CHECK}>
-        <input type="checkbox" checked={!!look.hotspotRings} onChange={(e) => set({ hotspotRings: e.target.checked || undefined })} />
+        <Checkbox checked={!!look.hotspotRings} onCheckedChange={(isOn) => set({ hotspotRings: isOn === true || undefined })} />
         Blinking marker on each area
       </label>
 

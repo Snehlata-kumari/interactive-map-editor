@@ -20,7 +20,7 @@ export function goToIssue(path: string, sectionId: string) {
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   el.scrollIntoView({ block: found ? "center" : "start", behavior: calm ? "auto" : "smooth" });
   if (found) target?.focus({ preventScroll: true });
-  el.animate([{ boxShadow: "0 0 0 3px rgba(8,114,201,0.55)" }, { boxShadow: "0 0 0 3px rgba(8,114,201,0)" }], { duration: 1600, easing: "ease-in" });
+  el.animate([{ boxShadow: "0 0 0 3px rgba(13,153,255,0.55)" }, { boxShadow: "0 0 0 3px rgba(13,153,255,0)" }], { duration: 1600, easing: "ease-in" });
 }
 
 /** Example text by field id, then by kind. A placeholder shows the shape of an answer; the label still names the field. */

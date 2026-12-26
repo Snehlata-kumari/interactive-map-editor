@@ -1,5 +1,6 @@
 "use client";
 
+import { Checkbox } from "@/components/atoms/checkbox";
 import { useState } from "react";
 import { HINT } from "@/components/atoms/styles";
 import { assetKey, type DraftFile } from "@/lib/draft";
@@ -37,7 +38,7 @@ export function OptionalViews({ assets, ...slot }: {
     return (
       <div key={feature} className="space-y-2">
         <label className="flex w-fit cursor-pointer items-center gap-1.5 text-xs font-medium text-ink" title={filled ? "Remove its files to turn it off" : undefined}>
-          <input type="checkbox" checked={on} disabled={filled} onChange={(e) => setOpened(e.target.checked ? [...opened, feature] : opened.filter((x) => x !== feature))} />
+          <Checkbox checked={on} disabled={filled} onCheckedChange={(isOn) => setOpened(isOn === true ? [...opened, feature] : opened.filter((x) => x !== feature))} />
           {label}
           <span className="font-normal text-ink-48">(optional)</span>
         </label>

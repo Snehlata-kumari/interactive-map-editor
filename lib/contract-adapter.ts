@@ -498,6 +498,24 @@ export function toPreviewContract(edited: Project): ContractProject {
   return out;
 }
 
+/** Every `asset:<id>` string swapped for that file's path. */
+function withPaths<T>(node: T, assets: NonNullable<ContractProject["assets"]>): T {
+  if (typeof node === "string") return (node.startsWith("asset:") ? (assets[node.slice(6)]?.path ?? node) : node) as T;
+  if (Array.isArray(node)) return node.map((x: unknown) => withPaths(x, assets)) as T;
+  if (node && typeof node === "object") return Object.fromEntries(Object.entries(node).map(([k, v]) => [k, withPaths(v, assets)])) as T;
+  return node;
+}
+
+/**
+ * A contract file opened by hand (File → Open): the editor's view of it, and the
+ * file it came from. The editor shows paths, not `asset:` references, so both use
+ * paths; then nothing points at a table the saved project may not have.
+ */
+export function openContract(file: ContractProject): { project: Project; base: ContractProject } {
+  const base = withPaths(file, file.assets ?? {});
+  return { project: fromContract(base), base };
+}
+
 /** A parsed project file: is it the contract's format (vs the editor's own)? */
 export const isContractProject = (json: unknown): json is ContractProject =>
   !!json && typeof json === "object" && "rootScene" in json && "name" in json && Array.isArray((json as { scenes?: unknown }).scenes);

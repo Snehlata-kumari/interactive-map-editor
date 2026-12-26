@@ -1,5 +1,6 @@
 "use client";
 
+import { Checkbox } from "@/components/atoms/checkbox";
 import { HINT, LABEL } from "@/components/atoms/styles";
 import { Section } from "@/components/molecules/section";
 import type { Project, Scene } from "@/lib/types";
@@ -21,10 +22,9 @@ export function SceneFiltersSection({ project, scene, onChange }: { project: Pro
   const write = (patch: Scene["filters"]) => onChange({ ...project, scenes: project.scenes.map((s) => (s.id === scene.id ? { ...s, filters: { ...now, ...patch } } : s)) });
   const row = (kind: "categories" | "ranges", { id, label }: { id: string; label: string }) => (
     <label key={id} className="flex cursor-pointer items-center gap-1.5 text-xs">
-      <input
-        type="checkbox"
+      <Checkbox
         checked={!!now[kind]?.includes(id)}
-        onChange={(e) => write({ [kind]: e.target.checked ? [...(now[kind] ?? []), id] : now[kind]?.filter((x) => x !== id) })}
+        onCheckedChange={(isOn) => write({ [kind]: isOn === true ? [...(now[kind] ?? []), id] : now[kind]?.filter((x) => x !== id) })}
       />
       {label}
     </label>
@@ -38,7 +38,7 @@ export function SceneFiltersSection({ project, scene, onChange }: { project: Pro
           {categories.length > 0 && <fieldset className="space-y-1"><legend className={LABEL}>Tick boxes</legend>{categories.map((c) => row("categories", c))}</fieldset>}
           {ranges.length > 0 && <fieldset className="space-y-1"><legend className={LABEL}>Sliders</legend>{ranges.map((v) => row("ranges", v))}</fieldset>}
           <label className="flex cursor-pointer items-center gap-1.5 text-xs">
-            <input type="checkbox" checked={!!now.search} onChange={(e) => write({ search: e.target.checked })} />
+            <Checkbox checked={!!now.search} onCheckedChange={(isOn) => write({ search: isOn === true })} />
             Search box
           </label>
           <p className={HINT}>Untick everything for no filter panel. Its side is in Project → Layout; pins have their own Show / hide bar.</p>

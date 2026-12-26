@@ -5,6 +5,7 @@ import { del } from "@vercel/blob";
 import type { GenerateMode, GenerateResult } from "@/lib/generate";
 import { blobUrlsIn, runScript, uploadedBytes } from "@/lib/run-script";
 import type { Affine, Category, Scene, Shape } from "@/lib/types";
+import { gate } from "@/lib/server/gate";
 
 /**
  * Editor "Generate from reference": runs one of the tracing scripts on the
@@ -32,6 +33,8 @@ const SCRIPTS: Record<GenerateMode, string> = {
 export const maxDuration = 300;
 
 export async function POST(request: Request) {
+  const { refused } = await gate(request, { costly: true });
+  if (refused) return refused;
   const uploaded = request.headers.get("content-type")?.startsWith("multipart/form-data");
   // Without uploaded images the scripts read public/ — only on the dev machine.
   if (!uploaded && process.env.NODE_ENV !== "development") {

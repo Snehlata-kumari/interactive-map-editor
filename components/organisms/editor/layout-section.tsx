@@ -1,10 +1,11 @@
 "use client";
 
+import { Checkbox } from "@/components/atoms/checkbox";
 import { useState } from "react";
 import type { ContractUi } from "@/contract/schema.ts";
 import { resolveUi } from "@/contract/ui.ts";
 import { HINT, LINK, SEGMENT, SEGMENTED, SEGMENT_ON } from "@/components/atoms/styles";
-import { Switch } from "@/components/atoms/switch";
+import { Toggle } from "@/components/molecules/toggle";
 import { LabelTip } from "@/components/molecules/label-tip";
 import { Section } from "@/components/molecules/section";
 import { Select } from "@/components/molecules/select";
@@ -68,16 +69,16 @@ export function LayoutSection({ project, onChange }: { project: Project; onChang
           const sheet = phone && (part.id === "filter" || part.id === "detailPanel");
           return (
             <li key={part.id} className="space-y-1">
-              <Switch checked={settings.visible} onChange={(v) => write(setPart(ui, screen, part.id, "visible", v))} className="w-full justify-between !px-0">
+              <Toggle checked={settings.visible} onChange={(v) => write(setPart(ui, screen, part.id, "visible", v))} className="w-full justify-between !px-0">
                 {part.label}
-              </Switch>
+              </Toggle>
               {settings.visible && (
                 <div className="space-y-1 empty:hidden">
                   {!sheet && choice(part, "position", part.positions)}
                   {!sheet && choice(part, "mode", part.modes)}
                   {part.id === "filter" && (
                     <label className="flex cursor-pointer items-center gap-1.5 text-xs text-ink-80">
-                      <input type="checkbox" checked={!!settings.collapsed} onChange={(e) => write(setPart(ui, screen, part.id, "collapsed", e.target.checked))} /> Starts closed
+                      <Checkbox checked={!!settings.collapsed} onCheckedChange={(isOn) => write(setPart(ui, screen, part.id, "collapsed", isOn === true))} /> Starts closed
                     </label>
                   )}
                 </div>

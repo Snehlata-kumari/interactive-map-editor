@@ -1,5 +1,6 @@
 "use client";
 
+import { Checkbox } from "@/components/atoms/checkbox";
 import { ImageUp, X } from "lucide-react";
 import { useState } from "react";
 import { BUTTON, HINT, ICON_ACTION_DANGER, INPUT } from "@/components/atoms/styles";
@@ -45,13 +46,12 @@ export function SidesField({ project, scene, onChange, onStatus }: {
   return (
     <div className="space-y-2">
       <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={joined || opened}
           disabled={busy}
-          onChange={(e) => {
-            setOpened(e.target.checked);
-            if (!e.target.checked && joined) set([]);
+          onCheckedChange={(isOn) => {
+            setOpened(isOn === true);
+            if (!isOn === true && joined) set([]);
           }}
         />
         Front / back view

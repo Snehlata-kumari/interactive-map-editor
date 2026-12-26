@@ -1,5 +1,6 @@
 "use client";
 
+import { Checkbox } from "@/components/atoms/checkbox";
 import { MapPinPlus, Plus, X } from "lucide-react";
 import { useState } from "react";
 import { BUTTON, HINT, ICON_ACTION_DANGER, INPUT, ROW } from "@/components/atoms/styles";
@@ -77,7 +78,7 @@ export function AmenitiesSection({ project, scene, onChange, onPlace, onStatus }
                   </label>
                   <Slider label="Icon size" min={12} max={72} step={2} value={g.pinSize ?? PIN_SIZE[style]} format={(v) => `${v}px`} onChange={(v) => set(g.id, { pinSize: v === PIN_SIZE[style] ? undefined : v })} />
                   <label className="flex cursor-pointer items-center gap-1.5 text-xs">
-                    <input type="checkbox" checked={g.pinPulse ?? (style === "label" || style === "dot")} onChange={(e) => set(g.id, { pinPulse: e.target.checked })} />
+                    <Checkbox checked={g.pinPulse ?? (style === "label" || style === "dot")} onCheckedChange={(isOn) => set(g.id, { pinPulse: isOn === true })} />
                     Pulsing pins
                   </label>
                   <button type="button" className={`${ICON_ACTION_DANGER} !w-auto gap-1 px-1.5 text-[12px]`} onClick={() => remove(g.id)}>
@@ -92,11 +93,10 @@ export function AmenitiesSection({ project, scene, onChange, onPlace, onStatus }
       </ul>
       {scene?.shapes.some((s) => s.kind === "pin" && s.category) && (
         <label className="flex cursor-pointer items-start gap-1.5 text-xs">
-          <input
-            type="checkbox"
+          <Checkbox
             className="mt-0.5"
             checked={hasGroupBar(project, scene)}
-            onChange={(e) => onChange(withLook(project, scene.id, { markerFilter: e.target.checked }))}
+            onCheckedChange={(isOn) => onChange(withLook(project, scene.id, { markerFilter: isOn === true }))}
           />
           <span>
             Show / hide bar on “{scene.title}” <span className="text-ink-48">— visitors switch its groups on and off (POC site)</span>

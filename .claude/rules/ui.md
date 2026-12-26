@@ -26,3 +26,7 @@ paths:
   - Pages are `app/`. New UI: reuse an existing atom / molecule first; put a new
     piece in the lowest layer that fits; import with the `@/components/<layer>/…` alias.
 - Standards for new code: `docs/standards.md`. Design work: use the `editor-ui` skill.
+- shadcn/ui (`components.json`, `atoms/{button,input,label,select,checkbox,switch,slider,tooltip}.tsx`):
+  for controls use these, through `molecules/{select,slider,tooltip,toggle,check-row}` where one
+  exists; never a native `<select>`, checkbox or range. Their colour names map to our tokens in
+  `app/globals.css`; always name a border colour (`border-border`, `border-input`).

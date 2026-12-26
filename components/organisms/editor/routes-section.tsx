@@ -2,7 +2,7 @@
 
 import { DEFAULT_ROUTES, routeSettings, routeText } from "@/contract/routes.ts";
 import { HINT, LINK, ROW } from "@/components/atoms/styles";
-import { Switch } from "@/components/atoms/switch";
+import { Toggle } from "@/components/molecules/toggle";
 import { LabelTip } from "@/components/molecules/label-tip";
 import { Section } from "@/components/molecules/section";
 import { Select } from "@/components/molecules/select";
@@ -20,9 +20,9 @@ export function RoutesSection({ project, onChange }: { project: Project; onChang
     onChange({ ...project, routes: Object.keys(next).length ? next : undefined });
   };
   const toggle = (key: "visible" | "showTime" | "showDistance" | "dashed" | "animate", label: string) => (
-    <Switch checked={now[key]} onChange={(v) => set(key, v)} className="w-full justify-between !px-0">
+    <Toggle checked={now[key]} onChange={(v) => set(key, v)} className="w-full justify-between !px-0">
       {label}
-    </Switch>
+    </Toggle>
   );
   const sample = routeText({ minutes: 12, distance: 7.8 }, project.routes);
   return (

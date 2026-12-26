@@ -5,6 +5,7 @@ import sharp from "sharp";
 import { fileIssue, type DraftFile } from "@/lib/draft";
 import { draftStore } from "@/lib/store/draft-store";
 import { loadTemplate } from "@/lib/templates/registry";
+import { gate } from "@/lib/server/gate";
 
 /**
  * Uploads for a draft (public/drafts/<id>/<asset>/<name>). Dev only.
@@ -19,6 +20,8 @@ const devOnly = () =>
   process.env.NODE_ENV !== "development" ? Response.json({ error: "New projects are made in `npm run dev`" }, { status: 403 }) : null;
 
 export async function POST(request: Request, { params }: Ctx) {
+  const { refused: denied } = await gate(request);
+  if (denied) return denied;
   const refused = devOnly();
   if (refused) return refused;
   const { id } = await params;
@@ -72,6 +75,8 @@ export async function POST(request: Request, { params }: Ctx) {
 }
 
 export async function DELETE(request: Request, { params }: Ctx) {
+  const { refused: denied } = await gate(request);
+  if (denied) return denied;
   const refused = devOnly();
   if (refused) return refused;
   const src = new URL(request.url).searchParams.get("src") ?? "";

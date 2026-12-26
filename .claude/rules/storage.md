@@ -19,8 +19,11 @@ paths:
   editor's format or the contract's; switching projects copies files as
   stored. The generators' command-line mode (`<scene id> --preview`) needs an
   editor-format open project and refuses a contract one.
-- `proxy.ts` (`lib/editor-auth.ts`): the team password in front of the routes that
-  write or spend on a deployed site. **Add any new such route to its matcher.**
+- Sign-in (`lib/server/`): every route under `app/api` that isn't public starts with
+  `gate(request, need)` (`{ costly: true }` for what spends or writes storage,
+  `{ admin: true }`), and every editor page calls `requireUser(path)`; a test fails
+  otherwise. Without sign-in configured, dev is open and a deployed site refuses the
+  costly ones. Tables: `db/migrations/` (never edit one that has run).
 - `app/api/*` — `project` (GET with ETag; PUT = Save, If-Match), `upload`, `generate` (runs a
   generator script), `projects` (new / open; others wait in `data/projects/`),
   `import-facilities`, `plot-details`. All writes are **dev only**

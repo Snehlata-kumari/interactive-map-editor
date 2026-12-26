@@ -1,6 +1,7 @@
 "use client";
 
 import type { TraceImage } from "@/lib/types";
+import { Slider } from "@/components/atoms/slider";
 import { BUTTON, PRIMARY_BUTTON, SEGMENT, SEGMENTED, SEGMENT_ON } from "@/components/atoms/styles";
 import { Select } from "@/components/molecules/select";
 import type { ImageView } from "@/components/organisms/editor/canvas";
@@ -45,18 +46,10 @@ export function ReferenceBar({ trace, view, onView, traceFrom, onTraceFrom, onOp
             ))}
           </div>
           {view === "overlay" && (
-            <label className="flex items-center gap-1.5 whitespace-nowrap">
+            <div className="flex items-center gap-1.5 whitespace-nowrap">
               Reference opacity
-              <input
-                type="range"
-                min={0.1}
-                max={1}
-                step={0.05}
-                value={trace.opacity ?? 0.5}
-                onChange={(e) => onOpacity(Number(e.target.value))}
-                className="w-24"
-              />
-            </label>
+              <Slider aria-label="Reference opacity" min={0.1} max={1} step={0.05} value={[trace.opacity ?? 0.5]} onValueChange={([v]) => onOpacity(v)} className="w-24" />
+            </div>
           )}
           <label className="flex items-center gap-1.5 whitespace-nowrap">
             Detect / wand read

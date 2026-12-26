@@ -1,5 +1,6 @@
 "use client";
 
+import { Checkbox } from "@/components/atoms/checkbox";
 import { Plus, X } from "lucide-react";
 import { useContext, useId, useState } from "react";
 import type { FieldInput as Value } from "@/lib/draft";
@@ -81,12 +82,11 @@ function Control({ id, describedBy, field, value, invalid, onChange }: { id: str
         <span className="flex flex-wrap gap-x-3 gap-y-1">
           {(field.options ?? []).map((o) => (
             <label key={o.value} className="inline-flex items-center gap-1.5 text-xs">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={set.has(o.value)}
-                onChange={(e) => {
+                onCheckedChange={(isOn) => {
                   const next = new Set(set);
-                  if (e.target.checked) next.add(o.value);
+                  if (isOn === true) next.add(o.value);
                   else next.delete(o.value);
                   onChange(next.size ? [...next] : undefined);
                 }}
@@ -98,7 +98,7 @@ function Control({ id, describedBy, field, value, invalid, onChange }: { id: str
       );
     }
     case "boolean":
-      return <input {...a11y} type="checkbox" checked={value === true} onChange={(e) => onChange(e.target.checked || undefined)} />;
+      return <Checkbox {...a11y} checked={value === true} onCheckedChange={(isOn) => onChange(isOn === true || undefined)} />;
     case "color":
       return (
         <span className="flex items-center gap-2">

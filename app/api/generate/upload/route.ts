@@ -1,4 +1,5 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
+import { gate } from "@/lib/server/gate";
 
 /**
  * Hosted editor, Generate and Import from GIS files: files too big to send
@@ -8,6 +9,8 @@ import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
  * Needs a Blob store connected to the Vercel project (BLOB_READ_WRITE_TOKEN).
  */
 export async function POST(request: Request) {
+  const { refused } = await gate(request, { costly: true });
+  if (refused) return refused;
   if (!process.env.BLOB_READ_WRITE_TOKEN) {
     return Response.json({ error: "Large images need a Vercel Blob store connected to this site" }, { status: 501 });
   }

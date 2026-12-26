@@ -1,5 +1,6 @@
 "use client";
 
+import { Checkbox } from "@/components/atoms/checkbox";
 import { useState } from "react";
 import type { PlotStyle, Project } from "@/lib/types";
 import { LINK, SEGMENT, SEGMENTED, SEGMENT_ON } from "@/components/atoms/styles";
@@ -99,10 +100,9 @@ export function PlotLook({ project, sceneId, onChange }: { project: Project; sce
       <div className="space-y-1">
         <div className="flex h-7 items-center justify-between gap-2">
           <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-ink">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={!!hoverColour}
-              onChange={(e) => write(e.target.checked ? { hoverFill: "#f59e0b", hoverStroke: "#f59e0b" } : { hoverFill: undefined, hoverStroke: undefined })}
+              onCheckedChange={(isOn) => write(isOn === true ? { hoverFill: "#f59e0b", hoverStroke: "#f59e0b" } : { hoverFill: undefined, hoverStroke: undefined })}
             />
             Colour on hover
           </label>

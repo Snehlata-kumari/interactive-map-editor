@@ -8,8 +8,11 @@ A dense desktop tool (think Figma), not a marketing page. The canvas is the prod
 ## Tokens and recipes
 - Colours: `@theme` in `app/globals.css`. Classes: `components/atoms/styles.ts`.
   No new hex / rgb in components; add a token first.
-- One blue (`action`) for selection, focus, primary. Status colours only for status.
-- Hairline borders, shadows only on floating things. 12–13px text, 28px controls.
+- Figma's look: true neutral greys, one blue (`action`) for selection, focus, primary. Status colours only for status.
+- Inter; 12px text, 13px section headings. 4px grid.
+- 28–32px controls (40px for visitors and on sign-in pages); 5px corners, 13px floating panels.
+- Sections divided by hairlines, not boxed in cards; shadows only on floating things.
+- Avoid the generated-template look: no indigo / purple, gradients, icon tiles, initials in pastel circles or chatty headings.
 
 ## Layout
 - Left = what exists (scenes, layers). Right = properties of the selection

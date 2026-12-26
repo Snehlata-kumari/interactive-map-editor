@@ -1,5 +1,6 @@
 "use client";
 
+import { Checkbox } from "@/components/atoms/checkbox";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from "lucide-react";
 import { useModKey } from "@/lib/use-mod-key";
 import { ON_DARK_BUTTON, ON_DARK_LINK, PRIMARY_BUTTON } from "@/components/atoms/styles";
@@ -32,7 +33,7 @@ export function DetectionBanner({ count, noun, replaceWhat, replaceExisting, onR
       {count} {noun} found — not in your project until you add them
       {replaceWhat && (
         <label className="flex items-center gap-1 font-normal" title={`Removes the earlier results of the same kinds and adds these instead (${mod} Z undoes)`}>
-          <input type="checkbox" checked={replaceExisting} onChange={(e) => onReplaceExisting(e.target.checked)} />
+          <Checkbox checked={replaceExisting} onCheckedChange={(isOn) => onReplaceExisting(isOn === true)} />
           replace the {replaceWhat} already here
         </label>
       )}

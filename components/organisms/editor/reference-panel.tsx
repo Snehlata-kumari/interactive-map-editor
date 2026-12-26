@@ -1,5 +1,6 @@
 "use client";
 
+import { Checkbox } from "@/components/atoms/checkbox";
 import { Layers, X } from "lucide-react";
 import { useState } from "react";
 import { type Placement, type Sizes, toPlacement } from "@/lib/affine";
@@ -54,7 +55,7 @@ export function ReferencePanel(p: Props) {
     <div className={`${PANEL} !w-80`}>
       <PanelHeader icon={Layers} title="Place the reference image">
         <label className="flex cursor-pointer items-center gap-1.5 text-[12px] font-medium text-ink-48" title="Hide the handles so it can't be moved by accident">
-          <input type="checkbox" checked={!!p.trace.locked} onChange={p.onLock} /> Lock
+          <Checkbox checked={!!p.trace.locked} onCheckedChange={p.onLock} /> Lock
         </label>
       </PanelHeader>
       <Hint>

@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { del } from "@vercel/blob";
 import { blobUrlsIn, runScript, uploadedBytes } from "@/lib/run-script";
+import { gate } from "@/lib/server/gate";
 
 /**
  * Editor "Projects (top bar) → Import from GIS files…": receives the facilities
@@ -34,6 +35,8 @@ const safeName = (name: string) => path.basename(name).replace(/[^\w.\- ]+/g, "_
 export const maxDuration = 300;
 
 export async function POST(request: Request) {
+  const { refused } = await gate(request, { costly: true });
+  if (refused) return refused;
   const form = await request.formData();
   const hosted = form.has("page");
   // Without the PDF read in the browser the script needs poppler and writes data/projects/ — only on the dev machine.

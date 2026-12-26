@@ -1,6 +1,7 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { isPublishedFile, isPublishKey, PUBLISH_TYPES, publishable, publishId } from "@/lib/publish-id";
 import { canPublish, mediaPath, saveMedia, uploadsToBlob } from "@/lib/store/published-store";
+import { gate } from "@/lib/server/gate";
 
 /**
  * A published project's images, videos and files.
@@ -9,6 +10,8 @@ import { canPublish, mediaPath, saveMedia, uploadsToBlob } from "@/lib/store/pub
  * PUT ?name=, X-Publish-Key: dev only, the file itself.
  */
 export async function POST(request: Request) {
+  const { refused } = await gate(request, { costly: true });
+  if (refused) return refused;
   if (!uploadsToBlob()) return Response.json({ error: "No Blob store is connected to this site" }, { status: 501 });
   try {
     const result = await handleUpload({
@@ -27,6 +30,8 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
+  const { refused } = await gate(request, { costly: true });
+  if (refused) return refused;
   if (!canPublish() || uploadsToBlob()) return Response.json({ error: "Upload to the Blob store instead" }, { status: 403 });
   const key = request.headers.get("X-Publish-Key");
   const name = new URL(request.url).searchParams.get("name") ?? "";

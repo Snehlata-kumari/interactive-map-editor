@@ -1,0 +1,42 @@
+"use client";
+
+import { FormField } from "@/components/molecules/form-field";
+import { AuthForm } from "@/components/organisms/account/auth-form";
+import { ProfilePart } from "@/components/organisms/account/profile-part";
+import { authCall } from "@/lib/auth-fetch";
+import { MIN_PASSWORD } from "@/lib/server/access";
+
+export function PasswordPart({ email, hasPassword, canSendMail }: { email: string; hasPassword: boolean; canSendMail: boolean }) {
+  return (
+    <ProfilePart title="Password" description="Changing it signs out your other devices.">
+      {hasPassword ? (
+        <AuthForm
+          action="Change password"
+          fit
+          onSubmit={async ({ current, password, again }) => {
+            if (password !== again) return { error: "The two new passwords don't match." };
+            const { error } = await authCall("change-password", { currentPassword: current, newPassword: password, revokeOtherSessions: true });
+            return error ? { error } : { done: "Password changed. Other devices were signed out." };
+          }}
+        >
+          <FormField label="Current password" name="current" type="password" autoComplete="current-password" required />
+          <FormField label="New password" name="password" type="password" autoComplete="new-password" minLength={MIN_PASSWORD} required hint={`At least ${MIN_PASSWORD} characters`} />
+          <FormField label="New password again" name="again" type="password" autoComplete="new-password" required />
+        </AuthForm>
+      ) : canSendMail ? (
+        <AuthForm
+          action="Email me a link to set one"
+          fit
+          onSubmit={async () => {
+            const { error } = await authCall("request-password-reset", { email, redirectTo: "/reset-password" });
+            return error ? { error } : { done: `Check ${email}.` };
+          }}
+        >
+          <p className="text-muted-foreground">You sign in with Google. A password lets you sign in without it.</p>
+        </AuthForm>
+      ) : (
+        <p className="text-muted-foreground">You sign in with Google.</p>
+      )}
+    </ProfilePart>
+  );
+}

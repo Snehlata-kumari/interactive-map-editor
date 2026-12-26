@@ -110,11 +110,11 @@ visitor's own browser** (IndexedDB) instead of `data/` and `public/`:
   phase images and PDF are well over 4.5 MB together, so this needs the same
   **Vercel Blob** store. *Carry over plots* uses the open project as last saved.
 
-### Team password (deployed site)
+### Signing in (deployed site)
 
-Set `EDITOR_PASSWORD` on the deployed editor. The browser asks for it (any user name) the
-first time you use **View on POC**, **Generate from reference** or the GIS import. Without
-it those three are switched off on a deployed site; `npm run dev` needs none.
+**View on POC**, **Generate from reference** and the GIS import cost money or write storage, so a
+deployed site has them switched off until sign-in is set up ([Backend setup](#backend-setup-being-built)).
+`npm run dev` needs none.
 
 ### View on POC (deployed editor → deployed POC site)
 
@@ -143,15 +143,44 @@ In `npm run dev`, open `/editor?browser` to try the hosted mode locally.
 
 ## Backend setup (being built)
 
-The plan is in [docs/proposal-editor-backend.md](docs/proposal-editor-backend.md). Nothing in the
-editor uses the database yet; without one the app works as before.
+The plan is in [docs/proposal-editor-backend.md](docs/proposal-editor-backend.md). Sign-in is
+built; projects are not yet kept in the database. With nothing configured the app works as before.
 
 1. **Database:** make a Postgres database (on [Neon](https://neon.com), or any Postgres) and put
    its connection string in `DATABASE_URL` (`.env.local`, and the deployment’s settings). Use a
    different database for local, preview and production.
 2. **Files:** connect a private Vercel Blob store (`BLOB_READ_WRITE_TOKEN`).
-3. **Tables:** `npm run db:migrate`. Run it again after pulling changes that add migrations.
-4. **Check:** open `/api/health`. `{ "ok": true }` means both answer and nothing is pending.
+3. **Sign-in:** `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), `BETTER_AUTH_URL` (the site's
+   address, locally `http://localhost:3001`), `ADMIN_EMAILS` (yourself) and, if wanted,
+   `ALLOWED_EMAILS` (addresses, or `@company.com`).
+4. **Email:** a [Resend](https://resend.com) API key in `RESEND_API_KEY` and a sender on a domain
+   you verified there in `EMAIL_FROM`. Without them `npm run dev` prints each email in the
+   terminal, and a deployed site can't create accounts or reset passwords.
+5. **Google button (optional):** in [Google Cloud Console](https://console.cloud.google.com/apis/credentials)
+   make an OAuth client of type *Web application* with the redirect address
+   `<site>/api/auth/callback/google`; put its ID and secret in `GOOGLE_CLIENT_ID` and
+   `GOOGLE_CLIENT_SECRET`.
+6. **Tables:** `npm run db:migrate`. Run it again after pulling changes that add migrations.
+7. **Check:** open `/api/health` (`{ "ok": true }`), then `/sign-up`: create your account with an
+   address from `ADMIN_EMAILS` and set the password from the email.
+
+Sign-in switches on when `DATABASE_URL`, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` are all set.
+
+### Accounts
+
+- **Create account** (`/sign-up`): only an address in `ADMIN_EMAILS` / `ALLOWED_EMAILS`, or invited.
+  It asks for no password: one is set from the emailed link, so only the owner of the address can.
+- **Forgot password** (`/forgot-password`): emails a link that works for one hour. Setting a new
+  password signs out every device.
+- **Profile** (**Help → Profile**):
+  - name, password, and signing out your other devices;
+  - **change email**: approved from the old address, then confirmed from the new one, which must
+    also be allowed or invited;
+  - **two-step sign-in**: a code from an authenticator app, with one-time backup codes (password
+    sign-in only; Google accounts use Google's own);
+  - **delete account**: from an emailed link. The only admin can't delete theirs.
+- **People** (**Help → People**, admins): invite (sends an email), make admin, disable, and reset
+  two-step for someone who lost their phone and backup codes.
 
 ## 0 · Reference image (optional)
 

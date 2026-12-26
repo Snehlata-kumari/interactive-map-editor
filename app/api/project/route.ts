@@ -1,6 +1,7 @@
 import { fileStore } from "@/lib/store/file-store";
 import { etag, fromEtag, OPEN_PROJECT, VersionConflict } from "@/lib/store/project-store";
 import type { Project } from "@/lib/types";
+import { gate } from "@/lib/server/gate";
 
 /** The project as JSON, for client components (useProject / InteractiveMapClient)
  *  and anything outside this app. Read per request, so editor saves show up.
@@ -15,6 +16,8 @@ export async function GET() {
  *  <version>` it is refused (412) when the file changed since that version,
  *  so a stale tab can't write old data back. */
 export async function PUT(request: Request) {
+  const { refused } = await gate(request);
+  if (refused) return refused;
   if (process.env.NODE_ENV !== "development") {
     return Response.json({ error: "Saving is only available in `npm run dev`" }, { status: 403 });
   }

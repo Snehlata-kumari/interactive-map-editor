@@ -1,5 +1,6 @@
 "use client";
 
+import { Checkbox } from "@/components/atoms/checkbox";
 import { Maximize, Minus, Plus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { imageUrl } from "@/lib/browser-store";
@@ -171,7 +172,7 @@ export function ReferencePane(p: Props) {
       </div>
 
       <label className="absolute top-14 left-3 flex items-center gap-1.5 rounded-md bg-tile/90 px-3 py-1.5 text-[12px] text-white " title="Pan / zoom this side together with your image">
-        <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} /> Follow your image
+        <Checkbox checked={follow} onCheckedChange={(isOn) => setFollow(isOn === true)} /> Follow your image
       </label>
     </div>
   );

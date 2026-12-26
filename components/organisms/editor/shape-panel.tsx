@@ -1,5 +1,6 @@
 "use client";
 
+import { Checkbox } from "@/components/atoms/checkbox";
 import { ArrowRight, Check, Combine, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { categoriesFor } from "@/lib/amenities";
@@ -133,7 +134,7 @@ export function ShapePanel({ project, scene, sceneSettings, selected, onSelect, 
           <Section title="Appearance">
           <div className="flex items-center gap-2">
             <label className="flex items-center gap-1.5 text-xs">
-              <input type="checkbox" checked={selected.every((s) => !!s.color)} onChange={(e) => onChange({ color: e.target.checked ? shapeColor(project, selected[0]) : undefined })} />
+              <Checkbox checked={selected.every((s) => !!s.color)} onCheckedChange={(isOn) => onChange({ color: isOn === true ? shapeColor(project, selected[0]) : undefined })} />
               Own colour
             </label>
             {selected[0].color && (
@@ -163,7 +164,7 @@ export function ShapePanel({ project, scene, sceneSettings, selected, onSelect, 
                 />
               </label>
               <label className="flex items-start gap-1.5 text-xs" title="Off: the same width at every zoom. On: the width above is the one at the starting view; zooming in makes it thicker, zooming out thinner.">
-                <input type="checkbox" className="mt-1" checked={selected.every((s) => s.style?.scaleWithZoom)} onChange={(e) => onStyle({ scaleWithZoom: e.target.checked || undefined })} />
+                <Checkbox className="mt-1" checked={selected.every((s) => s.style?.scaleWithZoom)} onCheckedChange={(isOn) => onStyle({ scaleWithZoom: isOn === true || undefined })} />
                 <span>
                   Grows with zoom <span className="text-xs text-ink-48">— thicker when zoomed in, like a real road</span>
                 </span>
@@ -211,7 +212,7 @@ export function ShapePanel({ project, scene, sceneSettings, selected, onSelect, 
           <PrefixField key={selected.map((s) => s.id).join(",")} selected={selected} onReplace={onReplacePrefix} />
 
           <label className="flex items-center gap-1.5 text-xs">
-            <input type="checkbox" checked={selected.every((s) => s.hidden)} onChange={(e) => onChange({ hidden: e.target.checked || undefined })} />
+            <Checkbox checked={selected.every((s) => s.hidden)} onCheckedChange={(isOn) => onChange({ hidden: isOn === true || undefined })} />
             Hidden in viewer
           </label>
 

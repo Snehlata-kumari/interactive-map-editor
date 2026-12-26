@@ -14,7 +14,7 @@ import type { Affine, PlotStyle, Point, Scene, Shape, ShapeKind, TraceImage } fr
 import { drawTriangles, type Mapper, traceMapper } from "@/lib/warp";
 import { usePanZoom } from "@/lib/use-pan-zoom";
 import { ICON_BUTTON, SURFACE } from "@/components/atoms/styles";
-import { Switch } from "@/components/atoms/switch";
+import { Toggle } from "@/components/molecules/toggle";
 import { Tip } from "@/components/molecules/tooltip";
 import { PinIcon } from "@/components/atoms/pin-icon";
 import { CursorMarker, type LinkedCursor, type SceneView, type Store } from "./reference-pane";
@@ -974,7 +974,7 @@ export function EditorCanvas(props: Props) {
             </span>
           )}
         </div>
-        <Switch checked={showLabels} onChange={props.onShowLabels}>Labels</Switch>
+        <Toggle checked={showLabels} onChange={props.onShowLabels}>Labels</Toggle>
         <span className="shrink-0 text-right text-ink-48 tabular-nums">
           {cursor ? `${round2(cursor.point[0])}%, ${round2(cursor.point[1])}% · ` : ""}
           {Math.round(k * 100)}%

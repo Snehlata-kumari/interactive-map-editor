@@ -10,6 +10,7 @@ import { Tip } from "@/components/molecules/tooltip";
 import { useModKey } from "@/lib/use-mod-key";
 import { useTheme } from "@/lib/use-theme";
 import { FileMenu } from "./tool-panels";
+import { AccountItems } from "@/components/organisms/account/account-items";
 
 interface Props {
   projectTitle: string;
@@ -227,6 +228,7 @@ export function TopBar(p: Props) {
           <a className={MENU_ITEM} href="/documentation" target="_blank" rel="noreferrer">
             <BookOpen className="size-4 shrink-0 text-ink-48" aria-hidden /> Documentation
           </a>
+          <AccountItems />
         </Menu>
         <FileMenu {...p.jsonMenu} />
         {p.poc ? (

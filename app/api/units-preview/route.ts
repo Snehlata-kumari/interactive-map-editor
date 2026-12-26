@@ -1,6 +1,7 @@
 import { fetchItems, fetchPage } from "@/contract/units-fetch.ts";
 import type { ContractUnitsSource } from "@/contract/schema.ts";
 import { tokenVariable, urlProblem } from "@/lib/units-setup";
+import { gate } from "@/lib/server/gate";
 
 /**
  * Reads a client's units API for the editor's "Connect API": POST
@@ -18,6 +19,8 @@ const REFERENCE_TOKEN = "reference-demo-token";
 const refuse = (error: string, status = 400) => Response.json({ error }, { status });
 
 export async function POST(request: Request) {
+  const { refused } = await gate(request);
+  if (refused) return refused;
   if (process.env.NODE_ENV !== "development") return refuse("Reading an API is only available in `npm run dev`. Use a sample answer instead.", 403);
   // Only this editor's own pages: another site open in the browser must not
   // make this server call things (a JSON body also forces the browser to ask first).

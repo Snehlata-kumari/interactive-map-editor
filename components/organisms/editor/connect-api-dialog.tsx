@@ -1,5 +1,6 @@
 "use client";
 
+import { Checkbox } from "@/components/atoms/checkbox";
 import { FileJson, Plug } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { ContractDataField, ContractUnitsSource } from "@/contract/schema.ts";
@@ -372,11 +373,10 @@ export function ConnectApiDialog({ project, onApply, onClose }: Props) {
                             const all = contract.categories![statusCategory].options.map((x) => x.value);
                             return (
                               <label key={o.value} className="flex cursor-pointer items-center gap-1">
-                                <input
-                                  type="checkbox"
+                                <Checkbox
                                   checked={!shown || shown.includes(o.value)}
-                                  onChange={(e) => {
-                                    const next = all.filter((x) => (x === o.value ? e.target.checked : !shown || shown.includes(x)));
+                                  onCheckedChange={(isOn) => {
+                                    const next = all.filter((x) => (x === o.value ? isOn === true : !shown || shown.includes(x)));
                                     // At least one: never seen at all is "Not from the API".
                                     if (next.length) setFields((f) => ({ ...f, [id]: withShowWhen(f[id], statusCategory, next.length === all.length ? [] : next) }));
                                   }}
