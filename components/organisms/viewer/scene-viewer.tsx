@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ErrorState } from "@/components/molecules/error-state";
 import { Spinner } from "@/components/atoms/spinner";
 import { imageUrl } from "@/lib/browser-store";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { SceneVideo } from "@/components/atoms/scene-video";
 import { OrbitTurn } from "@/components/molecules/orbit-turn";
 import { OrbitVideo } from "@/components/molecules/orbit-video";
@@ -15,7 +16,7 @@ import { ancestry } from "@/lib/scene-tree";
 import { categoryColor, resolveStyle } from "@/lib/style";
 import type { Project, Shape } from "@/lib/types";
 import { usePanZoom } from "@/lib/use-pan-zoom";
-import { ArrowLeft, Maximize, Minus, Pencil, Plus } from "lucide-react";
+import { ArrowLeft, Pause, Play, Maximize, Minus, Pencil, Plus } from "lucide-react";
 import { BUTTON_LG, SURFACE } from "@/components/atoms/styles";
 import { DetailsCard } from "./details-card";
 import { ShapeLayer } from "./shape-layer";
@@ -67,6 +68,10 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
   const [hiddenCategories, setHiddenCategories] = useState<Set<string>>(new Set());
   // The one-line "how to use this" goes at the first touch of the map.
   const [hintGone, setHintGone] = useState(false);
+  // The visitor's own play / pause; until then the video follows the system's motion setting.
+  const [playChoice, setPlayChoice] = useState<boolean>();
+  const still = useReducedMotion();
+  const videoPlaying = playChoice ?? !still;
 
   const sceneCategories = useMemo(
     () => project.categories.filter((c) => scene.shapes.some((s) => s.category === c.id && !s.hidden)),
@@ -212,7 +217,7 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
               }}
               className={`absolute inset-0 h-full w-full transition-opacity duration-300 ${loaded && !failed ? "opacity-100" : "opacity-0"}`}
             />
-            {scene.video && <SceneVideo src={scene.video} />}
+            {scene.video && <SceneVideo src={scene.video} playing={videoPlaying} />}
             {scene.orbit && (
               <OrbitVideo
                 key={scene.orbit.video}
@@ -296,12 +301,17 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
             <Pencil className="size-4" aria-hidden /> <span className="hidden sm:inline">Back to editor</span>
           </button>
         )}
+        {scene.video && (
+          <button type="button" onClick={() => setPlayChoice(!videoPlaying)} className={BUTTON_LG} aria-label={videoPlaying ? "Pause video" : "Play video"}>
+            {videoPlaying ? <Pause className="size-4" aria-hidden /> : <Play className="size-4" aria-hidden />}
+          </button>
+        )}
         {findable.length > 6 && <ViewerSearch key={sceneId} items={findable} />}
       </div>
 
       {editorHref && loaded && !scene.shapes.some((s) => !s.hidden) && (
         <div className={`absolute bottom-20 left-1/2 max-w-md -translate-x-1/2 px-4 py-3 text-center text-sm ${SURFACE}`}>
-          <b>No plots on this scene yet.</b> In the editor: Auto-detect → <b>Add … shapes</b> (or draw them), then <b>Save</b>.
+          <b>No areas on this scene yet.</b> In the editor: Auto-detect → <b>Add … areas</b> (or draw them), then <b>Save</b>.
         </div>
       )}
 

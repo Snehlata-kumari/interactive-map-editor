@@ -11,7 +11,7 @@ import type { Project, Scene } from "@/lib/types";
 const CHECK = "flex cursor-pointer items-center gap-1.5 text-xs";
 const percent = (v: number) => `${Math.round(v * 100)}%`;
 
-/** Scenes tab: how the open scene looks on the POC site. A ready look (as the
+/** Scene settings: how the open scene looks on the POC site. A ready look (as the
  *  POCs have them), then every setting it is made of. */
 export function SceneLookSection({ project, scene, onChange }: { project: Project; scene: Scene; onChange: (project: Project) => void }) {
   const look = lookOf(project, scene);

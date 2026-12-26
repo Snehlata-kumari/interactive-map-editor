@@ -2,7 +2,8 @@
 
 import { RotateCw } from "lucide-react";
 import { useState } from "react";
-import { BUTTON } from "@/components/atoms/styles";
+import { ConfirmButton } from "@/components/molecules/confirm-button";
+import { BUTTON, DANGER_BUTTON, DANGER_BUTTON_ARMED } from "@/components/atoms/styles";
 import { Field } from "@/components/molecules/field";
 import { rescaleKeys } from "@/lib/orbit-shapes";
 import { uploadOrbitVideo, uploadVideo } from "@/lib/scene-image";
@@ -19,7 +20,6 @@ export function OrbitField({ scene, onChange, onStatus }: {
   onStatus: (message: string, error?: boolean) => void;
 }) {
   const [busy, setBusy] = useState(false);
-  const [confirm, setConfirm] = useState(false);
   const orbit = scene.orbit;
 
   const run = async (job: () => Promise<void>) => {
@@ -100,15 +100,9 @@ export function OrbitField({ scene, onChange, onStatus }: {
           {busy ? "Adding…" : "Replace video"}
           {fileInput(replace)}
         </label>
-        <button
-          type="button"
-          className={`${BUTTON} ${confirm ? "border-danger bg-danger/10 text-danger" : ""}`}
-          onClick={() => (confirm ? remove() : setConfirm(true))}
-          onBlur={() => setConfirm(false)}
-          title="Back to a still image; shapes keep their first outline"
-        >
-          {confirm ? "Sure?" : "Remove"}
-        </button>
+        <ConfirmButton label="Back to a still image; shapes keep their first outline" confirmText="Remove video?" onConfirm={remove} className={DANGER_BUTTON} armedClassName={DANGER_BUTTON_ARMED}>
+          Remove
+        </ConfirmButton>
       </div>
     </div>
   );

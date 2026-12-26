@@ -105,7 +105,7 @@ npm run dev
           <li>Open <C>/editor</C>. To start fresh: <b>New project (top bar)</b>.</li>
           <li><b>Scenes → + Add scene (image)</b> for each image (overview, masterplan, phases…).</li>
           <li><b>Categories</b> → add e.g. <i>Available</i>, <i>Reserved</i>, <i>Sold</i> with colours.</li>
-          <li>On each scene, <b>Auto-detect</b> <Kbd>D</Kbd> the plots and click <b>Add N shapes</b>.</li>
+          <li>On each scene, <b>Auto-detect</b> <Kbd>D</Kbd> the areas and click <b>Add N areas</b>.</li>
           <li><b>Number</b> <Kbd>N</Kbd> them, e.g. pattern <C>{"MT01-V6-{n:3}"}</C>.</li>
           <li>Select shapes and set <b>Category</b>, <b>Opens scene</b> and <b>Details</b>.</li>
           <li><b>Save</b> <Kbd>Ctrl</Kbd>+<Kbd>S</Kbd>, then <b>Preview ↗</b> to see the viewer.</li>
@@ -121,9 +121,9 @@ npm run dev
         <Table
           head={["Where", "What it does"]}
           rows={[
-            [<b key="w">Left panel</b>, <><b>Scenes</b> tab: add, rename, replace and reorder pictures; the reference image; plot details; copy to other floors. <b>Project</b> tab: title, start scene, categories, how plots look to visitors, template data. Hide it with <Kbd>[</Kbd>.</>],
+            [<b key="w">Left panel</b>, <><b>Scenes</b> tab: every picture, nested under the one that links to it, and below it the open picture’s <b>Layers</b> (its shapes), with copy to other floors. <b>Project</b> tab: title, start scene, categories, how plots look to visitors, template data. Hide it with <Kbd>[</Kbd>.</>],
             [<b key="w">Middle</b>, <>The picture. Draw, select and edit shapes here. The tool bar at the bottom holds the tools; <b>Space</b>+drag or the wheel pans and zooms.</>],
-            [<b key="w">Right panel</b>, <>The <b>Shapes</b> list and, for the selected shape, its ID, label, category, <b>Opens scene</b>, outline, description, details and unit data. Hide it with <Kbd>]</Kbd>.</>],
+            [<b key="w">Right panel</b>, <>With nothing selected, the open scene’s settings: title, picture, look, filters, reference image, plot details. With a shape selected, its ID, name, category, <b>Opens scene</b>, outline, description, details and unit data. Hide it with <Kbd>]</Kbd>.</>],
             [<b key="w">Top bar</b>, <>Projects, New project, File, Import, undo / redo, search <Kbd>Ctrl</Kbd>+<Kbd>K</Kbd>, Help, <b>Progress</b>, Preview ↗ and Save.</>],
           ]}
         />
@@ -146,7 +146,7 @@ npm run dev
             ["Pin", <Kbd key="k">I</Kbd>, "A single marker, e.g. an amenity."],
             ["View on POC", "", "Deployed editor: opens the project on the POC site. Every Save then updates it there."],
             ["Import → Landmarks and colours…", "", "Places nearby with their routes, and the colours of filters and pins, from a spreadsheet. The dialog has a blank one."],
-            ["Import → Plots from an SVG…", "", "Load an SVG a designer traced, drag the yellow box onto the image, Apply."],
+            ["Import → Areas from an SVG…", "", "Load an SVG a designer traced, drag the yellow box onto the image, Apply."],
           ]}
         />
       </Section>
@@ -155,7 +155,7 @@ npm run dev
         <Steps>
           <li>Pick <b>Auto-detect</b> and click inside <b>one</b> plot (away from its number).</li>
           <li>Every similar area turns orange. Already-traced areas are skipped (grey). Click a wrong one to skip it.</li>
-          <li>Click <b>Add N shapes</b>. They are named from the ID pattern, in reading order.</li>
+          <li>Click <b>Add N areas</b>. They are named from the ID pattern, in reading order.</li>
         </Steps>
         <Table
           head={["Setting", "Use"]}
@@ -188,7 +188,7 @@ npm run dev
         lead="Another picture of the same area with the plots marked — a CAD export, a PDF page, a render with lines drawn on it. It doesn't need the same size, crop or angle. Visitors never see it."
       >
         <Steps>
-          <li><b>Scenes tab → Reference image → + Add reference image</b>.</li>
+          <li><b>Scene settings (right panel) → Reference image → + Add reference image</b>.</li>
           <li>Pick a view in the <b>Images</b> bar: <i>Side by side</i>, <i>Your image</i>, <i>Reference</i> or <i>Overlay</i>.</li>
           <li>
             <b>Place reference…</b> using any mix of:
@@ -208,7 +208,7 @@ npm run dev
           head={["Kind", "Reference shows", "You get", "Time"]}
           rows={[
             ["Coloured areas", "Tinted neighbourhoods with names", "Coloured, named areas", "~20 s"],
-            ["Numbered plots", "Plot lines and a label on each plot", "Plots named from their labels", "1–3 min"],
+            ["Numbered areas", "Plot lines and a label on each plot", "Plots named from their labels", "1–3 min"],
             ["Amenity icons", "Round amenity badges", "Pins, one category per type, with icons", "seconds"],
             ["Coloured lines", "Bright, solid or dashed routes", "Line shapes in the same colours", "seconds"],
           ]}
@@ -277,7 +277,7 @@ npm run dev
             ["Download project.json", "A backup to keep or send."],
             ["Download this scene", "Just the current image's data."],
             ["Copy plot paths", <><C>{"[{ id, label, kind, d }]"}</C> — <C>d</C> in image pixels.</>],
-            ["Download plots as SVG", <>One <C>{"<path id>"}</C> per plot, sized like the image (for Figma / Illustrator).</>],
+            ["Download areas as SVG", <>One <C>{"<path id>"}</C> per plot, sized like the image (for Figma / Illustrator).</>],
             ["Edit JSON…", "Edit project, scene or selected shapes; validated, undoable."],
             ["Import project.json…", "Load a downloaded file (Save afterwards to keep it)."],
           ]}
@@ -348,7 +348,7 @@ npm run dev
         />
       </Section>
 
-      <Section id="style" title="Styling plots" lead={<>Add a <C>&quot;style&quot;</C> object at any level; the most specific wins: <b>default → project → scene → category → shape</b>. The common choices need no JSON: editor left panel → <b>Plot look (viewer)</b>.</>}>
+      <Section id="style" title="Styling plots" lead={<>Add a <C>&quot;style&quot;</C> object at any level; the most specific wins: <b>default → project → scene → category → shape</b>. The common choices need no JSON: editor left panel → <b>Area look (viewer)</b>.</>}>
         <Table
           head={["Field", "Meaning", "Default"]}
           rows={[
@@ -380,7 +380,7 @@ npm run dev
 
       <Section id="plot-details" title="Plot details & Contentful" lead={<>Plot <b>outlines</b> live in <C>project.json</C>. Plot <b>details</b> (typology, status, area…) live separately and are joined by <b>hotspot ID</b>.</>}>
         <Steps>
-          <li>Scenes tab → <b>Plot details (Excel → Contentful)…</b> → <b>⬇ Template</b> (a CSV with every hotspot ID).</li>
+          <li>Scene settings (right panel) → <b>Area details (Excel → Contentful)…</b> → <b>⬇ Template</b> (a CSV with every hotspot ID).</li>
           <li>Fill it in and upload it (.xlsx or .csv). Rows are validated and matched to plots.</li>
           <li><b>Save to local JSON</b> → <C>{"data/plot-details/<project>.json"}</C>. With Contentful set up, <b>Save &amp; publish to Contentful</b> also creates one <C>unit</C> entry per row.</li>
         </Steps>
@@ -552,7 +552,7 @@ scripts/                 image-processing generators (Node + sharp)
         <Bullets>
           <li>Export <b>WebP or PNG, ≤ 6000 px</b> on the long side. The viewer zooms up to 10×.</li>
           <li>Same-scale crops for every level (e.g. each phase cut from the masterplan) make linking easier.</li>
-          <li>To swap in a new render: <b>Scenes tab → Replace image</b>. Keep the same aspect ratio or shapes will be off.</li>
+          <li>To swap in a new render: <b>Scene settings (right panel) → Replace image</b>. Keep the same aspect ratio or shapes will be off.</li>
         </Bullets>
       </Section>
 

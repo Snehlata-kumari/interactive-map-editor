@@ -21,6 +21,44 @@ export function ancestry(project: Project, sceneId: string): Scene[] {
   return chain;
 }
 
+/** Every scene once, each under the nearest scene (from the start) that links
+ *  to it, in display order. `children`: it has rows nested under it. */
+export function sceneTree(project: Project): { scene: Scene; depth: number; children: boolean }[] {
+  const byId = new Map(project.scenes.map((s) => [s.id, s]));
+  const kids = new Map<string, Scene[]>();
+  const seen = new Set<string>();
+  const roots: Scene[] = [];
+  const grow = (root: Scene) => {
+    if (seen.has(root.id)) return;
+    seen.add(root.id);
+    roots.push(root);
+    const queue = [root];
+    for (const scene of queue) {
+      for (const { link } of scene.shapes) {
+        const next = link ? byId.get(link) : undefined;
+        if (!next || seen.has(next.id)) continue;
+        seen.add(next.id);
+        kids.set(scene.id, [...(kids.get(scene.id) ?? []), next]);
+        queue.push(next);
+      }
+    }
+  };
+  const start = byId.get(project.startScene);
+  if (start) grow(start);
+  // Then scenes nothing links to, then any left in a loop of their own.
+  for (const s of project.scenes) if (!parentOf(project, s.id)) grow(s);
+  project.scenes.forEach(grow);
+
+  const rows: { scene: Scene; depth: number; children: boolean }[] = [];
+  const walk = (scene: Scene, depth: number) => {
+    const below = kids.get(scene.id) ?? [];
+    rows.push({ scene, depth, children: below.length > 0 });
+    for (const child of below) walk(child, depth + 1);
+  };
+  for (const root of roots) walk(root, 0);
+  return rows;
+}
+
 /** A scene's name in lists: its title, with the id when another scene has the same title. */
 export function sceneName(scenes: Scene[], scene: Scene) {
   return scenes.some((s) => s.id !== scene.id && s.title === scene.title) ? `${scene.title} (${scene.id})` : scene.title;

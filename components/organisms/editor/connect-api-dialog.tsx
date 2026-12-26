@@ -312,7 +312,7 @@ export function ConnectApiDialog({ project, onApply, onClose }: Props) {
             )}
           </Step>
 
-          <Step n={3} title="Which field names the unit" hint="so each unit finds its outline">
+          <Step n={3} title="Which field names the unit" hint="so each unit finds its area">
             {choices.length ? (
               <>
                 <Select
@@ -320,14 +320,14 @@ export function ConnectApiDialog({ project, onApply, onClose }: Props) {
                   value={match ? `${match.link}:${match.path}` : ""}
                   options={choices.slice(0, 12).map((c) => ({
                     value: `${c.link}:${c.path}`,
-                    label: `${c.path} = ${{ unitRef: "Unit ID", id: "outline ID", label: "name on the map" }[c.link]} (${n(c.matched)} of ${n(c.of)})`,
+                    label: `${c.path} = ${{ unitRef: "Unit ID", id: "area ID", label: "name on the map" }[c.link]} (${n(c.matched)} of ${n(c.of)})`,
                   }))}
                   onChange={(v) => setMatch({ link: v.slice(0, v.indexOf(":")) as LinkBy, path: v.slice(v.indexOf(":") + 1) })}
                 />
                 {match?.link === "label" && <p className={HINT}>Each unit found keeps this as its Unit ID, so renaming it on the map later is safe.</p>}
               </>
             ) : (
-              <Notice tone="error">No field of the API has the IDs or names of this project&apos;s units. Give the outlines the client&apos;s IDs first (Import → Unit data and files…, or the outline&apos;s ID).</Notice>
+              <Notice tone="error">No field of the API has the IDs or names of this project&apos;s units. Give the areas the client&apos;s IDs first (Import → Unit data and files…, or the outline&apos;s ID).</Notice>
             )}
           </Step>
 

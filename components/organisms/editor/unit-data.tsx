@@ -35,7 +35,7 @@ export function UnitData({ project, scene, shape, onChange }: Props) {
   if (!template)
     return (
       <Section title="Unit data">
-        <p className={HINT}>{templates ? "Pick the project’s template (Project → Template) to edit this outline’s data." : "Loading templates…"}</p>
+        <p className={HINT}>{templates ? "Pick the project’s template (Project → Template) to edit this area’s data." : "Loading templates…"}</p>
       </Section>
     );
   const levels = outlineLevels(template);
@@ -48,13 +48,13 @@ export function UnitData({ project, scene, shape, onChange }: Props) {
     <Section title={`${level.label} data`}>
       {levels.length > 1 && (
         <label className={ROW}>
-          <LabelTip label="Is a" help="What kind of thing this outline is. It decides which details are asked for." />
+          <LabelTip label="Is a" help="What kind of thing this area is. It decides which details are asked for." />
           <Select value={level.type} onChange={setChosen} options={levels.map((l) => ({ value: l.type, label: l.label }))} aria-label="Level" />
         </label>
       )}
       {entities.length > 0 && (
         <label className={ROW}>
-          <LabelTip label="Entity" help="The named item this outline stands for. Its own details and media are used for it." />
+          <LabelTip label="Entity" help="The named item this area stands for. Its own details and media are used for it." />
           <Select
             value={shape.data?.entity ?? ""}
             onChange={(id) => onChange({ data: { ...shape.data, entity: id || undefined } })}
@@ -68,7 +68,7 @@ export function UnitData({ project, scene, shape, onChange }: Props) {
       {fields.length === 0 && <p className={HINT}>The template asks for no data at this level.</p>}
       {slots.length > 0 && !Object.keys(project.contract.resources ?? {}).length && (
         <p className={HINT}>
-          Media ({slots.map((s) => s.label).join(", ")}): this project keeps each unit’s own list in the file, no shared media yet (npm run contract:normalize in the POC repo).
+          Media ({slots.map((s) => s.label).join(", ")}): this project keeps each unit’s own list in the file, no shared media yet.
         </p>
       )}
       {slots.length > 0 && Object.keys(project.contract.resources ?? {}).length > 0 && (

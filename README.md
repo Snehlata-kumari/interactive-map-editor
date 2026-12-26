@@ -110,6 +110,12 @@ visitor's own browser** (IndexedDB) instead of `data/` and `public/`:
   phase images and PDF are well over 4.5 MB together, so this needs the same
   **Vercel Blob** store. *Carry over plots* uses the open project as last saved.
 
+### Team password (deployed site)
+
+Set `EDITOR_PASSWORD` on the deployed editor. The browser asks for it (any user name) the
+first time you use **View on POC**, **Generate from reference** or the GIS import. Without
+it those three are switched off on a deployed site; `npm run dev` needs none.
+
 ### View on POC (deployed editor → deployed POC site)
 
 **View on POC** (top bar) saves the project, sends it with its files to this site's storage
@@ -144,7 +150,7 @@ you place it on top, then trace or auto-detect on it, and the shapes land on
 your image. Visitors never see it.
 
 1. Add the scene with **your image** (the one visitors see).
-2. *Scenes tab → Reference image → + Add reference image*.
+2. *Scene settings (right panel) → Reference image → + Add reference image*.
 3. The **Images** bar: *Side by side* (default), *Your image*, *Reference* or
    *Overlay* (with a reference-opacity slider).
    - **Side by side** shows the reference exactly as it is on the left (no
@@ -202,7 +208,7 @@ Once the reference is placed (**Place reference… → Auto-align**), click
   colour and their names written on them (a sales map). Each area is outlined,
   coloured like the reference and named from the text inside it (areas whose
   name can't be read are called *Area N* — rename them). ~20 s.
-- **Numbered plots** — your picture with plot lines drawn on it and a label in
+- **Numbered areas** — your picture with plot lines drawn on it and a label in
   a white box on each plot; see the script below. 1–3 min. The phase prefix
   (`MT11`, `MT12`…) is read from the labels; type a **Plot ID prefix** to name
   them `<prefix>-V<type>-<nnn>` instead (e.g. `ALM-MT11`).
@@ -246,7 +252,7 @@ Plot **outlines** stay in this project; plot **details** (typology, facade,
 status, area…) live in Contentful as `unit` entries. The only link is the
 **hotspot ID** = the plot's ID here (`unit.hotspotId`).
 
-1. Scenes tab → **Plot details (Excel → Contentful)…** → **⬇ Template**: a
+1. Scene settings (right panel) → **Area details (Excel → Contentful)…** → **⬇ Template**: a
    CSV (opens in Excel) with every plot's hotspot ID filled in. Columns:
    `hotspotId, zone, plotLabel, mdTypology, facadeOption, status, mdPlotArea,
    gfa, parking, confirmed` (other columns are kept as extra details, not sent).
@@ -335,12 +341,12 @@ The POC site that shows the project needs it too, as `UNITS_API_TOKEN_<SLUG>`.
 
 ### Look, effects and filters on the POC site
 
-**Scenes → Look & effects (POC site)** sets how the open scene looks to visitors. **Ready look**
+**Scene settings → Look & effects (POC site)** sets how the open scene looks to visitors. **Ready look**
 holds the looks the POCs use (blinking buildings with name cards, blinking markers, coloured
 areas…); every setting it is made of can then be changed: how areas are drawn, highlight colour,
 blinking, strength, names, picture fit, zoom button. **Use this look on every scene** copies it.
-**Scenes → Filters (POC site)** picks the tick boxes, sliders and search box visitors get.
-**Scenes → Views & video → Front / back view**: tick it and upload the other side (or pick a scene);
+**Scene settings → Filters (POC site)** picks the tick boxes, sliders and search box visitors get.
+**Scene settings → Views & video → Front / back view**: tick it and upload the other side (or pick a scene);
 each side is a scene of its own, and visitors switch with buttons at the bottom.
 **Inspector → Appearance → Label style** sets one area's or pin's label: on hover, on the area, a
 card above it; for pins a name, icon, dot or a photo card with a button to the scene it opens.
@@ -402,7 +408,7 @@ click **Import** (1–2 minutes). Then **Open** the new project.
 spreadsheet and map PDF: the facilities on the image are added — outlines,
 icons, details and their categories — in one undo step, in 10–20 seconds.
 The scene is found on the map by itself when it already has its plots
-(Generate → Numbered plots) and is named like its phase (`MT01`): its plot
+(Generate → Numbered areas) and is named like its phase (`MT01`): its plot
 outlines are lined up with the map's thin plot lines (on Al Metlaa within
 0.1% of the world-file placement; a poor match is refused). Scenes without
 plots need the **world file of their image** (e.g. `MT11.wpw` for
@@ -496,7 +502,7 @@ Settings (re-run live as you change them):
 | Grow / Smoothing | Grow = cover the outline stroke (1–2 px). Smoothing = fewer corners. |
 
 Other ways to get shapes: **Wand (W)** one area per click · **Polygon (P)** /
-**Line (L)** / **Pin (I)** by hand · **Import → Plots from an SVG…** if a designer already
+**Line (L)** / **Pin (I)** by hand · **Import → Areas from an SVG…** if a designer already
 traced the plots (load the SVG, drag/resize the yellow box onto the image, Apply).
 
 ## 2 · Give them ids — Number (N)
@@ -528,7 +534,7 @@ SVG all use the same pattern / list for new shapes.
 
 ## Typical floors — Copy to other floors
 
-Trace one floor, then **Copy to other floors…** (right panel, or ⌘K). It copies
+Trace one floor, then **Copy to other floors…** (under Layers, or ⌘K). It copies
 the selected shapes, or all of them when none are selected. Floors with the same
 picture are ticked for you, and each shows what will change. A unit the floor
 already has gets only the new outline; a missing one is added with the same
@@ -555,7 +561,7 @@ Everything is in `data/project.json`. The **File** menu:
 | **Download this scene** | Just the current image's data (`<scene>.json`). |
 | **Copy this scene's JSON** / **Copy selected shapes** | Paste into another tool / file. |
 | **Copy plot paths** | Every plot as `{ id, label, kind, d }` — `d` is the SVG path in the image's **pixels**. |
-| **Download plots as an SVG file** | `<scene>-plots.svg`: one `<path id="…">` per plot, sized like the image — open it in Figma / Illustrator over the image. |
+| **Download areas as an SVG file** | `<scene>-plots.svg`: one `<path id="…">` per plot, sized like the image — open it in Figma / Illustrator over the image. |
 
 The JSON itself stores each plot as `points` (percent of the image, see
 *How it works*). A scene with `"shapes": []` has no plots yet — after
@@ -620,7 +626,7 @@ at any level — the most specific one wins:
 
 **shape** › **category** › **scene** › **project** › built-in default
 
-The common choices need no JSON: the editor's left panel → **Plot look
+The common choices need no JSON: the editor's left panel → **Area look
 (viewer)** — *Show plots* (always visible / outline only / **shown only on
 hover**), **Colour on hover**, *Plot names* (tooltip / always / never), for
 all scenes or one scene. It writes the `style` described here.
@@ -686,9 +692,9 @@ Examples:
   zooms up to 10×, so it loads the full file.
 - Same-size crops for every level make life easier (e.g. each phase image cut
   from the masterplan at the same scale).
-- To replace an image later (new render) use *Scenes tab → Replace image*;
+- To replace an image later (new render) use *Scene settings (right panel) → Replace image*;
   shapes are kept. Keep the same aspect ratio or shapes will be off.
-- **Video scenes** (e.g. a façade clip from a fixed camera): *Scenes tab →
+- **Video scenes** (e.g. a façade clip from a fixed camera): *Scene settings (right panel) →
   Video → + Add video* (MP4 or WebM). It plays muted and on a loop over the
   image, in the editor and for visitors, with the areas on top. Use the clip's
   **first frame as the scene image**: areas are traced on it, and it shows while

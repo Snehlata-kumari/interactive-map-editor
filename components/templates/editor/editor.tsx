@@ -25,7 +25,7 @@ import { TopBar } from "@/components/organisms/editor/top-bar";
 import { Kbd } from "@/components/atoms/kbd";
 import { Toast } from "@/components/molecules/toast";
 import { Select } from "@/components/molecules/select";
-import { BUTTON, PRIMARY_BUTTON, SEGMENT, SEGMENTED, SEGMENT_ON } from "@/components/atoms/styles";
+import { BUTTON, PRIMARY_BUTTON, SEGMENT, SEGMENTED, SEGMENT_ON, ON_DARK_BUTTON, ON_DARK_LINK } from "@/components/atoms/styles";
 import { OrbitTurn } from "@/components/molecules/orbit-turn";
 import { OrbitVideo } from "@/components/molecules/orbit-video";
 import { combineTurning, outlineAt, placeOnOrbit, setOutline } from "@/lib/orbit-shapes";
@@ -34,6 +34,9 @@ import { JsonEditor, type JsonScope } from "@/components/organisms/editor/json-e
 import { ReferencePanel } from "@/components/organisms/editor/reference-panel";
 import { createStore, type LinkedCursor, ReferencePane, type SceneView } from "@/components/organisms/editor/reference-pane";
 import { ProjectPanel } from "@/components/organisms/editor/project-panel";
+import { ancestry } from "@/lib/scene-tree";
+import { LayerList } from "@/components/organisms/editor/layer-list";
+import { SceneSettings } from "@/components/organisms/editor/scene-settings";
 import { SceneFacilities } from "@/components/organisms/editor/scene-facilities";
 import { ShapePanel } from "@/components/organisms/editor/shape-panel";
 import { DEFAULT_NUMBERING, DetectPanel, GeneratePanel, idAt, type Numbering, NumberPanel, WandPanel } from "@/components/organisms/editor/tool-panels";
@@ -58,7 +61,7 @@ import { ProjectsDialog } from "@/components/organisms/editor/projects-dialog";
 const GUIDE_SEEN = "editor-guide-seen";
 
 /** What each Generate kind is called in messages. */
-const GENERATE_NOUN: Record<GenerateMode, string> = { areas: "areas", plots: "plots", lines: "lines", amenities: "amenities" };
+const GENERATE_NOUN: Record<GenerateMode, string> = { areas: "areas", plots: "areas", lines: "lines", amenities: "amenities" };
 
 /**
  * Hands out ids for new shapes: the pasted list's unused ids first (list
@@ -169,7 +172,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   const [generateModes, setGenerateModes] = useState<GenerateMode[]>(["areas"]);
   const [plotPrefix, setPlotPrefix] = useState("");
   /** What the orange results came from, for the wording ("11 areas", "42 shapes"). */
-  const [generatedNoun, setGeneratedNoun] = useState<string>("plots");
+  const [generatedNoun, setGeneratedNoun] = useState<string>("areas");
   const [generating, setGenerating] = useState<GenerateMode | null>(null);
   /** Categories that come with generated shapes (amenity types), added with them. */
   const [generatedCategories, setGeneratedCategories] = useState<Category[]>([]);
@@ -361,7 +364,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
       };
     });
     setSelectedIds((ids) => ids.map((id) => renamed.get(id) ?? id));
-    say(`Renamed ${renamed.size} ${renamed.size === 1 ? "shape" : "shapes"}: ${from}… → ${to}… — Save to keep them. Ctrl+Z undoes.`);
+    say(`Renamed ${renamed.size} ${renamed.size === 1 ? "shape" : "shapes"}: ${from}… → ${to}… — Save to keep them. ${mod} Z undoes.`);
   };
 
   const select = useCallback((ids: string[], mode: "replace" | "toggle" | "add") => {
@@ -483,7 +486,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     } else addShapes(fresh);
     clearDetection();
     say(
-      `${replacing ? `Replaced ${replaceWhat} with` : "Added"} ${fresh.length} ${pendingNoun} (${fresh[0].id} … ${fresh[fresh.length - 1].id}) — Save to keep them. Ctrl+Z undoes.`,
+      `${replacing ? `Replaced ${replaceWhat} with` : "Added"} ${fresh.length} ${pendingNoun} (${fresh[0].id} … ${fresh[fresh.length - 1].id}) — Save to keep them. ${mod} Z undoes.`,
     );
   };
 
@@ -502,7 +505,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     setSelectedIds(fresh.map((s) => s.id));
     setFacilitiesOpen(false);
     const added = count(fresh) - updated;
-    say(`${summary}: ${added} added${updated ? `, ${updated} updated` : ""} — Save to keep them. Ctrl+Z undoes.`);
+    say(`${summary}: ${added} added${updated ? `, ${updated} updated` : ""} — Save to keep them. ${mod} Z undoes.`);
   };
 
   // ---- Generate from reference ----
@@ -710,7 +713,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   const shownDetection: Detection | null =
     detection && replacing ? { ...detection, excluded: new Set([...detection.excluded].filter((i) => !detection.overlap?.has(i))) } : detection;
   const pendingCount = shownDetection ? shownDetection.regions.length - shownDetection.excluded.size : 0;
-  const pendingNoun = shownDetection?.meta ? generatedNoun : "plots";
+  const pendingNoun = shownDetection?.meta ? generatedNoun : "areas";
   const pendingWarning = () => {
     if (!pendingCount) return false;
     say(`${pendingCount} detected plots aren't added yet — click “Add ${pendingCount} plots” at the top of the image first`, true);
@@ -975,6 +978,12 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   const iconOf = useCallback((s: Shape) => s.icon ?? project.categories.find((c) => c.id === s.category)?.icon, [project]);
   const selectedShapes = scene?.shapes.filter((s) => selectedIds.includes(s.id)) ?? [];
 
+  /** Picked in a panel: select it and bring it into view. */
+  const selectLayer = (id: string, additive: boolean) => {
+    select([id], additive ? "toggle" : "replace");
+    if (!additive) setFocusRequest((r) => ({ id, n: (r?.n ?? 0) + 1 }));
+  };
+
   const openScene = (id: string) => {
     setSceneId(id);
     setSelectedIds([]);
@@ -1005,7 +1014,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     { id: "progress", group: "Actions", label: "Progress: what is left to do", icon: ListChecks, run: () => setProgressOpen(true) },
     { id: "labels", group: "Actions", label: showLabels ? "Hide labels" : "Show labels", icon: Tag, run: () => setShowLabels((on) => !on) },
     { id: "left", group: "Actions", label: leftOpen ? "Hide project panel" : "Show project panel", keys: "[", icon: PanelLeft, run: () => setLeftOpen((o) => !o) },
-    { id: "right", group: "Actions", label: rightOpen ? "Hide shapes panel" : "Show shapes panel", keys: "]", icon: PanelRight, run: () => setRightOpen((o) => !o) },
+    { id: "right", group: "Actions", label: rightOpen ? "Hide inspector" : "Show inspector", keys: "]", icon: PanelRight, run: () => setRightOpen((o) => !o) },
     { id: "json", group: "Actions", label: "Edit JSON", icon: Maximize2, run: () => setJsonScope(selectedIds.length ? "selection" : "scene") },
     { id: "keys", group: "Actions", label: "Keyboard shortcuts", keys: "?", icon: Keyboard, run: () => setShortcutsOpen(true) },
     ...TOOLS.map((t) => ({ id: `tool-${t.id}`, group: "Tools", label: t.label, detail: t.title, keys: t.key, icon: TOOL_ICONS[t.id], run: () => setTool(t.id) })),
@@ -1150,7 +1159,8 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
         </a>
         <TopBar
           projectTitle={project.title}
-          sceneTitle={scene?.title}
+          crumbs={scene ? ancestry(project, scene.id) : []}
+          onCrumb={openScene}
           hasScene={!!scene}
           dirty={dirty}
           saving={saving}
@@ -1159,8 +1169,6 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
           onToggleLeft={() => setLeftOpen((o) => !o)}
           rightOpen={rightOpen}
           onToggleRight={() => setRightOpen((o) => !o)}
-          showLabels={showLabels}
-          onShowLabels={setShowLabels}
           onProgress={() => setProgressOpen(true)}
           onAlignSvg={loadSvg}
           onFacilities={() => setFacilitiesOpen(true)}
@@ -1222,6 +1230,18 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
         onStatus={say}
         onProjects={() => setProjectsOpen(true)}
         onShow={showAt}
+        layers={
+          scene && (
+            <LayerList
+              key={scene.id}
+              project={project}
+              scene={scene}
+              selectedIds={selectedIds}
+              onSelect={selectLayer}
+              onCopyFloors={canCopyFloors ? () => setCopyingFloors(true) : undefined}
+            />
+          )
+        }
       />
       </div>
       </div>
@@ -1292,7 +1312,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
                 <button
                   type="button"
                   className={`${PRIMARY_BUTTON}`}
-                  title="Trace every area / plot on the reference in one go"
+                  title="Trace every area on the reference in one go"
                   onClick={() => {
                     setAligning(null);
                     setGenerateOpen(true);
@@ -1313,7 +1333,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
                 history.set(() => next);
                 if (renamed[sceneId]) setSceneId(renamed[sceneId]);
                 setAreaSheetOpen(false);
-                say("Area details filled in from the spreadsheet — Save to keep them. Ctrl+Z undoes.");
+                say(`Area details filled in from the spreadsheet — Save to keep them. ${mod} Z undoes.`);
               }}
             />
           </Modal>
@@ -1326,7 +1346,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
               onApply={(next, message) => {
                 history.set(() => next);
                 setUnitSheetOpen(false);
-                say(`${message} — Save to keep it. Ctrl+Z undoes.`);
+                say(`${message} — Save to keep it. ${mod} Z undoes.`);
               }}
             />
           </Modal>
@@ -1340,7 +1360,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
               onApply={(next, message) => {
                 history.set(() => next);
                 setLandmarkSheetOpen(false);
-                say(`${message} — Save to keep it. Ctrl+Z undoes.`);
+                say(`${message} — Save to keep it. ${mod} Z undoes.`);
               }}
             />
           </Modal>
@@ -1353,7 +1373,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
               onApply={(next, message) => {
                 history.set(() => next);
                 setConnectApiOpen(false);
-                say(`${message} — Save to keep it. Ctrl+Z undoes.`);
+                say(`${message} — Save to keep it. ${mod} Z undoes.`);
               }}
             />
           </Modal>
@@ -1400,10 +1420,10 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
             )}
             <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
               {!plotting && scene.shapes.length === 0 && !detection && !align && (
-                <div role="region" aria-label="Getting started" className="animate-drop pointer-events-none absolute top-3 left-1/2 z-20 max-w-md -translate-x-1/2 rounded-xl bg-tile/95 px-4 py-3 text-xs leading-relaxed text-white ">
+                <div role="region" aria-label="Getting started" className={`animate-drop pointer-events-none absolute ${scene.orbit ? "top-16" : "top-3"} left-1/2 z-20 max-w-md -translate-x-1/2 rounded-xl bg-tile/95 px-4 py-3 text-xs leading-relaxed text-white`}>
                   <b>Draw your first area:</b> pick <b>Polygon</b> (or press <Kbd tone="inverse">P</Kbd>) and click its corners —
                   click the first point to close. Areas with clear edges: <b>Wand</b> (<Kbd tone="inverse">W</Kbd>), one click inside.
-                  Each area&apos;s SVG path is in the right panel; <b>File → Download plots as an SVG file</b> exports them all.
+                  Each area&apos;s SVG path is in the right panel; <b>File → Download areas as an SVG file</b> exports them all.
                 </div>
               )}
               {pendingCount > 0 && !detectBusy && (
@@ -1418,14 +1438,14 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
                   <button type="button" onClick={addDetected} className={PRIMARY_BUTTON}>
                     {replacing ? `Replace with ${pendingCount} ${pendingNoun}` : `Add ${pendingCount} ${pendingNoun}`}
                   </button>
-                  <button type="button" onClick={clearDetection} className="cursor-pointer text-action-dark hover:underline">
+                  <button type="button" onClick={clearDetection} className={ON_DARK_LINK}>
                     Discard
                   </button>
                   {shownDetection?.meta && (
                     <div className="flex basis-full flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-white/15 pt-2 font-normal">
                       <span className="text-white/70">Review</span>
                       {plotting && imageView !== "overlay" && (
-                        <button type="button" onClick={() => setImageView("overlay")} className="cursor-pointer rounded-md bg-white/15 px-3 py-0.5 hover:bg-white/25">
+                        <button type="button" onClick={() => setImageView("overlay")} className={ON_DARK_BUTTON}>
                           Compare on reference
                         </button>
                       )}
@@ -1486,6 +1506,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
                 onPlacing={(next) => updateTrace((t) => ({ ...t, ...next }), false)}
                 onMovePoint={(i, to) => updateTrace((t) => withFit({ ...t, points: (t.points ?? []).map((q, j) => (j === i ? { ...q, to } : q)) }), false)}
                 showLabels={showLabels}
+                onShowLabels={setShowLabels}
                 align={align}
                 detection={shownDetection}
                 detectLimit={detectLimit}
@@ -1544,17 +1565,14 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
           project={project}
           scene={scene}
           selected={selectedShapes}
-          onSelect={(id, additive) => {
-            select([id], additive ? "toggle" : "replace");
-            if (!additive) setFocusRequest((r) => ({ id, n: (r?.n ?? 0) + 1 }));
-          }}
+          onSelect={selectLayer}
+          sceneSettings={<SceneSettings key={scene.id} project={project} scene={scene} onSelectScene={openScene} onChange={history.set} onStatus={say} />}
           onChange={(patch) => updateShapes(selectedIds, patch)}
           onStyle={(patch) => updateShapes(selectedIds, (sh) => ({ style: { ...sh.style, ...patch } }))}
           onRename={(id) => selectedShapes.length === 1 && renameShape(selectedShapes[0].id, id)}
           onReplacePrefix={replacePrefix}
           onDelete={deleteSelected}
           onCombine={combineSelected}
-          onCopyFloors={canCopyFloors ? () => setCopyingFloors(true) : undefined}
           onClearSelection={() => setSelectedIds([])}
           frame={orbitShown}
           onFrame={turnTo}

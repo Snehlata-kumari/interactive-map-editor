@@ -154,7 +154,7 @@ export function ReferencePane(p: Props) {
             ))}
           {aligning?.pending && (
             <div className="pointer-events-none absolute" style={{ left: `${aligning.pending[0]}%`, top: `${aligning.pending[1]}%` }}>
-              <div className="h-5 w-5 animate-pulse rounded-full border-2 border-fuchsia-500 bg-action/50/40" style={counter} />
+              <div className="h-5 w-5 animate-pulse rounded-full border-2 border-fuchsia-500 bg-action/40" style={counter} />
             </div>
           )}
 

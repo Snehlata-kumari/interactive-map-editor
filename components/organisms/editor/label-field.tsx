@@ -25,7 +25,7 @@ export function LabelField({ selected, onChange }: { selected: Shape[]; onChange
   return (
     <div className="space-y-1.5">
       <label className={ROW}>
-        <LabelTip label="Label style" help="How its name shows on the POC site. The scene's own choice is in Scenes → Look & effects, a group's in Project → Amenities and landmarks." />
+        <LabelTip label="Label style" help="How its name shows on the POC site. The scene's own choice is in the scene settings → Look & effects, a group's in Project → Amenities and landmarks." />
         <Select aria-label="Label style" value={value} placeholder="— mixed —" options={pins ? PIN : AREA} onChange={(v) => onChange({ labelStyle: v as Shape["labelStyle"] })} />
       </label>
       {pins && value === "card" && one && (

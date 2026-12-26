@@ -32,7 +32,7 @@ export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
         ["Undo", [`${mod} Z`]],
         ["Redo", [`${mod} ⇧ Z`]],
         ["Project panel", ["["]],
-        ["Shapes panel", ["]"]],
+        ["Inspector", ["]"]],
         ["This sheet", ["?"]],
       ],
     ],

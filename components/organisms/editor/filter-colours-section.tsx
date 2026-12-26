@@ -12,12 +12,12 @@ export function FilterColoursSection({ project, onChange }: { project: Project; 
   const used = new Set(project.scenes.map((s) => s.colorBy));
   return (
     <Section title="Filter colours" defaultOpen={false}>
-      <p className={HINT}>The options come from the sheet or the API. Their colours show in the filters and on the outlines.</p>
+      <p className={HINT}>The options come from the sheet or the API. Their colours show in the filters and on the areas.</p>
       {filters.map(([id, c]) => (
         <fieldset key={id} className="space-y-1">
           <legend className={LABEL}>
             {c.label}
-            {used.has(id) && " · colours the outlines"}
+            {used.has(id) && " · colours the areas"}
           </legend>
           {c.options.map((o) => {
             const own = project.categories.find((x) => x.id === `${id}:${o.value}`)?.color ?? o.color;

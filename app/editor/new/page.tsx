@@ -42,7 +42,7 @@ export default async function NewProjectPage({ searchParams }: { searchParams: P
           Create a new template
         </Link>
       </p>
-      {templates.length === 0 && <p className="text-xs text-ink-48">No registered templates in templates/ (npm run templates:check lists what&apos;s wrong).</p>}
+      {templates.length === 0 && <p className="text-xs text-ink-48">No templates are available yet. Ask your developer to check them.</p>}
     </NewProjectShell>
   );
 }

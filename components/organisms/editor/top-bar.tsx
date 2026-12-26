@@ -1,10 +1,9 @@
 "use client";
 
-import { BookOpen, Building2, ChevronDown, CircleHelp, Compass, ExternalLink, FileSpreadsheet,
-  Plug, Table2, FolderOpen, Plus, ImageUp, Import, Keyboard, ListChecks, MapPinned, PanelLeft, PanelRight, Redo2, Search, Tag, Undo2 } from "lucide-react";
+import { BookOpen, Building2, ChevronDown, ChevronRight, CircleHelp, Compass, ExternalLink, FileSpreadsheet,
+  Plug, Table2, FolderOpen, Plus, ImageUp, Import, Keyboard, ListChecks, MapPinned, PanelLeft, PanelRight, Redo2, Search, Undo2 } from "lucide-react";
 import { type ComponentProps, useRef } from "react";
 import { Spinner } from "@/components/atoms/spinner";
-import { Switch } from "@/components/atoms/switch";
 import { BUTTON, GHOST, PRIMARY_BUTTON } from "@/components/atoms/styles";
 import { Menu, MENU_ITEM } from "@/components/molecules/menu";
 import { Tip } from "@/components/molecules/tooltip";
@@ -13,8 +12,9 @@ import { FileMenu } from "./tool-panels";
 
 interface Props {
   projectTitle: string;
-  /** Title of the open scene, if any. */
-  sceneTitle?: string;
+  /** Start scene → … → the open one. */
+  crumbs: { id: string; title: string }[];
+  onCrumb: (id: string) => void;
   /** A scene is open (enables the scene-level actions). */
   hasScene: boolean;
   dirty: boolean;
@@ -25,8 +25,6 @@ interface Props {
   onToggleLeft: () => void;
   rightOpen: boolean;
   onToggleRight: () => void;
-  showLabels: boolean;
-  onShowLabels: (on: boolean) => void;
   /** An SVG file picked for "Align SVG". */
   onAlignSvg: (file: File) => Promise<unknown>;
   onFacilities: () => void;
@@ -95,14 +93,26 @@ export function TopBar(p: Props) {
           <FolderOpen className="size-4 shrink-0" aria-hidden />
           <span className="hidden truncate font-semibold lg:inline">
             {p.projectTitle}
-            {p.sceneTitle && <span className="font-medium text-ink-48"> / {p.sceneTitle}</span>}
           </span>
           <ChevronDown className="size-3.5 shrink-0 text-ink-48" aria-hidden />
         </button>
       </Tip>
+      {p.crumbs.length > 0 && (
+        <nav aria-label="Scene path" className="hidden min-w-0 items-center overflow-hidden lg:flex">
+          {p.crumbs.map((c, i) => (
+            // Narrower than 2xl only the parent and the open scene fit.
+            <span key={c.id} className={`min-w-0 items-center ${i < p.crumbs.length - 2 ? "hidden 2xl:flex" : "flex"}`}>
+              <ChevronRight className="size-3.5 shrink-0 text-ink-48" aria-hidden />
+              <button type="button" onClick={() => p.onCrumb(c.id)} aria-current={i === p.crumbs.length - 1 ? "page" : undefined} className={`${GHOST} min-w-0 !px-1.5 ${i === p.crumbs.length - 1 ? "" : "!text-ink-48"}`}>
+                <span className="truncate">{c.title}</span>
+              </button>
+            </span>
+          ))}
+        </nav>
+      )}
       <button type="button" onClick={p.onNewProject} aria-label="New project" className={`${BUTTON} ml-1 shrink-0 max-md:!hidden`}>
         <Plus className="size-3.5" aria-hidden />
-        <span className="hidden xl:inline">New project</span>
+        <span className="hidden 2xl:inline">New project</span>
       </button>
       <span
         role="status"
@@ -110,7 +120,7 @@ export function TopBar(p: Props) {
         className={`ml-2 flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[12px] font-medium ${p.dirty ? "bg-warning/10 text-warning" : "bg-success/10 text-success"}`}
       >
         <span className={`size-1.5 rounded-full ${p.dirty ? "bg-warning" : "bg-success"}`} aria-hidden />
-        <span className="sr-only lg:not-sr-only">{p.dirty ? "Unsaved changes" : "Saved"}</span>
+        <span>{p.dirty ? "Unsaved" : "Saved"}</span>
       </span>
       <div className="flex-1" />
 
@@ -121,13 +131,6 @@ export function TopBar(p: Props) {
           <kbd className="ml-auto hidden text-[12px] 2xl:inline">{mod} K</kbd>
         </button>
       </Tip>
-
-      <div className="hidden items-center md:flex">
-        <Switch checked={p.showLabels} onChange={p.onShowLabels}>
-          <Tag className="size-3.5 text-ink-48" aria-hidden />
-          Labels
-        </Switch>
-      </div>
 
       <Menu
         label="Import"
@@ -142,7 +145,7 @@ export function TopBar(p: Props) {
         <button type="button" className={MENU_ITEM} disabled={!p.hasScene} onClick={() => svgInput.current?.click()}>
           <ImageUp className="size-4 shrink-0 text-ink-48" aria-hidden />
           <span>
-            <span className="block font-medium">Plots from an SVG…</span>
+            <span className="block font-medium">Areas from an SVG…</span>
             <span className="block text-ink-48">Line a designer&apos;s SVG up over this image</span>
           </span>
         </button>
@@ -245,7 +248,7 @@ export function TopBar(p: Props) {
             </button>
           </Tip>
         )}
-        <Tip label={p.storage === "browser" ? "Save in this browser" : "Save to data/project.json"} keys={`${mod} S`} align="end">
+        <Tip label={p.storage === "browser" ? "Save in this browser" : "Save the project"} keys={`${mod} S`} align="end">
           <button type="button" className={PRIMARY_BUTTON} onClick={p.onSave} disabled={!p.dirty || p.saving} aria-busy={p.saving}>
             {p.saving ? (
               <>
@@ -257,7 +260,7 @@ export function TopBar(p: Props) {
             )}
           </button>
         </Tip>
-        <PanelToggle open={p.rightOpen} onClick={p.onToggleRight} label="Toggle shapes panel" hide="Hide shapes panel" show="Show shapes panel" keys="]" align="end">
+        <PanelToggle open={p.rightOpen} onClick={p.onToggleRight} label="Toggle inspector" hide="Hide inspector" show="Show inspector" keys="]" align="end">
           <PanelRight className="size-4" aria-hidden />
         </PanelToggle>
       </div>

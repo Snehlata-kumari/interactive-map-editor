@@ -39,7 +39,7 @@ export function TemplateSection({ project, onChange, onShow }: Props) {
         <TemplatePicker project={project} templates={templates} base={stored.base} onChange={onChange} />
         {named && !template && templates && (
           <p className={`${HINT} text-danger`}>
-            Built on “{named.id}” {named.version}, which isn’t in templates/ (run npm run contract:sync).
+            Built on “{named.id}” {named.version}, a template this editor doesn’t have. Ask your developer to update it.
           </p>
         )}
         {template && <TemplateSummary project={project} template={template} />}
@@ -80,7 +80,7 @@ function TemplatePicker({ project, templates, base, onChange }: { project: Proje
   const best = fit && [...fit.entries()].sort((a, b) => a[1] - b[1])[0]?.[0];
   return (
     <label className="block space-y-1">
-      <LabelTip label="Built on" help="The template this project follows. It decides which levels, details and media each outline asks for." />
+      <LabelTip label="Built on" help="The template this project follows. It decides which levels, details and media each area asks for." />
       <Select
         value={current}
         disabled={!templates}
@@ -111,7 +111,7 @@ function TemplateSummary({ project, template }: { project: Project; template: Co
     <div className="space-y-2.5">
       <p className={HINT}>{template.description}</p>
       <div>
-        <LabelTip label="Levels" help="The steps from the whole site down to one unit. Each level is a picture with outlines that open the next." />
+        <LabelTip label="Levels" help="The steps from the whole site down to one unit. Each level is a picture with areas that open the next." />
         <ol className="mt-1 space-y-1">
           {template.levels.map((l) => {
             const fields = template.fields[l.type] ?? [];
@@ -134,10 +134,10 @@ function TemplateSummary({ project, template }: { project: Project; template: Co
       <p className={HINT}>
         {resources.length
           ? `Shared media: ${resources.length} (${[...byKind].map(([k, n]) => `${n} ${k}`).join(", ")}).`
-          : "No shared media yet: units keep their own media lists (npm run contract:normalize in the POC repo makes them shared)."}{" "}
-        Select an outline to edit its data.
+          : "No shared media yet: units keep their own media lists."}{" "}
+        Select an area to edit its data.
       </p>
-      {outlineLevels(template).length === 0 && <p className={HINT}>This template has no levels drawn as outlines.</p>}
+      {outlineLevels(template).length === 0 && <p className={HINT}>This template has no levels drawn as areas.</p>}
     </div>
   );
 }
@@ -199,7 +199,7 @@ function Checks({ project, template, base, onShow }: { project: Project; templat
       <p className={HINT}>
         {base
           ? "The file as Save would write it. Unsaved edits included."
-          : "Only what the editor holds (no stored file here): references to things only the file has may show as missing. The full check: npm run contract:check in the POC repo."}
+          : "Only what the editor holds (no stored file here): references to things only the file has may show as missing."}
       </p>
     </div>
   );

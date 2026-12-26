@@ -27,6 +27,11 @@ const OUTLINED = "border border-hairline-strong bg-surface text-ink hover:bg-par
 export const PRIMARY_BUTTON = `${ACTION} ${SMALL} px-3 ${FILLED}`;
 export const BUTTON = `${ACTION} ${SMALL} px-2.5 ${OUTLINED}`;
 export const DANGER_BUTTON = `${ACTION} ${SMALL} border border-hairline-strong bg-surface px-2.5 text-danger hover:border-danger hover:bg-danger/10`;
+/** A DANGER_BUTTON after the first click, asking for the second. */
+export const DANGER_BUTTON_ARMED = `${ACTION} ${SMALL} border border-danger bg-danger/10 px-2.5 text-danger`;
+/** Actions on the dark banner over the canvas. */
+export const ON_DARK_BUTTON = "cursor-pointer rounded-md bg-white/15 px-3 py-0.5 hover:bg-white/25";
+export const ON_DARK_LINK = "cursor-pointer text-action-dark hover:underline";
 export const PRIMARY_BUTTON_LG = `${ACTION} ${LARGE} ${FILLED}`;
 export const BUTTON_LG = `${ACTION} ${LARGE} ${OUTLINED}`;
 export const ICON_ACTION = "flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink-48 hover:bg-black/5 hover:text-ink disabled:cursor-default disabled:opacity-40";

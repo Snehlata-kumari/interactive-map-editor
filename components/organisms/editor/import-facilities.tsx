@@ -147,7 +147,7 @@ export function ImportFacilities({ onClose, onOpen }: Props) {
       </div>
 
       <CheckRow checked={carryPlots} onChange={setCarryPlots} disabled={busy}>
-        <b className="font-semibold">Carry over plots</b> from the open project where a phase uses the same image
+        <b className="font-semibold">Carry over areas</b> from the open project where a phase uses the same image
       </CheckRow>
 
       {result && "error" in result && <Notice tone="error">{result.error}</Notice>}

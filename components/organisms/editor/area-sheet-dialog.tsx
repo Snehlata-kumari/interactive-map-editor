@@ -80,7 +80,7 @@ export function AreaSheetDialog({ project, onApply, onClose }: Props) {
     >
       <div className="space-y-2">
         <p className={HINT}>
-          The <b>Areas</b> sheet has one row per outline (its <b>Scene</b> and <b>Area ID</b>). <b>Columns</b> says which extra columns are filters, ranges or card-only;{" "}
+          The <b>Areas</b> sheet has one row per area (its <b>Scene</b> and <b>Area ID</b>). <b>Columns</b> says which extra columns are filters, ranges or card-only;{" "}
           <b>Options</b> gives each filter value its colour; <b>Scenes</b> renames scenes and sets their titles. Outlines are never added: draw them first.
         </p>
         <input ref={input} type="file" className="sr-only" accept=".xlsx,.csv,text/csv" aria-label="Workbook to import" onChange={(e) => read(e.target.files?.[0])} />

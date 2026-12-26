@@ -121,7 +121,7 @@ function EntityCard(props: Props & { entity: DraftEntity }) {
         <span className="min-w-0 flex-1 truncate font-medium text-ink">{e.label || "(no name)"}</span>
         {issues > 0 && <span className="text-[12px] text-danger">{issues} to fix</span>}
         {children.length > 0 && <span className="text-[12px] text-ink-48">{children.length} inside</span>}
-        <span className="text-[12px] text-ink-48" title="Stable id: what outlines, data and links use">{e.id}</span>
+        <span className="text-[12px] text-ink-48" title="Stable ID: what areas, data and links use">{e.id}</span>
         <ConfirmButton
           label={`Remove ${e.label}${children.length ? " and everything in it" : ""}`}
           confirmText={`Delete ${lower(level?.label ?? e.type)}${gone.size > 1 ? ` and ${gone.size - 1} inside` : ""}?`}

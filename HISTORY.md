@@ -3,6 +3,68 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-26 — Team password on the deployed editor's costly routes
+
+View on POC, Generate and the GIS import ask for `EDITOR_PASSWORD` (HTTP Basic, so no new
+screen); a deployed site without it has them switched off. `npm run dev` is unchanged.
+
+Files: `proxy.ts`, `lib/editor-auth.ts`, `tests/editor-auth.test.mts`, `.example.env`,
+`README.md`, `.claude/rules/storage.md`, `docs/proposal-editor-backend.md`.
+
+## 2026-12-26 — Two overlaps found while testing the new layout
+
+The first-area tip covered the turn bar on turning scenes, and a tooltip stayed on screen
+after its button was clicked (it now stays only for keyboard focus).
+
+Files: `components/templates/editor/editor.tsx`, `components/molecules/tooltip.tsx`,
+`docs/proposal-editor-backend.md`.
+
+## 2026-12-26 — One way to delete
+
+Deleting a scene, a turning video, a project or a draft used three different confirmations,
+one of them a browser dialog. All use `ConfirmButton` now (second click, says what goes);
+the dark detection banner uses shared button styles. Closes "Consistent" in the UI audit.
+
+Files: `components/molecules/confirm-button.tsx`, `components/atoms/styles.ts`,
+`components/organisms/{editor/{scene-settings,orbit-field,project-switcher},new-project/draft-actions}.tsx`,
+`components/templates/editor/editor.tsx`, `docs/ui-audit.md`.
+
+## 2026-12-26 — Wording and accessibility items from the UI audit
+
+On screen a drawn polygon is now called an "area" (was also plot / outline), the field
+"Label" is "Name", and "hotspot ID" is "area ID"; code, spreadsheet columns and the GIS
+"plot ID" are unchanged. Developer commands and file paths left the editor's messages,
+shortcuts show ⌘ on a Mac, Saved / Unsaved shows at every width, scene videos respect the
+system's reduced-motion setting and the viewer has a pause button, and a failed project
+delete now says so. The audit marks what is closed.
+
+Files: `components/{atoms,organisms,templates}/…`, `lib/use-reduced-motion.ts`,
+`app/{documentation/page,editor/new/page}.tsx`, `README.md`, `docs/ui-audit.md`.
+
+## 2026-12-26 — Editor layout: scene tree, layers, one inspector, status bar
+
+The left panel showed 5 of 60 scenes and mixed lists with settings. Scenes are now a tree
+(nested by their links) with the open scene's layers below; the right panel is the inspector
+(scene settings when nothing is selected, the shape otherwise); the top bar has a clickable
+scene path; hints, Labels and zoom sit in a status bar under the canvas.
+
+Files: `components/organisms/editor/{project-panel,shape-panel,canvas,top-bar,floating-tools}.tsx`,
+new `{scene-tree,layer-list,scene-settings}.tsx`, `components/templates/editor/editor.tsx`,
+`lib/scene-tree.ts`, `tests/scene-tree.test.mts`, help text in `app/documentation/page.tsx`,
+`README.md`, `scripts/structure-baseline.txt`.
+
+## 2026-12-26 — Claude setup, coding standards, backend and redesign proposal
+
+Less context per session: `CLAUDE.md` is now the short core, and the area details moved to
+`.claude/rules/` (loaded only for matching files). Added project skills and two small agents,
+a deny list for large / secret files, the team standards adapted to this repo, and
+`npm run check:structure`, which fails only on new violations. The backend and editor
+redesign are proposed, not built.
+
+Files: `CLAUDE.md`, `.claude/{rules,skills,agents}/`, `.claude/settings.json`,
+`docs/{standards,proposal-editor-backend}.md`, `scripts/{check-structure.sh,structure-baseline.txt}`,
+`package.json`.
+
 ## 2026-12-23 — View on POC, for the deployed sites
 
 People can make a project in the deployed editor and see it on the deployed POC site, with

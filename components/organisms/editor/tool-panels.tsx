@@ -58,9 +58,9 @@ export function WandPanel({ options, onChange }: { options: DetectOptions; onCha
   if (options.mode === "compare") {
     return (
       <div className={PANEL}>
-        <PanelHeader icon={WandSparkles} title="Wand — one plot per click" />
+        <PanelHeader icon={WandSparkles} title="Wand — one area per click" />
         <Hint>
-          Uses Auto-detect&apos;s <b>Compare</b> settings: click inside a plot that was missed and it&apos;s outlined between its drawn lines
+          Uses Auto-detect&apos;s <b>Compare</b> settings: click inside an area that was missed and it&apos;s outlined between its drawn lines
           {options.rectangles ? " as a rectangle" : ""}. The first click takes a few seconds, the next ones are quick.
         </Hint>
         <CheckRow checked={options.rectangles} onChange={(v) => onChange({ ...options, rectangles: v })}>Straighten into rectangles</CheckRow>
@@ -97,9 +97,9 @@ export function DetectPanel(p: DetectProps) {
   const keep = total - (p.detection?.excluded.size ?? 0);
   return (
     <div className={PANEL}>
-      <PanelHeader icon={ScanSearch} title="Auto-detect — every plot at once" />
+      <PanelHeader icon={ScanSearch} title="Auto-detect — every area at once" />
       <ol className="list-decimal space-y-0.5 pl-4 text-[12px] leading-snug text-ink-48">
-        <li>Click inside <b>one</b> plot (away from its label).</li>
+        <li>Click inside <b>one</b> area (away from its label).</li>
         <li>Check the orange results; click any wrong one to skip it.</li>
         <li><b>Add</b> — they get ids from the pattern below.</li>
       </ol>
@@ -166,7 +166,7 @@ export function DetectPanel(p: DetectProps) {
       {!p.options.rectangles && (
         <Slider label="Smoothing" min={0.5} max={8} step={0.5} value={p.options.smoothing} onChange={(smoothing) => p.onChange({ ...p.options, smoothing })} />
       )}
-      <Hint>Size is relative to the sample plot. Rectangles suit rectangular plots; turn it off for irregular ones (then raise Smoothing for straighter edges).</Hint>
+      <Hint>Size is relative to the sample area. Rectangles suit rectangular areas; turn it off for irregular ones (then raise Smoothing for straighter edges).</Hint>
 
       <div className="flex items-center justify-between gap-2 rounded-lg bg-parchment px-2.5 py-1.5 text-[12px] text-ink-48">
         {p.limit ? "Searching inside the dashed box" : "Shift+drag to search only part of the image"}
@@ -275,7 +275,7 @@ function IdSource({ numbering, onChange, compact }: { numbering: Numbering; onCh
       </div>
       {numbering.source === "pattern" ? (
         <>
-          <input className={`${INPUT} font-mono`} value={numbering.pattern} onChange={(e) => set({ pattern: e.target.value })} placeholder="MT01-V6-{n:3}" aria-label="Id pattern" />
+          <input className={`${INPUT} font-mono`} value={numbering.pattern} onChange={(e) => set({ pattern: e.target.value })} placeholder="MT01-V6-{n:3}" aria-label="ID pattern" />
           {!compact && (
             <div className="flex gap-2">
               <label className="flex flex-1 items-center gap-1.5 text-[12px] font-medium text-ink-48">
@@ -340,7 +340,7 @@ export function FileMenu(p: FileMenuProps) {
       <button type="button" className={item} onClick={p.onCopySelected} disabled={!p.selectedCount}><Copy className="size-4 shrink-0 text-ink-48" aria-hidden /> Copy selected shapes ({p.selectedCount})</button>
       <div className="my-1 border-t border-hairline" />
       <button type="button" className={item} onClick={p.onCopyPaths} disabled={!p.shapeCount}><Copy className="size-4 shrink-0 text-ink-48" aria-hidden /> Copy plot outlines as SVG paths ({p.shapeCount})</button>
-      <button type="button" className={item} onClick={p.onDownloadSvg} disabled={!p.shapeCount}><Download className="size-4 shrink-0 text-ink-48" aria-hidden /> Download plots as an SVG file</button>
+      <button type="button" className={item} onClick={p.onDownloadSvg} disabled={!p.shapeCount}><Download className="size-4 shrink-0 text-ink-48" aria-hidden /> Download areas as an SVG file</button>
       <button type="button" className={item} onClick={p.onDownloadPaths} disabled={!p.shapeCount}><Download className="size-4 shrink-0 text-ink-48" aria-hidden /> Download paths as JSON</button>
       <div className="my-1 border-t border-hairline" />
       <button type="button" className={item} onClick={p.onEditJson}><Pencil className="size-4 shrink-0 text-ink-48" aria-hidden /> Edit JSON… <span className="ml-auto text-xs text-ink-48">advanced</span></button>
@@ -398,10 +398,10 @@ export function GeneratePanel(p: GenerateProps) {
       <div className="space-y-1.5">
         <span className={LABEL}>The reference shows (tick all that apply)</span>
         {option("areas", "Coloured areas", "your picture with neighbourhoods / phases tinted in colour and their names written on them (a sales map).")}
-        {option("plots", "Numbered plots", "your picture with plot lines drawn on it and a label in a white box on each plot (e.g. MT12-V5-001).")}
+        {option("plots", "Numbered areas", "your picture with area lines drawn on it and a label in a white box on each area (e.g. MT12-V5-001).")}
         {on("plots") && (
           <label className="ml-6 block space-y-1">
-            <span className={LABEL}>Plot ID prefix (optional)</span>
+            <span className={LABEL}>Area ID prefix (optional)</span>
             <input
               className={`${INPUT} font-mono`}
               value={p.prefix}

@@ -40,7 +40,7 @@ export function Tip({
       {children}
       <span
         role="tooltip" aria-hidden="true"
-        className={`pointer-events-none absolute z-[60] flex w-max items-center gap-2 rounded-lg bg-tile px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-white opacity-0 shadow-[0_6px_20px_rgba(0,0,0,0.25)] transition-[opacity,transform] duration-150 ${side === "top" || side === "bottom" ? ALIGN[align] : ""} ${SIDE[side]} ${side === "top" ? "translate-y-1" : side === "bottom" ? "-translate-y-1" : ""} group-focus-within/tip:opacity-100 group-hover/tip:opacity-100 group-hover/tip:delay-500 group-hover/tip:translate-y-0 group-focus-within/tip:translate-y-0`}
+        className={`pointer-events-none absolute z-[60] flex w-max items-center gap-2 rounded-lg bg-tile px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-white opacity-0 shadow-[0_6px_20px_rgba(0,0,0,0.25)] transition-[opacity,transform] duration-150 ${side === "top" || side === "bottom" ? ALIGN[align] : ""} ${SIDE[side]} ${side === "top" ? "translate-y-1" : side === "bottom" ? "-translate-y-1" : ""} group-has-focus-visible/tip:opacity-100 group-hover/tip:opacity-100 group-hover/tip:delay-500 group-hover/tip:translate-y-0 group-has-focus-visible/tip:translate-y-0`}
       >
         <span>
           {label}
