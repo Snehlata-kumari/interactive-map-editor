@@ -33,7 +33,7 @@ export function PublishScreen({ id, canEdit }: { id: string; canEdit: boolean })
   const [history, setHistory] = useState<Version[]>([]);
   const [error, setError] = useState<string>();
   const [isBusy, setIsBusy] = useState(false);
-  const form = useForm({ resolver: yupResolver(PUBLISH), defaultValues: { slug: "", note: "" } });
+  const form = useForm({ mode: "onTouched", resolver: yupResolver(PUBLISH), defaultValues: { slug: "", note: "" } });
 
   const load = useCallback(async () => {
     try {

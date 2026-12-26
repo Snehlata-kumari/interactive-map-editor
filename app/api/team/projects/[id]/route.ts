@@ -1,3 +1,4 @@
+import { record } from "@/lib/server/activity";
 import { readJson } from "@/lib/request-input";
 import { RESTORE } from "@/lib/request-schemas";
 import { gate } from "@/lib/server/gate";
@@ -27,6 +28,7 @@ export async function PUT(request: Request, { params }: Context) {
   if (project instanceof Response) return project;
   const version = await saveProject(id, project, Number(fromEtag(request.headers.get("if-match"))) || 0, user!.id);
   if (version === null) return Response.json({ error: "The project was saved elsewhere since you opened it", code: 412 }, { status: 412 });
+  await record(user!, "saved", id, { repeats: true });
   return Response.json({ version: String(version) });
 }
 
@@ -38,6 +40,8 @@ export async function DELETE(request: Request, { params }: Context) {
   const forever = new URL(request.url).searchParams.get("forever") === "1";
   const found = await findProject(user!, id, "manage", forever);
   if (found instanceof Response) return found;
+  // Before it goes: the entry takes its title from the project.
+  await record(user!, forever ? "deleted for good" : "deleted", id);
   await (forever ? deleteForGood(id) : trashProject(id));
   return Response.json({ ok: true });
 }
@@ -52,5 +56,6 @@ export async function PATCH(request: Request, { params }: Context) {
   const found = await findProject(user!, id, "manage", true);
   if (found instanceof Response) return found;
   await restoreProject(id);
+  await record(user!, "restored", id);
   return Response.json({ ok: true });
 }

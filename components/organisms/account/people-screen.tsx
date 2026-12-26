@@ -23,7 +23,7 @@ export function PeopleScreen({ me }: { me: string }) {
   const [list, setList] = useState<{ users: Person[]; invites: Invite[] }>();
   const [error, setError] = useState<string>();
   const [notice, setNotice] = useState<string>();
-  const form = useForm({ resolver: yupResolver(INVITE), defaultValues: { email: "", role: "member" as Role } });
+  const form = useForm({ mode: "onTouched", resolver: yupResolver(INVITE), defaultValues: { email: "", role: "member" as Role } });
 
   const load = useCallback(async () => {
     const res = await fetch("/api/users");

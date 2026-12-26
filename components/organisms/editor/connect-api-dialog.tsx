@@ -1,5 +1,6 @@
 "use client";
 
+import { editorStorage } from "@/lib/browser-store";
 import { Checkbox } from "@/components/atoms/checkbox";
 import { FileJson, Plug } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -34,7 +35,8 @@ interface Answer {
 type Auth = NonNullable<ContractUnitsSource["auth"]>;
 type Fields = Record<string, ContractDataField>;
 
-const CAN_READ = process.env.NODE_ENV === "development";
+/** `npm run dev`, or a shared project (someone is signed in; allowed hosts only). */
+const canRead = () => process.env.NODE_ENV === "development" || editorStorage() === "server";
 /** Units shown as an example. */
 const EXAMPLES = 5;
 const n = (v: number) => v.toLocaleString("en");
@@ -252,15 +254,15 @@ export function ConnectApiDialog({ project, onApply, onClose }: Props) {
               <input className={INPUT} value={header} disabled={!!busy} onChange={(e) => setHeader(e.target.value.replace(/[^A-Za-z0-9-]/g, ""))} />
             </label>
           )}
-          {CAN_READ && (
+          {canRead() && (
             <button type="button" className={PRIMARY_BUTTON} disabled={!address || !!wrongUrl || !!busy} onClick={read}>
               Read the API
             </button>
           )}
         </div>
-        {auth !== "none" && address && !wrongUrl && CAN_READ && (
+        {auth !== "none" && address && !wrongUrl && canRead() && (
           <p className={HINT}>
-            The token is read from <code>{tokenVariable(address)}</code> in <code>.env.local</code>.
+            The token is read from <code>{tokenVariable(address)}</code> in <code>.env.local</code> (on a deployed site, its settings).
           </p>
         )}
         <FilePicker

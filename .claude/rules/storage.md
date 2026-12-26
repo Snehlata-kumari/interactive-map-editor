@@ -63,3 +63,9 @@ paths:
   reads them through `GET /api/projects/<id>` and `/published/…`. These are the hosted write
   routes, each limited to the key's own folder. A browser project keeps the full contract
   file it came from (`Project.baseId` → `baseOf`): convert with `toContract(p, await baseOf(p))`.
+- Server project extras (`lib/server/`): `activity.ts` (call `record()` from a route
+  that changes a shared project), `limits.ts` (`tooMany()` on heavy tools), `api-keys.ts`
+  (`/api/client/**` is signed in by key, not session), `cleanup.ts` (`/api/cron/cleanup`,
+  `CRON_SECRET`), `duplicate.ts`, `backup.ts`. A new table is backed up by itself;
+  add it to `SKIPPED` there if it isn't worth keeping. Calling an address a person
+  wrote goes through `outbound.ts`.

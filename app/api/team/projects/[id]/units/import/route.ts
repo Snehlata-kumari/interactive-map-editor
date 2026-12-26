@@ -1,3 +1,4 @@
+import { record } from "@/lib/server/activity";
 import { readForm } from "@/lib/request-input";
 import { gate } from "@/lib/server/gate";
 import { projectFor, refuse } from "@/lib/server/publish-request";
@@ -32,6 +33,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const plan = plans.sort((a, b) => b.changes.length - a.changes.length)[0];
   if (!plan) return refuse({ status: 400, error: "The spreadsheet is empty" });
   const applied = form.get("apply") === "1";
-  if (applied) await setUnits(id, plan.changes, "sheet", user!.id);
+  if (applied) {
+    await setUnits(id, plan.changes, "sheet", user!.id);
+    await record(user!, "changed unit data from a sheet", id, { detail: file.name });
+  }
   return Response.json({ ...plan, applied });
 }

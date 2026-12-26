@@ -7,6 +7,8 @@ import { PostgresDialect } from "kysely";
 import { canSendMail, emailList, googleConfigured, isValidName, joinAs, MIN_PASSWORD, type Role, type SignedIn } from "./access";
 import { db } from "./db";
 import { sendLater } from "./mail";
+import { isStrongPassword } from "@/lib/password";
+import { renderEmail, type EmailContent } from "@/lib/email-template";
 import { removeOwnDrafts } from "./team-drafts";
 import { deleteOwnTrash, ownsProjects } from "./team-projects";
 
@@ -37,7 +39,7 @@ function make() {
     await keepAnAdmin(user);
     if (await ownsProjects(user.id)) throw new APIError("BAD_REQUEST", { code: "OWNS_PROJECTS" });
   };
-  const send = (to: string, subject: string, text: string) => sendLater({ to, subject, text });
+  const send = (to: string, subject: string, content: EmailContent) => sendLater({ to, subject, ...renderEmail(content) });
   return betterAuth({
     appName: "Map Editor",
     // No transaction: the hooks below query the pool while a user is being made, and
@@ -56,23 +58,24 @@ function make() {
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: hasMail
         ? async ({ user, url }) =>
-            send(user.email, "Set your Map Editor password", `Open this link to choose your password. It works for one hour.\n\n${url}\n\nIf you didn't ask for this, ignore this email: nothing changes.`)
+            send(user.email, "Set your Map Editor password", {
+              heading: "Set your password",
+              intro: `Choose the password for ${user.email} to sign in to the Map Editor.`,
+              button: { label: "Set password", url },
+              note: "The link works for one hour. If you didn't ask for this, ignore this email: nothing changes.",
+            })
         : undefined,
       // The link came to their inbox, so the address is theirs.
       onPasswordReset: async ({ user }) => void (await pool.query('UPDATE "user" SET "emailVerified" = true WHERE id = $1', [user.id])),
-    },
-    // Used when someone changes their address: the new one has to be confirmed.
-    emailVerification: {
-      sendOnSignUp: false,
-      sendVerificationEmail: async ({ user, url }) =>
-        send(user.email, "Confirm your new Map Editor address", `Open this link to finish changing your address. It works for one hour.\n\n${url}\n\nIf you didn't ask for this, ignore this email.`),
     },
     plugins: [twoFactor({ issuer: "Map Editor" })],
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
         // Sign-up takes no password: whoever owns the inbox sets one from the emailed link.
         if (ctx.path === "/sign-up/email") return { context: { body: { ...ctx.body, password: randomUUID() + randomUUID() } } };
-        if (ctx.path === "/change-email" && !(await roleFor(String(ctx.body?.newEmail ?? "")))) throw new APIError("BAD_REQUEST", { code: "EMAIL_NOT_ALLOWED" });
+        if (ctx.path === "/reset-password" || ctx.path === "/change-password") {
+          if (!isStrongPassword(String(ctx.body?.newPassword ?? ""))) throw new APIError("BAD_REQUEST", { code: "WEAK_PASSWORD" });
+        }
         if (ctx.path === "/delete-user") {
           const session = await signedIn(ctx.headers!);
           if (session) await mayDelete(session);
@@ -84,16 +87,15 @@ function make() {
     // list-sessions would hand every session's token to the page; the other has no use here.
     disabledPaths: ["/list-sessions", "/send-verification-email"],
     user: {
-      // Approved from the old address, then confirmed from the new one.
-      changeEmail: {
-        enabled: hasMail,
-        sendChangeEmailConfirmation: async ({ user, newEmail, url }) =>
-          send(user.email, "Approve your new Map Editor address", `A change of your sign-in address to ${newEmail} was asked for. Open this link to approve it:\n\n${url}\n\nIf it wasn't you, don't open it, and change your password.`),
-      },
       deleteUser: {
         enabled: hasMail,
         sendDeleteAccountVerification: async ({ user, url }) =>
-          send(user.email, "Delete your Map Editor account", `Open this link, in the browser where you are signed in, to delete your account for good:\n\n${url}\n\nIf it wasn't you, don't open it, and change your password.`),
+          send(user.email, "Delete your Map Editor account", {
+            heading: "Delete your account",
+            intro: "This deletes your account for good. Open it in the browser where you are signed in.",
+            button: { label: "Delete my account", url },
+            note: "If it wasn't you, don't open the link, and change your password.",
+          }),
         beforeDelete: async (user) => {
           await mayDelete(user);
           await deleteOwnTrash(user.id);
@@ -120,8 +122,6 @@ function make() {
           before: async (change) => {
             if (change.name !== undefined && !isValidName(change.name)) throw new APIError("BAD_REQUEST", { code: "INVALID_NAME" });
           },
-          // A changed address uses up an invitation to it.
-          after: async (user) => void (await pool.query("DELETE FROM invites WHERE email = lower($1)", [user.email])),
         },
       },
       session: {

@@ -26,7 +26,7 @@ export function AuthForm<T extends FieldValues>({ schema, defaultValues, action,
 }) {
   const [isBusy, setBusy] = useState(false);
   const [result, setResult] = useState<{ error?: string; done?: string }>({});
-  const form = useForm<FieldValues>({ resolver: yupResolver(schema) as unknown as Resolver<FieldValues>, defaultValues });
+  const form = useForm<FieldValues>({ mode: "onTouched", resolver: yupResolver(schema) as unknown as Resolver<FieldValues>, defaultValues });
 
   const handleSubmit = form.handleSubmit(async (values, event) => {
     const element = event?.target as HTMLFormElement | undefined;
@@ -36,7 +36,7 @@ export function AuthForm<T extends FieldValues>({ schema, defaultValues, action,
     if (!answer) return; // on the way to another page: stay busy
     setBusy(false);
     setResult(answer);
-    if (answer.done) element?.querySelectorAll<HTMLInputElement>("input[type=password]").forEach((i) => form.resetField(i.name));
+    if (answer.done) element?.querySelectorAll<HTMLInputElement>("input[data-password]").forEach((i) => form.resetField(i.name));
   });
 
   return (

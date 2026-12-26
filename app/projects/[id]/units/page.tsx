@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ApiKeysCard } from "@/components/organisms/team/api-keys-card";
 import { UnitsScreen } from "@/components/organisms/team/units-screen";
 import { NewProjectShell } from "@/components/templates/new-project-shell";
 import { requireUser } from "@/lib/server/gate";
@@ -16,6 +17,7 @@ export default async function UnitsPage({ params, searchParams }: { params: Prom
   return (
     <NewProjectShell narrow title={found.title} intro="Status, price and area. A change shows in your application at once, without publishing." back={{ href: "/projects", label: "All projects" }}>
       <UnitsScreen id={id} canEdit={can(found.access, "edit")} search={(await searchParams).q ?? ""} />
+      {can(found.access, "manage") && <ApiKeysCard id={id} />}
     </NewProjectShell>
   );
 }

@@ -4,7 +4,7 @@ import "server-only";
  * there is one, else data/assets/ on a server with a writable disk.
  */
 import { createReadStream } from "node:fs";
-import { mkdir, rm, stat, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { del, get, head } from "@vercel/blob";
@@ -24,6 +24,16 @@ export async function writeAsset(assetPath: string, data: Buffer, type: string) 
   }
   await mkdir(path.dirname(file(assetPath)), { recursive: true });
   await writeFile(file(assetPath), data);
+}
+
+export async function copyAsset(from: string, to: string, type: string) {
+  if (assetsOnBlob()) {
+    const data = await readUploaded(from);
+    if (!data) throw new Error(`asset missing: ${from}`);
+    return writeAsset(to, data, type);
+  }
+  await mkdir(path.dirname(file(to)), { recursive: true });
+  await copyFile(file(from), file(to));
 }
 
 /** A file the browser sent straight to Blob: its size and first bytes; null if it isn't there. */

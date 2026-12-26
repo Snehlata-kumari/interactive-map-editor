@@ -202,6 +202,19 @@ projects: GIS import of a whole project.
 Full steps for Vercel: [docs/deploy.md](docs/deploy.md). API reference (Swagger UI):
 `/api-docs.html`, from `public/openapi.json`; a test fails when a route is missing from it.
 
+### Copies, keys and history
+
+- **Earlier work:** on the shared projects page, **Bring in earlier work** copies a
+  project kept in this browser (admins: also one that came with the site), with its
+  pictures, or imports GIS files straight into a new shared project.
+- **Duplicate:** **More → Duplicate** makes your own copy: draft, pictures, template
+  and unit data, not its people, versions or keys.
+- **Activity:** **More → Activity** lists who did what. Admins also have **All activity**.
+- **API keys:** on **Units**, the owner adds a key for a client's own system, which
+  then uses `GET` / `PUT /api/client/projects/<id>/units` with
+  `Authorization: Bearer <key>`.
+- **Backups (optional):** `npm run backup` / `npm run restore` ([docs/deploy.md](docs/deploy.md)).
+
 ## Backend setup (being built)
 
 The plan is in [docs/proposal-editor-backend.md](docs/proposal-editor-backend.md). Sign-in is
@@ -235,8 +248,6 @@ Sign-in switches on when `DATABASE_URL`, `BETTER_AUTH_SECRET` and `BETTER_AUTH_U
   password signs out every device.
 - **Profile** (**Help → Profile**):
   - name, password, and signing out your other devices;
-  - **change email**: approved from the old address, then confirmed from the new one, which must
-    also be allowed or invited;
   - **two-step sign-in**: a code from an authenticator app, with one-time backup codes (password
     sign-in only; Google accounts use Google's own);
   - **delete account**: from an emailed link. The only admin can't delete theirs.

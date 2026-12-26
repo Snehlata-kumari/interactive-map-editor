@@ -1,3 +1,4 @@
+import { tooMany } from "@/lib/server/limits";
 import { readForm } from "@/lib/request-input";
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -36,8 +37,10 @@ const safeName = (name: string) => path.basename(name).replace(/[^\w.\- ]+/g, "_
 export const maxDuration = 300;
 
 export async function POST(request: Request) {
-  const { refused } = await gate(request, { costly: true });
+  const { refused, user } = await gate(request, { costly: true });
   if (refused) return refused;
+  const limited = await tooMany("gis-import", user?.id);
+  if (limited) return limited;
   const form = await readForm(request);
   if (form instanceof Response) return form;
   const hosted = form.has("page");

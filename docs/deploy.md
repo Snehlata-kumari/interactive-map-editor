@@ -78,7 +78,8 @@ Preview if you use it.
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | no | see step 7 |
 | `CONTENTFUL_SPACE_ID`, `CONTENTFUL_DELIVERY_TOKEN`, `CONTENTFUL_ENVIRONMENT`, `CONTENTFUL_LOCALE` | no | plot details in the viewer |
 | `UNITS_API_TOKEN_<HOST>` | no | a client's units API, see `.example.env` |
-| `UNITS_API_HOSTS` | for **Update from the client's API** | the hosts it may call, comma-separated |
+| `UNITS_API_HOSTS` | for **Update from the client's API** and **Connect API** | the hosts it may call, comma-separated |
+| `CRON_SECRET` | yes | `openssl rand -base64 32`; without it the daily cleanup is refused |
 
 Sign-in switches on only when `DATABASE_URL`, `BETTER_AUTH_SECRET` and
 `BETTER_AUTH_URL` are all set. Sign-in requests from any other address are
@@ -135,6 +136,10 @@ address you share with people outside your Vercel team.
 | Save a change without publishing | the published page stays as it was |
 | **Restore** an earlier version | the published page shows it |
 | **Units**: set a price | the published page shows it without publishing |
+| Project list → **Bring in earlier work** → **Copy** | a shared project with its pictures |
+| Project list → **More → Duplicate**, then **Activity** | a copy appears; the actions are listed |
+| Units → **Add key**, then `GET /api/client/projects/<id>/units` with it | the units; 401 without it |
+| Vercel → **Settings → Cron Jobs** → **Run** | 200 with what it removed |
 | **Generate from reference** on a real map | areas are returned |
 | **Import → Add facilities** (GIS) | facilities land on the image |
 | Signed out, open `/projects` | redirected to sign in |
@@ -155,8 +160,40 @@ real data.
   in `npm run dev`.
 - **Read-only disk:** a deployed site can't write `data/` or `public/`. To change
   the public viewer, commit `data/project.json` and `public/scenes/` and deploy.
-- **Not on a deployed site:** GIS import of a whole project into shared projects
-  (it works in the browser editor).
+- **Rate limits** per person and hour: Generate 40, GIS import 20, publish 30,
+  duplicate 20, reading a client's units API 60. Each API key: 600 calls an hour.
+  Over a limit, the answer is 429.
+
+## Cleanup
+
+`vercel.json` runs `/api/cron/cleanup` every day at 03:00 UTC. It deletes projects
+that have been in the trash for 30 days (with their files), expired preview
+links and sessions, and activity older than a year.
+
+## Backups and restoring (optional)
+
+Your database service's own history (Neon: restore to a point in time) is the
+first line. It doesn't cover the files, and it lives in the same account. For a
+copy of both:
+
+```bash
+DATABASE_URL='<connection string>' BLOB_READ_WRITE_TOKEN='<that store>' npm run backup -- ~/map-backups/2026-12-26
+```
+
+Without `BLOB_READ_WRITE_TOKEN` it copies `data/assets` and `data/published`
+instead. The folder holds password hashes and two-step secrets: keep it private
+and out of Git. Nothing runs it on its own: use it when you want a copy.
+
+**Restore** only into a new, empty database (it refuses one with people or
+projects in it):
+
+```bash
+DATABASE_URL='<the new database>' npm run db:migrate
+DATABASE_URL='<the new database>' BLOB_READ_WRITE_TOKEN='<the store>' npm run restore -- ~/map-backups/2026-12-26
+```
+
+Then point the site at it. Everyone signs in again. Run a restore like this once
+on a spare database before you need it.
 
 ## Updating and rolling back
 

@@ -1,3 +1,5 @@
+import { record } from "@/lib/server/activity";
+import { tooMany } from "@/lib/server/limits";
 import { readJson } from "@/lib/request-input";
 import { PUBLISH_PROJECT } from "@/lib/request-schemas";
 import { gate } from "@/lib/server/gate";
@@ -22,9 +24,13 @@ export async function POST(request: Request, { params }: Context) {
   if (id instanceof Response) return id;
   const asked = await readJson<{ note?: string; slug?: string }>(request, PUBLISH_PROJECT);
   if (asked instanceof Response) return asked;
+  const limited = await tooMany("publish", user!.id);
+  if (limited) return limited;
   try {
     const refused = await publish(id, user!.id, asked);
-    return refused ? refuse(refused) : stateOf(id);
+    if (refused) return refuse(refused);
+    await record(user!, "published", id, { detail: asked.note?.trim() });
+    return stateOf(id);
   } catch (e) {
     console.error("[publish]", e);
     return refuse({ status: 502, error: "Publishing failed. Try again" });
@@ -37,5 +43,6 @@ export async function DELETE(request: Request, { params }: Context) {
   const id = await projectFor(user!, params, "edit");
   if (id instanceof Response) return id;
   await unpublishProject(id);
+  await record(user!, "unpublished", id);
   return stateOf(id);
 }

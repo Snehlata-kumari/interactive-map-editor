@@ -4,6 +4,7 @@ import { FileSpreadsheet, FileText, FolderOpen, ImageIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { editorStorage } from "@/lib/browser-store";
 import { importInBrowser } from "@/lib/gis-import";
+import { importToServer } from "@/lib/gis-import-server";
 import { Spinner } from "@/components/atoms/spinner";
 import { BUTTON, INPUT, LABEL, PRIMARY_BUTTON } from "@/components/atoms/styles";
 import { CheckRow } from "@/components/molecules/check-row";
@@ -20,6 +21,8 @@ interface Props {
   onClose: () => void;
   /** Open the new project (saves the current one first if needed). */
   onOpen: (name: string) => void;
+  /** From the shared projects page: make a server project (its large files go here). `onOpen` gets its id. */
+  server?: "site" | "blob";
 }
 
 /**
@@ -29,13 +32,13 @@ interface Props {
  * shown with an icon (app/api/import-facilities, scripts/import-facilities.mjs).
  * The hosted editor reads the PDF and keeps the result in the browser (lib/gis-import.ts).
  */
-export function ImportFacilities({ onClose, onOpen }: Props) {
+export function ImportFacilities({ onClose, onOpen, server }: Props) {
   const [title, setTitle] = useState("");
   const [xlsx, setXlsx] = useState<File | null>(null);
   const [pdf, setPdf] = useState<File | null>(null);
   const [masterplan, setMasterplan] = useState<File | null>(null);
   const [phases, setPhases] = useState<File[]>([]);
-  const [carryPlots, setCarryPlots] = useState(true);
+  const [carryPlots, setCarryPlots] = useState(!server);
   const [busy, setBusy] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [step, setStep] = useState("Importing…");
@@ -59,7 +62,9 @@ export function ImportFacilities({ onClose, onOpen }: Props) {
     try {
       const name = title.trim() || masterplan?.name.replace(/\.[^.]+$/, "") || "Imported project";
       let data: { name?: string; title?: string; log?: string; error?: string };
-      if (editorStorage() === "browser") {
+      if (server) {
+        data = await importToServer({ title: name, xlsx: xlsx!, pdf: pdf!, masterplan: masterplan!, phases, carryPlots: false }, server, setStep);
+      } else if (editorStorage() === "browser") {
         data = await importInBrowser({ title: name, xlsx: xlsx!, pdf: pdf!, masterplan: masterplan!, phases, carryPlots }, setStep);
       } else {
         const body = new FormData();
@@ -146,9 +151,11 @@ export function ImportFacilities({ onClose, onOpen }: Props) {
         </div>
       </div>
 
-      <CheckRow checked={carryPlots} onChange={setCarryPlots} disabled={busy}>
-        <b className="font-semibold">Carry over areas</b> from the open project where a phase uses the same image
-      </CheckRow>
+      {!server && (
+        <CheckRow checked={carryPlots} onChange={setCarryPlots} disabled={busy}>
+          <b className="font-semibold">Carry over areas</b> from the open project where a phase uses the same image
+        </CheckRow>
+      )}
 
       {result && "error" in result && <Notice tone="error">{result.error}</Notice>}
       {done && (

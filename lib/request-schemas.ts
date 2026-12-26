@@ -42,6 +42,16 @@ export const PROJECT_ACTION = yup
 export type NewDraft = { template: string; name?: string };
 export const NEW_DRAFT = yup.object({ template: id, name: title }).required();
 
+// Drafts. yup's object() lets arrays through, and has no record type.
+const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+const records = (check: (value: unknown) => boolean) =>
+  yup.mixed().test("record", "Bad value", (o) => o === undefined || (isRecord(o) && Object.values(o).every(check)));
+const isText = (v: unknown) => typeof v === "string";
+const isFieldInput = (v: unknown) =>
+  v === null || ["string", "number", "boolean"].includes(typeof v) || (Array.isArray(v) && v.every((x) => isText(x) || (isRecord(x) && isText(x.label) && isText(x.value))));
+/** `use`: a slot → one shared media id, or rules that each name one. */
+const assignments = records((v) => isText(v) || (Array.isArray(v) && v.every((r) => isRecord(r) && isText(r.resource))));
+
 /** A draft of a new project (lib/draft.ts), as the form saves it. */
 export const DRAFT = yup
   .object({
@@ -49,10 +59,15 @@ export const DRAFT = yup
     template: yup.object({ id, version: string }).required(),
     created: string,
     updated: string,
-    values: yup.object().required(),
-    entities: list(yup.object({ id, type: id, label: string })),
-    files: list(yup.object({ id, asset: id, src: string, name: string, mime: string, bytes: yup.number().required() })),
-    resources: yup.array(yup.object({ id, kind: id, label: string })),
+    values: records(isFieldInput).required(),
+    entities: list(
+      yup.object({ id, type: id, label: string, ref: text, parent: text, categories: records(isText), values: records((v) => v === null || typeof v === "number"), use: assignments }),
+    ),
+    files: list(yup.object({ id, asset: id, entity: text, resource: text, src: string, name: string, mime: string, bytes: yup.number().required() })),
+    resources: yup.array(yup.object({ id, kind: id, label: string, scope: text })),
+    use: assignments,
+    start: text,
+    labels: records(isText),
   })
   .required();
 
@@ -115,6 +130,8 @@ export const PERSON_CHANGE = yup
   .required();
 export const SITE_INVITE = yup.object({ email, role: yup.string().oneOf(["member", "admin"] as const) }).required();
 export const UPLOADED_ASSET = yup.object({ path: yup.string().required().max(300) }).required();
+
+export const NEW_API_KEY = yup.object({ name: yup.string().required().matches(/\S/).max(80) }).required();
 
 /** Publishing a server project: an optional note, and the address the first time. */
 export const PUBLISH_PROJECT = yup.object({ note: yup.string().max(500), slug: yup.string().max(80) }).required();

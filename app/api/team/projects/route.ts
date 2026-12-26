@@ -1,3 +1,4 @@
+import { record } from "@/lib/server/activity";
 import { readJson } from "@/lib/request-input";
 import { NEW_TEAM_PROJECT } from "@/lib/request-schemas";
 import { gate } from "@/lib/server/gate";
@@ -16,5 +17,7 @@ export async function POST(request: Request) {
   if (refused) return refused;
   const asked = await readJson<{ title: string }>(request, NEW_TEAM_PROJECT, "Give the project a name");
   if (asked instanceof Response) return asked;
-  return Response.json({ id: await createProject(user!, asked.title.trim()) }, { status: 201 });
+  const id = await createProject(user!, asked.title.trim());
+  await record(user!, "created", id);
+  return Response.json({ id }, { status: 201 });
 }

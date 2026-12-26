@@ -1,3 +1,4 @@
+import { record } from "@/lib/server/activity";
 import { gate } from "@/lib/server/gate";
 import { findDraft, makeTeamProject } from "@/lib/server/team-drafts";
 import { loadTemplate } from "@/lib/templates/registry";
@@ -15,5 +16,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const made = await makeTeamProject(template, draft, user!.id);
   if ("errors" in made) return Response.json({ errors: made.errors }, { status: 422 });
   if ("conflict" in made) return Response.json({ error: "This draft changed while the project was being made. Reload and try again." }, { status: 412 });
+  await record(user!, "created", made.slug, { detail: `From the template “${template.name}”` });
   return Response.json(made, { status: 201 });
 }

@@ -37,6 +37,14 @@ async function claimInvites(user: SignedIn) {
   );
 }
 
+/** Deletes the projects that have been in the trash too long; how many. */
+export async function emptyTrash(): Promise<number> {
+  const where = "deleted_at < now() - make_interval(days => $1)";
+  const { rows } = await db()!.query<{ count: number }>(`SELECT COUNT(*)::int AS count FROM projects WHERE ${where}`, [TRASH_DAYS]);
+  if (rows[0].count) await destroy(where, [TRASH_DAYS]);
+  return rows[0].count;
+}
+
 /** Deletes those projects for good, with their files. */
 async function destroy(where: string, params: unknown[]) {
   const pool = db()!;
@@ -48,7 +56,7 @@ async function destroy(where: string, params: unknown[]) {
 
 export async function listProjects(user: SignedIn): Promise<ProjectSummary[]> {
   await claimInvites(user);
-  await destroy(`deleted_at < now() - make_interval(days => $1)`, [TRASH_DAYS]);
+  await emptyTrash();
   const { rows } = await db()!.query<Omit<ProjectSummary, "access"> & { ownerId: string; memberRole: MemberRole | null }>(
     `SELECT p.id, p.title, json_array_length((p.data->'scenes')::json) AS scenes, p.data->'scenes'->0->>'image' AS cover, p.updated_at AS "updatedAt", p.deleted_at AS "deletedAt",
             o.name AS owner, p.owner_id AS "ownerId", m.role AS "memberRole"

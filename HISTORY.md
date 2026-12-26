@@ -3,6 +3,61 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-26 — Stronger passwords and better forms
+
+What: a new password needs 10+ characters, upper and lower case, a number and a symbol
+(checked in the form and on the server; existing passwords still work), with a live
+checklist. Every password field has a show/hide eye. Forms report a mistake when a field
+is left, not only on submit; email fields don't auto-capitalise.
+Why: the set-password form accepted weak passwords and hid what was typed.
+Files: `lib/{password,form-schemas,auth-fetch}.ts`, `lib/server/auth.ts`,
+`components/molecules/{form-field,password-rules}.tsx`, account forms, forms using
+`useForm`, `tests/password.test.mts`.
+
+## 2026-12-26 — Branded account emails
+
+What: the set-password, delete-account and invitation emails now have one HTML layout
+(heading, button, note), with a plain-text copy.
+Why: they were bare text.
+Files: `lib/email-template.ts`, `lib/server/{mail,auth}.ts`, `app/api/users/invites/route.ts`,
+`tests/email-template.test.mts`.
+
+## 2026-12-26 — Backups marked optional
+
+What: the deploy guide and README call backups optional and no longer ask for a schedule.
+Why: not required to run the site.
+Files: `docs/deploy.md`, `README.md`.
+
+## 2026-12-26 — Changing your email address removed
+
+What: **Help → Profile** no longer offers to change your sign-in address, and the two
+emails that went with it (approve, confirm) are gone.
+Why: not needed.
+Files: `lib/server/auth.ts`, `lib/{form-schemas,auth-fetch}.ts`,
+`components/organisms/account/{details-part,profile-screen}.tsx`, `README.md`, `.example.env`.
+
+## 2026-12-26 — Remaining backend gaps: copies, activity, API keys, cleanup, backups
+
+What: shared projects can be **duplicated**; work kept in the browser, projects
+that came with the site (admins) and **GIS imports** can be copied into shared
+projects; each project has an **activity** list (admins also see all of it);
+**API keys** let a client's system read and change units
+(`/api/client/projects/:id/units`); **Connect API** works for shared projects on a
+deployed site (allowed hosts only); a **daily cleanup** cron; `npm run backup` /
+`restore`; **rate limits** on heavy tools; a draft with a malformed field is now
+refused when saved.
+Why: these were the gaps left after publishing and unit data (backend phases 3, 4, 7).
+Not done: retiring browser-only mode. Needs migration `0010` and, deployed,
+`CRON_SECRET`.
+Files: `db/migrations/0010_activity_keys_limits.sql`, `lib/server/{activity,api-keys,
+backup,cleanup,duplicate,limits,outbound,asset-store,team-projects,team-units,units-sync}.ts`,
+`lib/{team-copy,gis-import-server,site-projects,team-client,browser-store,request-schemas,
+form-schemas}.ts`, `app/api/{client,cron}/**`, `app/api/team/**`, `app/api/{generate,
+import-facilities,units-preview}`, `app/projects/**`, `components/organisms/team/*`,
+`components/organisms/editor/{import-facilities,connect-api-dialog}.tsx`,
+`components/templates/editor/browser-editor.tsx`, `scripts/backup.mts`, `vercel.json`,
+`package.json`, `public/openapi.json`, `.example.env`, docs, tests.
+
 ## 2026-12-26 — Unit data without the editor (backend phase 6)
 
 What changed: a shared project has **Units**: status, price and area set by hand, from a

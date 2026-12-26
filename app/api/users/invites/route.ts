@@ -1,3 +1,4 @@
+import { renderEmail } from "@/lib/email-template";
 import { readJson } from "@/lib/request-input";
 import { MEMBER_EMAIL, SITE_INVITE } from "@/lib/request-schemas";
 import { gate } from "@/lib/server/gate";
@@ -14,7 +15,12 @@ export async function POST(request: Request) {
   const emailed = await sendMail({
     to: body.email,
     subject: "You're invited to the Map Editor",
-    text: `${user!.name} invited you to the Map Editor. Create your account with this email address:\n\n${new URL("/sign-up", process.env.BETTER_AUTH_URL)}`,
+    ...renderEmail({
+      heading: "You're invited",
+      intro: `${user!.name} invited you to the Map Editor. Create your account with this email address: ${body.email}`,
+      button: { label: "Create your account", url: new URL("/sign-up", process.env.BETTER_AUTH_URL).toString() },
+      note: "If you weren't expecting this, you can ignore it.",
+    }),
   });
   return Response.json({ emailed }, { status: 201 });
 }

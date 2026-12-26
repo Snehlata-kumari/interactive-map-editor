@@ -12,6 +12,16 @@
     "in": "cookie",
     "name": "better-auth.session_token",
     "description": "Set by signing in (named __Secure-… over https)."
+   },
+   "apiKey": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "A project's API key (Units screen → API keys)."
+   },
+   "cronSecret": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "The server's CRON_SECRET."
    }
   }
  },
@@ -3510,6 +3520,280 @@
       "description": "Token missing"
      }
     }
+   }
+  },
+  "/api/team/projects/{id}/duplicate": {
+   "post": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Duplicate a project",
+    "description": "Your own copy: draft, pictures, template and unit data. Not its people, versions or keys.\n\nAnyone who can view it.",
+    "responses": {
+     "201": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in, or the key is wrong"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/team/projects/{id}/api-keys": {
+   "get": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "List API keys",
+    "description": "Owner or admin.",
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in, or the key is wrong"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Add an API key",
+    "description": "The key is returned only here.\n\nOwner or admin.",
+    "responses": {
+     "201": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in, or the key is wrong"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "name"
+        ],
+        "properties": {
+         "name": {
+          "type": "string",
+          "maxLength": 80
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/team/projects/{id}/api-keys/{keyId}": {
+   "delete": {
+    "tags": [
+     "Shared projects"
+    ],
+    "summary": "Remove an API key",
+    "description": "It stops working at once.\n\nOwner or admin.",
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in, or the key is wrong"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "keyId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ]
+   }
+  },
+  "/api/client/projects/{id}/units": {
+   "get": {
+    "tags": [
+     "For client systems"
+    ],
+    "summary": "Read the units",
+    "description": "Every unit with the status, price and area visitors see.",
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in, or the key is wrong"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   },
+   "put": {
+    "tags": [
+     "For client systems"
+    ],
+    "summary": "Change units",
+    "description": "Fields left out stay; null puts one back to as published. All or none.",
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in, or the key is wrong"
+     }
+    },
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "units"
+        ],
+        "properties": {
+         "units": {
+          "type": "array",
+          "maxItems": 5000,
+          "items": {
+           "type": "object",
+           "required": [
+            "id"
+           ],
+           "properties": {
+            "id": {
+             "type": "string"
+            },
+            "status": {
+             "type": [
+              "string",
+              "null"
+             ]
+            },
+            "price": {
+             "type": [
+              "number",
+              "null"
+             ]
+            },
+            "area": {
+             "type": [
+              "number",
+              "null"
+             ]
+            },
+            "extra": {
+             "type": [
+              "object",
+              "null"
+             ],
+             "additionalProperties": {
+              "type": "string"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "apiKey": []
+     }
+    ]
+   }
+  },
+  "/api/cron/cleanup": {
+   "get": {
+    "tags": [
+     "Operations"
+    ],
+    "summary": "Daily cleanup",
+    "description": "Empties old trash and removes expired links, sessions, counts and old activity. Run by Vercel's cron.",
+    "responses": {
+     "200": {
+      "description": "Done"
+     },
+     "401": {
+      "description": "Not signed in, or the key is wrong"
+     }
+    },
+    "security": [
+     {
+      "cronSecret": []
+     }
+    ]
    }
   }
  }

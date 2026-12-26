@@ -27,7 +27,7 @@ export function ShareScreen({ id, me, canManage }: { id: string; me: string; can
   const router = useRouter();
   const url = `/api/team/projects/${id}/members`;
   const [members, setMembers] = useState<Member[]>();
-  const form = useForm({ resolver: yupResolver(SHARE), defaultValues: { email: "", role: "editor" as "editor" | "viewer" } });
+  const form = useForm({ mode: "onTouched", resolver: yupResolver(SHARE), defaultValues: { email: "", role: "editor" as "editor" | "viewer" } });
   const [error, setError] = useState<string>();
   const [notice, setNotice] = useState<string>();
   /** The address whose change is on its way. */

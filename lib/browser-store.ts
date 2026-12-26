@@ -239,16 +239,23 @@ export async function addSiteProjects(load: () => Promise<{ project: Project; ba
   return opened && fillLooks(opened, await baseOf(opened));
 }
 
-/** Every project in this browser except the open one. */
-export async function listProjects(): Promise<StoredProjectEntry[]> {
-  const current = await get<string>("meta", "current");
+/** One stored project, without opening it. */
+export const readProject = async (name: string) => (await get<{ project: Project }>("projects", name))?.project;
+
+/** Every project in this browser, the open one too. */
+export async function allProjects(): Promise<StoredProjectEntry[]> {
   const out: StoredProjectEntry[] = [];
   for (const name of await keys("projects")) {
-    if (name === current) continue;
     const rec = await get<{ project: Project; updated: string }>("projects", name);
     if (rec) out.push({ name, title: rec.project.title, scenes: rec.project.scenes.length, updated: rec.updated });
   }
   return out.sort((a, b) => b.updated.localeCompare(a.updated));
+}
+
+/** Every project in this browser except the open one. */
+export async function listProjects(): Promise<StoredProjectEntry[]> {
+  const current = await get<string>("meta", "current");
+  return (await allProjects()).filter((p) => p.name !== current);
 }
 
 /** Starts an empty project (the open one stays in the list). */

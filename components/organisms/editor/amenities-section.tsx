@@ -32,7 +32,7 @@ export function AmenitiesSection({ project, scene, onChange, onPlace, onStatus }
   onStatus: (message: string, error?: boolean) => void;
 }) {
   const [open, setOpen] = useState<string>();
-  const { register, control, handleSubmit, reset } = useForm({ resolver: yupResolver(NEW_GROUP), defaultValues: { name: "" } });
+  const { register, control, handleSubmit, reset } = useForm({ mode: "onTouched", resolver: yupResolver(NEW_GROUP), defaultValues: { name: "" } });
   const name = useWatch({ control, name: "name" });
   const groups = project.categories.filter(isGroup);
   const set = (id: string, patch: Partial<Category>) => onChange({ ...project, categories: project.categories.map((c) => (c.id === id ? { ...c, ...patch } : c)) });

@@ -68,7 +68,12 @@ const PUBLIC: Record<string, string[]> = {
   "plot-details": ["GET"],
 };
 
-test("every other API handler starts with the gate", () => {
+const KEYED: Record<string, string> = {
+  "client/projects/[id]/units": "await apiKeyFor(",
+  "cron/cleanup": "hasCronSecret(",
+};
+
+test("every other API handler starts with the gate or checks its key", () => {
   const root = path.join(import.meta.dirname, "..", "app", "api");
   const routes = readdirSync(root, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith("route.ts"));
   const open: string[] = [];
@@ -78,7 +83,9 @@ test("every other API handler starts with the gate", () => {
     const found = [...source.matchAll(/^export (?:async function|function|const) (GET|POST|PUT|PATCH|DELETE)\b/gm)];
     found.forEach((m, i) => {
       const body = source.slice(m.index, found[i + 1]?.index);
-      if (!PUBLIC[name]?.includes(m[1]) && !body.includes("await gate(")) open.push(`${m[1]} /api/${name}`);
+      // Not signed in as a person: these check their own secret instead.
+      const check = KEYED[name] ?? "await gate(";
+      if (!PUBLIC[name]?.includes(m[1]) && !body.includes(check)) open.push(`${m[1]} /api/${name}`);
     });
   }
   assert.ok(routes.length > 15);

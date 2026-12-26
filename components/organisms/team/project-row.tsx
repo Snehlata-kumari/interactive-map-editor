@@ -7,6 +7,7 @@ import { Map as MapIcon } from "lucide-react";
 import { Spinner } from "@/components/atoms/spinner";
 import { Button } from "@/components/atoms/button";
 import { ConfirmButton } from "@/components/molecules/confirm-button";
+import { Menu, MENU_ITEM } from "@/components/molecules/menu";
 import type { ProjectSummary } from "@/lib/server/team-projects";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -71,11 +72,29 @@ export function ProjectRow({ project: p, onSend }: { project: ProjectSummary; on
           <Button asChild variant="outline" size="sm">
             <Link href={`/projects/${p.id}/share`}>{canManage ? "Share" : "People"}</Link>
           </Button>
-          {canManage && (
-            <ConfirmButton label={`Delete ${p.title}`} confirmText="Delete?" className={DELETE_BUTTON} disabled={isBusy} onConfirm={() => void send(url, { method: "DELETE" })}>
-              Delete
-            </ConfirmButton>
-          )}
+          <Menu label={`More for ${p.title}`} trigger="More" width="w-40" triggerClass="flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 font-medium text-muted-foreground hover:bg-hover hover:text-ink">
+            <button type="button" className={MENU_ITEM} disabled={isBusy} onClick={() => void send(`${url}/duplicate`, { method: "POST" })}>
+              Duplicate
+            </button>
+            <Link href={`/projects/activity?project=${p.id}`} className={MENU_ITEM}>
+              Activity
+            </Link>
+            {canManage && (
+              // Its first click only arms it: the menu must stay open for the second.
+              <div onClick={(e) => e.stopPropagation()}>
+                <ConfirmButton
+                  label={`Delete ${p.title}`}
+                  confirmText="Delete?"
+                  className={`${MENU_ITEM} hover:text-destructive`}
+                  armedClassName={`${MENU_ITEM} font-medium text-destructive ring-1 ring-destructive ring-inset`}
+                  disabled={isBusy}
+                  onConfirm={() => void send(url, { method: "DELETE" })}
+                >
+                  Delete
+                </ConfirmButton>
+              </div>
+            )}
+          </Menu>
         </>
       )}
     </li>

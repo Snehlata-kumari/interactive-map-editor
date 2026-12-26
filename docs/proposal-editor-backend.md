@@ -142,6 +142,11 @@ Phase 2 is built, with Phase 4's sharing and handover (not its activity list). D
 the plan: projects are addressed by id (no slug yet), routes are under `/api/team/projects`, there
 is no duplicate, and deleted projects are cleared when someone next opens the list.
 
+Built 26 Dec 2026: copying browser and site projects to the server and GIS import into
+a shared project (phase 3), duplicate, the activity list (phase 4), the daily cleanup,
+backups with restore, rate limits and project API keys (phase 7). Not built: retiring
+browser-only mode.
+
 From phase 3, templates and drafts for server projects are built (`/api/team/drafts`).
 
 Phase 5 is built (26 Dec 2026). Differences from the plan: unpublish is

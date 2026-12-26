@@ -1,11 +1,11 @@
 "use client";
 
 import { FormInput } from "@/components/molecules/form-field";
+import { PasswordRules } from "@/components/molecules/password-rules";
 import { AuthForm } from "@/components/organisms/account/auth-form";
 import { ProfilePart } from "@/components/organisms/account/profile-part";
 import { authCall } from "@/lib/auth-fetch";
 import { CHANGE_PASSWORD, NOTHING } from "@/lib/form-schemas";
-import { MIN_PASSWORD } from "@/lib/server/access";
 
 export function PasswordPart({ email, hasPassword, canSendMail }: { email: string; hasPassword: boolean; canSendMail: boolean }) {
   return (
@@ -22,7 +22,8 @@ export function PasswordPart({ email, hasPassword, canSendMail }: { email: strin
           }}
         >
           <FormInput label="Current password" name="current" type="password" autoComplete="current-password" placeholder="Enter your current password" required />
-          <FormInput label="New password" name="password" type="password" autoComplete="new-password" placeholder="Create a new password" required hint={`At least ${MIN_PASSWORD} characters`} />
+          <FormInput label="New password" name="password" type="password" autoComplete="new-password" placeholder="Create a new password" required />
+          <PasswordRules name="password" />
           <FormInput label="New password again" name="again" type="password" autoComplete="new-password" placeholder="Repeat the new password" required />
         </AuthForm>
       ) : canSendMail ? (

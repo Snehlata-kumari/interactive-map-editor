@@ -18,7 +18,7 @@ const shown = (n: number | null | undefined) => (n == null ? "" : String(n));
 /** One unit: empty fields show what is published; saving an emptied one goes back to it. */
 export function UnitRowForm({ url, unit, statuses, canEdit, onSaved }: { url: string; unit: UnitRow; statuses: string[]; canEdit: boolean; onSaved: () => Promise<void> }) {
   const { set, published } = unit;
-  const form = useForm({ resolver: yupResolver(UNIT_EDIT), defaultValues: { status: set?.status ?? "", price: shown(set?.price), area: shown(set?.area) } });
+  const form = useForm({ mode: "onTouched", resolver: yupResolver(UNIT_EDIT), defaultValues: { status: set?.status ?? "", price: shown(set?.price), area: shown(set?.area) } });
   const [error, setError] = useState<string>();
   const { errors, isDirty, isSubmitting } = form.formState;
   const problem = error ?? errors.price?.message ?? errors.area?.message;

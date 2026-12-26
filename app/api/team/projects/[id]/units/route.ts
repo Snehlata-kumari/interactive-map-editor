@@ -1,3 +1,4 @@
+import { record } from "@/lib/server/activity";
 import { readJson } from "@/lib/request-input";
 import { UNIT_LIST } from "@/lib/request-schemas";
 import { gate } from "@/lib/server/gate";
@@ -30,5 +31,6 @@ export async function PUT(request: Request, { params }: Context) {
   if (unknown.length) return refuse({ status: 404, error: `No unit "${unknown[0]}"${unknown.length > 1 ? ` (and ${unknown.length - 1} more)` : ""}` });
   const units = asked.units.map(({ id: unit, status, price, area, extra }) => ({ id: unit, status, price, area, extra }));
   await setUnits(id, units, "manual", user!.id);
+  await record(user!, "changed unit data", id, { detail: `${units.length} unit${units.length === 1 ? "" : "s"}`, repeats: true });
   return state(id);
 }

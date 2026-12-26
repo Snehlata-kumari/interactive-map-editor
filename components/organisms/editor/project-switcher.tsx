@@ -44,7 +44,7 @@ interface Props {
  */
 export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Props) {
   const [projects, setProjects] = useState<Entry[] | null>(null);
-  const { register, control, handleSubmit, formState } = useForm({ resolver: yupResolver(NEW_PROJECT), defaultValues: { title: "", template: "" } });
+  const { register, control, handleSubmit, formState } = useForm({ mode: "onTouched", resolver: yupResolver(NEW_PROJECT), defaultValues: { title: "", template: "" } });
   const [newTitle = "", template] = useWatch({ control, name: ["title", "template"] });
   const [busy, setBusy] = useState(false);
   const [importing, setImporting] = useState(false);

@@ -1,3 +1,4 @@
+import { record } from "@/lib/server/activity";
 import { readJson } from "@/lib/request-input";
 import { MEMBER, MEMBER_EMAIL, NEW_OWNER } from "@/lib/request-schemas";
 import { gate } from "@/lib/server/gate";
@@ -29,6 +30,7 @@ export async function POST(request: Request, { params }: Context) {
   const done = await addMember(id, asked.email, asked.role, user!);
   if (done === "owner") return bad("They own this project already");
   if (done === "unknown") return bad("Nobody with that address can sign in yet. Ask an admin to invite them first.");
+  await record(user!, "shared", id, { detail: `${asked.email.toLowerCase()} (${asked.role})` });
   return Response.json({ result: done });
 }
 
@@ -43,6 +45,7 @@ export async function PATCH(request: Request, { params }: Context) {
   const asked = await readJson<{ owner: string }>(request, NEW_OWNER, refusal);
   if (asked instanceof Response) return asked;
   if (!(await transfer(id, asked.owner))) return bad(refusal);
+  await record(user!, "changed the owner", id);
   return Response.json({ ok: true });
 }
 
@@ -57,5 +60,6 @@ export async function DELETE(request: Request, { params }: Context) {
   const found = await findProject(user!, id, leaving ? "view" : "manage");
   if (found instanceof Response) return found;
   await removeMember(id, asked.email);
+  await record(user!, "stopped sharing", id, { detail: asked.email.toLowerCase() });
   return Response.json({ ok: true });
 }

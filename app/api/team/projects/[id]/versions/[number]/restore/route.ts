@@ -1,3 +1,4 @@
+import { record } from "@/lib/server/activity";
 import { gate } from "@/lib/server/gate";
 import { projectFor, refuse, stateOf } from "@/lib/server/publish-request";
 import { restoreVersion } from "@/lib/server/team-publish";
@@ -12,7 +13,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!/^[1-9]\d{0,8}$/.test(number)) return refuse({ status: 404, error: "No such version" });
   try {
     const refused = await restoreVersion(id, Number(number));
-    return refused ? refuse(refused) : stateOf(id);
+    if (refused) return refuse(refused);
+    await record(user!, "made an earlier version live", id, { detail: `Version ${number}` });
+    return stateOf(id);
   } catch (e) {
     console.error("[restore-version]", e);
     return refuse({ status: 502, error: "Restoring failed. Try again" });

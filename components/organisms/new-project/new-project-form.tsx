@@ -19,7 +19,7 @@ import { FORM_INPUT } from "./form-ui";
  */
 export function NewProjectForm({ templates }: { templates: ContractTemplate[] }) {
   const router = useRouter();
-  const { register, control, handleSubmit, formState } = useForm({ resolver: yupResolver(NEW_PROJECT), defaultValues: { title: "", template: "" } });
+  const { register, control, handleSubmit, formState } = useForm({ mode: "onTouched", resolver: yupResolver(NEW_PROJECT), defaultValues: { title: "", template: "" } });
   const template = useWatch({ control, name: "template" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();

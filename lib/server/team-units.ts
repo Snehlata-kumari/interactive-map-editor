@@ -33,7 +33,7 @@ export async function withUnitData(projectId: string, document: ContractProject)
  * Changes the named fields of those units; a field left out stays, null puts it
  * back to "as published". All or none.
  */
-export async function setUnits(projectId: string, units: ({ id: string } & UnitValues)[], source: Source, by: string): Promise<void> {
+export async function setUnits(projectId: string, units: ({ id: string } & UnitValues)[], source: Source, by: string | null): Promise<void> {
   if (!units.length) return;
   const client = await db()!.connect();
   try {

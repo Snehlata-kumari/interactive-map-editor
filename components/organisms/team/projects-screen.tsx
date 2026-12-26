@@ -18,6 +18,7 @@ import { NEW_PROJECT } from "@/lib/form-schemas";
 import type { ProjectSummary } from "@/lib/server/team-projects";
 import { answer } from "@/lib/team-client";
 import type { ContractTemplate } from "@/lib/templates/manifest";
+import { BringInCard } from "./bring-in-card";
 import { ProjectRow } from "./project-row";
 
 const SECTIONS = [
@@ -28,10 +29,10 @@ const SECTIONS = [
 ];
 
 /** The projects the signed-in person can open: new, open, delete, restore. */
-export function ProjectsScreen({ templates }: { templates: ContractTemplate[] }) {
+export function ProjectsScreen({ templates, uploads, isAdmin }: { templates: ContractTemplate[]; uploads: "site" | "blob"; isAdmin: boolean }) {
   const router = useRouter();
   const [projects, setProjects] = useState<ProjectSummary[]>();
-  const form = useForm({ resolver: yupResolver(NEW_PROJECT), defaultValues: { title: "", template: "" } });
+  const form = useForm({ mode: "onTouched", resolver: yupResolver(NEW_PROJECT), defaultValues: { title: "", template: "" } });
   const [error, setError] = useState<string>();
   const [isBusy, setIsBusy] = useState(false);
 
@@ -106,12 +107,18 @@ export function ProjectsScreen({ templates }: { templates: ContractTemplate[] })
             {isBusy && <Spinner className="size-3.5" />}
           {isBusy ? "Creating…" : chosen ? "Continue" : "Create"}
           </Button>
-          <p className="basis-full text-muted-foreground">
-            To move work you made earlier: download it from <Link href="/editor" className="underline">the editor</Link>, create a project here, then open that file in it.
-          </p>
         </form>
         </FormProvider>
       </Card>
+
+      <BringInCard uploads={uploads} isAdmin={isAdmin} onDone={load} />
+      {isAdmin && (
+        <p className="text-right">
+          <Link href="/projects/activity" className="font-medium text-muted-foreground hover:underline">
+            All activity
+          </Link>
+        </p>
+      )}
 
       {error && <Notice tone="error">{error}</Notice>}
       {!projects && !error && <MapLoader label="Loading your projects…" />}

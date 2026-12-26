@@ -85,15 +85,15 @@ export async function serverBackup(given: Project): Promise<string> {
  * They come inside it (a backup) or from this site (a POC file or a dev
  * project's /projects/…, /scenes/…). `missing`: ones this site doesn't have.
  */
-export async function restoreToServer(data: Project & { images?: Record<string, string>; base?: ContractProject }): Promise<{ project: Project; missing: string[] }> {
+export async function restoreToServer(data: Project & { images?: Record<string, string | Blob>; base?: ContractProject }): Promise<{ project: Project; missing: string[] }> {
   // A baseId from elsewhere means nothing here: the data itself comes as `base`.
   const { images = {}, ...project } = data;
   delete project.baseId;
   const sources = new Map<string, string>();
-  for (const [name, dataUrl] of Object.entries(images)) {
+  for (const [name, held] of Object.entries(images)) {
     // Only data URLs: a backup must not make the browser fetch other addresses.
-    if (!dataUrl.startsWith("data:")) continue;
-    const blob = await (await fetch(dataUrl)).blob();
+    if (typeof held === "string" && !held.startsWith("data:")) continue;
+    const blob = typeof held === "string" ? await (await fetch(held)).blob() : held;
     const extension = extensionFor(blob.type) || extensionOf(name);
     const file = new File([blob], `${name.replace(/^local:/, "").replace(/\.[a-z0-9]+$/i, "")}.${extension}`, { type: blob.type });
     sources.set(name, await uploadAsset(file));

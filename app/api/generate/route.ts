@@ -1,3 +1,4 @@
+import { tooMany } from "@/lib/server/limits";
 import { readForm, readJson } from "@/lib/request-input";
 import { GENERATE } from "@/lib/request-schemas";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -35,8 +36,10 @@ const SCRIPTS: Record<GenerateMode, string> = {
 export const maxDuration = 300;
 
 export async function POST(request: Request) {
-  const { refused } = await gate(request, { costly: true });
+  const { refused, user } = await gate(request, { costly: true });
   if (refused) return refused;
+  const limited = await tooMany("generate", user?.id);
+  if (limited) return limited;
   const uploaded = request.headers.get("content-type")?.startsWith("multipart/form-data");
   // Without uploaded images the scripts read public/ — only on the dev machine.
   if (!uploaded && process.env.NODE_ENV !== "development") {

@@ -19,7 +19,7 @@ interface Props {
   /** False for someone who has only signed in with Google. */
   hasPassword: boolean;
   isTwoStepOn: boolean;
-  /** Email changes, password links and deleting the account all go through email. */
+  /** Password links and deleting the account all go through email. */
   canSendMail: boolean;
 }
 
@@ -27,7 +27,7 @@ interface Props {
 export function ProfileScreen({ name, email, role, hasPassword, isTwoStepOn, canSendMail }: Props) {
   return (
     <div className="space-y-4 text-ink">
-      <DetailsPart name={name} email={email} role={role} canSendMail={canSendMail} />
+      <DetailsPart name={name} email={email} role={role} />
       <PasswordPart email={email} hasPassword={hasPassword} canSendMail={canSendMail} />
       <TwoStepPart isOn={isTwoStepOn} hasPassword={hasPassword} />
       <ProfilePart title="Devices" description="Where you are signed in.">

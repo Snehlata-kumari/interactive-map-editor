@@ -1,3 +1,4 @@
+import { record } from "@/lib/server/activity";
 import { readJson } from "@/lib/request-input";
 import { UNIT_VALUES } from "@/lib/request-schemas";
 import { gate } from "@/lib/server/gate";
@@ -20,5 +21,6 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const unknown = await unknownUnits(id, [unit]);
   if (!unknown || unknown.length) return refuse({ status: 404, error: `No unit "${hotspotId}"` });
   await setUnits(id, [unit], "manual", user!.id);
+  await record(user!, "changed unit data", id, { detail: hotspotId, repeats: true });
   return Response.json({ unit: (await storedUnits(id)).find((u) => u.id === hotspotId) ?? null });
 }
