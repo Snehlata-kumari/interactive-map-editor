@@ -14,15 +14,21 @@ interface Props {
   onReplaceExisting: (on: boolean) => void;
   onAdd: () => void;
   onDiscard: () => void;
+  /** A tool panel lies over the left of the canvas: keep clear of it. */
+  besidePanel?: boolean;
   /** Generated results: move them all a little before adding. `aspect`: image width / height. */
   review?: { aspect: number; onNudge: (dx: number, dy: number) => void; onCompare?: () => void };
 }
 
+const CENTRED = "animate-drop left-1/2 w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2";
+// Centred in what the panel (left) and the zoom buttons (right) leave; on a narrow screen, as usual.
+const BESIDE = "animate-fade max-md:animate-drop max-md:left-1/2 max-md:w-max max-md:max-w-[calc(100%-1.5rem)] max-md:-translate-x-1/2 md:right-16 md:left-[19.5rem] md:mx-auto md:w-fit";
+
 /** Over the canvas while detected or generated shapes wait to be added. */
-export function DetectionBanner({ count, noun, replaceWhat, replaceExisting, onReplaceExisting, onAdd, onDiscard, review }: Props) {
+export function DetectionBanner({ count, noun, replaceWhat, replaceExisting, onReplaceExisting, onAdd, onDiscard, besidePanel, review }: Props) {
   const mod = useModKey();
   return (
-    <div className="animate-drop absolute top-3 left-1/2 z-20 flex w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-x-3 gap-y-1.5 rounded-lg bg-tile/95 px-5 py-2.5 text-xs font-medium text-white ">
+    <div className={`absolute top-3 z-20 flex ${besidePanel ? BESIDE : CENTRED} flex-wrap items-center justify-center gap-x-3 gap-y-1.5 rounded-lg bg-tile/95 px-5 py-2.5 text-xs font-medium text-white`}>
       {count} {noun} found — not in your project until you add them
       {replaceWhat && (
         <label className="flex items-center gap-1 font-normal" title={`Removes the earlier results of the same kinds and adds these instead (${mod} Z undoes)`}>

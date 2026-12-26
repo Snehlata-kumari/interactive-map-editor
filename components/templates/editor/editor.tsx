@@ -1221,6 +1221,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
               )}
               {pendingCount > 0 && !detectBusy && (
                 <DetectionBanner
+                  besidePanel={!!toolPanel && !(plotting && sideBySide)}
                   count={pendingCount}
                   noun={pendingNoun}
                   replaceWhat={toReplace.length > 0 ? replaceWhat : undefined}

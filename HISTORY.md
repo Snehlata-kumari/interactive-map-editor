@@ -3,6 +3,13 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-26 — "Areas found" banner no longer covers the tool panel
+
+With Auto-detect or another tool panel open, the banner now centres in the canvas space beside
+it instead of over its title.
+
+Files: `components/templates/editor/detection-banner.tsx`, `components/templates/editor/editor.tsx`.
+
 ## 2026-12-26 — Editor panels and top bar on phones
 
 Opened panels were 156px at 390px wide and the inspector toggle was cut off. Under 640px a
