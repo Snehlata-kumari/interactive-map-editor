@@ -61,7 +61,7 @@ import { DetectionBanner } from "./detection-banner";
 const GUIDE_SEEN = "editor-guide-seen";
 
 /** What each Generate kind is called in messages. */
-const GENERATE_NOUN: Record<GenerateMode, string> = { areas: "areas", plots: "areas", lines: "lines", amenities: "amenities" };
+const GENERATE_NOUN: Record<GenerateMode, string> = { areas: "coloured areas", plots: "numbered areas", lines: "lines", amenities: "amenities" };
 
 /**
  * Hands out ids for new shapes: the pasted list's unused ids first (list

@@ -3,6 +3,13 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-26 — Generate says which kind of areas it found
+
+"Coloured areas" and "Numbered areas" were both reported as "areas", giving "Found 0 areas,
+4 areas". My earlier wording pass caused it.
+
+Files: `components/templates/editor/editor.tsx`.
+
 ## 2026-12-26 — "Areas found" banner no longer covers the tool panel
 
 With Auto-detect or another tool panel open, the banner now centres in the canvas space beside
