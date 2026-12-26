@@ -141,6 +141,18 @@ To publish a map there, download it from the hosted editor, put it in
 `data/project.json` (and its images in `public/scenes/`), commit and deploy.
 In `npm run dev`, open `/editor?browser` to try the hosted mode locally.
 
+## Backend setup (being built)
+
+The plan is in [docs/proposal-editor-backend.md](docs/proposal-editor-backend.md). Nothing in the
+editor uses the database yet; without one the app works as before.
+
+1. **Database:** make a Postgres database (on [Neon](https://neon.com), or any Postgres) and put
+   its connection string in `DATABASE_URL` (`.env.local`, and the deployment’s settings). Use a
+   different database for local, preview and production.
+2. **Files:** connect a private Vercel Blob store (`BLOB_READ_WRITE_TOKEN`).
+3. **Tables:** `npm run db:migrate`. Run it again after pulling changes that add migrations.
+4. **Check:** open `/api/health`. `{ "ok": true }` means both answer and nothing is pending.
+
 ## 0 · Reference image (optional)
 
 A **reference image** is any picture of the same area with the plots marked —

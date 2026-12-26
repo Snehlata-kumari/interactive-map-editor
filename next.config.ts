@@ -28,6 +28,7 @@ const nextConfig: NextConfig = {
     "/api/projects": ["./data/projects/*.json", "./data/projects/*/project.json"],
     "/api/projects/[id]": ["./data/project.json", "./data/projects/*.json", "./data/projects/*/project.json"],
     "/api/templates": ["./templates/*/template.json"],
+    "/api/health": ["./db/migrations/*.sql"],
     "/editor/new": ["./templates/*/template.json"],
     "/editor/new/[template]": ["./templates/*/template.json"],
     "/api/drafts": ["./templates/*/template.json"],

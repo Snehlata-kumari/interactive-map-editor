@@ -3,6 +3,23 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-26 — Backend setup phase
+
+The ground for the backend: a database connection, SQL migrations (`npm run db:migrate`) and
+`GET /api/health`, which says whether the database and file storage answer. Nothing uses the
+database yet, and the app runs without one.
+
+Files: `lib/server/`, `app/api/health/route.ts`, `db/migrations/`, `scripts/db-migrate.mts`,
+`tests/backend-setup.test.mts`, `next.config.ts`, `package.json` (`pg`), `.example.env`,
+`README.md`.
+
+## 2026-12-26 — Backend plan
+
+Rewrote the proposal as a phased plan (accounts, per-user projects, sharing,
+Publish with history, unit data), updated to what the code does now. Planning only; nothing built.
+
+Files: `docs/proposal-editor-backend.md`.
+
 ## 2026-12-26 — Generate says which kind of areas it found
 
 "Coloured areas" and "Numbered areas" were both reported as "areas", giving "Found 0 areas,

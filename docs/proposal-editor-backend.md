@@ -1,139 +1,165 @@
-# Proposal: backend and editor redesign
+# Editor backend: plan
 
-2026-12-26. The layout part of the redesign and a team password are built; the backend is not. Assumption: "the application" is the POC site
-(or a production app like it) that shows projects made in this editor.
+2026-12-26. Nothing here is built yet.
 
-## Recommendation in short
+**Goal:** a real backend for the editor. People sign in, create their own projects, work on
+them from any computer, share them when they choose, and publish them to the application,
+with history and recovery.
 
-1. **Replace the team password with real sign-in** (see Security).
-2. Add a backend **inside this Next app**: Postgres (Neon) + the Vercel Blob you already use + sign-in.
-3. Store each project as **one JSON document with versions**, not as tables of shapes.
-4. **Save** = draft, **Publish** = what the application shows.
-5. Redesign the **layout**, not the colours. Keep Tailwind, the tokens and lucide; no UI library.
+## Decisions
 
-## Where things stand
+Defaults, used unless changed before phase 1.
 
-- Checks pass: type-check, lint, 214 tests.
-- Projects live in three places: files (`npm run dev`), the browser's IndexedDB (deployed),
-  and Blob copies made by "View on POC". None is shared between people or devices.
-- `lib/store/project-store.ts` is already the right seam: `list / get / save(base version) /
-  create / copy / remove`, and it names a backend as a future implementation.
-- The project contract (`contract/`) is already the format the POC site reads.
-
-## Security
-
-The routes that store files or start processing on a deployed site now ask for a team
-password (`EDITOR_PASSWORD`, `proxy.ts`). Real sign-in, per person, comes with phase 1.
-
-## Backend
-
-### Choice
-
-| Option | For | Against |
-|---|---|---|
-| **Next route handlers + Neon + Blob + Auth.js** (recommended) | One repo and deploy, reuses `contract/`, adapters and Blob code | Sign-in and roles are yours to wire |
-| Supabase | Database, storage and auth in one | Second storage system beside Blob; free projects pause after a week idle |
-| Separate service (NestJS or similar) | Useful with many other clients | A second deploy and a copy of the contract code, for no gain now |
-
-Check current quotas and prices before committing: `public/` alone is 439 MB today.
-
-### Data
-
-| Table | Holds |
+| Topic | Decision |
 |---|---|
-| `users`, `project_members` | who, and role: owner / editor / viewer |
-| `projects` | slug, title, `format` (editor / contract), `draft` (jsonb), `draft_version`, `published_version_id` |
-| `project_versions` | every published document, who and when; rollback = point at an older one |
-| `assets` | project, content hash, Blob URL, type, size, dimensions |
-| `unit_data` | project, hotspot ID, price / status / area |
+| Where | Inside this Next app (route handlers), one repo and one deploy |
+| Database | Neon Postgres, plain SQL with migration files; no ORM |
+| Files | Vercel Blob, private store |
+| Sign-in | Better Auth with Google; only allowed email addresses or domains |
+| Ownership | A project belongs to the person who creates it |
+| "The application" | The POC site, reading the same contract as today |
 
-Why a document: the editor loads and saves a whole project, undo works on the whole project,
-and the contract is a document. Splitting shapes into rows adds mapping code and no feature.
+## What it does
+
+- **Accounts:** sign in and out; an admin invites, disables and sets roles.
+- **Projects:** create (blank, from a template, from GIS files), list, search, open, save,
+  rename, duplicate, delete, restore from trash, import and export.
+- **Sharing:** the owner gives a teammate view or edit access, and can hand over ownership.
+- **Files:** upload images, videos, PDFs and models; reused when identical; cleaned up when
+  nothing refers to them.
+- **Publish:** draft and published are separate; version history; put an older version back;
+  private preview link for the draft; unpublish.
+- **Unit data:** price, status and area changed without opening the editor, by hand, from a
+  spreadsheet, or from a client's units API.
+- **Tools:** Generate, GIS import and spreadsheet reading, for signed-in people only.
+- **Record:** who saved, published, shared or deleted what, and when.
+
+## How it fits together
+
+```
+Browser (editor)  ──►  proxy.ts (signed in?)  ──►  app/api/*  (who may do this?)
+                                                      │
+                                          lib/server/<feature>  (rules, no HTTP)
+                                                      │
+                                   Postgres (documents)     Blob (files)
+Application (POC site)  ──►  GET /api/projects/<slug>?format=contract  (published only)
+```
+
+The editor keeps talking to one interface, `ProjectStore` (`lib/store/project-store.ts`),
+now backed by the database. Rules live in `lib/server/`, so they can be tested without HTTP.
+
+## Who may do what
+
+| Action | Owner | Editor (shared) | Viewer (shared) | Admin |
+|---|---|---|---|---|
+| Open, export | ✓ | ✓ | ✓ | ✓ |
+| Edit, save, upload, run tools | ✓ | ✓ | – | ✓ |
+| Publish, unpublish, restore a version | ✓ | ✓ | – | ✓ |
+| Share, hand over, delete | ✓ | – | – | ✓ |
+| Manage people | – | – | – | ✓ |
+
+Anyone without access gets 404, not 403, so project names don't leak. Published projects are
+public to read.
+
+## Data
+
+Better Auth creates its own user and session tables. `users` also has `role` (member / admin)
+and `disabled`.
+
+| Table | Main columns |
+|---|---|
+| `projects` | id, owner_id, slug (unique: it is in the published address), title, format (editor / contract), draft (jsonb), draft_version, published_version_id, updated_at, updated_by, deleted_at |
+| `project_members` | project_id, user_id, role (editor / viewer) |
+| `project_versions` | id, project_id, number, document (jsonb), note, published_by, published_at |
+| `drafts` | id, owner_id, template_id, document (jsonb), version, updated_at |
+| `assets` | id, project_id or draft_id, content_hash, blob_path, type, bytes, width, height, uploaded_by |
+| `unit_data` | project_id, hotspot_id, status, price, area, extra (jsonb), source (manual / sheet / api), updated_by, updated_at |
+| `preview_links` | token_hash, project_id, expires_at, created_by |
+| `audit_log` | at, user_id, action, project_id, detail (jsonb) |
+
+A project is one JSON document, because the editor loads, saves and undoes it as a whole.
 `unit_data` is separate because it changes without anyone opening the editor.
 
-Keep the stored format as `FileStore` does (either format, converted on read):
-`toPreviewContract` is one-way, so converting everything to contract format would lose editor data.
+## API
 
-### API
+All under `/api`. Signed in unless marked public.
 
-| Route | Use |
+| Area | Routes |
 |---|---|
-| `GET/POST /api/projects`, `GET/PUT/DELETE /api/projects/:id` | editor; `If-Match` / 412 as now |
-| `POST /api/projects/:id/publish`, `GET …/versions` | publish, history |
-| `POST /api/assets/upload` | token for a direct browser → Blob upload |
-| `PATCH /api/projects/:id/units/:hotspotId` | live unit data |
-| `GET /api/public/:slug` | **the application reads this**: published contract JSON with ETag, units merged |
+| Sign-in | `/auth/*` (Better Auth), `GET /me` |
+| People (admin) | `GET /users`, `POST /users/invite`, `PATCH /users/:id` |
+| Projects | `GET/POST /projects` (mine, shared, trash, search), `GET/PUT/DELETE /projects/:id`, `POST /projects/:id/duplicate`, `…/restore`, `GET …/export`, `POST /projects/import` |
+| Sharing | `GET/POST /projects/:id/members`, `PATCH/DELETE …/members/:userId`, `POST …/transfer` |
+| Publish | `POST /projects/:id/publish`, `…/unpublish`, `GET …/versions`, `POST …/versions/:n/restore`, `POST/DELETE …/preview-links` |
+| Files | `POST /assets/upload` (short-lived upload token), `POST /assets` (record it), `GET /assets/:id` |
+| Unit data | `GET/PUT /projects/:id/units`, `PATCH …/units/:hotspotId`, `POST …/units/import` |
+| New projects | `GET/POST /drafts`, `GET/PUT/DELETE /drafts/:id`, `…/files`, `…/sheet`, `…/create`, `GET /templates` |
+| Tools | `POST /generate`, `POST /import-facilities`, `POST /sheet`, `POST /units-preview` |
+| Public | `GET /projects/:slug?format=contract` and `?version` (published only), its files |
 
-Validate every body with zod (`contract/schema.ts` covers documents). `project.json` is 1.7 MB
-and Vercel limits a request to 4.5 MB, so compress Save as "View on POC" already does.
+**Existing routes:** `/project` and `/upload` stay for local `files` mode only. `/publish/*`
+("View on POC") is replaced by publish and preview links, then removed. `/plot-details` is
+folded into unit data.
 
-### How an edit reaches the application
+**Errors** are always `{ error, code }`: 400 bad request, 401 signed out, 404 missing or not
+yours, 409 slug taken, 412 saved elsewhere since you opened it, 413 too big, 422 the project
+doesn't pass validation, 429 too many requests.
 
-Editor → Save (draft) → Publish → new version → editor calls the application's revalidate
-webhook → the application fetches `/api/public/:slug`. For preview, the application can read
-the draft with a signed link, which replaces the `live-<key>` publish path.
+## Behaviour that matters
 
-### In this code
+- **Saving:** `If-Match` with `draft_version`; an old version is refused and nothing is
+  overwritten. The editor offers to reload or save as a copy.
+- **Publishing:** the draft is validated (`contract/validate.ts`), copied into a new version and
+  `published_version_id` moves to it, in one transaction. Publishing never changes the draft.
+- **Deleting:** goes to trash for 30 days, and is unpublished at once. A daily job then removes
+  it and any file nothing refers to.
+- **Large requests:** Vercel accepts 4.5 MB by default, so Save is compressed and files go from
+  the browser straight to Blob.
+- **Long jobs:** Generate and GIS import keep a 300-second limit; one at a time per person. A job
+  queue only if real maps exceed that.
+- **Offline or failed save:** the editor keeps the unsaved document in the browser and offers it
+  again.
 
-- New `lib/store/db-store.ts` (implements `ProjectStore`) and `api-store.ts` (browser side).
-- `EditorStorage` gains `"api"`. Keep `files` for local work; retire `browser` after an import button has moved people's projects over.
-- Import script: `data/projects/*` and `public/` → database and Blob.
+## Safety and operations
 
-## Editor redesign
-
-**Built:** scene tree and layers, one inspector, scene path, status bar, resizable panels, shorter top bar, dark theme, and the first split of `editor.tsx` (still large: its state and handlers remain).
-
-### Problems the old layout had at 1440×900
-
-1. The left panel holds scene list, scene settings and look settings in one scroll: **5 of 60 scenes** are visible.
-2. Shapes and Inspector share the right panel as tabs, so you can't see the list and the selected item together.
-3. Scene settings sit on the left, shape settings on the right.
-4. The top bar has about ten controls of similar weight.
-5. A hint pill and the toolbar are stacked over the picture.
-
-### Proposed layout
-
-```
-┌──────────────────────────────────────────────────────────────────────┐
-│ ▣  Project ▾            UAE › Maserati Island      ● Saved  Preview  Publish │
-├───────────────┬──────────────────────────────────┬───────────────────┤
-│ SCENES (tree) │                                  │ nothing selected: │
-│  🔍           │                                  │  Scene · Look ·   │
-│  ▸ UAE        │             canvas               │  Filters          │
-│    ▸ Mistral  │                                  │ area selected:    │
-│───────────────│                                  │  Shape · Unit ·   │
-│ LAYERS        │          [ tool bar ]            │  Style            │
-│  ◇ A-012      │                                  │                   │
-├───────────────┴──────────────────────────────────┴───────────────────┤
-│ Select: click · ⇧ add · drag move                     Labels  − 100% + │
-└──────────────────────────────────────────────────────────────────────┘
-```
-
-- **Scene tree** built from the existing links, so 60 scenes are navigable and the two "Mistral" are told apart.
-- **One inspector** on the right that follows the selection.
-- **Status bar** for hints, labels toggle and zoom.
-- Resizable, remembered panel widths; dark theme later (needs the 70 hard-coded colours moved to tokens).
-- Finish the open items in `docs/ui-audit.md` (wording, one way to delete, keyboard focus).
+- Every route checks the session and the person's access to that project itself; `proxy.ts`
+  is only the first gate. Every body is checked with zod.
+- Uploads: allowed types and sizes only, checked on the server (`lib/file-inspect.ts`). SVG and
+  other active files are served so they can't run scripts.
+- `units-preview` calls outside addresses: it needs an allow-list and private-network blocking
+  before it runs deployed.
+- Rate limits on sign-in and tools. Secrets only in environment variables.
+- Separate databases and Blob stores for local, preview and production.
+- Database backups through Neon's restore window, plus a weekly export to Blob. Practise a
+  restore once before relying on it.
+- Error and request logs without tokens or document contents.
 
 ## Phases
 
+Each is its own pull request and leaves the app working.
+
 | # | Work | Done when |
 |---|---|---|
-| 1 | Per-person sign-in | Signed-out requests are refused |
-| 2 | Database store, asset upload, data import | A project is edited from two machines; a stale save gets 412 |
-| 3 | Publish, versions, public read API, application switched over | An edit shows in the application after Publish |
-| 4 | Split `editor.tsx` (1,637 lines) into state hooks and panels, then the new layout; standards gaps | Same features, new layout, checks green |
-| 5 | Unit data API, roles, rollback screen, dark theme | — |
+| 0 | Merge PR #7. Neon, Blob and Google sign-in set up. Migration runner, env check, `GET /api/health` | A preview deploy reports the database and storage as reachable |
+| 1 | Sign-in, allow-list, admin role, people screen, sign-in check on tool routes; `EDITOR_PASSWORD` removed | Signed out, the editor redirects and write routes answer 401 |
+| 2 | Projects: database store, routes, `api` storage mode, project list screen, asset upload, trash | Your project opens on another computer; someone else can't see it; a stale save gets 412 |
+| 3 | Drafts, templates, GIS and import/export on the server; "Send my projects to the server"; repo projects given to the admin | Every way of creating a project works signed in, with nothing saved only in the browser |
+| 4 | Sharing and handover, activity list | An editor can save and publish; a viewer can't; both actions are recorded |
+| 5 | Publish, versions, restore, preview links, public read; "View on POC" removed | An edit appears in the application only after Publish; a restore brings the old one back |
+| 6 | Unit data: screen, spreadsheet import, client API; status and price merged into the published read | A price changed here shows in the application without opening the editor |
+| 7 | Cleanup job, backups and restore drill, rate limits, retire `browser` mode | A restore has been done once on a copy |
 
-Phases 1–3 (backend) and 4 (design) touch different code and can swap order.
+### Testing in every phase
 
-About standards phase: moving to `src/` + `features/` and renaming components to PascalCase
-would change nearly every import for no user-visible gain. Suggested: keep the current layout,
-apply the rules to new code (`docs/standards.md`).
+- Store and rule tests with `node:test`; the `ProjectStore` tests run against both `FileStore`
+  and the database store (a throwaway Neon branch).
+- An access test per route: signed out, stranger, viewer, editor, owner, admin.
+- A browser pass of the changed screens, then `type-check`, `lint`, `test`, `check:structure`.
 
-## Decisions needed
+## Needed from you
 
-1. Is "the application" the POC site, or another app?
-2. Who signs in: only your team, or clients too (then organisations are needed now)?
-3. Is Vercel + Neon acceptable, or is there a company platform?
-4. Backend first or redesign first? (Suggested: phase 1, then backend.)
+- A Neon database, a Vercel Blob store and a Google OAuth client. You put the secrets in
+  `.env.local` and Vercel; they are never committed.
+- Who the first admin is, and which email addresses or domains may sign in.
+- A Vercel plan: files already take 439 MB, the Hobby plan includes about 1 GB and is for
+  non-commercial use, so expect Pro.
