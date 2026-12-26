@@ -3,7 +3,7 @@
 import { Checkbox } from "@/components/atoms/checkbox";
 import { ImageUp, X } from "lucide-react";
 import { useState } from "react";
-import { BUTTON, HINT, ICON_ACTION_DANGER, INPUT } from "@/components/atoms/styles";
+import { BUTTON, CHECK, HINT, ICON_ACTION_DANGER, INPUT } from "@/components/atoms/styles";
 import { Select } from "@/components/molecules/select";
 import { slugify, uploadImage } from "@/lib/scene-image";
 import { type Side, sideLabel, withSides } from "@/lib/scene-sides";
@@ -45,7 +45,7 @@ export function SidesField({ project, scene, onChange, onStatus }: {
 
   return (
     <div className="space-y-2">
-      <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium">
+      <label className={`${CHECK} font-medium`}>
         <Checkbox
           checked={joined || opened}
           disabled={busy}

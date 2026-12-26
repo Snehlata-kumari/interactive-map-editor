@@ -90,6 +90,8 @@
   --color-foreground: var(--color-ink);
   --color-card: var(--color-surface);
   --color-card-foreground: var(--color-ink);
+  --color-popover: var(--color-surface);
+  --color-popover-foreground: var(--color-ink);
   --color-primary: var(--color-action);
   --color-primary-foreground: var(--color-on-fill);
   --color-secondary: var(--color-parchment);

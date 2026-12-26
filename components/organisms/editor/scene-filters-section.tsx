@@ -1,7 +1,7 @@
 "use client";
 
 import { Checkbox } from "@/components/atoms/checkbox";
-import { HINT, LABEL } from "@/components/atoms/styles";
+import { CHECK, HINT, LABEL } from "@/components/atoms/styles";
 import { Section } from "@/components/molecules/section";
 import type { Project, Scene } from "@/lib/types";
 
@@ -21,7 +21,7 @@ export function SceneFiltersSection({ project, scene, onChange }: { project: Pro
     .map(([id, v]) => ({ id, label: v.label }));
   const write = (patch: Scene["filters"]) => onChange({ ...project, scenes: project.scenes.map((s) => (s.id === scene.id ? { ...s, filters: { ...now, ...patch } } : s)) });
   const row = (kind: "categories" | "ranges", { id, label }: { id: string; label: string }) => (
-    <label key={id} className="flex cursor-pointer items-center gap-1.5 text-xs">
+    <label key={id} className={CHECK}>
       <Checkbox
         checked={!!now[kind]?.includes(id)}
         onCheckedChange={(isOn) => write({ [kind]: isOn === true ? [...(now[kind] ?? []), id] : now[kind]?.filter((x) => x !== id) })}
@@ -35,9 +35,9 @@ export function SceneFiltersSection({ project, scene, onChange }: { project: Pro
         <p className={HINT}>{own ? "Give areas a category (Inspector) and visitors can filter by it." : "The areas here have no data to filter by yet. Add it in the Inspector or from a sheet (Import)."}</p>
       ) : (
         <>
-          {categories.length > 0 && <fieldset className="space-y-1"><legend className={LABEL}>Tick boxes</legend>{categories.map((c) => row("categories", c))}</fieldset>}
-          {ranges.length > 0 && <fieldset className="space-y-1"><legend className={LABEL}>Sliders</legend>{ranges.map((v) => row("ranges", v))}</fieldset>}
-          <label className="flex cursor-pointer items-center gap-1.5 text-xs">
+          {categories.length > 0 && <fieldset ><legend className={LABEL}>Tick boxes</legend>{categories.map((c) => row("categories", c))}</fieldset>}
+          {ranges.length > 0 && <fieldset ><legend className={LABEL}>Sliders</legend>{ranges.map((v) => row("ranges", v))}</fieldset>}
+          <label className={CHECK}>
             <Checkbox checked={!!now.search} onCheckedChange={(isOn) => write({ search: isOn === true })} />
             Search box
           </label>

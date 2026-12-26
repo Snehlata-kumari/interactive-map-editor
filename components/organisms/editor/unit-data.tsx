@@ -100,7 +100,7 @@ function FieldRow({ project, scene, shape, field, onChange }: Omit<Props, "shape
   const help = fieldHelp(field);
   const set = (v: string | number | undefined) => onChange(fieldPatch(project, scene, shape, field, v));
   const note = (problem || inherited) && (
-    <span className={`block pl-18 text-xs leading-snug ${problem ? "text-danger" : "text-ink-48"}`}>
+    <span className={`block pl-20 text-xs leading-snug ${problem ? "text-danger" : "text-ink-48"}`}>
       {problem ?? `From ${inherited!.from}`}
     </span>
   );
@@ -136,7 +136,7 @@ function FieldRow({ project, scene, shape, field, onChange }: Omit<Props, "shape
         }}
       />
       {rejected ? (
-        <span role="alert" className="block pl-18 text-xs leading-snug text-danger">
+        <span role="alert" className="block pl-20 text-xs leading-snug text-danger">
           {rejected}
         </span>
       ) : (
@@ -172,9 +172,9 @@ function SlotRow({ project, scene, shape, slot, onChange }: Omit<Props, "shape">
           />
         )}
       </label>
-      {choice.conflict && <span className="block pl-18 text-xs text-danger">Tie between {choice.conflict.map(name).join(", ")}</span>}
-      {!choice.resource && !choice.conflict && slot.required && <span className="block pl-18 text-xs text-danger">Required: nothing assigns it</span>}
-      {!fitting.length && <span className={`block pl-18 ${HINT}`}>No shared {slot.kind} in the project</span>}
+      {choice.conflict && <span className="block pl-20 text-xs text-danger">Tie between {choice.conflict.map(name).join(", ")}</span>}
+      {!choice.resource && !choice.conflict && slot.required && <span className="block pl-20 text-xs text-danger">Required: nothing assigns it</span>}
+      {!fitting.length && <span className={`block pl-20 ${HINT}`}>No shared {slot.kind} in the project</span>}
     </div>
   );
 }

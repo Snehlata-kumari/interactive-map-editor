@@ -486,6 +486,15 @@ places (by car, on foot) become a choice for visitors. A drawn line can also bec
 **Project → Routes (viewer)** sets what visitors see: time, distance or both, km or miles,
 colour, width, dashed, drawn in or not. One route can have its own colour (Appearance).
 
+**Map scale.** On a top-down plan, select a line you know the length of → **Set map scale from
+this line**. Routes on that scene then show what their line measures, with **Use these** (time needs
+**Travel** set). A selected route also has **Add return route** and **Add walking / driving version**.
+
+**Editing shapes.** `⌘C` / `⌘V` copy and paste, also into another scene (select both places to take
+the route between them). Right-click a shape for copy, duplicate, lock, hide, routes and delete.
+**Lock** (the padlock in the Inspector) stops moving, reshaping and deleting. Select several pins to
+line them up or space them out.
+
 **Project → Filter colours** recolours the options of every filter, not only the one the
 outlines are coloured by (projects in the POC site's format).
 

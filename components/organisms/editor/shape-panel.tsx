@@ -1,17 +1,19 @@
 "use client";
 
 import { Checkbox } from "@/components/atoms/checkbox";
-import { ArrowRight, Check, Combine, Trash2 } from "lucide-react";
+import { ArrowRight, Check, Combine, Lock, Trash2, Unlock } from "lucide-react";
 import { useState } from "react";
+import type { Arrangement } from "@/lib/arrange";
 import { categoriesFor } from "@/lib/amenities";
 import { isRoute } from "@/lib/routes";
 import { sceneName, shapeColor } from "@/lib/scene-tree";
 import { shapePath } from "@/lib/svg-export";
 import type { PlotStyle, Project, Scene, Shape } from "@/lib/types";
-import { BUTTON, DANGER_BUTTON, INPUT, LABEL, LINK, LINK_MUTED, ROW } from "@/components/atoms/styles";
+import { BUTTON, CHECK, DANGER_BUTTON, ICON_ACTION, INPUT, LABEL, LINK, LINK_MUTED, ROW } from "@/components/atoms/styles";
 import { Field } from "@/components/molecules/field";
 import { LabelTip } from "@/components/molecules/label-tip";
 import { Select } from "@/components/molecules/select";
+import { ArrangeSection } from "./arrange-section";
 import { IconPicker } from "./icon-picker";
 import { LabelField } from "./label-field";
 import { OrbitKeys } from "./orbit-keys";
@@ -43,6 +45,10 @@ interface Props {
   onFrame: (frame: number) => void;
   /** A route to the selected place from another. */
   onAddRoute: (fromId: string) => void;
+  onReturnRoute: () => void;
+  onModeRoute: () => void;
+  onScale: (widthMetres: number | undefined) => void;
+  onArrange: (how: Arrangement) => void;
 }
 
 /** "Area: 450 m²" lines <-> { Area: "450 m²" } */
@@ -68,8 +74,9 @@ const sameStyle = <K extends keyof PlotStyle>(shapes: Shape[], key: K) =>
   shapes.every((s) => s.style?.[key] === shapes[0].style?.[key]) ? shapes[0].style?.[key] : undefined;
 
 /** Right panel: the selection's properties, or the scene's settings. */
-export function ShapePanel({ project, scene, sceneSettings, selected, onSelect, onChange, onStyle, onRename, onReplacePrefix, onDelete, onCombine, onClearSelection, frame, onFrame, onAddRoute }: Props) {
+export function ShapePanel({ project, scene, sceneSettings, selected, onSelect, onChange, onStyle, onRename, onReplacePrefix, onDelete, onCombine, onClearSelection, frame, onFrame, onAddRoute, onReturnRoute, onModeRoute, onScale, onArrange }: Props) {
   const single = selected.length === 1 ? selected[0] : null;
+  const isLocked = selected.length > 0 && selected.every((s) => s.locked);
   return (
     <aside aria-label="Inspector" className="flex w-full min-w-0 flex-col border-l border-hairline bg-surface">
       {selected.length === 0 && <div className="animate-fade min-h-0 flex-1 overflow-y-auto pb-6">{sceneSettings}</div>}
@@ -80,11 +87,23 @@ export function ShapePanel({ project, scene, sceneSettings, selected, onSelect, 
             <h2 className="text-xs font-semibold">
               {single ? <><span className="capitalize">{single.kind}</span> · {single.points.length} {single.points.length === 1 ? "point" : "points"}</> : `${selected.length} shapes selected`}
             </h2>
-            <button type="button" className={LINK_MUTED} onClick={onClearSelection}>
-              Deselect
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                className={ICON_ACTION}
+                aria-label={isLocked ? "Unlock" : "Lock"}
+                aria-pressed={isLocked}
+                title={isLocked ? "Locked: it can't be moved, reshaped or deleted. Click to unlock." : "Lock, so it can't be moved or deleted by accident"}
+                onClick={() => onChange({ locked: !isLocked || undefined })}
+              >
+                {isLocked ? <Lock className="size-3.5" aria-hidden /> : <Unlock className="size-3.5" aria-hidden />}
+              </button>
+              <button type="button" className={LINK_MUTED} onClick={onClearSelection}>
+                Deselect
+              </button>
+            </div>
           </div>
-          {single && scene.orbit && !(single.slot && scene.orbit.tower) && (
+          {single && !single.locked && scene.orbit && !(single.slot && scene.orbit.tower) && (
             <OrbitKeys shape={single} frame={frame} onChange={onChange} onFrame={onFrame} />
           )}
           {!single && scene.orbit && (
@@ -127,13 +146,15 @@ export function ShapePanel({ project, scene, sceneSettings, selected, onSelect, 
 
           </Section>
 
-          {single && !scene.orbit && <RouteFields project={project} scene={scene} shape={single} onChange={onChange} onAdd={onAddRoute} onSelect={(id) => onSelect(id, false)} />}
+          {single && !scene.orbit && <RouteFields project={project} scene={scene} shape={single} onChange={onChange} onAdd={onAddRoute} onSelect={(id) => onSelect(id, false)} onScale={onScale} onReturn={onReturnRoute} onMode={onModeRoute} />}
+
+          {selected.length > 1 && selected.every((s) => s.kind === "pin") && <ArrangeSection count={selected.length} onArrange={onArrange} />}
 
           {single && <UnitData key={`${scene.id}/${single.id}`} project={project} scene={scene} shape={single} onChange={onChange} />}
 
           <Section title="Appearance">
           <div className="flex items-center gap-2">
-            <label className="flex items-center gap-1.5 text-xs">
+            <label className={CHECK}>
               <Checkbox checked={selected.every((s) => !!s.color)} onCheckedChange={(isOn) => onChange({ color: isOn === true ? shapeColor(project, selected[0]) : undefined })} />
               Own colour
             </label>
@@ -163,7 +184,7 @@ export function ShapePanel({ project, scene, sceneSettings, selected, onSelect, 
                   onChange={(e) => onStyle({ strokeWidth: e.target.value === "" ? undefined : Math.max(0, Number(e.target.value)) })}
                 />
               </label>
-              <label className="flex items-start gap-1.5 text-xs" title="Off: the same width at every zoom. On: the width above is the one at the starting view; zooming in makes it thicker, zooming out thinner.">
+              <label className="flex items-start gap-2 text-xs" title="Off: the same width at every zoom. On: the width above is the one at the starting view; zooming in makes it thicker, zooming out thinner.">
                 <Checkbox className="mt-1" checked={selected.every((s) => s.style?.scaleWithZoom)} onCheckedChange={(isOn) => onStyle({ scaleWithZoom: isOn === true || undefined })} />
                 <span>
                   Grows with zoom <span className="text-xs text-ink-48">— thicker when zoomed in, like a real road</span>
@@ -211,12 +232,12 @@ export function ShapePanel({ project, scene, sceneSettings, selected, onSelect, 
           <Section title="Advanced" defaultOpen={false}>
           <PrefixField key={selected.map((s) => s.id).join(",")} selected={selected} onReplace={onReplacePrefix} />
 
-          <label className="flex items-center gap-1.5 text-xs">
+          <label className={CHECK}>
             <Checkbox checked={selected.every((s) => s.hidden)} onCheckedChange={(isOn) => onChange({ hidden: isOn === true || undefined })} />
             Hidden in viewer
           </label>
 
-          <button type="button" className={`${DANGER_BUTTON} w-full`} onClick={onDelete}>
+          <button type="button" className={`${DANGER_BUTTON} w-full`} onClick={onDelete} disabled={isLocked}>
             <Trash2 className="size-3.5" aria-hidden />
             Delete {single ? "shape" : `${selected.length} shapes`}
           </button>

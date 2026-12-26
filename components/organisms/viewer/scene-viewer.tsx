@@ -6,6 +6,8 @@ import { ErrorState } from "@/components/molecules/error-state";
 import { Spinner } from "@/components/atoms/spinner";
 import { imageUrl } from "@/lib/browser-store";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { isRoute } from "@/lib/routes";
+import { routeSettings } from "@/contract/routes.ts";
 import { SceneVideo } from "@/components/atoms/scene-video";
 import { OrbitTurn } from "@/components/molecules/orbit-turn";
 import { OrbitVideo } from "@/components/molecules/orbit-video";
@@ -19,6 +21,7 @@ import { usePanZoom } from "@/lib/use-pan-zoom";
 import { ArrowLeft, Pause, Play, Maximize, Minus, Pencil, Plus } from "lucide-react";
 import { BUTTON_LG, SURFACE } from "@/components/atoms/styles";
 import { DetailsCard } from "./details-card";
+import { RouteLayer } from "./route-layer";
 import { ShapeLayer } from "./shape-layer";
 import { ViewerSearch } from "./viewer-search";
 
@@ -89,6 +92,11 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
   }, [scene.shapes, scene.orbit, hiddenCategories, orbitShown]);
   useOrbitDrag(frameRef, { frames: scene.orbit?.frames ?? 0, frame: orbitWant, enabled: view.k <= 1.02, onFrame: turnTo });
   const styleOf = (shape: Shape) => resolveStyle(project, scene, shape);
+  // Routes aren't places: they show once the visitor picks where they lead.
+  const places = visibleShapes.filter((s) => !isRoute(s));
+  const routesTo = (id: string) =>
+    routeSettings(project.routes).visible ? visibleShapes.filter(isRoute).filter((r) => r.route.to === id && places.some((p) => p.id === r.route.from)) : [];
+  const shownRoutes = selected ? routesTo(selected.id) : [];
 
   // A cached image can finish loading before React hydrates and attaches
   // onLoad — catch that case too.
@@ -132,7 +140,7 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
 
   const activate = (shape: Shape) => {
     const hasDetails = !!(shape.description || shape.image || shape.url || Object.keys(shape.info ?? {}).length);
-    if (hasDetails) setSelected(shape);
+    if (hasDetails || routesTo(shape.id).length) setSelected(shape);
     else if (shape.link) enter(shape);
   };
 
@@ -162,7 +170,7 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
 
   /** What "Find" lists: the places on this view, then the other views. */
   const findable = [
-    ...visibleShapes.map((shape) => {
+    ...places.map((shape) => {
       const category = project.categories.find((c) => c.id === shape.category);
       return {
         id: `shape-${shape.id}`,
@@ -226,8 +234,11 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
                 onShown={(shown) => setOrbitAt((a) => ({ scene: sceneId, want: a.scene === sceneId ? a.want : 0, shown }))}
               />
             )}
+            {shownRoutes.length > 0 && (
+              <RouteLayer key={selected!.id} routes={shownRoutes} settings={project.routes} aspect={scene.width / scene.height} zoom={view.k} overlay={overlay} />
+            )}
             <ShapeLayer
-              shapes={visibleShapes}
+              shapes={places}
               styleOf={styleOf}
               zoom={view.k}
               overlay={overlay}
@@ -315,7 +326,7 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
         </div>
       )}
 
-      {!hintGone && loaded && !failed && !selected && visibleShapes.length > 0 && (
+      {!hintGone && loaded && !failed && !selected && places.length > 0 && (
         <p className="pointer-events-none absolute top-16 left-1/2 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-full bg-tile/90 px-4 py-2 text-center text-xs text-on-fill">
           Choose a marked place for details · drag to move · scroll or pinch to zoom
         </p>

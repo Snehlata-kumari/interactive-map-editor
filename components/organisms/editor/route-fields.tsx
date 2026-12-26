@@ -1,18 +1,19 @@
 "use client";
 
-import { ArrowRight, Route as RouteIcon } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, Footprints, Route as RouteIcon } from "lucide-react";
 import { routeText, TRAVEL_MODES } from "@/contract/routes.ts";
 import { BUTTON, HINT, INPUT, ROW } from "@/components/atoms/styles";
 import { LabelTip } from "@/components/molecules/label-tip";
 import { Section } from "@/components/molecules/section";
 import { Select } from "@/components/molecules/select";
-import { isRoute, nearest, placesOf } from "@/lib/routes";
+import { isRoute, nearest, otherMode, placesOf } from "@/lib/routes";
 import type { Project, Scene, Shape, ShapeRoute } from "@/lib/types";
+import { RouteScale } from "./route-scale";
 
 const MODES = [{ value: "", label: "Not said" }, ...Object.entries(TRAVEL_MODES).map(([value, label]) => ({ value, label }))];
 
 /** Inspector: a route's ends, travel, distance and time; a plain line can become one; a place lists the routes to it. */
-export function RouteFields({ project, scene, shape, onChange, onAdd, onSelect }: {
+export function RouteFields({ project, scene, shape, onChange, onAdd, onSelect, onScale, onReturn, onMode }: {
   project: Project;
   scene: Scene;
   shape: Shape;
@@ -20,6 +21,10 @@ export function RouteFields({ project, scene, shape, onChange, onAdd, onSelect }
   /** A new route to this place from another. */
   onAdd: (fromId: string) => void;
   onSelect: (id: string) => void;
+  onScale: (widthMetres: number | undefined) => void;
+  /** Copies of the selected route: the other way round, or travelled differently. */
+  onReturn: () => void;
+  onMode: () => void;
 }) {
   const places = placesOf(scene);
   const options = (not?: string) => places.filter((p) => p.id !== not).map((p) => ({ value: p.id, label: p.label === p.id ? p.id : `${p.label} (${p.id})` }));
@@ -36,6 +41,7 @@ export function RouteFields({ project, scene, shape, onChange, onAdd, onSelect }
             Make it a route
           </button>
         )}
+        <RouteScale key={shape.id} scene={scene} shape={shape} onScale={onScale} />
       </Section>
     );
   }
@@ -67,8 +73,19 @@ export function RouteFields({ project, scene, shape, onChange, onAdd, onSelect }
           <LabelTip label="Travel" help="For two ways between the same places, make a route for each: visitors choose." />
           <Select aria-label="Travel" value={route.mode ?? ""} options={MODES} onChange={(v) => set({ mode: (v || undefined) as ShapeRoute["mode"] })} />
         </label>
-        {number("distance", "Distance", "km", "In kilometres. Not worked out from the picture.")}
+        {number("distance", "Distance", "km", "In kilometres. Type it, or set the map scale below to get a suggestion.")}
         {number("minutes", "Time", "min", "In minutes.")}
+        <RouteScale key={shape.id} scene={scene} shape={shape} onScale={onScale} onUse={set} />
+        <div className="grid gap-1.5">
+          <button type="button" className={`${BUTTON} w-full`} onClick={onReturn}>
+            <ArrowLeftRight className="size-3.5" aria-hidden />
+            Add return route
+          </button>
+          <button type="button" className={`${BUTTON} w-full`} onClick={onMode}>
+            <Footprints className="size-3.5" aria-hidden />
+            {otherMode(route.mode) === "walk" ? "Add walking version" : "Add driving version"}
+          </button>
+        </div>
         <p className={HINT}>
           {text ? <>Visitors see “{text}”. </> : "Visitors see the line only. "}
           Drag the small dots on the line to follow the road. Colour: Appearance below, or Project → Routes for all.

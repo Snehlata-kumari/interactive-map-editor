@@ -88,3 +88,61 @@ export function nearest(scene: Scene, at: Point, not?: Shape): Shape | undefined
   };
   return placesOf(scene).filter((s) => s !== not).sort((a, b) => far(a) - far(b))[0];
 }
+
+type Mode = NonNullable<NonNullable<Shape["route"]>["mode"]>;
+
+/** Typical speeds for a suggested time, km/h. */
+const SPEED_KMH: Record<Mode, number> = { drive: 30, walk: 5, cycle: 15, transit: 25 };
+
+/** A line's length, in widths of the image. */
+function lengthInWidths(scene: Scene, points: Point[]): number {
+  const tall = (scene.height || 1) / (scene.width || 1);
+  return points.slice(1).reduce((sum, [x, y], i) => sum + Math.hypot(x - points[i][0], (y - points[i][1]) * tall) / 100, 0);
+}
+
+/** The image's real width, from a line that is `metres` long on the ground. */
+export function widthFrom(scene: Scene, points: Point[], metres: number): number | undefined {
+  const length = lengthInWidths(scene, points);
+  return length > 0 && metres > 0 ? Math.round(metres / length) : undefined;
+}
+
+/** Distance (and, when the way of travel is known, time) read off a drawn line
+ *  by the scene's scale. Only right on a top-down picture. */
+export function suggestRoute(scene: Scene, points: Point[], mode?: Mode): { distance: number; minutes?: number } | undefined {
+  if (!scene.widthMetres) return;
+  const km = (lengthInWidths(scene, points) * scene.widthMetres) / 1000;
+  return { distance: round2(km), ...(mode && { minutes: Math.max(1, Math.round((km / SPEED_KMH[mode]) * 60)) }) };
+}
+
+/** A copy of a route the other way round; undefined if there is one already. */
+export function returnRoute(scene: Scene, shape: Shape & { route: NonNullable<Shape["route"]> }): Shape | undefined {
+  const { from, to, mode } = shape.route;
+  if (scene.shapes.filter(isRoute).some((r) => r.route.from === to && r.route.to === from && r.route.mode === mode)) return;
+  const label = (id: string) => scene.shapes.find((s) => s.id === id)?.label ?? id;
+  return {
+    ...structuredClone(shape),
+    id: freeId(scene, `${to}-to-${from}`),
+    label: `${label(to)} → ${label(from)}`,
+    points: [...shape.points].reverse(),
+    route: { ...shape.route, from: to, to: from },
+    locked: undefined,
+  };
+}
+
+/** The other way of travel offered for a route: on foot, or by car if it is on foot. */
+export const otherMode = (mode: Mode | undefined): Mode => (mode === "walk" ? "drive" : "walk");
+
+/** The same way travelled differently (its time typed or suggested anew);
+ *  undefined if there is one already. A route with no way said counts as by car. */
+export function modeRoute(scene: Scene, shape: Shape & { route: NonNullable<Shape["route"]> }): Shape | undefined {
+  const { from, to } = shape.route;
+  const mode = otherMode(shape.route.mode);
+  if (scene.shapes.filter(isRoute).some((r) => r.route.from === from && r.route.to === to && r.route.mode === mode)) return;
+  const { distance } = shape.route;
+  return {
+    ...structuredClone(shape),
+    id: freeId(scene, `${from}-to-${to}-${mode}`),
+    route: { from, to, mode, ...(distance !== undefined && { distance }), ...(suggestRoute(scene, shape.points, mode) ?? {}) },
+    locked: undefined,
+  };
+}

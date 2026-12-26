@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Layers, MapPin, Pentagon, Spline } from "lucide-react";
+import { ArrowRight, Layers, Lock, MapPin, Pentagon, Spline } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { shapeColor } from "@/lib/scene-tree";
 import type { Project, Scene } from "@/lib/types";
@@ -57,7 +57,8 @@ export function LayerList({ project, scene, selectedIds, onSelect, onCopyFloors 
                 <Icon className="size-3.5 shrink-0" style={{ color: shapeColor(project, s) }} aria-label={s.kind} />
                 <span className={`max-w-[75%] shrink-0 truncate ${on ? "font-semibold text-action-focus" : "font-medium text-ink"}`}>{s.label || s.id}</span>
                 {s.label && s.label !== s.id && <span className="min-w-0 truncate font-mono text-ink-48">{s.id}</span>}
-                {s.link && <ArrowRight className="ml-auto size-3.5 shrink-0 text-action" aria-label={`Opens ${s.link}`} />}
+                {s.locked && <Lock className="ml-auto size-3 shrink-0 text-ink-48" aria-label="Locked" />}
+                {s.link && <ArrowRight className={`size-3.5 shrink-0 text-action ${s.locked ? "" : "ml-auto"}`} aria-label={`Opens ${s.link}`} />}
               </button>
             </li>
           );

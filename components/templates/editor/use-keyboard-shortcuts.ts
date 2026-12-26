@@ -17,6 +17,9 @@ interface Keys {
   frame: number;
   deleteSelected: () => void;
   duplicateSelected: () => void;
+  copy: () => void;
+  paste: () => void;
+  canPaste: boolean;
   history: { undo: () => void; redo: () => void; value: Project };
   openSearch: () => void;
   select: (ids: string[]) => void;
@@ -50,6 +53,9 @@ export function useKeyboardShortcuts(current: Keys) {
       else if (mod && (key === "y" || (key === "z" && e.shiftKey))) s.history.redo();
       else if (mod && key === "a") s.select(s.scene?.shapes.map((sh) => sh.id) ?? []);
       else if (mod && key === "d" && s.selectedIds.length) s.duplicateSelected();
+      // Text picked on the page is still the browser's to copy.
+      else if (mod && key === "c" && s.selectedIds.length && !window.getSelection()?.toString()) s.copy();
+      else if (mod && key === "v" && s.canPaste) s.paste();
       else if (mod) return;
       else if (key === "?") s.showShortcuts();
       else if (key === "[") s.toggleLeft();
@@ -68,7 +74,7 @@ export function useKeyboardShortcuts(current: Keys) {
             if (!s.selectedIds.includes(sh.id)) return sh;
             // On a turning scene, the outline on screen (hidden there = left alone).
             const shown = sc.orbit && sh.keys?.length ? outlineAt(sh.keys, s.frame) : sh.points;
-            return shown ? s.reshape(sh, shown.map(([x, y]) => [Math.round((x + dx) * 100) / 100, Math.round((y + dy) * 100) / 100])) : sh;
+            return shown && !sh.locked ? s.reshape(sh, shown.map(([x, y]) => [Math.round((x + dx) * 100) / 100, Math.round((y + dy) * 100) / 100])) : sh;
           }),
         }));
       } else {

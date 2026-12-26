@@ -98,6 +98,8 @@ interface Props {
   /** replace = select only these · toggle = shift+click · add = shift+drag box */
   onSelect: (ids: string[], mode: "replace" | "toggle" | "add") => void;
   onCreate: (kind: ShapeKind, points: Point[]) => void;
+  /** Right-click with the Select tool: on a shape (its id) or the empty image. */
+  onMenu: (at: { x: number; y: number; point: Point; shapeId?: string }) => void;
   /** Change shapes' points without an undo step (called on every drag move). */
   onEditShapes: (points: Record<string, Point[]>) => void;
   /** Record an undo step — called once at the start of each drag. */
@@ -484,11 +486,17 @@ export function EditorCanvas(props: Props) {
     const id = (e.currentTarget as Element).getAttribute("data-shape-id")!;
     if (tool === "number") return startNumbering(e);
     if (e.shiftKey) return props.onSelect([id], "toggle");
+    const isLocked = scene.shapes.find((s) => s.id === id)?.locked;
     // Dragging a selected shape moves the whole selection.
     const ids = selectedIds.includes(id) ? selectedIds : [id];
     if (!selectedIds.includes(id)) props.onSelect([id], "replace");
     const originals: Record<string, Point[]> = {};
-    for (const s of scene.shapes) if (ids.includes(s.id)) originals[s.id] = s.points;
+    for (const s of scene.shapes) if (ids.includes(s.id) && !s.locked) originals[s.id] = s.points;
+    if (isLocked) {
+      // Released elsewhere, the drag would count as a click on the image and deselect.
+      swallowClick.current = true;
+      return props.onStatus("Locked. Unlock it in the Inspector or right-click to move it.");
+    }
     startDrag({ type: "move", start: toImage(e.clientX, e.clientY), originals, started: false });
   };
 
@@ -534,6 +542,13 @@ export function EditorCanvas(props: Props) {
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
+  };
+
+  const onContextMenu = (e: React.MouseEvent) => {
+    if (tool !== "select" || aligning) return;
+    e.preventDefault();
+    const shapeId = (e.target as Element).closest("[data-shape-id]")?.getAttribute("data-shape-id") ?? undefined;
+    props.onMenu({ x: e.clientX, y: e.clientY, point: toImage(e.clientX, e.clientY), shapeId });
   };
 
   const onVertexPointerDown = (e: React.PointerEvent) => {
@@ -655,6 +670,7 @@ export function EditorCanvas(props: Props) {
         ref={containerRef}
         {...handlers}
         onPointerDown={onContainerPointerDown}
+        onPointerDownCapture={() => (swallowClick.current = false)}
         onPointerMove={onPointerMove}
         onPointerLeave={() => {
           setCursor(null);
@@ -662,6 +678,7 @@ export function EditorCanvas(props: Props) {
         }}
         onClick={onClick}
         onDoubleClick={onDoubleClick}
+        onContextMenu={onContextMenu}
         className={`absolute inset-x-0 top-0 bottom-7 touch-none select-none ${cursorClass} ${busy ? "cursor-wait" : ""}`}
       >
         <div className="absolute top-0 left-0 origin-top-left" style={{ width: fit.width, height: fit.height, transform }}>
@@ -703,7 +720,7 @@ export function EditorCanvas(props: Props) {
                 strokeDasharray: shape.hidden ? "4 3" : shape.kind === "line" ? shape.style?.dash || undefined : undefined,
                 style: {
                   pointerEvents: shapesClickable ? ("auto" as const) : ("none" as const),
-                  cursor: tool === "select" ? "move" : undefined,
+                  cursor: tool === "select" ? (shape.locked ? "default" : "move") : undefined,
                   // Routes stay faint until they or one of their places is picked: many can cross.
                   opacity: (tool === "detect" && detection) || (isRoute(shape) && !isSel && !selectedIds.some((id) => id === shape.route.from || id === shape.route.to)) ? 0.35 : 1,
                 },
@@ -842,7 +859,7 @@ export function EditorCanvas(props: Props) {
                       data-shape-id={s.id}
                       data-nopan=""
                       onPointerDown={shapesClickable ? onShapePointerDown : undefined}
-                      className={`flex rounded-full ${sel ? "ring-2 ring-action-focus ring-offset-1" : ""} ${tool === "select" ? "cursor-move" : ""}`}
+                      className={`flex rounded-full ${sel ? "ring-2 ring-action-focus ring-offset-1" : ""} ${tool === "select" && !s.locked ? "cursor-move" : ""}`}
                       style={counter}
                     >
                       <PinIcon icon={icon} color={colorOf(s)} size={props.pinSizeOf(s)} disc={props.svgDiscs} title={s.label || s.id} className="pointer-events-none max-w-none" />
@@ -852,7 +869,7 @@ export function EditorCanvas(props: Props) {
                       data-shape-id={s.id}
                       data-nopan=""
                       onPointerDown={shapesClickable ? onShapePointerDown : undefined}
-                      className={`rounded-full border-2 px-1.5 text-xs whitespace-nowrap text-on-fill ${sel ? "border-action-focus" : "border-on-fill"} ${tool === "select" ? "cursor-move" : ""}`}
+                      className={`rounded-full border-2 px-1.5 text-xs whitespace-nowrap text-on-fill ${sel ? "border-action-focus" : "border-on-fill"} ${tool === "select" && !s.locked ? "cursor-move" : ""}`}
                       style={{ ...counter, background: colorOf(s) }}
                     >
                       {tool === "number" ? s.id : s.label || s.id}
@@ -863,7 +880,7 @@ export function EditorCanvas(props: Props) {
             })}
 
           {/* Vertex + midpoint handles (one shape selected) */}
-          {tool === "select" && single && single.kind !== "pin" && (
+          {tool === "select" && single && !single.locked && single.kind !== "pin" && (
             <>
               {single.points.map(([x, y], i) => {
                 const next = single.points[(i + 1) % single.points.length];

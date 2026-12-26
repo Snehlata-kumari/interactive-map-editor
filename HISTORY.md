@@ -3,6 +3,44 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-26 — Dropdown lists have a background again
+
+What: defined the `popover` colour the shadcn Select uses.
+Why: every dropdown list was see-through, so the panel behind it showed through the options.
+Files: `app/globals.css`.
+
+## 2026-12-26 — Viewer: routes draw themselves
+
+What: in the viewer and Preview a route now shows when its destination is picked, draws itself,
+then says its time and distance, using Project → Routes (colour, width, dashed, unit, draw-in,
+show). Reduced-motion visitors get the finished line. Routes no longer show as static lines.
+Why: the line was static here, with no time or distance.
+Files: `lib/route-draw.ts`, `components/organisms/viewer/{route-layer,scene-viewer}.tsx`,
+`tests/route-draw.test.mts`.
+
+## 2026-12-26 — Inspector: one grid for labels and controls
+
+What: Look & effects uses the same label-beside-control rows as the rest of the inspector; the
+label column is 72px everywhere (sliders included); checkbox rows have one height and gap. Shorter
+"Areas" options and "Button" (was "Zoom button") so nothing is cut off or wraps.
+Why: the panel mixed stacked and side labels with uneven spacing.
+Files: `components/atoms/styles.ts`, `components/molecules/{field,slider}.tsx`,
+`components/organisms/editor/{scene-look-section,scene-filters-section,shape-panel,sides-field,day-night-field,unit-data}.tsx`.
+
+## 2026-12-26 — Editor: copy/paste, right-click menu, lock, route copies, map scale, arrange pins
+
+What: copy and paste shapes, also into another scene (⌘C / ⌘V); a right-click menu on the canvas;
+Lock (no moving, reshaping or deleting); "Add return route" and "Add walking / driving version";
+a map scale set from one line, giving routes a suggested distance and time ("Use these"); line up
+and space out selected pins. `locked` and the scene's `widthMetres` are editor-only data, kept in
+the contract's `editor` field.
+Why: less redrawing and typing, and finished work can't be moved by accident.
+Files: `lib/{clipboard,arrange,routes,types,contract-adapter,copy-floors}.ts`,
+`components/molecules/context-menu.tsx`,
+`components/organisms/editor/{shape-menu.ts,arrange-section,route-scale,route-fields,shape-panel,canvas,layer-list,shortcuts-dialog}.tsx`,
+`components/templates/editor/{editor.tsx,use-keyboard-shortcuts.ts}`, `tests/shape-actions.test.mts`,
+`README.md`.
+
 ## 2026-12-26 — Clear message for sign-in from the wrong address
 
 What: a refused origin now says to open the site at its own address, instead of

@@ -85,7 +85,7 @@ export function copyToFloor(shapes: Shape[], sourceFloor: number | null, target:
 
     if (at >= 0) {
       taken.add(at);
-      if (samePoints(result[at].points, source.points)) unchanged.push(result[at].id);
+      if (result[at].locked || samePoints(result[at].points, source.points)) unchanged.push(result[at].id);
       else {
         result[at] = { ...result[at], points: structuredClone(source.points) };
         updated.push(result[at].id);

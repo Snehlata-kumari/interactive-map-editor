@@ -30,7 +30,7 @@ type CGroup = NonNullable<ContractProject["markerCategories"]>[string];
 type CInfo = NonNullable<CHotspot["info"]>;
 
 /** Shape fields the contract has no place for, kept in `editor`. */
-type ShapeExtra = Partial<Pick<Shape, "color" | "hidden" | "style" | "category" | "keys">>;
+type ShapeExtra = Partial<Pick<Shape, "color" | "hidden" | "locked" | "style" | "category" | "keys">>;
 
 /** The project fields the editor holds as `project.contract`. The category /
  *  value definitions are there to read (labels, options); their colours are
@@ -59,6 +59,7 @@ export interface EditorData {
     {
       trace?: Scene["trace"];
       style?: PlotStyle;
+      widthMetres?: number;
       /** Lines (the contract has none). */
       lines?: Shape[];
       shapes?: Record<string, ShapeExtra>;
@@ -201,6 +202,7 @@ export function fromContract(p: ContractProject): Project {
         orbit: s.orbit as Orbit | undefined,
         shapes: shapesOf(s, data),
         trace: extra?.trace,
+        widthMetres: extra?.widthMetres,
         style: extra?.style,
         colorBy: s.colorBy,
         filters: s.filters,
@@ -359,6 +361,7 @@ export function toContract(edited: Project, base?: ContractProject): ContractPro
     const extra: NonNullable<EditorData["scenes"]>[string] = {};
     if (s.trace) extra.trace = s.trace;
     if (s.style) extra.style = s.style;
+    if (s.widthMetres) extra.widthMetres = s.widthMetres;
     const givenShapes = new Map((was?.shapes ?? []).map((x) => [shapeKey(x), x]));
     const baseHotspots = new Map((scene.hotspots ?? []).map((h) => [h.id, h]));
     const baseMarkers = new Map((scene.markers ?? []).map((m) => [m.id, m]));
@@ -373,7 +376,7 @@ export function toContract(edited: Project, base?: ContractProject): ContractPro
       const before = givenShapes.get(shapeKey(shape));
       // Shape fields with no place in the contract (its colours are #rrggbb).
       const ownColor = shape.color && HEX.test(shape.color) ? shape.color : undefined;
-      const kept = compact<ShapeExtra>({ color: ownColor ? undefined : shape.color, hidden: shape.hidden, style: shape.style, keys: shape.keys });
+      const kept = compact<ShapeExtra>({ color: ownColor ? undefined : shape.color, hidden: shape.hidden, locked: shape.locked, style: shape.style, keys: shape.keys });
       if (isRoute(shape) && placeIds.has(shape.route.from) && placeIds.has(shape.route.to)) {
         let r: CRoute = baseRoutes.get(shape.id) ?? { id: shape.id, from: shape.route.from, to: shape.route.to };
         for (const key of ["from", "to", "mode", "distance", "minutes"] as const) r = patch(r, key, shape.route[key], before?.route?.[key]);
@@ -382,7 +385,7 @@ export function toContract(edited: Project, base?: ContractProject): ContractPro
         const color = shape.color && HEX.test(shape.color) ? shape.color : undefined;
         r = patch(r, "color", color, before?.color);
         routes.push(r);
-        const look = compact<ShapeExtra>({ hidden: shape.hidden, style: shape.style, category: shape.category });
+        const look = compact<ShapeExtra>({ hidden: shape.hidden, locked: shape.locked, style: shape.style, category: shape.category });
         if (Object.keys(look).length) (extra.shapes ??= {})[shapeKey(shape)] = look;
         continue;
       }

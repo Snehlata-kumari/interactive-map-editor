@@ -45,7 +45,9 @@ export const LABEL = "text-xs font-medium text-ink-48";
 export const SECTION = "space-y-2 border-b border-hairline px-3 py-3";
 export const SECTION_TITLE = "text-xs font-semibold text-ink";
 /** One property: label on the left, control on the right. */
-export const ROW = "grid grid-cols-[64px_minmax(0,1fr)] items-center gap-2";
+export const ROW = "grid grid-cols-[72px_minmax(0,1fr)] items-center gap-2";
+/** A checkbox with its label: the same height and gap as every other row. */
+export const CHECK = "flex min-h-7 cursor-pointer items-center gap-2 text-xs";
 /** Segmented control (tool pickers, view switchers): soft track, raised white thumb. */
 export const SEGMENTED = "inline-flex gap-0.5 rounded-md bg-parchment p-0.5";
 export const SEGMENT = "cursor-pointer rounded px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-ink-48 hover:text-ink";

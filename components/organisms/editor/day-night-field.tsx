@@ -3,7 +3,7 @@
 import { Checkbox } from "@/components/atoms/checkbox";
 import { X } from "lucide-react";
 import { useState } from "react";
-import { BUTTON, HINT, ICON_ACTION_DANGER, LABEL } from "@/components/atoms/styles";
+import { BUTTON, CHECK, HINT, ICON_ACTION_DANGER, LABEL } from "@/components/atoms/styles";
 import { imageUrl } from "@/lib/browser-store";
 import { type Film, filmOf, type Time, withFilm } from "@/lib/scene-films";
 import { uploadFilm } from "@/lib/scene-image";
@@ -48,7 +48,7 @@ export function DayNightField({ films, onChange, onStatus }: {
 
   return (
     <div className="space-y-2">
-      <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium">
+      <label className={`${CHECK} font-medium`}>
         <Checkbox checked={on} disabled={!!busy} onCheckedChange={(isOn) => toggle(isOn === true)} />
         Day / night view
       </label>

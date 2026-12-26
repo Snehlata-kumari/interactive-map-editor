@@ -1,10 +1,10 @@
 "use client";
 
-import { Compass, Copy, ExternalLink, FilePlus2, FolderOpen, Image as ImageIcon, Keyboard, Layers, ListChecks, Maximize2, PanelLeft, PanelRight, Pentagon, Redo2, Save, Tag, Undo2 } from "lucide-react";
+import { Compass, ClipboardPaste, Copy, ExternalLink, FilePlus2, FolderOpen, Image as ImageIcon, Keyboard, Layers, ListChecks, Maximize2, PanelLeft, PanelRight, Pentagon, Redo2, Save, Tag, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { groupPin } from "@/lib/amenities";
 import { routeSettings } from "@/contract/routes.ts";
-import { attachAll, isRoute, newRoute } from "@/lib/routes";
+import { attachAll, isRoute, modeRoute, newRoute, returnRoute } from "@/lib/routes";
 import { applyAffine, composeAffine, fitAffine, fromPlacement, IDENTITY, invertAffine, type Placement, toPlacement } from "@/lib/affine";
 import { autoAlign, placementWarning } from "@/lib/auto-align";
 import { backupJson, editorStorage, restoreImages, saveProject, serverProject } from "@/lib/browser-store";
@@ -59,6 +59,10 @@ import { usePoc } from "./use-poc";
 import { download, sceneExports } from "./exports";
 import { type ImportKind, ImportDialogs } from "./import-dialogs";
 import { ReferenceBar } from "./reference-bar";
+import { ContextMenu } from "@/components/molecules/context-menu";
+import { shapeMenu } from "@/components/organisms/editor/shape-menu";
+import { arrangePins, type Arrangement } from "@/lib/arrange";
+import { type Clipboard, copyShapes, pasteShapes } from "@/lib/clipboard";
 import { DetectionBanner } from "./detection-banner";
 
 const GUIDE_SEEN = "editor-guide-seen";
@@ -275,10 +279,14 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
 
   const deleteSelected = useCallback(() => {
     if (!selectedIds.length) return;
-    updateScene((s) => ({ ...s, shapes: s.shapes.filter((sh) => !selectedIds.includes(sh.id)) }));
-    say(`Deleted ${selectedIds.length} shape${selectedIds.length > 1 ? "s" : ""}`);
-    setSelectedIds([]);
-  }, [selectedIds, updateScene, say]);
+    const locked = new Set(scene?.shapes.filter((s) => s.locked).map((s) => s.id));
+    const gone = selectedIds.filter((id) => !locked.has(id));
+    if (!gone.length) return say("Locked shapes can't be deleted. Unlock them first.", true);
+    updateScene((s) => ({ ...s, shapes: s.shapes.filter((sh) => !gone.includes(sh.id)) }));
+    const kept = selectedIds.length - gone.length;
+    say(`Deleted ${gone.length} shape${gone.length > 1 ? "s" : ""}${kept ? `, kept ${kept} locked` : ""}`);
+    setSelectedIds(selectedIds.filter((id) => locked.has(id)));
+  }, [selectedIds, scene, updateScene, say]);
 
   /** Copies of the selected shapes, offset a little so they can be seen: one undo step. */
   const duplicateSelected = () => {
@@ -295,11 +303,58 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
           id,
           label: s.label === s.id ? id : s.label,
           points: move(s.points),
+          locked: undefined,
           keys: s.keys?.map((k) => ({ ...k, points: k.points && move(k.points) })),
         };
       }),
     );
     say(picked.length === 1 ? "Duplicated 1 shape" : `Duplicated ${picked.length} shapes`);
+  };
+
+  // ---- Copy and paste, kept while the editor is open so it works across scenes ----
+  const [clipboard, setClipboard] = useState<Clipboard | null>(null);
+  const copySelected = () => {
+    if (!scene) return;
+    if (scene.orbit) return say("Shapes on a turning building can't be copied", true);
+    const next = copyShapes(scene, selectedIds);
+    if (!next) return;
+    setClipboard(next);
+    say(`Copied ${next.shapes.length} shape${next.shapes.length > 1 ? "s" : ""}. ${mod} V pastes, here or in another scene.`);
+  };
+  const paste = (at?: Point) => {
+    if (!scene || !clipboard) return;
+    if (scene.orbit) return say("Can't paste onto a turning building", true);
+    const { shapes, skipped } = pasteShapes(scene, clipboard, idSupply(scene, numbering), at);
+    const left = skipped ? `${skipped} route${skipped > 1 ? "s" : ""} left out: copy their places too` : "";
+    if (!shapes.length) return say(left, true);
+    addShapes(shapes);
+    say(`Pasted ${shapes.length} shape${shapes.length > 1 ? "s" : ""}${left ? `. ${left}` : ""}`, !!left);
+  };
+
+  /** A copy of the selected route: back the other way, or travelled differently. */
+  const copyRoute = (make: typeof returnRoute, done: string, already: string) => {
+    const route = selectedShapes[0];
+    if (!scene || !route || !isRoute(route)) return;
+    const next = make(scene, route);
+    if (!next) return say(already, true);
+    addShapes([next]);
+    say(done);
+  };
+  const addReturnRoute = () => copyRoute(returnRoute, "Return route added. Check its time and distance.", "There is already a route back");
+  const addModeRoute = () => copyRoute(modeRoute, "Added. Check its time.", "There is already a route for that way of travel");
+
+  const arrange = (how: Arrangement) => {
+    const edits = arrangePins(selectedShapes, how);
+    if (!Object.keys(edits).length) return say("The pins are already there");
+    updateScene((s) => ({ ...s, shapes: s.shapes.map((sh) => (edits[sh.id] ? reshape(sh, edits[sh.id]) : sh)) }));
+  };
+
+  /** The right-click menu: where it is, and the spot on the image for a paste. */
+  const [menu, setMenu] = useState<{ x: number; y: number; point: Point } | null>(null);
+  const openMenu = ({ shapeId, ...at }: { x: number; y: number; point: Point; shapeId?: string }) => {
+    if (!shapeId) setSelectedIds([]);
+    else if (!selectedIds.includes(shapeId)) setSelectedIds([shapeId]);
+    setMenu(at);
   };
 
   /** The selection, else every shape, onto other floors: one undo step. */
@@ -316,6 +371,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   /** Turning scenes: the selected shapes (one per stretch of frames) as one shape — one undo step. */
   const combineSelected = () => {
     if (!scene) return;
+    if (selectedShapes.some((s) => s.locked)) return say("Unlock the shapes before combining them", true);
     const result = combineTurning(scene.shapes.filter((s) => selectedIds.includes(s.id)));
     if ("error" in result) return say(result.error, true);
     const { shape, removed } = result;
@@ -682,7 +738,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
    *  added or with the same ids, its lines with the same ids. Hand-placed pins
    *  and other lines stay. */
   const replaceable = (sh: Shape) => {
-    if (!detection) return false;
+    if (!detection || sh.locked) return false;
     const meta = detection.meta;
     if (sh.kind === "polygon") return !meta || meta.some((m) => (m.kind ?? "polygon") === "polygon");
     // pins: in an amenity type being added, or with a new pin's id (an earlier run whose category was cleared)
@@ -963,6 +1019,8 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     { id: "undo", group: "Actions", label: "Undo", keys: `${mod} Z`, icon: Undo2, run: history.undo },
     { id: "redo", group: "Actions", label: "Redo", keys: `${mod} ⇧ Z`, icon: Redo2, run: history.redo },
     ...(selectedIds.length ? [{ id: "duplicate", group: "Actions", label: "Duplicate selected shapes", keys: `${mod} D`, icon: Copy, run: duplicateSelected }] : []),
+    ...(selectedIds.length ? [{ id: "copy", group: "Actions", label: "Copy selected shapes", keys: `${mod} C`, icon: Copy, run: copySelected }] : []),
+    ...(clipboard ? [{ id: "paste", group: "Actions", label: "Paste shapes", keys: `${mod} V`, icon: ClipboardPaste, run: () => paste() }] : []),
     ...(canCopyFloors ? [{ id: "copy-floors", group: "Actions", label: "Copy to other floors", icon: Layers, run: () => setCopyingFloors(true) }] : []),
     { id: "progress", group: "Actions", label: "Progress: what is left to do", icon: ListChecks, run: () => setProgressOpen(true) },
     { id: "labels", group: "Actions", label: showLabels ? "Hide labels" : "Show labels", icon: Tag, run: () => setShowLabels((on) => !on) },
@@ -998,6 +1056,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   const openSearch = () => setSearch(commands());
   useKeyboardShortcuts({
     save, selectedIds, scene, updateScene, reshape, frame: orbitShown, deleteSelected, duplicateSelected, history, openSearch,
+    copy: copySelected, paste: () => paste(), canPaste: !!clipboard,
     select: setSelectedIds, clearDetection: () => setDetection(null), setTool,
     showShortcuts: () => setShortcutsOpen(true), toggleLeft, toggleRight,
   });
@@ -1332,6 +1391,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
                 focusRequest={focusRequest}
                 onSelect={select}
                 onCreate={createShape}
+                onMenu={openMenu}
                 onEditShapes={(edits) =>
                   updateScene((s) => ({ ...s, shapes: s.shapes.map((sh) => (edits[sh.id] ? reshape(sh, edits[sh.id]) : sh)) }), false)
                 }
@@ -1395,6 +1455,10 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
           frame={orbitShown}
           onFrame={turnTo}
           onAddRoute={addRoute}
+          onReturnRoute={addReturnRoute}
+          onModeRoute={addModeRoute}
+          onScale={(widthMetres) => updateScene((s) => ({ ...s, widthMetres }))}
+          onArrange={arrange}
         />
       </SidePanel>
       )}
@@ -1424,6 +1488,26 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
         <Modal onClose={() => setSearch(null)}>
           <CommandPalette commands={search} onClose={() => setSearch(null)} />
         </Modal>
+      )}
+      {menu && scene && (
+        <ContextMenu
+          x={menu.x}
+          y={menu.y}
+          onClose={() => setMenu(null)}
+          items={shapeMenu(scene, selectedShapes, {
+            mod,
+            canPaste: !!clipboard,
+            copy: copySelected,
+            paste: () => paste(menu.point),
+            duplicate: duplicateSelected,
+            remove: deleteSelected,
+            selectAll: () => setSelectedIds(scene.shapes.map((s) => s.id)),
+            change: (patch) => updateShapes(selectedIds, patch),
+            addRoute,
+            returnRoute: addReturnRoute,
+            modeRoute: addModeRoute,
+          })}
+        />
       )}
       {shortcutsOpen && (
         <Modal onClose={() => setShortcutsOpen(false)}>
