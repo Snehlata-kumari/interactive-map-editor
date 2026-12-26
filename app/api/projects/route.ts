@@ -1,3 +1,5 @@
+import { readJson } from "@/lib/request-input";
+import { PROJECT_ACTION, type ProjectAction } from "@/lib/request-schemas";
 import { fileStore } from "@/lib/store/file-store";
 import { OPEN_PROJECT, projectSlug } from "@/lib/store/project-store";
 import type { Project } from "@/lib/types";
@@ -43,7 +45,8 @@ export async function POST(request: Request) {
   if (process.env.NODE_ENV !== "development") {
     return Response.json({ error: "Switching projects is only available in `npm run dev`" }, { status: 403 });
   }
-  const body = (await request.json()) as { action: "new"; title?: string } | { action: "open" | "delete"; name: string };
+  const body = await readJson<ProjectAction>(request, PROJECT_ACTION, "Unknown action");
+  if (body instanceof Response) return body;
 
   if (body.action === "delete") {
     const id = projectSlug(body.name);
@@ -65,13 +68,9 @@ export async function POST(request: Request) {
     return Response.json({ ok: true, filed });
   }
 
-  if (body.action === "new") {
-    const current = await fileStore.get(OPEN_PROJECT);
-    const filed = await fileAwayCurrent();
-    const fresh: Project = { title: body.title?.trim() || "New project", startScene: "", categories: [], scenes: [], style: current?.project.style };
-    await fileStore.save(OPEN_PROJECT, fresh);
-    return Response.json({ ok: true, filed });
-  }
-
-  return Response.json({ error: "Unknown action" }, { status: 400 });
+  const current = await fileStore.get(OPEN_PROJECT);
+  const filed = await fileAwayCurrent();
+  const fresh: Project = { title: body.title?.trim() || "New project", startScene: "", categories: [], scenes: [], style: current?.project.style };
+  await fileStore.save(OPEN_PROJECT, fresh);
+  return Response.json({ ok: true, filed });
 }

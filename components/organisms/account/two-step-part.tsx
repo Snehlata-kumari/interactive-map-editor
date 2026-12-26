@@ -4,10 +4,11 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { toDataURL } from "qrcode";
 import { useState } from "react";
-import { FormField } from "@/components/molecules/form-field";
+import { FormInput } from "@/components/molecules/form-field";
 import { AuthForm } from "@/components/organisms/account/auth-form";
 import { ProfilePart } from "@/components/organisms/account/profile-part";
 import { authCall } from "@/lib/auth-fetch";
+import { CODE, PASSWORD_ONLY } from "@/lib/form-schemas";
 
 interface Setup {
   qr: string;
@@ -28,7 +29,7 @@ function BackupCodes({ codes }: { codes: string[] }) {
   );
 }
 
-const PasswordField = () => <FormField label="Your password" name="password" type="password" autoComplete="current-password" placeholder="Enter your password" required />;
+const PasswordField = () => <FormInput label="Your password" name="password" type="password" autoComplete="current-password" placeholder="Enter your password" required />;
 
 /** Two-step sign-in: a code from an authenticator app after the password. */
 export function TwoStepPart({ isOn, hasPassword }: { isOn: boolean; hasPassword: boolean }) {
@@ -36,15 +37,15 @@ export function TwoStepPart({ isOn, hasPassword }: { isOn: boolean; hasPassword:
   const [setup, setSetup] = useState<Setup>();
   const [newCodes, setNewCodes] = useState<string[]>();
 
-  const start = async ({ password }: Record<string, string>) => {
+  const start = async ({ password }: { password: string }) => {
     const { data, error } = await authCall("two-factor/enable", { password });
     if (!data?.totpURI) return { error: error ?? "That didn't work. Try again." };
     setSetup({ qr: await toDataURL(data.totpURI, { margin: 1 }), secret: new URL(data.totpURI).searchParams.get("secret") ?? "", backupCodes: data.backupCodes ?? [] });
     return {};
   };
 
-  const confirm = async ({ code }: Record<string, string>) => {
-    const { error } = await authCall("two-factor/verify-totp", { code: code.trim() });
+  const confirm = async ({ code }: { code: string }) => {
+    const { error } = await authCall("two-factor/verify-totp", { code });
     if (error) return { error };
     setSetup(undefined);
     router.refresh();
@@ -60,8 +61,8 @@ export function TwoStepPart({ isOn, hasPassword }: { isOn: boolean; hasPassword:
         <Image src={setup.qr} alt="QR code for your authenticator app" width={176} height={176} unoptimized className="mx-auto" />
         <p className="break-all text-muted-foreground">Can&apos;t scan? Enter this key: {setup.secret}</p>
         <BackupCodes codes={setup.backupCodes} />
-        <AuthForm key="confirm" variant="outline" fit action="Turn on" onSubmit={confirm}>
-          <FormField label="Code" name="code" inputMode="numeric" autoComplete="one-time-code" placeholder="6-digit code" required />
+        <AuthForm key="confirm" variant="outline" fit action="Turn on" schema={CODE} onSubmit={confirm}>
+          <FormInput label="Code" name="code" inputMode="numeric" autoComplete="one-time-code" placeholder="6-digit code" required />
         </AuthForm>
       </>
     );
@@ -75,6 +76,7 @@ export function TwoStepPart({ isOn, hasPassword }: { isOn: boolean; hasPassword:
           variant="outline"
           fit
           action="Make new backup codes"
+          schema={PASSWORD_ONLY}
           onSubmit={async ({ password }) => {
             const { data, error } = await authCall("two-factor/generate-backup-codes", { password });
             if (error) return { error };
@@ -89,6 +91,7 @@ export function TwoStepPart({ isOn, hasPassword }: { isOn: boolean; hasPassword:
           variant="outline"
           fit
           action="Turn off"
+          schema={PASSWORD_ONLY}
           onSubmit={async ({ password }) => {
             const { error } = await authCall("two-factor/disable", { password });
             if (error) return { error };
@@ -103,7 +106,7 @@ export function TwoStepPart({ isOn, hasPassword }: { isOn: boolean; hasPassword:
     );
   else
     body = (
-      <AuthForm key="start" variant="outline" fit action="Set up" onSubmit={start}>
+      <AuthForm key="start" variant="outline" fit action="Set up" schema={PASSWORD_ONLY} onSubmit={start}>
         <PasswordField />
       </AuthForm>
     );

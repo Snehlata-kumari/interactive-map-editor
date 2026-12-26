@@ -1,6 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
+import { Map as MapIcon } from "lucide-react";
+import { Spinner } from "@/components/atoms/spinner";
 import { Button } from "@/components/atoms/button";
 import { ConfirmButton } from "@/components/molecules/confirm-button";
 import type { ProjectSummary } from "@/lib/server/team-projects";
@@ -11,8 +15,22 @@ const DELETE_BUTTON = "h-7 cursor-pointer rounded-md px-2 font-medium text-muted
 export function ProjectRow({ project: p, onSend }: { project: ProjectSummary; onSend: (url: string, init: RequestInit) => Promise<void> }) {
   const url = `/api/team/projects/${p.id}`;
   const canManage = p.access === "owner" || p.access === "admin";
+  const [isBusy, setIsBusy] = useState(false);
+  const send = async (to: string, init: RequestInit) => {
+    setIsBusy(true);
+    await onSend(to, init);
+    setIsBusy(false);
+  };
   return (
     <li className="flex flex-wrap items-center gap-2 py-2.5">
+      <span className="flex h-10 w-14 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted text-muted-foreground">
+        {p.cover && !p.deletedAt ? (
+          // Private to the project's people: the browser fetches it, not the image optimiser.
+          <Image src={p.cover} alt="" width={56} height={40} unoptimized className="size-full object-cover" />
+        ) : (
+          <MapIcon className="size-4" aria-hidden />
+        )}
+      </span>
       <span className="min-w-0 flex-1">
         {p.deletedAt ? (
           <span className="block truncate font-medium">{p.title}</span>
@@ -27,12 +45,13 @@ export function ProjectRow({ project: p, onSend }: { project: ProjectSummary; on
           {(p.access === "editor" || p.access === "viewer") && ` · you can ${p.access === "editor" ? "edit" : "view"}`}
         </span>
       </span>
+      {isBusy && <Spinner className="size-3.5 text-muted-foreground" />}
       {p.deletedAt ? (
         <>
-          <Button type="button" variant="outline" size="sm" onClick={() => void onSend(url, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ restore: true }) })}>
+          <Button type="button" variant="outline" size="sm" disabled={isBusy} onClick={() => void send(url, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ restore: true }) })}>
             Restore
           </Button>
-          <ConfirmButton label={`Delete ${p.title} for good`} confirmText="Delete for good?" className={DELETE_BUTTON} onConfirm={() => void onSend(`${url}?forever=1`, { method: "DELETE" })}>
+          <ConfirmButton label={`Delete ${p.title} for good`} confirmText="Delete for good?" className={DELETE_BUTTON} disabled={isBusy} onConfirm={() => void send(`${url}?forever=1`, { method: "DELETE" })}>
             Delete for good
           </ConfirmButton>
         </>
@@ -45,7 +64,7 @@ export function ProjectRow({ project: p, onSend }: { project: ProjectSummary; on
             <Link href={`/projects/${p.id}/share`}>{canManage ? "Share" : "People"}</Link>
           </Button>
           {canManage && (
-            <ConfirmButton label={`Delete ${p.title}`} confirmText="Delete?" className={DELETE_BUTTON} onConfirm={() => void onSend(url, { method: "DELETE" })}>
+            <ConfirmButton label={`Delete ${p.title}`} confirmText="Delete?" className={DELETE_BUTTON} disabled={isBusy} onConfirm={() => void send(url, { method: "DELETE" })}>
               Delete
             </ConfirmButton>
           )}

@@ -137,7 +137,7 @@ export function CopyFloorsDialog({ project, source, shapes, onCopy, onClose }: P
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate text-xs font-medium">{sceneName(project.scenes, scene)}</span>
-                    <span className="block truncate text-[12px] text-ink-48">
+                    <span className="block truncate text-xs text-ink-48">
                       {note}
                       {samePicture && " · same picture"}
                       {misfit && <span className="text-warning"> · different picture shape, outlines may not line up</span>}
@@ -156,7 +156,7 @@ export function CopyFloorsDialog({ project, source, shapes, onCopy, onClose }: P
               </li>
             );
           })}
-          {!shown.length && <li className="px-2 py-3 text-center text-[12px] text-ink-48">No floors to show.</li>}
+          {!shown.length && <li className="px-2 py-3 text-center text-xs text-ink-48">No floors to show.</li>}
         </ul>
       </div>
     </DialogShell>

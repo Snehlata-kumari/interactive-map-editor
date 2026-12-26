@@ -1,5 +1,6 @@
 "use client";
 
+import { DEFAULT_ACCENT } from "@/lib/colours";
 import { Maximize, Minus, Plus } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { applyAffine, composeAffine, rotationDelta, scaleDelta, svgMatrix } from "@/lib/affine";
@@ -732,7 +733,7 @@ export function EditorCanvas(props: Props) {
                   const [cx, cy] = points[0];
                   return (
                     <g key={i} data-index={i} data-nopan="" onClick={onCandidateClick} className="cursor-pointer">
-                      <ellipse cx={cx} cy={cy} rx={1.2 / k} ry={(1.2 / k) * (scene.width / scene.height)} fill={off ? "#a3a3a3" : "#f59e0b"} fillOpacity={off ? 0.2 : 0.35} stroke={off ? "#a3a3a3" : "#b45309"} strokeWidth={2} vectorEffect="non-scaling-stroke" />
+                      <ellipse cx={cx} cy={cy} rx={1.2 / k} ry={(1.2 / k) * (scene.width / scene.height)} className={off ? "fill-guide-off stroke-guide-off" : "fill-guide-strong stroke-guide-edge"} fillOpacity={off ? 0.2 : 0.35} strokeWidth={2} vectorEffect="non-scaling-stroke" />
                       <title>{meta.label}</title>
                     </g>
                   );
@@ -745,7 +746,7 @@ export function EditorCanvas(props: Props) {
                       <polyline
                         points={toSvgPoints(points)}
                         fill="none"
-                        stroke={off ? "#a3a3a3" : (meta.color ?? "#f59e0b")}
+                        style={{ stroke: off ? "var(--color-guide-off)" : (meta.color ?? DEFAULT_ACCENT) }}
                         strokeOpacity={off ? 0.5 : 1}
                         strokeWidth={4}
                         strokeDasharray={meta.style?.dash || undefined}
@@ -763,13 +764,11 @@ export function EditorCanvas(props: Props) {
                     data-nopan=""
                     onClick={onCandidateClick}
                     points={toSvgPoints(points)}
-                    fill={off ? "#737373" : "#f59e0b"}
+                    className={`cursor-pointer ${off ? "fill-guide-off stroke-guide-off" : "fill-guide-strong stroke-guide-edge"}`}
                     fillOpacity={off ? 0.15 : 0.45}
-                    stroke={off ? "#a3a3a3" : "#b45309"}
                     strokeWidth={1.5}
                     strokeDasharray={off ? "3 3" : undefined}
                     vectorEffect="non-scaling-stroke"
-                    className="cursor-pointer"
                   >
                     {detection.meta?.[i] && <title>{detection.meta[i].label}</title>}
                   </polygon>
@@ -796,7 +795,7 @@ export function EditorCanvas(props: Props) {
               r && (
                 <div
                   key={i}
-                  className={`pointer-events-none absolute border-dashed ${i === 0 ? "border-amber-400 bg-amber-300/5" : "border-action-focus bg-action/10"}`}
+                  className={`pointer-events-none absolute border-dashed ${i === 0 ? "border-guide bg-guide/5" : "border-action-focus bg-action/10"}`}
                   style={{ left: `${r.left}%`, top: `${r.top}%`, width: `${r.right - r.left}%`, height: `${r.bottom - r.top}%`, borderWidth: 2 / k }}
                 />
               ),
@@ -821,7 +820,7 @@ export function EditorCanvas(props: Props) {
                     style={{ left: `${left}%`, top: `${top}%`, width: `${w}%`, height: `${h}%` }}
                   >
                     <div
-                      className={`shrink-0 overflow-hidden rounded px-1 text-[11px] text-ellipsis whitespace-nowrap text-white ${tool === "number" ? "bg-action/90" : "bg-black/60"}`}
+                      className={`shrink-0 overflow-hidden rounded px-1 text-2xs text-ellipsis whitespace-nowrap text-on-fill ${tool === "number" ? "bg-action/90" : "bg-shade/60"}`}
                       style={{ transform: `scale(${1 / k})`, maxWidth: `${k * 100}%` }}
                     >
                       {tool === "number" ? s.id : s.label || s.id}
@@ -853,7 +852,7 @@ export function EditorCanvas(props: Props) {
                       data-shape-id={s.id}
                       data-nopan=""
                       onPointerDown={shapesClickable ? onShapePointerDown : undefined}
-                      className={`rounded-full border-2 px-1.5 text-[12px] whitespace-nowrap text-white ${sel ? "border-action-focus" : "border-white"} ${tool === "select" ? "cursor-move" : ""}`}
+                      className={`rounded-full border-2 px-1.5 text-xs whitespace-nowrap text-on-fill ${sel ? "border-action-focus" : "border-on-fill"} ${tool === "select" ? "cursor-move" : ""}`}
                       style={{ ...counter, background: colorOf(s) }}
                     >
                       {tool === "number" ? s.id : s.label || s.id}
@@ -877,7 +876,7 @@ export function EditorCanvas(props: Props) {
                         data-shape-id={single.id}
                         data-index={i}
                         onPointerDown={onVertexPointerDown}
-                        className="h-3 w-3 cursor-pointer rounded-sm border-2 border-action-focus bg-white"
+                        className="h-3 w-3 cursor-pointer rounded-sm border-2 border-action-focus bg-on-fill"
                         style={counter}
                         title="Drag to move · Alt+click to delete"
                       />
@@ -905,12 +904,12 @@ export function EditorCanvas(props: Props) {
           {/* Draft vertices + snap indicator */}
           {draft.map(([x, y], i) => (
             <div key={i} className="pointer-events-none absolute" style={{ left: `${x}%`, top: `${y}%` }}>
-              <div className={`rounded-full border-2 border-action-focus ${i === 0 ? "h-3.5 w-3.5 bg-action/100" : "h-2.5 w-2.5 bg-white"}`} style={counter} />
+              <div className={`rounded-full border-2 border-action-focus ${i === 0 ? "h-3.5 w-3.5 bg-action/100" : "h-2.5 w-2.5 bg-on-fill"}`} style={counter} />
             </div>
           ))}
           {cursor?.snapped && (
             <div className="pointer-events-none absolute" style={{ left: `${cursor.point[0]}%`, top: `${cursor.point[1]}%` }}>
-              <div className="h-4 w-4 rounded-full border-2 border-amber-400" style={counter} />
+              <div className="h-4 w-4 rounded-full border-2 border-guide" style={counter} />
             </div>
           )}
 
@@ -936,7 +935,7 @@ export function EditorCanvas(props: Props) {
       </div>
 
       {props.caption && (
-        <div className="pointer-events-none absolute top-3 right-16 rounded-md bg-tile/90 px-3 py-1.5 text-xs font-medium text-white ">{props.caption}</div>
+        <div className="pointer-events-none absolute top-3 right-16 rounded-md bg-tile/90 px-3 py-1.5 text-xs font-medium text-on-fill ">{props.caption}</div>
       )}
 
       {imageFailed?.src === scene.image && imageFailed.attempt === imageAttempt && (
@@ -1019,7 +1018,7 @@ function AlignBox({ align, zoom, onPointerDown }: { align: AlignState; zoom: num
       data-nopan=""
       data-mode="move"
       onPointerDown={onPointerDown}
-      className="absolute cursor-move border-2 border-amber-400"
+      className="absolute cursor-move border-2 border-guide"
       style={{ left: `${box.left}%`, top: `${box.top}%`, width: `${box.width}%`, height: `${box.height}%`, borderWidth: 2 / zoom }}
     >
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-full w-full overflow-visible">
@@ -1027,9 +1026,9 @@ function AlignBox({ align, zoom, onPointerDown }: { align: AlignState; zoom: num
           // Draw in box-local percent so the preview matches what Apply produces.
           const pts = toSvgPoints(s.points.map((p) => applyBox(svg, { left: 0, top: 0, width: 100, height: 100 }, p)));
           return s.kind === "line" ? (
-            <polyline key={i} points={pts} fill="none" stroke="#fbbf24" strokeWidth={3} vectorEffect="non-scaling-stroke" />
+            <polyline key={i} points={pts} fill="none" className="stroke-guide" strokeWidth={3} vectorEffect="non-scaling-stroke" />
           ) : (
-            <polygon key={i} points={pts} fill="#fde047" fillOpacity={0.45} stroke="#a16207" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+            <polygon key={i} points={pts} className="fill-guide stroke-guide-edge" fillOpacity={0.45} strokeWidth={1} vectorEffect="non-scaling-stroke" />
           );
         })}
       </svg>
@@ -1039,7 +1038,7 @@ function AlignBox({ align, zoom, onPointerDown }: { align: AlignState; zoom: num
           data-nopan=""
           data-mode={c.mode}
           onPointerDown={onPointerDown}
-          className={`absolute h-3 w-3 rounded-sm border border-white bg-amber-400 ${c.className}`}
+          className={`absolute h-3 w-3 rounded-sm border border-on-fill bg-guide ${c.className}`}
           style={{ transform: `scale(${1 / zoom})` }}
         />
       ))}
@@ -1129,7 +1128,7 @@ function PlacementHandles({
         data-mode={mode}
         onPointerDown={onHandleDown}
         title={title}
-        className={`flex h-5 w-5 items-center justify-center border-2 border-white bg-fuchsia-600 text-[12px] text-white shadow ${round ? "rounded-full" : "rounded"} ${cursor}`}
+        className={`flex h-5 w-5 items-center justify-center border-2 border-on-fill bg-align text-xs text-on-fill shadow ${round ? "rounded-full" : "rounded"} ${cursor}`}
         style={counter}
       >
         {label}
@@ -1139,8 +1138,8 @@ function PlacementHandles({
   return (
     <>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
-        <polygon points={c.map(([x, y]) => `${x},${y}`).join(" ")} fill="none" stroke="#c026d3" strokeWidth={2} strokeDasharray="6 4" vectorEffect="non-scaling-stroke" />
-        {!locked && <line x1={topMid[0]} y1={topMid[1]} x2={rotateAt[0]} y2={rotateAt[1]} stroke="#c026d3" strokeWidth={2} vectorEffect="non-scaling-stroke" />}
+        <polygon points={c.map(([x, y]) => `${x},${y}`).join(" ")} fill="none" className="stroke-align" strokeWidth={2} strokeDasharray="6 4" vectorEffect="non-scaling-stroke" />
+        {!locked && <line x1={topMid[0]} y1={topMid[1]} x2={rotateAt[0]} y2={rotateAt[1]} className="stroke-align" strokeWidth={2} vectorEffect="non-scaling-stroke" />}
       </svg>
       {!locked && (
         <>
@@ -1161,7 +1160,7 @@ function PlacementHandles({
         <div key={i}>
           {view !== "development" && (
             <div className="pointer-events-none absolute" style={{ left: `${mapper.toScene(pt.from)[0]}%`, top: `${mapper.toScene(pt.from)[1]}%` }}>
-              <div className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-fuchsia-600 text-[11px] font-bold text-white" style={counter}>
+              <div className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-on-fill bg-align text-2xs font-bold text-on-fill" style={counter}>
                 {i + 1}
               </div>
             </div>
@@ -1173,7 +1172,7 @@ function PlacementHandles({
                 data-index={i}
                 onPointerDown={onPointDown}
                 title="Drag to adjust this matching point"
-                className="flex h-5 w-5 cursor-move items-center justify-center rounded-full border-2 border-white bg-action text-[11px] font-bold text-white"
+                className="flex h-5 w-5 cursor-move items-center justify-center rounded-full border-2 border-on-fill bg-action text-2xs font-bold text-on-fill"
                 style={counter}
               >
                 {i + 1}
@@ -1184,7 +1183,7 @@ function PlacementHandles({
       ))}
       {pending && view !== "plotting" && (
         <div className="pointer-events-none absolute" style={{ left: `${mapper.toScene(pending)[0]}%`, top: `${mapper.toScene(pending)[1]}%` }}>
-          <div className="h-5 w-5 animate-pulse rounded-full border-2 border-dashed border-fuchsia-500" style={counter} />
+          <div className="h-5 w-5 animate-pulse rounded-full border-2 border-dashed border-align" style={counter} />
         </div>
       )}
     </>

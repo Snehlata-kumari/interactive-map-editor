@@ -50,7 +50,7 @@ export function ViewerSearch({ items }: { items: SearchItem[] }) {
 
   if (!open) {
     return (
-      <button ref={opener} type="button" onClick={() => setOpen(true)} className={`${BUTTON_LG} shadow-[0_4px_16px_rgba(0,0,0,0.12)]`} aria-label="Find a place">
+      <button ref={opener} type="button" onClick={() => setOpen(true)} className={`${BUTTON_LG} shadow-lift`} aria-label="Find a place">
         <Search className="size-4" aria-hidden />
         <span className="hidden sm:inline">Find</span>
       </button>

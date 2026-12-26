@@ -88,7 +88,7 @@ export function FileSlot({ draftId, asset, entity, resource, label, files, onAdd
               <span className="min-w-0 flex-1 truncate" title={f.name}>
                 {f.name}
               </span>
-              <span className="shrink-0 text-[12px] text-ink-48">
+              <span className="shrink-0 text-xs text-ink-48">
                 {f.width ? `${f.width} × ${f.height} · ` : ""}
                 {mb(f.bytes)}
               </span>
@@ -137,7 +137,7 @@ export function FileSlot({ draftId, asset, entity, resource, label, files, onAdd
         </div>
       )}
       {error && (
-        <span role="alert" className="block text-[12px] leading-snug text-danger">
+        <span role="alert" className="block text-xs leading-snug text-danger">
           {error}
         </span>
       )}

@@ -36,7 +36,7 @@ export function Field(props: {
   const hintId = useId();
   const described = props.hint ? { "aria-describedby": hintId } : {};
   const hint = props.hint && (
-    <span id={hintId} className={`block text-[12px] leading-snug text-ink-48 ${props.multiline ? "" : "pl-[72px]"}`}>
+    <span id={hintId} className={`block text-xs leading-snug text-ink-48 ${props.multiline ? "" : "pl-18"}`}>
       {props.hint}
     </span>
   );

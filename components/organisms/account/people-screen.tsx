@@ -1,12 +1,15 @@
 "use client";
 
+import { yupResolver } from "@hookform/resolvers/yup";
 import { useCallback, useEffect, useState } from "react";
+import { Controller, FormProvider, useForm } from "react-hook-form";
 import { Button } from "@/components/atoms/button";
-import { Card, CardTitle } from "@/components/atoms/card";
+import { Card, CardDescription, CardTitle } from "@/components/atoms/card";
 import { Spinner } from "@/components/atoms/spinner";
-import { FormField } from "@/components/molecules/form-field";
+import { FormInput } from "@/components/molecules/form-field";
 import { Notice } from "@/components/molecules/notice";
 import { Select } from "@/components/molecules/select";
+import { INVITE } from "@/lib/form-schemas";
 import type { Role } from "@/lib/server/access";
 import type { Invite, Person } from "@/lib/server/users";
 
@@ -20,8 +23,7 @@ export function PeopleScreen({ me }: { me: string }) {
   const [list, setList] = useState<{ users: Person[]; invites: Invite[] }>();
   const [error, setError] = useState<string>();
   const [notice, setNotice] = useState<string>();
-  const [email, setEmail] = useState("");
-  const [role, setRole] = useState<Role>("member");
+  const form = useForm({ resolver: yupResolver(INVITE), defaultValues: { email: "", role: "member" as Role } });
 
   const load = useCallback(async () => {
     const res = await fetch("/api/users");
@@ -44,29 +46,34 @@ export function PeopleScreen({ me }: { me: string }) {
     return res?.ok ? data : null;
   };
 
-  const handleInvite = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleInvite = form.handleSubmit(async ({ email, role }) => {
     const done = await send("/api/users/invites", "POST", { email, role });
     if (!done) return;
     setNotice(done.emailed ? `Invitation emailed to ${email}.` : `No email was sent. Ask ${email} to open the sign-in page and create an account.`);
-    setEmail("");
-  };
+    form.reset({ email: "", role });
+  });
 
   return (
     <div className="space-y-4 text-ink">
       <Card>
-        <form onSubmit={handleInvite} className="flex flex-wrap items-end gap-2">
-          <CardTitle className="basis-full pb-1">Invite someone</CardTitle>
+        <FormProvider {...form}>
+        <form onSubmit={handleInvite} noValidate className="flex flex-wrap items-start gap-2">
+          <div className="basis-full space-y-1 pb-2">
+            <CardTitle>Invite someone</CardTitle>
+            <CardDescription>Admins manage people and can open every project.</CardDescription>
+          </div>
           <div className="min-w-48 flex-1">
-            <FormField label="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@company.com" />
+            <FormInput label="Email" name="email" type="email" required placeholder="name@company.com" />
           </div>
           <div className="flex flex-col gap-1.5">
             <p aria-hidden className="font-medium leading-none">Role</p>
-            <Select className="h-8! w-28!" aria-label="Role" value={role} onChange={(v) => setRole(v as Role)} options={ROLES} />
+            <Controller control={form.control} name="role" render={({ field }) => <Select className="h-8! w-28!" aria-label="Role" value={field.value} onChange={field.onChange} options={ROLES} />} />
           </div>
-          <Button type="submit">Send invite</Button>
+          {/* Level with the inputs, under their labels. */}
+          <Button type="submit" className="mt-4.5" disabled={form.formState.isSubmitting}>Send invite</Button>
           <p className="basis-full text-muted-foreground">They get an account only with this address.</p>
         </form>
+        </FormProvider>
       </Card>
 
       {error && <Notice tone="error">{error}</Notice>}

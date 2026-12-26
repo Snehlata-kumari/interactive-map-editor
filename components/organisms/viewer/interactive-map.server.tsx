@@ -8,7 +8,7 @@ import { InteractiveMap, type InteractiveMapProps } from "./interactive-map";
  * unless they say "use client"):
  *
  *   import { InteractiveMapServer } from "./interactive-map.server";
- *   <InteractiveMapServer className="h-[600px]" />
+ *   <InteractiveMapServer className="h-150" />
  *
  * Can't be imported into a "use client" file — use InteractiveMapClient there.
  */

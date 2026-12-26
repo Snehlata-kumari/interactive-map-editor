@@ -90,7 +90,7 @@ export function RouteFields({ project, scene, shape, onChange, onAdd, onSelect }
                 <RouteIcon className="size-3.5 shrink-0 text-ink-48" aria-hidden />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium text-ink">From {places.find((p) => p.id === r.route.from)?.label}</span>
-                  <span className="block text-[12px] text-ink-48">{[r.route.mode && TRAVEL_MODES[r.route.mode], routeText(r.route, { showDistance: true, showTime: true })].filter(Boolean).join(" · ") || "No time or distance yet"}</span>
+                  <span className="block text-xs text-ink-48">{[r.route.mode && TRAVEL_MODES[r.route.mode], routeText(r.route, { showDistance: true, showTime: true })].filter(Boolean).join(" · ") || "No time or distance yet"}</span>
                 </span>
                 <ArrowRight className="size-3.5 shrink-0 text-action" aria-hidden />
               </button>

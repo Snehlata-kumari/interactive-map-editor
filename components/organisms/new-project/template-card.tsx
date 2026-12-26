@@ -18,7 +18,7 @@ export function TemplateCard({ template, href }: { template: ContractTemplate; h
         <h2 className="text-sm font-semibold text-ink">{template.name}</h2>
         <p className="line-clamp-2 text-xs leading-relaxed text-ink-48">{template.description}</p>
         <div>
-          <h3 className="text-[12px] font-medium text-ink-48">Structure</h3>
+          <h3 className="text-xs font-medium text-ink-48">Structure</h3>
           <p className="mt-0.5 text-xs text-ink">
             {template.levels.map((l, i) => (
               <span key={l.type}>

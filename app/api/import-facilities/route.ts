@@ -1,3 +1,4 @@
+import { readForm } from "@/lib/request-input";
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -29,7 +30,7 @@ const slug = (s: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "") || "imported";
 /** A file's own name, without folders or odd characters. */
-const safeName = (name: string) => path.basename(name).replace(/[^\w.\- ]+/g, "_");
+const safeName = (name: string) => path.basename(name).replace(/[^\w.\- ]+/g, "_").replace(/^\.+/, "") || "file";
 
 // A big map takes 1–2 minutes (Vercel: the plan's limit applies).
 export const maxDuration = 300;
@@ -37,14 +38,15 @@ export const maxDuration = 300;
 export async function POST(request: Request) {
   const { refused } = await gate(request, { costly: true });
   if (refused) return refused;
-  const form = await request.formData();
+  const form = await readForm(request);
+  if (form instanceof Response) return form;
   const hosted = form.has("page");
   // Without the PDF read in the browser the script needs poppler and writes data/projects/ — only on the dev machine.
   if (!hosted && process.env.NODE_ENV !== "development") {
     return Response.json({ error: "Read the map PDF in the browser first" }, { status: 400 });
   }
   const blobUrls = blobUrlsIn(form);
-  const title = String(form.get("title") ?? "").trim() || "Imported project";
+  const title = String(form.get("title") ?? "").trim().slice(0, 200) || "Imported project";
   const files = (key: string) => form.getAll(key);
   const names = form.getAll("phaseNames").map(String); // hosted: a Blob URL has no file name of its own
   const nameOf = (v: FormDataEntryValue, i: number) => (v instanceof File ? v.name : (names[i] ?? ""));

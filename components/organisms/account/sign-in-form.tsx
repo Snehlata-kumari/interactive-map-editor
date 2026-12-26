@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { LINK } from "@/components/atoms/styles";
-import { FormField } from "@/components/molecules/form-field";
+import { FormInput } from "@/components/molecules/form-field";
 import { AuthForm } from "@/components/organisms/account/auth-form";
 import { CodeStep } from "@/components/organisms/account/code-step";
 import { authCall } from "@/lib/auth-fetch";
+import { SIGN_IN } from "@/lib/form-schemas";
 
 /** `children`: the other ways in, shown only before the code step. */
 export function SignInForm({ next, children }: { next: string; children?: React.ReactNode }) {
@@ -18,6 +19,7 @@ export function SignInForm({ next, children }: { next: string; children?: React.
     <>
       <AuthForm
         action="Sign in"
+        schema={SIGN_IN}
         onSubmit={async ({ email, password }) => {
           const { data, error } = await authCall("sign-in/email", { email, password });
           if (error) return { error };
@@ -25,8 +27,8 @@ export function SignInForm({ next, children }: { next: string; children?: React.
           leave();
         }}
       >
-        <FormField label="Email" name="email" type="email" autoComplete="email" placeholder="name@company.com" required />
-        <FormField label="Password" name="password" type="password" autoComplete="current-password" placeholder="Enter your password" required />
+        <FormInput label="Email" name="email" type="email" autoComplete="email" placeholder="name@company.com" required />
+        <FormInput label="Password" name="password" type="password" autoComplete="current-password" placeholder="Enter your password" required />
         <p className="-mt-1 text-right">
           <Link href="/forgot-password" className={LINK}>
             Forgot password?

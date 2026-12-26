@@ -70,7 +70,7 @@ export function SidesField({ project, scene, onChange, onStatus }: {
                     disabled={!joined}
                     onChange={(e) => set(sides.map((s, n) => (n === i ? { ...s, label: e.target.value } : s)))}
                   />
-                  <span className="w-24 shrink-0 truncate text-[12px] text-ink-48" title={of?.title}>{side.scene === scene.id ? "This scene" : (of?.title ?? side.scene)}</span>
+                  <span className="w-24 shrink-0 truncate text-xs text-ink-48" title={of?.title}>{side.scene === scene.id ? "This scene" : (of?.title ?? side.scene)}</span>
                   {joined && side.scene !== scene.id && (
                     <button type="button" className={ICON_ACTION_DANGER} aria-label={`Take off ${side.label}`} title="Take off (the scene stays)" onClick={() => { setOpened(true); set(sides.filter((_, n) => n !== i)); }}>
                       <X className="size-3.5" aria-hidden />

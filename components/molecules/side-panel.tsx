@@ -69,7 +69,7 @@ export function SidePanel({ side, open, name, label, width, min, max, children }
             e.stopPropagation(); // not also nudge the selected shapes
             store(String(clamp(current + (e.key === "ArrowRight" ? 16 : -16) * grow)));
           }}
-          className={`absolute inset-y-0 z-20 w-1.5 cursor-col-resize touch-none outline-none hover:bg-action/40 focus-visible:bg-action ${side === "left" ? "-right-[3px]" : "-left-[3px]"} ${dragged === null ? "" : "bg-action/40"}`}
+          className={`absolute inset-y-0 z-20 w-1.5 cursor-col-resize touch-none outline-none hover:bg-action/40 focus-visible:bg-action ${side === "left" ? "-right-0.75" : "-left-0.75"} ${dragged === null ? "" : "bg-action/40"}`}
         />
       )}
     </div>

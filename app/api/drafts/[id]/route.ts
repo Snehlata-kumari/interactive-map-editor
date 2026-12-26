@@ -1,3 +1,5 @@
+import { readJson } from "@/lib/request-input";
+import { DRAFT } from "@/lib/request-schemas";
 import type { Draft } from "@/lib/draft";
 import { DraftConflict, draftStore } from "@/lib/store/draft-store";
 import { etag, fromEtag } from "@/lib/store/project-store";
@@ -29,7 +31,8 @@ export async function PUT(request: Request, { params }: Ctx) {
   const refused = devOnly();
   if (refused) return refused;
   const { id } = await params;
-  const draft = (await request.json()) as Draft;
+  const draft = await readJson<Draft>(request, DRAFT, "That isn't a draft");
+  if (draft instanceof Response) return draft;
   if (draft.id !== id) return Response.json({ error: "Draft id doesn't match the URL" }, { status: 400 });
   if (!(await draftStore.get(id))) return Response.json({ error: "No such draft" }, { status: 404 });
   try {

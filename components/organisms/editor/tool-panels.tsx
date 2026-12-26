@@ -98,7 +98,7 @@ export function DetectPanel(p: DetectProps) {
   return (
     <div className={PANEL}>
       <PanelHeader icon={ScanSearch} title="Auto-detect — every area at once" />
-      <ol className="list-decimal space-y-0.5 pl-4 text-[12px] leading-snug text-ink-48">
+      <ol className="list-decimal space-y-0.5 pl-4 text-xs leading-snug text-ink-48">
         <li>Click inside <b>one</b> area (away from its label).</li>
         <li>Check the orange results; click any wrong one to skip it.</li>
         <li><b>Add</b> — they get ids from the pattern below.</li>
@@ -168,7 +168,7 @@ export function DetectPanel(p: DetectProps) {
       )}
       <Hint>Size is relative to the sample area. Rectangles suit rectangular areas; turn it off for irregular ones (then raise Smoothing for straighter edges).</Hint>
 
-      <div className="flex items-center justify-between gap-2 rounded-lg bg-parchment px-2.5 py-1.5 text-[12px] text-ink-48">
+      <div className="flex items-center justify-between gap-2 rounded-lg bg-parchment px-2.5 py-1.5 text-xs text-ink-48">
         {p.limit ? "Searching inside the dashed box" : "Shift+drag to search only part of the image"}
         {p.limit && (
           <button type="button" className={LINK} onClick={p.onClearLimit}>
@@ -278,11 +278,11 @@ function IdSource({ numbering, onChange, compact }: { numbering: Numbering; onCh
           <input className={`${INPUT} font-mono`} value={numbering.pattern} onChange={(e) => set({ pattern: e.target.value })} placeholder="MT01-V6-{n:3}" aria-label="ID pattern" />
           {!compact && (
             <div className="flex gap-2">
-              <label className="flex flex-1 items-center gap-1.5 text-[12px] font-medium text-ink-48">
+              <label className="flex flex-1 items-center gap-1.5 text-xs font-medium text-ink-48">
                 Start
                 <input type="number" className={INPUT} placeholder="1" value={numbering.start} onChange={(e) => set({ start: Number(e.target.value) || 0 })} />
               </label>
-              <label className="flex flex-1 items-center gap-1.5 text-[12px] font-medium text-ink-48">
+              <label className="flex flex-1 items-center gap-1.5 text-xs font-medium text-ink-48">
                 Step
                 <input type="number" className={INPUT} placeholder="1" value={numbering.step} onChange={(e) => set({ step: Number(e.target.value) || 1 })} />
               </label>

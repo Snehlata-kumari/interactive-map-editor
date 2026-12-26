@@ -34,7 +34,7 @@ export function DetailsCard({ shape, category, linkTitle, onClose, onEnter }: Pr
       role="dialog"
       aria-label={shape.label || shape.id}
       tabIndex={-1}
-      className={`animate-pop absolute inset-x-2 bottom-2 z-30 max-h-[70%] overflow-y-auto outline-none sm:inset-x-auto sm:top-16 sm:right-4 sm:bottom-auto sm:max-h-[calc(100%-5rem)] sm:w-[22rem] ${SURFACE}`}
+      className={`animate-pop absolute inset-x-2 bottom-2 z-30 max-h-[70%] overflow-y-auto outline-none sm:inset-x-auto sm:top-16 sm:right-4 sm:bottom-auto sm:max-h-[calc(100%-5rem)] sm:w-88 ${SURFACE}`}
     >
       {shape.image && (
         // eslint-disable-next-line @next/next/no-img-element

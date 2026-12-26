@@ -425,7 +425,7 @@ npm run import:facilities -- --xlsx facilities.xlsx --pdf facilities.pdf \\
 import { InteractiveMapServer } from "@/components/organisms/viewer/interactive-map.server";
 
 export default function Page() {
-  return <InteractiveMapServer className="h-[600px] rounded-lg overflow-hidden" />;
+  return <InteractiveMapServer className="h-150 rounded-lg overflow-hidden" />;
 }
 `}</Code>
         <Code lang="tsx">{`
@@ -436,7 +436,7 @@ import { InteractiveMapClient } from "@/components/organisms/viewer/interactive-
 
 export function Explorer() {
   const [scene, setScene] = useState<string>();
-  return <InteractiveMapClient sceneId={scene} onSceneChange={setScene} className="h-[600px]" />;
+  return <InteractiveMapClient sceneId={scene} onSceneChange={setScene} className="h-150" />;
 }
 `}</Code>
         <p>

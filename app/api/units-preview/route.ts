@@ -1,3 +1,5 @@
+import { readJson } from "@/lib/request-input";
+import { UNITS_PREVIEW } from "@/lib/request-schemas";
 import { fetchItems, fetchPage } from "@/contract/units-fetch.ts";
 import type { ContractUnitsSource } from "@/contract/schema.ts";
 import { tokenVariable, urlProblem } from "@/lib/units-setup";
@@ -12,7 +14,7 @@ import { gate } from "@/lib/server/gate";
  * browser and is looked up by the address's host (UNITS_API_TOKEN_<HOST>), so
  * it can't be sent anywhere else.
  */
-type Body = Pick<ContractUnitsSource, "auth" | "header" | "list" | "paging"> & { url?: unknown; all?: boolean };
+type Body = Pick<ContractUnitsSource, "auth" | "header" | "list" | "paging"> & { url: string; all?: boolean };
 
 /** Not a secret: the POC site's own reference API, on this computer. */
 const REFERENCE_TOKEN = "reference-demo-token";
@@ -25,10 +27,11 @@ export async function POST(request: Request) {
   // Only this editor's own pages: another site open in the browser must not
   // make this server call things (a JSON body also forces the browser to ask first).
   const origin = request.headers.get("origin");
-  if ((origin && new URL(origin).host !== request.headers.get("host")) || !request.headers.get("content-type")?.startsWith("application/json")) return refuse("Not from the editor", 403);
+  if (origin && (!URL.canParse(origin) || new URL(origin).host !== request.headers.get("host"))) return refuse("Not from the editor", 403);
 
-  const { url, auth = "none", header = "X-API-Key", list, paging, all } = (await request.json()) as Body;
-  if (typeof url !== "string") return refuse("No address");
+  const body = await readJson<Body>(request, UNITS_PREVIEW, "Check the address and how it is read");
+  if (body instanceof Response) return body;
+  const { url, auth = "none", header = "X-API-Key", list, paging, all } = body;
   const wrong = urlProblem(url);
   if (wrong) return refuse(`The address: ${wrong}`);
 

@@ -114,7 +114,7 @@ export function ProgressDialog({ project, onShow, onClose }: Props) {
                 {g.items.slice(0, open.has(g.id) ? undefined : FIRST).map((item, n) => {
                   const scene = scenes.get(item.scene);
                   return (
-                    <li key={n} className="text-[12px] leading-snug">
+                    <li key={n} className="text-xs leading-snug">
                       {scene && (
                         <button type="button" className={LINK} onClick={() => onShow(scene.id, item.shape)}>
                           {item.shape ? `${item.shape} in ` : ""}

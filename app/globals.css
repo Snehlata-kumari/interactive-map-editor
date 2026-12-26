@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* dark: follows the app's own switch (data-theme), not the computer's setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* Design tokens, after Figma's own interface: white panels, true neutral greys (no
    tint), 1px hairlines and ONE blue for selection, focus and the primary action
    (a shade darker than Figma's, so white text on it stays readable). Names keep
@@ -28,6 +31,27 @@
   --color-hover: rgba(0, 0, 0, 0.05);
   --color-track: rgba(0, 0, 0, 0.2);
   --color-dot: rgba(0, 0, 0, 0.1);
+  /* The same in both themes: what sits on a filled colour, dark bar or picture, and the
+     black that dims behind it (always with an opacity: bg-shade/50). */
+  --color-on-fill: #ffffff;
+  --color-shade: #000000;
+  /* Tools drawn over pictures: guides, the alignment box, the crosshair, focused shapes. */
+  --color-guide: #fbbf24;
+  --color-guide-strong: #f59e0b;
+  --color-guide-edge: #b45309;
+  --color-guide-off: #a3a3a3;
+  --color-align: #c026d3;
+  --color-target: #a3e635;
+  --color-shape-focus: #facc15;
+  /* Shadows, only for things that float. */
+  --shadow-float: 0 4px 16px rgba(0, 0, 0, 0.06);
+  --shadow-lift: 0 4px 16px rgba(0, 0, 0, 0.12);
+  --shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.25);
+  --shadow-dialog: 0 16px 48px rgba(0, 0, 0, 0.18);
+  --shadow-pin: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --shadow-target: 0 0 0 1px rgba(0, 0, 0, 0.6);
+  --drop-shadow-pin: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --text-shadow-label: 0 0 3px rgba(0, 0, 0, 0.8);
   /* Corners: 5px controls, 13px floating panels. */
   --radius-md: 0.3125rem;
   --radius-lg: 0.375rem;
@@ -67,7 +91,7 @@
   --color-card: var(--color-surface);
   --color-card-foreground: var(--color-ink);
   --color-primary: var(--color-action);
-  --color-primary-foreground: #ffffff;
+  --color-primary-foreground: var(--color-on-fill);
   --color-secondary: var(--color-parchment);
   --color-secondary-foreground: var(--color-ink);
   --color-muted: var(--color-parchment);
@@ -78,6 +102,9 @@
   --color-border: var(--color-hairline);
   --color-input: var(--color-hairline-strong);
   --color-ring: var(--color-action-focus);
+  /* Shadows that follow the theme. */
+  --shadow-field: 0 0 0 1px var(--color-action);
+  --shadow-thumb: 0 0 0 1px var(--color-hairline-strong), 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
 /* Type: Inter for the interface, Geist Mono for ids and code. The smallest
@@ -87,6 +114,8 @@
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 @theme {
+  --text-2xs: 0.6875rem; /* counts and marks over the canvas */
+  --text-md: 0.8125rem; /* section headings, docs */
   --text-xs: 0.75rem;
   --text-xs--line-height: 1rem;
 }
@@ -121,11 +150,11 @@ polygon.shape:focus-visible {
   stroke-opacity: 1;
 }
 .shape:focus-visible {
-  stroke: #facc15;
+  stroke: var(--color-shape-focus);
   stroke-width: 3;
 }
 div.shape:focus-visible {
-  outline: 3px solid #facc15;
+  outline: 3px solid var(--color-shape-focus);
   outline-offset: 2px;
   border-radius: 9999px;
 }
@@ -296,4 +325,38 @@ div.shape:focus-visible {
     width: 100%;
     opacity: 0.5;
   }
+}
+
+/* The drawn map (atoms/map-backdrop, map-loader, empty-map). Each animation ends
+   on the finished drawing, which is what reduced motion shows. */
+.map-draw {
+  stroke-dasharray: 1;
+  animation: map-draw 2.4s var(--ease-out-soft) 0.4s backwards;
+}
+.map-loop {
+  stroke-dasharray: 1;
+  animation: map-loop 1.8s ease-in-out infinite;
+}
+.map-corner {
+  animation: map-corner 1.8s ease-in-out infinite backwards;
+}
+.map-pin {
+  animation: map-pin 2.6s var(--ease-out-soft) infinite;
+}
+@keyframes map-draw {
+  from { stroke-dashoffset: 1; fill-opacity: 0; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes map-loop {
+  from { stroke-dashoffset: 1; }
+  60%, 85% { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -1; }
+}
+@keyframes map-corner {
+  0%, 100% { opacity: 0.35; }
+  30% { opacity: 1; }
+}
+@keyframes map-pin {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -6px; }
 }

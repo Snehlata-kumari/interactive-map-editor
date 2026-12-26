@@ -58,7 +58,7 @@ export function DayNightField({ films, onChange, onStatus }: {
             const film = id === "day" ? day : night;
             return (
               <div key={id} className="flex items-center gap-2">
-                <span className="relative h-9 w-16 shrink-0 overflow-hidden rounded-md bg-parchment shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)]">
+                <span className="relative h-9 w-16 shrink-0 overflow-hidden rounded-md bg-parchment inset-ring inset-ring-shade/8">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {film?.poster && <img src={imageUrl(film.poster)} alt="" className="h-full w-full object-cover" />}
                 </span>

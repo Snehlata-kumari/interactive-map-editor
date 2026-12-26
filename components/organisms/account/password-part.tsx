@@ -1,9 +1,10 @@
 "use client";
 
-import { FormField } from "@/components/molecules/form-field";
+import { FormInput } from "@/components/molecules/form-field";
 import { AuthForm } from "@/components/organisms/account/auth-form";
 import { ProfilePart } from "@/components/organisms/account/profile-part";
 import { authCall } from "@/lib/auth-fetch";
+import { CHANGE_PASSWORD, NOTHING } from "@/lib/form-schemas";
 import { MIN_PASSWORD } from "@/lib/server/access";
 
 export function PasswordPart({ email, hasPassword, canSendMail }: { email: string; hasPassword: boolean; canSendMail: boolean }) {
@@ -12,21 +13,22 @@ export function PasswordPart({ email, hasPassword, canSendMail }: { email: strin
       {hasPassword ? (
         <AuthForm
           action="Change password"
+          schema={CHANGE_PASSWORD}
           variant="outline"
           fit
-          onSubmit={async ({ current, password, again }) => {
-            if (password !== again) return { error: "The two new passwords don't match." };
+          onSubmit={async ({ current, password }) => {
             const { error } = await authCall("change-password", { currentPassword: current, newPassword: password, revokeOtherSessions: true });
             return error ? { error } : { done: "Password changed. Other devices were signed out." };
           }}
         >
-          <FormField label="Current password" name="current" type="password" autoComplete="current-password" placeholder="Enter your current password" required />
-          <FormField label="New password" name="password" type="password" autoComplete="new-password" minLength={MIN_PASSWORD} placeholder="Create a new password" required hint={`At least ${MIN_PASSWORD} characters`} />
-          <FormField label="New password again" name="again" type="password" autoComplete="new-password" placeholder="Repeat the new password" required />
+          <FormInput label="Current password" name="current" type="password" autoComplete="current-password" placeholder="Enter your current password" required />
+          <FormInput label="New password" name="password" type="password" autoComplete="new-password" placeholder="Create a new password" required hint={`At least ${MIN_PASSWORD} characters`} />
+          <FormInput label="New password again" name="again" type="password" autoComplete="new-password" placeholder="Repeat the new password" required />
         </AuthForm>
       ) : canSendMail ? (
         <AuthForm
           action="Email me a link to set one"
+          schema={NOTHING}
           variant="outline"
           fit
           onSubmit={async () => {

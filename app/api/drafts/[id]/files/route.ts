@@ -1,3 +1,4 @@
+import { readForm } from "@/lib/request-input";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
@@ -28,7 +29,8 @@ export async function POST(request: Request, { params }: Ctx) {
   const draft = await draftStore.get(id);
   if (!draft) return Response.json({ error: "No such draft" }, { status: 404 });
   const template = await loadTemplate(draft.template.id);
-  const form = await request.formData();
+  const form = await readForm(request);
+  if (form instanceof Response) return form;
   const file = form.get("file");
   const key = String(form.get("asset") ?? "");
   const entity = form.get("entity") ? String(form.get("entity")) : undefined;

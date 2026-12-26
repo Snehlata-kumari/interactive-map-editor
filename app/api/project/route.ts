@@ -1,3 +1,5 @@
+import { readJson } from "@/lib/request-input";
+import { PROJECT } from "@/lib/request-schemas";
 import { fileStore } from "@/lib/store/file-store";
 import { etag, fromEtag, OPEN_PROJECT, VersionConflict } from "@/lib/store/project-store";
 import type { Project } from "@/lib/types";
@@ -21,10 +23,8 @@ export async function PUT(request: Request) {
   if (process.env.NODE_ENV !== "development") {
     return Response.json({ error: "Saving is only available in `npm run dev`" }, { status: 403 });
   }
-  const project = (await request.json()) as Project;
-  if (!Array.isArray(project?.scenes) || typeof project.title !== "string") {
-    return Response.json({ error: "Not a project file" }, { status: 400 });
-  }
+  const project = await readJson<Project>(request, PROJECT, "Not a project file");
+  if (project instanceof Response) return project;
   try {
     const version = await fileStore.save(OPEN_PROJECT, project, fromEtag(request.headers.get("If-Match")));
     return Response.json({ ok: true, version }, { headers: { ETag: etag(version) } });

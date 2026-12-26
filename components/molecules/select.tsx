@@ -33,7 +33,7 @@ export function Select({
       <SelectTrigger aria-label={ariaLabel} className={`${INPUT} cursor-pointer justify-between gap-1 py-0 shadow-none data-[size=default]:h-7 ${className}`}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
-      <SelectContent position="popper" className="apple-ui z-[100] max-h-72 max-w-80">
+      <SelectContent position="popper" className="apple-ui z-100 max-h-72 max-w-80">
         {options.map((o) => (
           <SelectItem key={o.value} value={toItem(o.value)} className="cursor-pointer text-xs">
             {o.label}

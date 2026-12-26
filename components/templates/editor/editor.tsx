@@ -1102,7 +1102,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
 
   return (
     <div className="apple-ui fixed inset-0 flex flex-col bg-parchment text-ink">
-        <a href="#editor-canvas" onClick={(e) => { e.preventDefault(); document.getElementById("editor-canvas")?.focus(); }} className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[70] focus:rounded-md focus:bg-action focus:px-3 focus:py-1.5 focus:text-xs focus:font-medium focus:text-white">
+        <a href="#editor-canvas" onClick={(e) => { e.preventDefault(); document.getElementById("editor-canvas")?.focus(); }} className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-70 focus:rounded-md focus:bg-action focus:px-3 focus:py-1.5 focus:text-xs focus:font-medium focus:text-on-fill">
           Skip to map canvas
         </a>
         <TopBar
@@ -1250,7 +1250,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
               />
             )}
             {/* Side by side: the panel gets its own column, so it covers neither image. */}
-            {plotting && sideBySide && toolPanel && <div className="relative w-[21.5rem] shrink-0 bg-parchment">{toolPanel}</div>}
+            {plotting && sideBySide && toolPanel && <div className="relative w-86 shrink-0 bg-parchment">{toolPanel}</div>}
             {plotting && sideBySide && (
               <ReferencePane
                 trace={plotting}
@@ -1264,7 +1264,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
             )}
             <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
               {!plotting && scene.shapes.length === 0 && !detection && !align && (
-                <div role="region" aria-label="Getting started" className={`animate-drop pointer-events-none absolute ${scene.orbit ? "top-16" : "top-3"} left-1/2 z-20 max-w-md -translate-x-1/2 rounded-xl bg-tile/95 px-4 py-3 text-xs leading-relaxed text-white`}>
+                <div role="region" aria-label="Getting started" className={`animate-drop pointer-events-none absolute ${scene.orbit ? "top-16" : "top-3"} left-1/2 z-20 max-w-md -translate-x-1/2 rounded-xl bg-tile/95 px-4 py-3 text-xs leading-relaxed text-on-fill`}>
                   <b>Draw your first area:</b> pick <b>Polygon</b> (or press <Kbd tone="inverse">P</Kbd>) and click its corners —
                   click the first point to close. Areas with clear edges: <b>Wand</b> (<Kbd tone="inverse">W</Kbd>), one click inside.
                   Each area&apos;s SVG path is in the right panel; <b>File → Download areas as an SVG file</b> exports them all.

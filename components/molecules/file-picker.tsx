@@ -46,7 +46,7 @@ export function FilePicker({
         const files = [...e.dataTransfer.files];
         if (files.length) onFiles(files.slice(0, 1));
       }}
-      className={`flex min-h-[88px] cursor-pointer flex-col gap-1.5 rounded-xl border p-3 transition-colors focus-within:ring-2 focus-within:ring-action/40 ${
+      className={`flex min-h-22 cursor-pointer flex-col gap-1.5 rounded-xl border p-3 transition-colors focus-within:ring-2 focus-within:ring-action/40 ${
         state === "error"
           ? "border-danger/60 bg-danger/5"
           : state === "ok"
@@ -62,9 +62,9 @@ export function FilePicker({
         </span>
         <span className="min-w-0 truncate text-xs font-semibold text-ink">{label}</span>
         {optional && <Badge>optional</Badge>}
-        <span className="ml-auto shrink-0 text-[12px] font-semibold text-action">{value ? "Change" : folder ? "Choose folder" : "Choose file"}</span>
+        <span className="ml-auto shrink-0 text-xs font-semibold text-action">{value ? "Change" : folder ? "Choose folder" : "Choose file"}</span>
       </span>
-      <span className={`text-[12px] leading-snug break-words ${problem ? "text-danger" : "text-ink-48"}`}>
+      <span className={`text-xs leading-snug break-words ${problem ? "text-danger" : "text-ink-48"}`}>
         {problem ? (
           problem
         ) : value ? (

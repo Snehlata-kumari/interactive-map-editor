@@ -15,7 +15,7 @@ export function ConfirmButton({
   children,
   disabled,
   className = "shrink-0 cursor-pointer text-ink-48 hover:text-danger disabled:cursor-default disabled:opacity-40",
-  armedClassName = "shrink-0 cursor-pointer rounded-md px-1.5 py-0.5 text-[12px] font-medium text-danger ring-1 ring-danger ring-inset",
+  armedClassName = "shrink-0 cursor-pointer rounded-md px-1.5 py-0.5 text-xs font-medium text-danger ring-1 ring-danger ring-inset",
 }: {
   /** What the icon does, for screen readers and the tooltip. */
   label: string;

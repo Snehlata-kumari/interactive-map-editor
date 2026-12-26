@@ -31,6 +31,7 @@
     "project:azure-marina": "node scripts/build-azure-marina.mjs"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.29",
     "@vercel/blob": "^3.0.1",
     "better-auth": "^1.7.32",
     "class-variance-authority": "^0.7.1",
@@ -45,9 +46,11 @@
     "radix-ui": "^1.10.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",
+    "react-hook-form": "^7.94.0",
     "server-only": "^0.0.1",
     "sharp": "^0.35.5",
     "tesseract.js": "^5.1.1",
+    "yup": "^1.7.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

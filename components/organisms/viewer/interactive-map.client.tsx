@@ -17,7 +17,7 @@ interface Props extends Omit<InteractiveMapProps, "project"> {
  * the browser — e.g. a static page, or JSON hosted elsewhere):
  *
  *   import { InteractiveMapClient } from "./interactive-map.client";
- *   <InteractiveMapClient className="h-[600px]" />
+ *   <InteractiveMapClient className="h-150" />
  */
 export function InteractiveMapClient({ src, className = "h-full w-full", ...props }: Props) {
   const { project, error, retry } = useProject(src);
@@ -30,7 +30,7 @@ export function InteractiveMapClient({ src, className = "h-full w-full", ...prop
   }
   if (!project) {
     return (
-      <div className={`${className} flex items-center justify-center bg-tile text-white/80`}>
+      <div className={`${className} flex items-center justify-center bg-tile text-on-fill/80`}>
         <Spinner className="size-8" />
       </div>
     );

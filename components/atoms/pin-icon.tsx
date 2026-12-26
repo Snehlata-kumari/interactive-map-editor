@@ -10,7 +10,7 @@ export function PinIcon({ icon, color, size, className = "", title, disc }: { ic
     const glyph = BUILTIN_ICONS[name] ?? BUILTIN_ICONS.info;
     return (
       <span
-        className={`inline-flex shrink-0 items-center justify-center rounded-full border-2 border-white shadow-[0_1px_3px_rgba(0,0,0,0.45)] ${className}`}
+        className={`inline-flex shrink-0 items-center justify-center rounded-full border-2 border-on-fill shadow-pin ${className}`}
         style={{ width: size, height: size, background: color }}
         title={title}
       >
@@ -19,7 +19,7 @@ export function PinIcon({ icon, color, size, className = "", title, disc }: { ic
           width={size * 0.62}
           height={size * 0.62}
           fill="none"
-          stroke="#fff"
+          stroke="currentColor"
           strokeWidth={2}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -32,7 +32,7 @@ export function PinIcon({ icon, color, size, className = "", title, disc }: { ic
   }
   if (disc && /\.svg($|\?)/i.test(icon))
     return (
-      <span className={`inline-flex shrink-0 items-center justify-center rounded-full border-2 border-white shadow-[0_1px_3px_rgba(0,0,0,0.45)] ${className}`} style={{ width: size, height: size, background: color }} title={title}>
+      <span className={`inline-flex shrink-0 items-center justify-center rounded-full border-2 border-on-fill shadow-pin ${className}`} style={{ width: size, height: size, background: color }} title={title}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={icon} alt="" draggable={false} style={{ width: size * 0.62, height: size * 0.62 }} />
       </span>

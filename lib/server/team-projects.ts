@@ -18,6 +18,8 @@ export interface ProjectSummary {
   id: string;
   title: string;
   scenes: number;
+  /** The first scene's picture. */
+  cover: string | null;
   updatedAt: string;
   deletedAt: string | null;
   owner: string;
@@ -46,7 +48,7 @@ export async function listProjects(user: SignedIn): Promise<ProjectSummary[]> {
   await claimInvites(user);
   await destroy(`deleted_at < now() - make_interval(days => $1)`, [TRASH_DAYS]);
   const { rows } = await db()!.query<Omit<ProjectSummary, "access"> & { ownerId: string; memberRole: MemberRole | null }>(
-    `SELECT p.id, p.title, jsonb_array_length(p.data->'scenes') AS scenes, p.updated_at AS "updatedAt", p.deleted_at AS "deletedAt",
+    `SELECT p.id, p.title, jsonb_array_length(p.data->'scenes') AS scenes, p.data->'scenes'->0->>'image' AS cover, p.updated_at AS "updatedAt", p.deleted_at AS "deletedAt",
             o.name AS owner, p.owner_id AS "ownerId", m.role AS "memberRole"
        FROM projects p JOIN "user" o ON o.id = p.owner_id
        LEFT JOIN project_members m ON m.project_id = p.id AND m.user_id = $1

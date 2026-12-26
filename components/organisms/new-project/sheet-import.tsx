@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/molecules/select";
 import { Download, FileSpreadsheet } from "lucide-react";
 import { useRef, useState } from "react";
 import { applySheet, blankSheet, type ImportResult } from "@/lib/draft-import";
@@ -73,11 +74,7 @@ export function SheetImport({ template, draft, onApply }: { template: ContractTe
           {result.sheets.length > 1 && (
             <label className="flex items-center gap-2 text-xs text-ink-80">
               Sheet
-              <select className="rounded-md border border-hairline bg-surface px-2 py-1 text-xs" value={result.sheet} onChange={(e) => read(file, e.target.value)}>
-                {result.sheets.map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
+              <Select aria-label="Sheet" className="!w-48" value={result.sheet} options={result.sheets.map((s) => ({ value: s, label: s }))} onChange={(v) => read(file, v)} />
               <span className={HINT}>{result.sheets.length} sheets in this file; only one is read at a time.</span>
             </label>
           )}
@@ -88,7 +85,7 @@ export function SheetImport({ template, draft, onApply }: { template: ContractTe
             {result.ignored.length > 0 && `. Columns not used: ${result.ignored.join(", ")}`}.
           </Notice>
           {result.problems.length > 0 && (
-            <ul className="max-h-40 space-y-0.5 overflow-y-auto text-[12px] text-ink-80">
+            <ul className="max-h-40 space-y-0.5 overflow-y-auto text-xs text-ink-80">
               {result.problems.slice(0, 100).map((p, i) => (
                 <li key={i}>{p}</li>
               ))}

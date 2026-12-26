@@ -1,5 +1,6 @@
 "use client";
 
+import { CATEGORY_PALETTE } from "@/lib/colours";
 import { FolderOpen, ImageUp, Plus, RotateCw, X } from "lucide-react";
 import { useState } from "react";
 import { sceneName } from "@/lib/scene-tree";
@@ -93,7 +94,7 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onPlac
   const addCategory = () => {
     let n = project.categories.length + 1;
     while (project.categories.some((c) => c.id === `category-${n}`)) n++;
-    const palette = ["#22c55e", "#ef4444", "#f59e0b", "#3b82f6", "#a855f7", "#14b8a6", "#ec4899"];
+    const palette = CATEGORY_PALETTE;
     onChange({
       ...project,
       categories: [...project.categories, { id: `category-${n}`, label: `Category ${n}`, color: palette[(n - 1) % palette.length] }],
@@ -186,7 +187,7 @@ export function ProjectPanel({ project, sceneId, onSelectScene, onChange, onPlac
 
       {(!project.contract || own.length > 0) && (
       <Section title="Categories">
-        <p className="text-[12px] leading-snug text-ink-48">A colour and legend entry, e.g. Available / Sold. Visitors can filter by them. The round button sets the icon its pins show.</p>
+        <p className="text-xs leading-snug text-ink-48">A colour and legend entry, e.g. Available / Sold. Visitors can filter by them. The round button sets the icon its pins show.</p>
         {own.map((c) => (
           <div key={c.id} className="flex items-center gap-1.5">
             <input type="color" aria-label={`Colour for ${c.label}`} value={c.color} onChange={(e) => setCategory(c.id, { color: e.target.value })} className="h-8 w-8 shrink-0 cursor-pointer rounded border border-hairline" />

@@ -54,7 +54,7 @@ export function ReferencePanel(p: Props) {
   return (
     <div className={`${PANEL} !w-80`}>
       <PanelHeader icon={Layers} title="Place the reference image">
-        <label className="flex cursor-pointer items-center gap-1.5 text-[12px] font-medium text-ink-48" title="Hide the handles so it can't be moved by accident">
+        <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-ink-48" title="Hide the handles so it can't be moved by accident">
           <Checkbox checked={!!p.trace.locked} onCheckedChange={p.onLock} /> Lock
         </label>
       </PanelHeader>
@@ -99,7 +99,7 @@ export function ReferencePanel(p: Props) {
           ))}
         </div>
         {points.length > 0 && (
-          <ol className="space-y-0.5 text-[12px] text-ink-80">
+          <ol className="space-y-0.5 text-xs text-ink-80">
             {points.map((pt, i) => (
               <li key={i} className="flex items-center gap-2 font-mono">
                 <span className="w-4 text-right">{i + 1}.</span>
@@ -125,7 +125,7 @@ export function ReferencePanel(p: Props) {
             + Add matching point {points.length < MIN_POINTS[warp] && `(${points.length}/${MIN_POINTS[warp]})`}
           </button>
         )}
-        <div className="text-[12px] font-medium text-ink-80">{p.fitText}</div>
+        <div className="text-xs font-medium text-ink-80">{p.fitText}</div>
         {points.length > 0 && (
           <button type="button" className={LINK_MUTED} onClick={p.onClearPoints} disabled={p.trace.locked}>
             Clear all points

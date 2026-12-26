@@ -3,6 +3,93 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-26 — Input validation: yup on the routes, react-hook-form on the forms
+
+Why: several routes trusted the request body; bad input crashed them or was saved.
+
+- Route bodies are checked with yup; a JSON route refuses a body not sent as JSON,
+  a form route one from another site. Also: generate mode, import file names,
+  uploaded pictures and the plot sheet size.
+- Forms that submit use react-hook-form with yup messages under each field.
+
+Files: `app/api/`, `lib/request-input.ts`, `lib/request-schemas.ts`,
+`lib/form-schemas.ts`, `lib/server/project-body.ts`, `components/`,
+`tests/request-input.test.mts`, `package.json`.
+
+## 2026-12-26 — Design system consistency pass
+
+Why: components still carried their own colours, font sizes and shadows, and some
+of that broke the dark theme.
+
+- New tokens in `app/globals.css` (on-fill, shade, guide / align / target, shadows,
+  `text-2xs`, `text-md`); components use them. Saved colours moved to `lib/colours.ts`.
+- Fixed: shadcn `dark:` styles followed the computer's theme, not the editor's switch;
+  some hovers could not be seen in dark mode.
+- Two native dropdowns now use the app's `Select`; the last-resort error page uses the stylesheet.
+- `check:structure` also catches palette classes, one-off styles and native `<select>`.
+
+Files: `app/`, `components/`, `lib/colours.ts`, `scripts/check-structure.sh`,
+`scripts/structure-baseline.txt`, `docs/standards.md`.
+
+## 2026-12-26 — Logo redrawn
+
+Why: the plot in the mark was lopsided and the pin sat off centre against its
+top edge. It is now a square plot with four handles and a centred pin.
+
+Files: `app/icon.svg`, `components/atoms/logo.tsx`.
+
+## 2026-12-26 — Placement and type pass on the sign-in demo and account pages
+
+Why: the demo's result card covered a villa plot, the route started under the
+caption, the logo sat far from the form, and some account screens looked unfinished.
+
+- Result card is shorter (one line of figures) and the route starts higher.
+- The logo sits directly over the sign-in form.
+- Profile sections have the heading on the left and fields on the right.
+- The background drawing on account pages is fainter.
+- A project with no scenes shows what to do next, with example pictures.
+- On phones the back button there is just the arrow, so the project name fits.
+
+Files: `components/templates/{auth-shell,new-project-shell}.tsx`,
+`components/molecules/{map-showcase-chrome.tsx,map-showcase-timeline.ts}`,
+`components/organisms/account/profile-part.tsx`,
+`components/organisms/team/shared-view.tsx`.
+
+## 2026-12-26 — Sign-in demo: true outlines and more of the editor
+
+The hotel is traced along its real silhouette (towers, spires, arch); villa plots are coloured by
+status with a legend; the editor's tool bar lights the tool in use; smaller pins and labels. The
+editor has no measuring tool: distances on a real map come from the landmarks spreadsheet.
+
+Files: `components/molecules/{map-showcase,map-showcase-chrome,map-showcase-marks,map-showcase-timeline}`.
+
+## 2026-12-26 — Fuller sign-in demo, narrower form, titles and subtitles
+
+The demo now also pins amenities and measures a distance in km (sample figures). The form sits in a
+narrow column with no artwork behind it. Sign-in pages and the project, share and invite cards have
+a title and a line under it.
+No route-level `loading.tsx`: with one, Next answers 200 before the access check, so 404s and
+redirects lost their status.
+
+Files: `components/molecules/{map-showcase,map-showcase-marks,map-showcase-timeline}`,
+`components/templates/{auth-shell,new-project-shell}.tsx`, `components/atoms/card.tsx`,
+`components/organisms/{team/{projects,share}-screen,account/people-screen}.tsx`,
+`app/{sign-in,sign-up,reset-password}/page.tsx`.
+
+## 2026-12-26 — Logo, real photos, map artwork and loading states
+
+New logo (our own drawing: a plot with its corner handles and a pin). Sign-in pages have the form on
+the right and, on the left, an animated demo on a real photo (trace an area, draw a route, then the
+details a visitor gets; the figures are samples); project rows show their first picture; an empty list shows
+example photos. Account pages have a drawn masterplan behind them; loading lists show a plot outline
+drawing itself; buttons that wait show a spinner. Reduced motion shows the finished drawings.
+
+The photos are ones already in `public/`; their licence isn't recorded in the repo.
+
+Files: `components/atoms/{logo,map-backdrop,map-loader}.tsx`, `components/molecules/{map-showcase,map-showcase-timeline,example-shots}`,
+`app/icon.svg`, `app/globals.css`, `components/templates/{auth-shell,new-project-shell}.tsx`, `components/organisms/{team/*,account/people-screen,editor/top-bar}.tsx`,
+`lib/server/team-projects.ts`.
+
 ## 2026-12-26 — Forms follow the design system
 
 Every field has a placeholder; each card has the same 13px heading; the access dropdowns have a

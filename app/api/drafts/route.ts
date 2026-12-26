@@ -1,3 +1,5 @@
+import { readJson } from "@/lib/request-input";
+import { NEW_DRAFT, type NewDraft } from "@/lib/request-schemas";
 import { emptyDraft } from "@/lib/draft";
 import { draftStore } from "@/lib/store/draft-store";
 import { loadTemplate } from "@/lib/templates/registry";
@@ -23,8 +25,10 @@ export async function POST(request: Request) {
   if (denied) return denied;
   const refused = devOnly();
   if (refused) return refused;
-  const { template: id, name } = (await request.json()) as { template?: string; name?: string };
-  const template = id ? await loadTemplate(id, { registered: true }) : undefined;
+  const body = await readJson<NewDraft>(request, NEW_DRAFT, "Choose a template");
+  if (body instanceof Response) return body;
+  const { template: id, name } = body;
+  const template = await loadTemplate(id, { registered: true });
   if (!template) return Response.json({ error: `No registered template "${id}"` }, { status: 404 });
   const draft = emptyDraft(template, draftStore.newId());
   const nameField = template.project?.find((f) => f.target === "name");

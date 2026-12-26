@@ -67,7 +67,7 @@ function FieldList({ fields }: { fields: Field[] }) {
           {f.options && (
             <span className="mt-1 flex flex-wrap gap-1">
               {f.options.map((o) => (
-                <span key={o.value} className="inline-flex items-center gap-1 rounded bg-parchment px-1.5 py-0.5 text-[12px] text-ink-80">
+                <span key={o.value} className="inline-flex items-center gap-1 rounded bg-parchment px-1.5 py-0.5 text-xs text-ink-80">
                   {o.color && <span className="size-2 rounded-full" style={{ background: o.color }} />}
                   {o.label}
                 </span>
@@ -111,8 +111,8 @@ export function TemplateRequirements({ template }: { template: ContractTemplate 
                 {l.optional && <span className="font-normal text-ink-48"> · optional</span>}
                 <span className="font-normal text-ink-48"> · add as many as needed</span>
               </p>
-              {template.fields[l.type]?.length ? <FieldList fields={template.fields[l.type]} /> : <p className="text-[12px] text-ink-48">A name; no other data.</p>}
-              {l.labelStyles && <p className="text-[12px] text-ink-48">Label styles (optional): {l.labelStyles.map(labelStyleName).join(", ")}</p>}
+              {template.fields[l.type]?.length ? <FieldList fields={template.fields[l.type]} /> : <p className="text-xs text-ink-48">A name; no other data.</p>}
+              {l.labelStyles && <p className="text-xs text-ink-48">Label styles (optional): {l.labelStyles.map(labelStyleName).join(", ")}</p>}
             </li>
           ))}
         </ol>
@@ -122,15 +122,15 @@ export function TemplateRequirements({ template }: { template: ContractTemplate 
           {template.assets.map((a) => (
             <li key={`${a.level}/${a.id}`} className="text-xs">
               <span className="font-medium text-ink">{a.label}</span> <span className="text-ink-48">· {levelLabel(a.level)}</span>
-              <span className="block text-[12px] text-ink-48">{assetNote(a)}</span>
-              <span className="block text-[12px] leading-snug text-ink-48">{a.spec}</span>
+              <span className="block text-xs text-ink-48">{assetNote(a)}</span>
+              <span className="block text-xs leading-snug text-ink-48">{a.spec}</span>
             </li>
           ))}
         </ul>
       </Card>
       {!!template.resources?.length && (
         <Card title="Shared media" count={template.resources.length}>
-          <p className="text-[12px] leading-snug text-ink-48">Made once and given to many units (by type, by building…); a unit can still have its own.</p>
+          <p className="text-xs leading-snug text-ink-48">Made once and given to many units (by type, by building…); a unit can still have its own.</p>
           <ul className="space-y-1.5">
             {template.resources.map((r) => (
               <li key={r.kind} className="text-xs">

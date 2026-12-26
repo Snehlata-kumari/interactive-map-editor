@@ -1,3 +1,4 @@
+import { readForm } from "@/lib/request-input";
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -36,7 +37,8 @@ export async function POST(request: Request) {
   if (process.env.NODE_ENV !== "development") {
     return Response.json({ error: "Uploading is only available in `npm run dev`" }, { status: 403 });
   }
-  const form = await request.formData();
+  const form = await readForm(request);
+  if (form instanceof Response) return form;
   const file = form.get("file");
   if (!(file instanceof File)) return Response.json({ error: "No file" }, { status: 400 });
   const units = form.get("units");
@@ -46,7 +48,10 @@ export async function POST(request: Request) {
   const name = path.basename(file.name).toLowerCase().replace(/[^a-z0-9._-]+/g, "-");
   if (!ALLOWED.test(name)) return Response.json({ error: "Unsupported file type" }, { status: 400 });
 
+  const data = Buffer.from(await file.arrayBuffer());
+  // A picture must be one: it replaces whatever had its name.
+  if (/\.(png|jpe?g|webp|avif|gif)$/.test(name) && !sniffMime(data)?.startsWith("image/")) return Response.json({ error: "Not a readable image" }, { status: 400 });
   await mkdir(UPLOAD_DIR, { recursive: true });
-  await writeFile(path.join(UPLOAD_DIR, name), Buffer.from(await file.arrayBuffer()));
+  await writeFile(path.join(UPLOAD_DIR, name), data);
   return Response.json({ src: `/scenes/${name}` });
 }

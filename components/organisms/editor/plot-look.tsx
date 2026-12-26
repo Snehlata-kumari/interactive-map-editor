@@ -1,5 +1,6 @@
 "use client";
 
+import { DEFAULT_ACCENT } from "@/lib/colours";
 import { Checkbox } from "@/components/atoms/checkbox";
 import { useState } from "react";
 import type { PlotStyle, Project } from "@/lib/types";
@@ -102,7 +103,7 @@ export function PlotLook({ project, sceneId, onChange }: { project: Project; sce
           <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-ink">
             <Checkbox
               checked={!!hoverColour}
-              onCheckedChange={(isOn) => write(isOn === true ? { hoverFill: "#f59e0b", hoverStroke: "#f59e0b" } : { hoverFill: undefined, hoverStroke: undefined })}
+              onCheckedChange={(isOn) => write(isOn === true ? { hoverFill: DEFAULT_ACCENT, hoverStroke: DEFAULT_ACCENT } : { hoverFill: undefined, hoverStroke: undefined })}
             />
             Colour on hover
           </label>
@@ -116,11 +117,11 @@ export function PlotLook({ project, sceneId, onChange }: { project: Project; sce
             />
           )}
         </div>
-        <p className="text-[12px] leading-snug text-ink-48">Off: the area keeps its own (category) colour, just stronger.</p>
+        <p className="text-xs leading-snug text-ink-48">Off: the area keeps its own (category) colour, just stronger.</p>
       </div>
 
       <div className="flex items-start justify-between gap-2 border-t border-hairline pt-2.5">
-        <p className="text-[12px] leading-snug text-ink-48">
+        <p className="text-xs leading-snug text-ink-48">
           Saved as <code>style</code> on the {scope === "project" ? "project" : "scene"}. Fine-tune it in File → Edit JSON. A category&apos;s or plot&apos;s own style still wins.
         </p>
         {Object.keys(style).length > 0 && (

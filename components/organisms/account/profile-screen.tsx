@@ -8,6 +8,7 @@ import { PasswordPart } from "@/components/organisms/account/password-part";
 import { ProfilePart } from "@/components/organisms/account/profile-part";
 import { TwoStepPart } from "@/components/organisms/account/two-step-part";
 import { authCall } from "@/lib/auth-fetch";
+import { NOTHING } from "@/lib/form-schemas";
 import type { Role } from "@/lib/server/access";
 import { signOut } from "@/lib/use-account";
 
@@ -31,6 +32,7 @@ export function ProfileScreen({ name, email, role, hasPassword, isTwoStepOn, can
       <TwoStepPart isOn={isTwoStepOn} hasPassword={hasPassword} />
       <ProfilePart title="Devices" description="Where you are signed in.">
         <AuthForm
+          schema={NOTHING}
           action="Sign out other devices"
           variant="outline"
           fit

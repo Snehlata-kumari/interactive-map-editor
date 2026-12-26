@@ -1,15 +1,18 @@
 "use client";
 
+import { yupResolver } from "@hookform/resolvers/yup";
 import { ConfirmButton } from "@/components/molecules/confirm-button";
 import { Modal } from "@/components/organisms/common/modal";
 import { FileSpreadsheet, Folder, LayoutTemplate, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { deleteProject, editorStorage, listProjects, newProject, openProject } from "@/lib/browser-store";
 import { Spinner } from "@/components/atoms/spinner";
 import { BUTTON, INPUT, LABEL, LINK, PRIMARY_BUTTON } from "@/components/atoms/styles";
 import { Select } from "@/components/molecules/select";
 import { createDraft, draftHref } from "@/lib/draft-client";
+import { NEW_PROJECT } from "@/lib/form-schemas";
 import { useTemplates } from "@/lib/use-templates";
 import { ImportFacilities } from "./import-facilities";
 
@@ -41,8 +44,8 @@ interface Props {
  */
 export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Props) {
   const [projects, setProjects] = useState<Entry[] | null>(null);
-  const [newTitle, setNewTitle] = useState("");
-  const [template, setTemplate] = useState("");
+  const { register, control, handleSubmit, formState } = useForm({ resolver: yupResolver(NEW_PROJECT), defaultValues: { title: "", template: "" } });
+  const [newTitle = "", template] = useWatch({ control, name: ["title", "template"] });
   const [busy, setBusy] = useState(false);
   const [importing, setImporting] = useState(false);
   const [refresh, setRefresh] = useState(0);
@@ -132,28 +135,35 @@ export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Pro
 
       <form
         className="space-y-1.5"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!newTitle.trim()) return;
-          if (template) void startOnTemplate();
-          else void switchTo({ action: "new", title: newTitle });
-        }}
+        noValidate
+        onSubmit={handleSubmit(({ title }) => (template ? startOnTemplate() : switchTo({ action: "new", title })))}
       >
         <span className={LABEL}>New project</span>
+        <Controller
+          control={control}
+          name="template"
+          render={({ field }) => (
         <Select
-          value={template}
-          onChange={setTemplate}
+          value={field.value}
+          onChange={field.onChange}
           aria-label="Template for the new project"
           options={[{ value: "", label: "Blank (no template)" }, ...(templates ?? []).map((t) => ({ value: t.id, label: `${t.name} · v${t.version}` }))]}
         />
+          )}
+        />
         <div className="flex gap-1.5">
-          <input aria-label="New project name" className={INPUT} value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Name, e.g. Marina Residences" />
+          <input aria-label="New project name" className={INPUT} {...register("title")} aria-invalid={!!formState.errors.title || undefined} placeholder="Name, e.g. Marina Residences" />
           <button type="submit" className={`${PRIMARY_BUTTON} shrink-0`} disabled={busy || !newTitle.trim()}>
             {busy ? <Spinner className="size-3.5" /> : <Plus className="size-3.5" aria-hidden />}
             {template ? "Continue" : "Create"}
           </button>
         </div>
-        <p className="text-[12px] leading-snug text-ink-48">
+        {formState.errors.title && (
+          <p role="alert" className="text-xs text-danger">
+            {formState.errors.title.message}
+          </p>
+        )}
+        <p className="text-xs leading-snug text-ink-48">
           {template
             ? "Opens the template's form; the project is made from it at the end."
             : <>“{title}” is {dirty ? "saved first, then " : ""}kept, so you can open it again.</>}
@@ -194,7 +204,7 @@ export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Pro
                     {p.title}
                     {repeated(p) && <span className="ml-1.5 font-mono font-normal text-ink-48">{p.name}</span>}
                   </span>
-                  <span className="block truncate text-[12px] leading-tight text-ink-48">
+                  <span className="block truncate text-xs leading-tight text-ink-48">
                     {p.scenes} scene{p.scenes === 1 ? "" : "s"} · edited {editedOn(p.updated)}
                   </span>
                 </span>
@@ -208,7 +218,7 @@ export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Pro
             ))}
           </ul>
         )}
-        {projects !== null && projects.length > 0 && <p className="mt-1 text-[12px] leading-snug text-ink-48">“{title}” is open, so it isn&apos;t listed: to delete it, open another first.</p>}
+        {projects !== null && projects.length > 0 && <p className="mt-1 text-xs leading-snug text-ink-48">“{title}” is open, so it isn&apos;t listed: to delete it, open another first.</p>}
       </div>
 
       <button type="button" className={`${BUTTON} w-full`} disabled={busy} onClick={() => setImporting(true)}>

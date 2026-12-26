@@ -23,13 +23,13 @@ interface Props {
 
 const CENTRED = "animate-drop left-1/2 w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2";
 // Centred in what the panel (left) and the zoom buttons (right) leave; on a narrow screen, as usual.
-const BESIDE = "animate-fade max-md:animate-drop max-md:left-1/2 max-md:w-max max-md:max-w-[calc(100%-1.5rem)] max-md:-translate-x-1/2 md:right-16 md:left-[19.5rem] md:mx-auto md:w-fit";
+const BESIDE = "animate-fade max-md:animate-drop max-md:left-1/2 max-md:w-max max-md:max-w-[calc(100%-1.5rem)] max-md:-translate-x-1/2 md:right-16 md:left-78 md:mx-auto md:w-fit";
 
 /** Over the canvas while detected or generated shapes wait to be added. */
 export function DetectionBanner({ count, noun, replaceWhat, replaceExisting, onReplaceExisting, onAdd, onDiscard, besidePanel, review }: Props) {
   const mod = useModKey();
   return (
-    <div className={`absolute top-3 z-20 flex ${besidePanel ? BESIDE : CENTRED} flex-wrap items-center justify-center gap-x-3 gap-y-1.5 rounded-lg bg-tile/95 px-5 py-2.5 text-xs font-medium text-white`}>
+    <div className={`absolute top-3 z-20 flex ${besidePanel ? BESIDE : CENTRED} flex-wrap items-center justify-center gap-x-3 gap-y-1.5 rounded-lg bg-tile/95 px-5 py-2.5 text-xs font-medium text-on-fill`}>
       {count} {noun} found — not in your project until you add them
       {replaceWhat && (
         <label className="flex items-center gap-1 font-normal" title={`Removes the earlier results of the same kinds and adds these instead (${mod} Z undoes)`}>
@@ -44,14 +44,14 @@ export function DetectionBanner({ count, noun, replaceWhat, replaceExisting, onR
         Discard
       </button>
       {review && (
-        <div className="flex basis-full flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-white/15 pt-2 font-normal">
-          <span className="text-white/70">Review</span>
+        <div className="flex basis-full flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-on-fill/15 pt-2 font-normal">
+          <span className="text-on-fill/70">Review</span>
           {review.onCompare && (
             <button type="button" onClick={review.onCompare} className={ON_DARK_BUTTON}>
               Compare on reference
             </button>
           )}
-          <span className="text-white/70">Nudge all</span>
+          <span className="text-on-fill/70">Nudge all</span>
           <span className="flex items-center gap-0.5">
             {(
               [
@@ -70,7 +70,7 @@ export function DetectionBanner({ count, noun, replaceWhat, replaceExisting, onR
                   const step = e.shiftKey ? 0.5 : 0.1;
                   review.onNudge(dx * step, dy * step * review.aspect);
                 }}
-                className="flex size-6 cursor-pointer items-center justify-center rounded-md bg-white/15 hover:bg-white/25"
+                className="flex size-6 cursor-pointer items-center justify-center rounded-md bg-on-fill/15 hover:bg-on-fill/25"
               >
                 <Icon className="size-3.5" aria-hidden />
               </button>

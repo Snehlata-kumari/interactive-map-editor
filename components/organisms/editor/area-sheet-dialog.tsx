@@ -102,7 +102,7 @@ export function AreaSheetDialog({ project, onApply, onClose }: Props) {
             {plan.problems.length > 0 && `. ${plan.problems.length} row${plan.problems.length === 1 ? "" : "s"} skipped`}.
           </Notice>
           {plan.problems.length > 0 && (
-            <ul className="max-h-48 space-y-0.5 overflow-y-auto text-[12px] text-ink-80">
+            <ul className="max-h-48 space-y-0.5 overflow-y-auto text-xs text-ink-80">
               {plan.problems.slice(0, SHOWN).map((p, i) => (
                 <li key={i}>{p}</li>
               ))}

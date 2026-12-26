@@ -1,5 +1,6 @@
 "use client";
 
+import { DEFAULT_ACCENT } from "@/lib/colours";
 import { Checkbox } from "@/components/atoms/checkbox";
 import { HINT, INPUT, LINK } from "@/components/atoms/styles";
 import { LabelTip } from "@/components/molecules/label-tip";
@@ -50,7 +51,7 @@ export function SceneLookSection({ project, scene, onChange }: { project: Projec
 
       <div className="flex h-7 items-center gap-2">
         <label className={CHECK}>
-          <Checkbox checked={!!look.hotspotColor} onCheckedChange={(isOn) => set({ hotspotColor: isOn === true ? "#f59e0b" : undefined })} />
+          <Checkbox checked={!!look.hotspotColor} onCheckedChange={(isOn) => set({ hotspotColor: isOn === true ? DEFAULT_ACCENT : undefined })} />
           Highlight colour
         </label>
         {look.hotspotColor && <input type="color" aria-label="Highlight colour value" value={look.hotspotColor} onChange={(e) => set({ hotspotColor: e.target.value })} className="h-7 w-10 cursor-pointer rounded border border-hairline" />}

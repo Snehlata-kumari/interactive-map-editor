@@ -1,3 +1,5 @@
+import { readForm, readJson } from "@/lib/request-input";
+import { GENERATE } from "@/lib/request-schemas";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -40,13 +42,28 @@ export async function POST(request: Request) {
   if (!uploaded && process.env.NODE_ENV !== "development") {
     return Response.json({ error: "Send the scene's images with the request" }, { status: 400 });
   }
-  const form = uploaded ? await request.formData() : null;
-  const { mode, scene, prefix } = form
-    ? { mode: String(form.get("mode")) as GenerateMode, scene: JSON.parse(String(form.get("scene"))) as Scene, prefix: String(form.get("prefix") ?? "") }
-    : ((await request.json()) as { mode: GenerateMode; scene: Scene; prefix?: string });
+  const form = uploaded ? await readForm(request) : null;
+  if (form instanceof Response) return form;
   const blobUrls = form ? blobUrlsIn(form) : [];
-  if (!(mode in SCRIPTS)) return Response.json({ error: `Unknown mode "${mode}"` }, { status: 400 });
-  if (!scene?.trace) return Response.json({ error: "This scene has no reference image" }, { status: 400 });
+  // Refused after uploading: the files must not stay in the store.
+  const refuse = async (answer: Response) => {
+    if (blobUrls.length) await del(blobUrls).catch(() => {});
+    return answer;
+  };
+  type Asked = { mode: GenerateMode; scene: Scene & { trace: NonNullable<Scene["trace"]> }; prefix?: string };
+  let asked: Asked | Response;
+  if (form) {
+    let sent: unknown;
+    try {
+      sent = JSON.parse(String(form.get("scene")));
+    } catch {
+      sent = null;
+    }
+    const fields = { mode: form.get("mode"), scene: sent, prefix: String(form.get("prefix") ?? "") };
+    asked = GENERATE.isValidSync(fields, { strict: true }) ? (fields as unknown as Asked) : Response.json({ error: "This scene can't be generated: check it has a picture and a reference image" }, { status: 400 });
+  } else asked = await readJson<Asked>(request, GENERATE, "This scene can't be generated: check it has a picture and a reference image");
+  if (asked instanceof Response) return refuse(asked);
+  const { mode, scene, prefix } = asked;
 
   const dir = await mkdtemp(path.join(tmpdir(), "generate-"));
   try {

@@ -15,7 +15,10 @@ scan() { # <rule> <regex> <dirs...>
 server_only=$(grep -rlE '^import "server-only"' lib | sed -E 's|\.tsx?$||; s|^|@/|' | paste -sd'|' -)
 
 found=$({
-  scan hex-colour '#([0-9a-fA-F]{8}|[0-9a-fA-F]{6})\b|rgba?\(' components app
+  scan hex-colour '#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b|rgba?\(' components app
+  scan palette-class '(bg|text|border|ring|fill|stroke|from|to|via|outline)-(white|black|(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-[0-9]{2,3})\b' components app
+  scan one-off-style '(text-\[[0-9]|shadow-\[|rounded-\[|z-\[)' components app
+  scan native-select '<select\b' components app
   scan raw-img '<img ' components app
   scan any '(: any|as any|<any>)\b' $DIRS
   scan console-log 'console\.log' $DIRS

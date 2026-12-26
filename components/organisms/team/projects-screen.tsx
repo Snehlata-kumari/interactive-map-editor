@@ -1,13 +1,18 @@
 "use client";
 
+import { yupResolver } from "@hookform/resolvers/yup";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { FormProvider, useForm } from "react-hook-form";
 import { Button } from "@/components/atoms/button";
-import { Card, CardTitle } from "@/components/atoms/card";
+import { Card, CardDescription, CardTitle } from "@/components/atoms/card";
+import { MapLoader } from "@/components/atoms/map-loader";
 import { Spinner } from "@/components/atoms/spinner";
-import { FormField } from "@/components/molecules/form-field";
+import { ExampleShots } from "@/components/molecules/example-shots";
+import { FormInput } from "@/components/molecules/form-field";
 import { Notice } from "@/components/molecules/notice";
+import { NEW_PROJECT } from "@/lib/form-schemas";
 import type { ProjectSummary } from "@/lib/server/team-projects";
 import { answer } from "@/lib/team-client";
 import { ProjectRow } from "./project-row";
@@ -23,7 +28,7 @@ const SECTIONS = [
 export function ProjectsScreen() {
   const router = useRouter();
   const [projects, setProjects] = useState<ProjectSummary[]>();
-  const [title, setTitle] = useState("");
+  const form = useForm({ resolver: yupResolver(NEW_PROJECT), defaultValues: { title: "", template: "" } });
   const [error, setError] = useState<string>();
   const [isBusy, setIsBusy] = useState(false);
 
@@ -50,8 +55,7 @@ export function ProjectsScreen() {
     await load();
   };
 
-  const handleCreate = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleCreate = form.handleSubmit(async ({ title }) => {
     setIsBusy(true);
     setError(undefined);
     try {
@@ -61,28 +65,39 @@ export function ProjectsScreen() {
       setError((e as Error).message);
       setIsBusy(false);
     }
-  };
+  });
 
   return (
     <div className="space-y-4 text-ink">
       <Card>
-        <form onSubmit={handleCreate} className="flex flex-wrap items-end gap-2">
-          <CardTitle className="basis-full pb-1">New project</CardTitle>
-          <div className="min-w-48 flex-1">
-            <FormField label="Name" required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Marina Residences" />
+        <FormProvider {...form}>
+        <form onSubmit={handleCreate} noValidate className="flex flex-wrap items-start gap-2">
+          <div className="basis-full space-y-1 pb-2">
+            <CardTitle>New project</CardTitle>
+            <CardDescription>A map of your own. Only you can open it until you share it.</CardDescription>
           </div>
-          <Button type="submit" disabled={isBusy}>
-            Create
+          <div className="min-w-48 flex-1">
+            <FormInput label="Name" name="title" required maxLength={200} placeholder="e.g. Marina Residences" />
+          </div>
+          <Button type="submit" className="mt-4.5" disabled={isBusy}>
+            {isBusy && <Spinner className="size-3.5" />}
+          {isBusy ? "Creating…" : "Create"}
           </Button>
           <p className="basis-full text-muted-foreground">
             To move work you made earlier: download it from <Link href="/editor" className="underline">the editor</Link>, create a project here, then open that file in it.
           </p>
         </form>
+        </FormProvider>
       </Card>
 
       {error && <Notice tone="error">{error}</Notice>}
-      {!projects && !error && <Spinner className="size-4" />}
-      {projects?.length === 0 && <p className="text-muted-foreground">No projects yet. Create your first one above.</p>}
+      {!projects && !error && <MapLoader label="Loading your projects…" />}
+      {projects?.length === 0 && (
+        <Card className="flex flex-col items-center gap-4">
+          <p className="text-muted-foreground">No projects yet. Create one above, then add a picture like these.</p>
+          <ExampleShots />
+        </Card>
+      )}
       {projects &&
         SECTIONS.map(({ title: heading, has }) => {
           const rows = projects.filter(has);

@@ -15,7 +15,7 @@ export default async function SignUpPage() {
   if (!accountsConfigured(process.env)) redirect("/sign-in");
   return (
     <AuthShell
-      title="Create account"
+      title="Create your account"
       description="Use your company address, or the one you were invited with."
       footer={
         <Link href="/sign-in" className={LINK}>

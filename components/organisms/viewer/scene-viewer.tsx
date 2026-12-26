@@ -22,7 +22,7 @@ import { DetailsCard } from "./details-card";
 import { ShapeLayer } from "./shape-layer";
 import { ViewerSearch } from "./viewer-search";
 
-const ZOOM_BUTTON = "flex size-10 cursor-pointer items-center justify-center hover:bg-black/5";
+const ZOOM_BUTTON = "flex size-10 cursor-pointer items-center justify-center hover:bg-hover";
 
 interface Props {
   project: Project;
@@ -241,7 +241,7 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
       </div>
 
       {!loaded && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-white/80">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-on-fill/80">
           <Spinner className="size-8" />
         </div>
       )}
@@ -263,7 +263,7 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className={`absolute top-4 left-4 flex h-10 max-w-[calc(100%-8rem)] items-center gap-1 pr-3 text-sm ${parent ? "pl-1" : "pl-3"} ${SURFACE}`}>
         {parent && (
-          <button type="button" onClick={() => leave(parent.id)} className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg hover:bg-black/5" aria-label={`Back to ${parent.title}`}>
+          <button type="button" onClick={() => leave(parent.id)} className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg hover:bg-hover" aria-label={`Back to ${parent.title}`}>
             <ArrowLeft className="size-4" aria-hidden />
           </button>
         )}
@@ -316,7 +316,7 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
       )}
 
       {!hintGone && loaded && !failed && !selected && visibleShapes.length > 0 && (
-        <p className="pointer-events-none absolute top-16 left-1/2 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-full bg-tile/90 px-4 py-2 text-center text-xs text-white">
+        <p className="pointer-events-none absolute top-16 left-1/2 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-full bg-tile/90 px-4 py-2 text-center text-xs text-on-fill">
           Choose a marked place for details · drag to move · scroll or pinch to zoom
         </p>
       )}
@@ -345,7 +345,7 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
                     return next;
                   })
                 }
-                className={`flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3 text-sm font-medium shadow-[0_2px_8px_rgba(0,0,0,0.12)] ${off ? "border-hairline bg-surface/70 text-ink-48" : "border-hairline-strong bg-surface text-ink hover:bg-parchment"}`}
+                className={`flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3 text-sm font-medium shadow-lift ${off ? "border-hairline bg-surface/70 text-ink-48" : "border-hairline-strong bg-surface text-ink hover:bg-parchment"}`}
               >
                 <span className="size-3 rounded-full border-2" style={{ borderColor: color, background: off ? "transparent" : color }} aria-hidden />
                 <span className={off ? "line-through" : ""}>{c.label}</span>
@@ -366,12 +366,12 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
       {/* Tooltip */}
       {hovered && !selected && styleOf(hovered.shape).label !== "none" && (
         <div
-          className="pointer-events-none fixed z-20 rounded-lg bg-tile/95 px-2.5 py-1.5 text-xs text-white"
+          className="pointer-events-none fixed z-20 rounded-lg bg-tile/95 px-2.5 py-1.5 text-xs text-on-fill"
           style={{ left: hovered.x + 14, top: hovered.y + 14 }}
         >
           <div className="font-medium">{hovered.shape.label || hovered.shape.id}</div>
           {hovered.shape.category && (
-            <div className="text-white/70">{project.categories.find((c) => c.id === hovered.shape.category)?.label}</div>
+            <div className="text-on-fill/70">{project.categories.find((c) => c.id === hovered.shape.category)?.label}</div>
           )}
         </div>
       )}

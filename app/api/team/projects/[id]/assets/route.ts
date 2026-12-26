@@ -1,4 +1,5 @@
-import { z } from "zod";
+import { readForm, readJson } from "@/lib/request-input";
+import { UPLOADED_ASSET } from "@/lib/request-schemas";
 import { assetType, extensionFor, extensionOf, MAX_ASSET_BYTES } from "@/lib/asset-types";
 import { canKeepAssets, peekUploaded, removeAssets, writeAsset } from "@/lib/server/asset-store";
 import { gate } from "@/lib/server/gate";
@@ -21,9 +22,10 @@ export async function POST(request: Request, { params }: Context) {
   if (!canKeepAssets()) return refuse("No file storage is connected (Vercel → Storage → Blob)", 503);
 
   if (request.headers.get("content-type")?.startsWith("application/json")) {
-    const asked = z.object({ path: z.string().max(300) }).safeParse(await request.json().catch(() => null));
-    const path = asked.data?.path;
-    if (!path?.startsWith(`assets/${id}/`) || path.includes("..")) return refuse("Bad file");
+    const asked = await readJson<{ path: string }>(request, UPLOADED_ASSET, "Bad file");
+    if (asked instanceof Response) return asked;
+    const { path } = asked;
+    if (!path.startsWith(`assets/${id}/`) || path.includes("..")) return refuse("Bad file");
     const sent = await peekUploaded(path);
     if (!sent) return refuse("The upload didn't arrive");
     const type = assetType(path, sent.start);
@@ -34,7 +36,9 @@ export async function POST(request: Request, { params }: Context) {
     return Response.json({ src: await recordAsset(id, { path, type, bytes: sent.bytes }, user!.id) }, { status: 201 });
   }
 
-  const file = (await request.formData().catch(() => null))?.get("file");
+  const form = await readForm(request);
+  if (form instanceof Response) return form;
+  const file = form.get("file");
   if (!(file instanceof File)) return refuse("No file");
   if (file.size > MAX_ASSET_BYTES) return refuse("That file is too large", 413);
   const data = Buffer.from(await file.arrayBuffer());

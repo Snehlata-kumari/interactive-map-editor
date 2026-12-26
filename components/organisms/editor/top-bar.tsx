@@ -3,6 +3,7 @@
 import { BookOpen, Building2, Eye, Gauge, Moon, Sun, ChevronDown, ChevronRight, CircleHelp, Compass, ExternalLink, FileSpreadsheet,
   Plug, Table2, FolderOpen, ImageUp, Import, Keyboard, ListChecks, MapPinned, PanelLeft, PanelRight, Redo2, Search, Undo2 } from "lucide-react";
 import { type ComponentProps, useRef } from "react";
+import { Logo } from "@/components/atoms/logo";
 import { Spinner } from "@/components/atoms/spinner";
 import { BUTTON, GHOST, PRIMARY_BUTTON } from "@/components/atoms/styles";
 import { Menu, MENU_ITEM } from "@/components/molecules/menu";
@@ -82,9 +83,7 @@ export function TopBar(p: Props) {
   return (
     <header className="z-30 flex h-12 min-w-0 shrink-0 items-center gap-1 border-b border-hairline bg-surface px-3 max-sm:px-2">
       <div className="mr-1 flex shrink-0 items-center gap-2 pr-2 max-sm:hidden">
-        <span className="flex size-7 items-center justify-center rounded-lg bg-action text-white">
-          <MapPinned className="size-4" aria-hidden />
-        </span>
+        <Logo />
         <span className="hidden text-xs font-semibold 2xl:inline">Map Editor</span>
       </div>
       <Divider />
@@ -93,7 +92,7 @@ export function TopBar(p: Props) {
       </PanelToggle>
       <Divider />
       <Tip label="Open another project" align="start">
-        <button type="button" onClick={p.onProjects} aria-label="Projects" className={`${GHOST} max-w-[160px] xl:max-w-[240px]`}>
+        <button type="button" onClick={p.onProjects} aria-label="Projects" className={`${GHOST} max-w-40 xl:max-w-60`}>
           <FolderOpen className="size-4 shrink-0" aria-hidden />
           <span className="hidden truncate font-semibold lg:inline">
             {p.projectTitle}
@@ -117,7 +116,7 @@ export function TopBar(p: Props) {
       <span
         role="status"
         title={p.dirty ? "Unsaved changes" : "Saved"}
-        className={`ml-2 max-sm:ml-0 max-[359px]:hidden flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[12px] font-medium ${p.dirty ? "bg-warning/10 text-warning" : "bg-success/10 text-success"}`}
+        className={`ml-2 max-sm:ml-0 max-[359px]:hidden flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium ${p.dirty ? "bg-warning/10 text-warning" : "bg-success/10 text-success"}`}
       >
         <span className={`size-1.5 rounded-full ${p.dirty ? "bg-warning" : "bg-success"}`} aria-hidden />
         <span className="max-[419px]:sr-only">{p.dirty ? "Unsaved" : "Saved"}</span>
@@ -128,7 +127,7 @@ export function TopBar(p: Props) {
         <button type="button" onClick={p.onSearch} aria-label="Search" className={`${BUTTON} mr-2 max-sm:mr-0 shrink-0 text-ink-48 2xl:w-44 2xl:justify-start`}>
           <Search className="size-3.5" aria-hidden />
           <span className="hidden 2xl:inline">Search…</span>
-          <kbd className="ml-auto hidden text-[12px] 2xl:inline">{mod} K</kbd>
+          <kbd className="ml-auto hidden text-xs 2xl:inline">{mod} K</kbd>
         </button>
       </Tip>
 

@@ -89,7 +89,7 @@ export function ShapePanel({ project, scene, sceneSettings, selected, onSelect, 
           )}
           {!single && scene.orbit && (
             <div className="space-y-2 border-b border-hairline bg-parchment/60 px-3 py-2.5">
-              <p className="text-[12px] leading-snug text-ink-48">
+              <p className="text-xs leading-snug text-ink-48">
                 Drawn the same unit as a new shape on each stretch of frames? Combine them into one shape that moves round the building. The one shown first keeps its ID and details; the others are removed.
               </p>
               <button type="button" className={`${BUTTON} w-full`} onClick={onCombine}>
@@ -99,7 +99,7 @@ export function ShapePanel({ project, scene, sceneSettings, selected, onSelect, 
             </div>
           )}
           {single?.slot && scene.orbit?.tower && (
-            <p className="border-b border-hairline bg-parchment/60 px-3 py-2 text-[12px] leading-snug text-ink-48">
+            <p className="border-b border-hairline bg-parchment/60 px-3 py-2 text-xs leading-snug text-ink-48">
               On the turning building: floor {single.slot.floor}
               {scene.orbit.tower.shape === "faces" ? `, ${single.slot.from}–${single.slot.to} across the faces` : `, ${single.slot.from}°–${single.slot.to}° round it`}. Its outline is placed on every frame, so editing its points has no effect.
             </p>
@@ -329,8 +329,8 @@ function SvgPath({ scene, shape }: { scene: Scene; shape: Shape }) {
           </button>
         </span>
       </div>
-      <textarea readOnly value={d} onFocus={(e) => e.currentTarget.select()} className="h-16 w-full resize-none rounded-md border border-hairline bg-parchment p-1.5 font-mono text-[12px] text-ink-80" />
-      <p className="text-[12px] text-ink-48">
+      <textarea readOnly value={d} onFocus={(e) => e.currentTarget.select()} className="h-16 w-full resize-none rounded-md border border-hairline bg-parchment p-1.5 font-mono text-xs text-ink-80" />
+      <p className="text-xs text-ink-48">
         In the pixels of the image ({scene.width}×{scene.height}) · {shape.points.length} points{copied && !["path", "points"].includes(copied) ? ` · ${copied}` : ""}
       </p>
     </div>

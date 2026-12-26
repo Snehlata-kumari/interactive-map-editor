@@ -1,14 +1,17 @@
 "use client";
 
+import { yupResolver } from "@hookform/resolvers/yup";
 import { Checkbox } from "@/components/atoms/checkbox";
 import { MapPinPlus, Plus, X } from "lucide-react";
 import { useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { BUTTON, HINT, ICON_ACTION_DANGER, INPUT, ROW } from "@/components/atoms/styles";
 import { Field } from "@/components/molecules/field";
 import { LabelTip } from "@/components/molecules/label-tip";
 import { Section } from "@/components/molecules/section";
 import { Select } from "@/components/molecules/select";
 import { Slider } from "@/components/molecules/slider";
+import { NEW_GROUP } from "@/lib/form-schemas";
 import { hasGroupBar, isGroup, newGroup, PIN_SIZE, PIN_STYLES, pinsIn, type PinStyle } from "@/lib/amenities";
 import type { Category, Project, Scene } from "@/lib/types";
 import { withLook } from "@/lib/scene-look";
@@ -29,16 +32,16 @@ export function AmenitiesSection({ project, scene, onChange, onPlace, onStatus }
   onStatus: (message: string, error?: boolean) => void;
 }) {
   const [open, setOpen] = useState<string>();
-  const [name, setName] = useState("");
+  const { register, control, handleSubmit, reset } = useForm({ resolver: yupResolver(NEW_GROUP), defaultValues: { name: "" } });
+  const name = useWatch({ control, name: "name" });
   const groups = project.categories.filter(isGroup);
   const set = (id: string, patch: Partial<Category>) => onChange({ ...project, categories: project.categories.map((c) => (c.id === id ? { ...c, ...patch } : c)) });
-  const add = () => {
-    if (!name.trim()) return;
-    const group = newGroup(project, name.trim());
+  const add = handleSubmit(({ name }) => {
+    const group = newGroup(project, name);
     onChange({ ...project, categories: [...project.categories, group] });
-    setName("");
+    reset();
     setOpen(group.id);
-  };
+  });
   const remove = (id: string) =>
     onChange({
       ...project,
@@ -59,7 +62,7 @@ export function AmenitiesSection({ project, scene, onChange, onPlace, onStatus }
                 <IconPicker value={g.icon} color={g.color} size={32} onChange={(icon) => set(g.id, { icon })} onStatus={onStatus} />
                 <button type="button" className="min-w-0 flex-1 cursor-pointer text-left" aria-expanded={open === g.id} onClick={() => setOpen(open === g.id ? undefined : g.id)}>
                   <span className="block truncate text-xs font-medium text-ink">{g.label}</span>
-                  <span className="block text-[12px] text-ink-48">{pins} {pins === 1 ? "pin" : "pins"} · {open === g.id ? "Close" : "Edit"}</span>
+                  <span className="block text-xs text-ink-48">{pins} {pins === 1 ? "pin" : "pins"} · {open === g.id ? "Close" : "Edit"}</span>
                 </button>
                 <button type="button" className={`${BUTTON} !h-7 !px-2`} onClick={() => onPlace(g.id)} aria-label={`Place ${g.label} on the image`} title="Place on the image">
                   <MapPinPlus className="size-3.5" aria-hidden />
@@ -81,7 +84,7 @@ export function AmenitiesSection({ project, scene, onChange, onPlace, onStatus }
                     <Checkbox checked={g.pinPulse ?? (style === "label" || style === "dot")} onCheckedChange={(isOn) => set(g.id, { pinPulse: isOn === true })} />
                     Pulsing pins
                   </label>
-                  <button type="button" className={`${ICON_ACTION_DANGER} !w-auto gap-1 px-1.5 text-[12px]`} onClick={() => remove(g.id)}>
+                  <button type="button" className={`${ICON_ACTION_DANGER} !w-auto gap-1 px-1.5 text-xs`} onClick={() => remove(g.id)}>
                     <X className="size-3.5" aria-hidden />
                     Remove group{pins ? ` (its ${pins} ${pins === 1 ? "pin stays" : "pins stay"}, plain)` : ""}
                   </button>
@@ -105,12 +108,10 @@ export function AmenitiesSection({ project, scene, onChange, onPlace, onStatus }
       )}
       <form
         className="flex gap-1.5"
-        onSubmit={(e) => {
-          e.preventDefault();
-          add();
-        }}
+        noValidate
+        onSubmit={add}
       >
-        <input className={INPUT} aria-label="New group" placeholder="e.g. Gym, Schools, Metro" value={name} onChange={(e) => setName(e.target.value)} />
+        <input className={INPUT} aria-label="New group" placeholder="e.g. Gym, Schools, Metro" maxLength={100} {...register("name")} />
         <button type="submit" className={`${BUTTON} shrink-0`} disabled={!name.trim()}>
           <Plus className="size-3.5" aria-hidden />
           Add

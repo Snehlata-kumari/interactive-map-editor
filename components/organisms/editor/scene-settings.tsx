@@ -100,7 +100,7 @@ export function SceneSettings({ project, scene, onSelectScene, onChange, onStatu
       <Section title="Scene">
         <Field label="Title" help="This picture’s name, shown to visitors in the scene list and as a heading." placeholder="e.g. Phase 1" value={scene.title} onCommit={(title) => setScene({ title })} />
         <Field label="URL name" help="The scene’s address and id. Letters, numbers and dashes. Changing it breaks links that point to the old name." placeholder="e.g. phase-1" value={scene.id} onCommit={renameScene} hint={`/scene/${scene.id}`} />
-        <p className="truncate text-[12px] text-ink-48" title={scene.image}>
+        <p className="truncate text-xs text-ink-48" title={scene.image}>
           {scene.width}×{scene.height}px · {scene.image.split("/").pop()}
         </p>
         <div className="flex gap-2">
@@ -131,7 +131,7 @@ export function SceneSettings({ project, scene, onSelectScene, onChange, onStatu
           </span>
           {scene.trace ? (
             <>
-              <p className="text-[12px] break-all text-ink-48">
+              <p className="text-xs break-all text-ink-48">
                 {scene.trace.image} · {scene.trace.width}×{scene.trace.height}px
               </p>
               <div className="flex gap-2">
@@ -146,7 +146,7 @@ export function SceneSettings({ project, scene, onSelectScene, onChange, onStatu
             </>
           ) : (
             <>
-              <p className="text-[12px] leading-snug text-ink-48">A CAD export or render of the same area with the areas marked. You place it over the image to trace from; visitors never see it.</p>
+              <p className="text-xs leading-snug text-ink-48">A CAD export or render of the same area with the areas marked. You place it over the image to trace from; visitors never see it.</p>
               <label className={`${BUTTON} w-full`}>
                 <Plus className="size-3.5" aria-hidden />
                 Add reference image

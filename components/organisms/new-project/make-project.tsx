@@ -68,7 +68,7 @@ export function MakeProject({ template, draft, ready, beforeMake, onMade }: {
         {notes.length > 0 && (
           <div className="space-y-1">
             <p className="text-xs font-semibold text-ink">To do in the editor</p>
-            <ul className="space-y-0.5 text-[12px] leading-snug text-ink-80">
+            <ul className="space-y-0.5 text-xs leading-snug text-ink-80">
               {notes.map((n) => (
                 <li key={n}>{n}</li>
               ))}

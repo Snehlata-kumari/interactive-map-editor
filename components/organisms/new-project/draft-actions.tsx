@@ -61,7 +61,7 @@ export function DeleteDraft({ id, name, onDeleted }: { id: string; name: string;
       >
         {busy ? <Spinner className="size-3" /> : <Trash2 className="size-3.5" aria-hidden />}
       </ConfirmButton>
-      {failed && <span role="alert" className="text-[12px] text-danger">Couldn&apos;t delete. Try again</span>}
+      {failed && <span role="alert" className="text-xs text-danger">Couldn&apos;t delete. Try again</span>}
     </span>
   );
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/atoms/button";
+import { ExampleShots } from "@/components/molecules/example-shots";
 import { InteractiveMap } from "@/components/organisms/viewer/interactive-map";
 import { serverBackup } from "@/lib/team-client";
 import type { Project } from "@/lib/types";
@@ -32,7 +33,7 @@ export function SharedView({ id, project, shown, canEdit, sceneId }: { id: strin
       <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border px-3">
         <Button asChild variant="ghost" size="sm">
           <Link href="/projects">
-            <ArrowLeft aria-hidden /> Projects
+            <ArrowLeft aria-hidden /> <span className="max-sm:sr-only">Projects</span>
           </Link>
         </Button>
         <h1 className="min-w-0 flex-1 truncate font-semibold">{project.title}</h1>
@@ -53,7 +54,13 @@ export function SharedView({ id, project, shown, canEdit, sceneId }: { id: strin
         {shown.scenes.length ? (
           <InteractiveMap project={shown} sceneId={sceneId} navigation="inline" />
         ) : (
-          <p className="p-6 text-muted-foreground">Nothing to show yet: this project has no scenes.</p>
+          <div className="mx-auto flex h-full max-w-xl flex-col items-center justify-center gap-6 px-6 text-center">
+            <div className="space-y-1">
+              <h2 className="text-md font-semibold">No scenes yet</h2>
+              <p className="text-muted-foreground">{canEdit ? "Choose Edit, then add a picture of the place and trace its areas." : "The map appears here once someone who can edit adds a picture."}</p>
+            </div>
+            <ExampleShots />
+          </div>
         )}
       </div>
     </main>

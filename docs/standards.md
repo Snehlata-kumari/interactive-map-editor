@@ -6,11 +6,16 @@ Adapted from the team's "Next.js Project Standards". Applies to new and changed 
 - Routes are thin: `app/` loads data and renders; UI and logic live in `components/` and `lib/`.
 - Server components by default; `'use client'` as deep as possible.
 - Client files never import a `server-only` module (types are fine). No secrets in `NEXT_PUBLIC_*`.
-- Route handlers: validate body and query with zod, catch errors, answer `{ error }`,
+- Forms that submit: react-hook-form + a yup schema (`lib/form-schemas.ts`, `FormInput` / `AuthForm`).
+  Panels that save as you type stay controlled.
+- Route handlers: validate body and query with yup (`readJson` / `readForm` in `lib/request-input.ts`,
+  schemas in `lib/request-schemas.ts`), catch errors, answer `{ error }`,
   never pass on raw upstream errors. Authorization is checked on the server.
 - Reuse before creating. Shared UI goes in the lowest atomic layer that fits.
 - A component with several visual states keeps its class variants in one map, not ternary chains.
-- Colours, fonts, spacing: `@theme` tokens only. No hex / rgb in components.
+- Colours, fonts, shadows, spacing: `@theme` tokens and the Tailwind scale only. No hex / rgb, no
+  `white` / `black` / palette classes (`on-fill`, `shade`), no `text-[…]`, `shadow-[…]`, `rounded-[…]` or `z-[…]`.
+  Arbitrary layout sizes only when the scale has no equivalent. Colours saved as data: `lib/colours.ts`.
 - No `any`, `console.log` (one server logger is fine), dead code or unexplained `@ts-ignore`.
   Split components over ~200 lines when you work on them.
 - Inputs have labels, icon buttons `aria-label`, real `<button>` / `<a>`, visible focus,
@@ -29,7 +34,7 @@ Adapted from the team's "Next.js Project Standards". Applies to new and changed 
 | `Typography` component | recipes in `components/atoms/styles.ts` |
 | Prettier, husky, commitlint | not installed |
 | `next/image` | `<img>` for canvas and browser-stored (`local:`) images |
-| react-hook-form | own controlled forms |
+| zod | yup (the contract and templates keep zod) |
 
 The restructuring is phase 4 of `docs/proposal-editor-backend.md`.
 

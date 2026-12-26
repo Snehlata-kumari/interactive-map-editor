@@ -1,4 +1,5 @@
-import { z } from "zod";
+import { readJson } from "@/lib/request-input";
+import { RESTORE } from "@/lib/request-schemas";
 import { gate } from "@/lib/server/gate";
 import { projectFrom } from "@/lib/server/project-body";
 import { deleteForGood, findProject, restoreProject, saveProject, trashProject } from "@/lib/server/team-projects";
@@ -46,7 +47,8 @@ export async function PATCH(request: Request, { params }: Context) {
   const { refused, user } = await gate(request, { account: true });
   if (refused) return refused;
   const { id } = await params;
-  if (!z.object({ restore: z.literal(true) }).safeParse(await request.json().catch(() => null)).success) return Response.json({ error: "Bad request", code: 400 }, { status: 400 });
+  const asked = await readJson(request, RESTORE);
+  if (asked instanceof Response) return asked;
   const found = await findProject(user!, id, "manage", true);
   if (found instanceof Response) return found;
   await restoreProject(id);

@@ -26,7 +26,7 @@ export default async function ServerExample() {
           </p>
         </header>
 
-        <InteractiveMapServer navigation="inline" className="h-[70vh] min-h-[420px] overflow-hidden rounded-lg" />
+        <InteractiveMapServer navigation="inline" className="h-[70vh] min-h-105 overflow-hidden rounded-lg" />
 
         <section>
           <h2 className="mb-2 font-semibold">Scenes (listed on the server)</h2>

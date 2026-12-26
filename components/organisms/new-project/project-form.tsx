@@ -316,11 +316,11 @@ export function ProjectForm({ template, initial }: { template: ContractTemplate;
                   type="button"
                   onClick={() => goStep(i)}
                   aria-current={i === at ? "step" : undefined}
-                  className={`flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs ${i === at ? "bg-selected font-semibold text-action-focus" : "text-ink hover:bg-black/5"}`}
+                  className={`flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs ${i === at ? "bg-selected font-semibold text-action-focus" : "text-ink hover:bg-hover"}`}
                 >
-                  <span className={`flex size-5 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold ${i === at ? "bg-action text-white" : "bg-parchment text-ink-48"}`}>{i + 1}</span>
+                  <span className={`flex size-5 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${i === at ? "bg-action text-on-fill" : "bg-parchment text-ink-48"}`}>{i + 1}</span>
                   <span className="min-w-0 flex-1">{s.title}</span>
-                  {left.has(i) && <span className="shrink-0 text-[12px] font-normal text-ink-48">{left.get(i)} left</span>}
+                  {left.has(i) && <span className="shrink-0 text-xs font-normal text-ink-48">{left.get(i)} left</span>}
                 </button>
               </li>
             ))}

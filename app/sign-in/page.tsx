@@ -43,6 +43,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   return (
     <AuthShell
       title="Sign in"
+      description="Open your maps and the ones your team shared with you."
       footer={
         hasMail && (
           <>

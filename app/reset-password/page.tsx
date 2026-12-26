@@ -18,6 +18,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
   return (
     <AuthShell
       title={welcome ? "Set your password" : "New password"}
+      description="Choose one you don't use anywhere else."
       footer={
         <Link href="/forgot-password" className={LINK}>
           Ask for a new link

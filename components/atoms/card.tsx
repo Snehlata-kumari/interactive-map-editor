@@ -8,7 +8,12 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
 
 /** A card's heading: the 13px section size, the same on every card. */
 function CardTitle({ className, ...props }: React.ComponentProps<"h2">) {
-  return <h2 data-slot="card-title" className={cn("text-[13px] font-semibold", className)} {...props} />;
+  return <h2 data-slot="card-title" className={cn("text-md font-semibold", className)} {...props} />;
 }
 
-export { Card, CardTitle };
+/** The line under a card's heading: what the form does. */
+function CardDescription({ className, ...props }: React.ComponentProps<"p">) {
+  return <p data-slot="card-description" className={cn("text-muted-foreground", className)} {...props} />;
+}
+
+export { Card, CardDescription, CardTitle };

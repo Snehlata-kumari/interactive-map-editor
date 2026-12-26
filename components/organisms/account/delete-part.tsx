@@ -3,12 +3,14 @@
 import { AuthForm } from "@/components/organisms/account/auth-form";
 import { ProfilePart } from "@/components/organisms/account/profile-part";
 import { authCall } from "@/lib/auth-fetch";
+import { NOTHING } from "@/lib/form-schemas";
 
 export function DeletePart({ email }: { email: string }) {
   return (
     <ProfilePart title="Delete account" description="Removes your account for good and signs you out everywhere.">
       <AuthForm
         action="Email me a link to delete it"
+        schema={NOTHING}
         variant="destructive"
         fit
         onSubmit={async () => {

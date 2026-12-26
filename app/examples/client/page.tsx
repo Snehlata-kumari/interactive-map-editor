@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Select } from "@/components/molecules/select";
 import { useState } from "react";
 import { InteractiveMapClient } from "@/components/organisms/viewer/interactive-map.client";
 import { useProject } from "@/lib/use-project";
@@ -32,15 +33,13 @@ export default function ClientExample() {
 
         <label className="flex items-center gap-2 text-sm">
           Scene
-          <select
-            className="rounded-md border border-hairline-strong px-2 py-1"
+          <Select
+            aria-label="Scene"
+            className="!w-64"
             value={sceneId ?? project?.startScene ?? ""}
-            onChange={(e) => setSceneId(e.target.value)}
-          >
-            {project?.scenes.map((s) => (
-              <option key={s.id} value={s.id}>{s.title}</option>
-            ))}
-          </select>
+            options={project?.scenes.map((s) => ({ value: s.id, label: s.title })) ?? []}
+            onChange={setSceneId}
+          />
         </label>
 
         <InteractiveMapClient
@@ -50,7 +49,7 @@ export default function ClientExample() {
             setSceneId(id);
             setVisited((v) => [...v, id]);
           }}
-          className="h-[70vh] min-h-[420px] overflow-hidden rounded-lg"
+          className="h-[70vh] min-h-105 overflow-hidden rounded-lg"
         />
 
         <p className="text-sm text-ink-48">Visited: {visited.length ? visited.join(" → ") : "—"}</p>

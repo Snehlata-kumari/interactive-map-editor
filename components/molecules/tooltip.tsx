@@ -34,10 +34,10 @@ export function Tip({
         <TooltipTrigger asChild>
           <span className={`inline-flex ${className}`}>{children}</span>
         </TooltipTrigger>
-        <TooltipContent side={side} align={align} sideOffset={4} className="z-[60] flex items-center gap-2 bg-tile px-2.5 py-1.5 font-medium text-white">
+        <TooltipContent side={side} align={align} sideOffset={4} className="z-60 flex items-center gap-2 bg-tile px-2.5 py-1.5 font-medium text-on-fill">
           <span>
             {label}
-            {detail && <span className="block max-w-56 font-normal text-white/70">{detail}</span>}
+            {detail && <span className="block max-w-56 font-normal text-on-fill/70">{detail}</span>}
           </span>
           {keys && <Kbd tone="inverse">{keys}</Kbd>}
         </TooltipContent>
