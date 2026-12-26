@@ -126,7 +126,7 @@ export function IconPicker({ value, color, onChange, onStatus, size = 32, align 
                     title={label}
                     aria-label={label}
                     aria-pressed={value === icon}
-                    className={`flex cursor-pointer items-center justify-center rounded-full p-0.5 hover:bg-black/5 ${value === icon ? "ring-2 ring-action-focus" : ""}`}
+                    className={`flex cursor-pointer items-center justify-center rounded-full p-0.5 hover:bg-hover ${value === icon ? "ring-2 ring-action-focus" : ""}`}
                     onClick={() => pick(icon)}
                   >
                     <PinIcon icon={icon} color={color} size={28} />

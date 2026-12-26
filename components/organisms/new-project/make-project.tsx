@@ -63,7 +63,7 @@ export function MakeProject({ template, draft, ready, beforeMake, onMade }: {
     return (
       <div className="space-y-2">
         <Notice tone="success">
-          Made as <strong>{draft.made.slug}</strong> ({inBrowser ? "in this browser's project list" : `data/projects/${draft.made.slug}/`}). Changes here no longer reach it.
+          Made as <strong>{draft.made.slug}</strong> ({inBrowser ? "in this browser's project list" : "saved with your projects"}). Changes here no longer reach it.
         </Notice>
         {notes.length > 0 && (
           <div className="space-y-1">

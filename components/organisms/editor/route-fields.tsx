@@ -86,7 +86,7 @@ export function RouteFields({ project, scene, shape, onChange, onAdd, onSelect }
         <ul className="space-y-1">
           {here.map((r) => (
             <li key={r.id}>
-              <button type="button" className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs hover:bg-black/5" onClick={() => onSelect(r.id)}>
+              <button type="button" className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs hover:bg-hover" onClick={() => onSelect(r.id)}>
                 <RouteIcon className="size-3.5 shrink-0 text-ink-48" aria-hidden />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium text-ink">From {places.find((p) => p.id === r.route.from)?.label}</span>

@@ -24,6 +24,35 @@
   --color-danger: #d70015;
   --color-success: #1ea64a;
   --color-warning: #b25000;
+  /* Washes over a surface; each theme has its own. */
+  --color-hover: rgba(0, 0, 0, 0.05);
+  --color-track: rgba(0, 0, 0, 0.2);
+  --color-dot: rgba(0, 0, 0, 0.11);
+}
+
+/* The editor's dark theme (lib/use-theme.ts): the same names, other values. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-action: #1a7fd4;
+  --color-action-focus: #5cb0f5;
+  --color-selected: #143552;
+  --color-ink: #f2f2f2;
+  --color-ink-80: #d8d8d8;
+  --color-ink-48: #a3a3a3;
+  --color-canvas: #141414;
+  --color-surface: #1f1f1f;
+  --color-parchment: #2a2a2a;
+  --color-pearl: #2a2a2a;
+  --color-surface-3: #303030;
+  --color-tile: #3a3a3a;
+  --color-hairline: #333333;
+  --color-hairline-strong: #4a4a4a;
+  --color-danger: #ff6b78;
+  --color-success: #3ecf6e;
+  --color-warning: #f0a24a;
+  --color-hover: rgba(255, 255, 255, 0.08);
+  --color-track: rgba(255, 255, 255, 0.22);
+  --color-dot: rgba(255, 255, 255, 0.09);
 }
 
 /* Type: Plus Jakarta Sans for the interface, Geist Mono for ids and code. The smallest
@@ -150,7 +179,7 @@ div.shape:focus-visible {
 }
 .apple-ui input[type="file"]::file-selector-button:hover {
   background: var(--color-surface);
-  border-color: rgba(0, 0, 0, 0.2);
+  border-color: var(--color-track);
 }
 /* Frosted bars (toolbar / sub-bar). */
 .frosted {
@@ -162,7 +191,7 @@ div.shape:focus-visible {
   height: 10px;
 }
 .apple-ui ::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--color-track);
   border-radius: 6px;
   border: 3px solid transparent;
   background-clip: content-box;

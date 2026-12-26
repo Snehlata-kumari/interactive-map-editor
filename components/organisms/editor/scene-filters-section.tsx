@@ -4,7 +4,7 @@ import { HINT, LABEL } from "@/components/atoms/styles";
 import { Section } from "@/components/molecules/section";
 import type { Project, Scene } from "@/lib/types";
 
-/** Scenes tab: the filters visitors get on the open scene (POC site). Offers
+/** Scene settings: the filters visitors get on the open scene (POC site). Offers
  *  what its areas have data for. */
 export function SceneFiltersSection({ project, scene, onChange }: { project: Project; scene: Scene; onChange: (project: Project) => void }) {
   const areas = scene.shapes.filter((s) => s.kind === "polygon");

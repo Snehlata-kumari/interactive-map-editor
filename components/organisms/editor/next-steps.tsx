@@ -37,10 +37,10 @@ export function NextSteps({ steps, onStep, onHide }: { steps: NextStep[]; onStep
       <div className="flex items-center justify-between px-3 pt-2.5">
         {header}
         <span className="flex gap-0.5">
-          <button type="button" onClick={() => setOpen(false)} aria-label="Collapse" className="flex size-6 cursor-pointer items-center justify-center rounded-md text-ink-48 hover:bg-black/5">
+          <button type="button" onClick={() => setOpen(false)} aria-label="Collapse" className="flex size-6 cursor-pointer items-center justify-center rounded-md text-ink-48 hover:bg-hover">
             <ChevronDown className="size-4" aria-hidden />
           </button>
-          <button type="button" onClick={onHide} aria-label="Hide this list" className="flex size-6 cursor-pointer items-center justify-center rounded-md text-ink-48 hover:bg-black/5">
+          <button type="button" onClick={onHide} aria-label="Hide this list" className="flex size-6 cursor-pointer items-center justify-center rounded-md text-ink-48 hover:bg-hover">
             <X className="size-4" aria-hidden />
           </button>
         </span>

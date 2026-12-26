@@ -10,7 +10,7 @@ import type { Scene } from "@/lib/types";
 
 const TIMES: { id: Time; label: string }[] = [{ id: "day", label: "Day" }, { id: "night", label: "Night" }];
 
-/** Scenes tab: "Day / night view". Ticked, the client uploads a day and / or a
+/** Scene settings: "Day / night view". Ticked, the client uploads a day and / or a
  *  night video; visitors pick one from cards at the bottom of the POC site.
  *  Unticked, they are taken off (and come back if it's ticked again before leaving the scene). */
 export function DayNightField({ films, onChange, onStatus }: {

@@ -9,7 +9,7 @@ import { type Side, sideLabel, withSides } from "@/lib/scene-sides";
 import { sceneName } from "@/lib/scene-tree";
 import type { Project, Scene } from "@/lib/types";
 
-/** Scenes tab: "Front / back view". Each side is a scene of its own (picture,
+/** Scene settings: "Front / back view". Each side is a scene of its own (picture,
  *  areas, video); visitors switch between them with buttons at the bottom. */
 export function SidesField({ project, scene, onChange, onStatus }: {
   project: Project;

@@ -90,7 +90,7 @@ export function ReferencePanel(p: Props) {
           blue point later to adjust it.
         </Hint>
         <div className="space-y-1.5">
-          <LabelTip label="Fit" help="How the matching points bend the reference onto your image. Start with the simplest; use a more flexible one only if plots drift in places." />
+          <LabelTip label="Fit" help="How the matching points bend the reference onto your image. Start with the simplest; use a more flexible one only if areas drift in places." />
           {FITS.map((f) => (
             <CheckRow key={f.id} type="radio" checked={warp === f.id} onChange={() => p.onWarp(f.id)} disabled={p.trace.locked}>
               <b className="font-semibold">{f.label}</b> — <span className="text-ink-48">{f.hint}</span>

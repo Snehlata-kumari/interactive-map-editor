@@ -14,6 +14,7 @@ import type { Affine, PlotStyle, Point, Scene, Shape, ShapeKind, TraceImage } fr
 import { drawTriangles, type Mapper, traceMapper } from "@/lib/warp";
 import { usePanZoom } from "@/lib/use-pan-zoom";
 import { ICON_BUTTON, SURFACE } from "@/components/atoms/styles";
+import { Switch } from "@/components/atoms/switch";
 import { Tip } from "@/components/molecules/tooltip";
 import { PinIcon } from "@/components/atoms/pin-icon";
 import { CursorMarker, type LinkedCursor, type SceneView, type Store } from "./reference-pane";
@@ -87,6 +88,7 @@ interface Props {
   /** Continuous change while dragging a matching point's scene-side marker. */
   onMovePoint: (index: number, to: Point) => void;
   showLabels: boolean;
+  onShowLabels: (on: boolean) => void;
   align: AlignState | null;
   detection: Detection | null;
   detectLimit: Rect | null;
@@ -135,9 +137,9 @@ type Drag =
 /** What the pointer and keys do with each tool: [gesture, result]. */
 const HINTS: Record<Tool, [string, [string, string][]]> = {
   select: ["Select", [["Click", "select"], ["Shift click", "add"], ["Shift drag", "box select"], ["Drag", "move"]]],
-  detect: ["Auto-detect", [["Click one plot", "find all like it"], ["Click a result", "skip it"], ["Shift drag", "limit the area"]]],
+  detect: ["Auto-detect", [["Click one area", "find all like it"], ["Click a result", "skip it"], ["Shift drag", "limit the area"]]],
   number: ["Number", [["Click or sweep", "number in that order"]]],
-  wand: ["Wand", [["Click inside a plot", "outline it"]]],
+  wand: ["Wand", [["Click inside an area", "outline it"]]],
   polygon: ["Polygon", [["Click", "add point"], ["Enter", "close"], ["Backspace", "undo point"], ["Alt", "no snapping"], ["Esc", "cancel"]]],
   line: ["Line", [["Click", "add point"], ["Enter", "finish"], ["Backspace", "undo point"], ["Esc", "cancel"]]],
   pin: ["Pin", [["Click", "drop a pin"]]],
@@ -645,8 +647,8 @@ export function EditorCanvas(props: Props) {
       id="editor-canvas"
       role="region"
       tabIndex={-1}
-      aria-label="Map canvas. Draw and move shapes with the pointer; every shape is also listed in the Shapes panel."
-      className="relative min-h-0 min-w-0 flex-1 overflow-hidden bg-canvas bg-[radial-gradient(circle,rgba(0,0,0,0.11)_1px,transparent_1px)] [background-size:18px_18px] outline-none"
+      aria-label="Map canvas. Draw and move shapes with the pointer; every shape is also listed in the Layers panel."
+      className="relative min-h-0 min-w-0 flex-1 overflow-hidden bg-canvas bg-[radial-gradient(circle,var(--color-dot)_1px,transparent_1px)] [background-size:18px_18px] outline-none"
     >
       <div
         ref={containerRef}
@@ -659,7 +661,7 @@ export function EditorCanvas(props: Props) {
         }}
         onClick={onClick}
         onDoubleClick={onDoubleClick}
-        className={`absolute inset-0 touch-none select-none ${cursorClass} ${busy ? "cursor-wait" : ""}`}
+        className={`absolute inset-x-0 top-0 bottom-7 touch-none select-none ${cursorClass} ${busy ? "cursor-wait" : ""}`}
       >
         <div className="absolute top-0 left-0 origin-top-left" style={{ width: fit.width, height: fit.height, transform }}>
           {(imageView !== "plotting" || !plotting) && (
@@ -941,7 +943,7 @@ export function EditorCanvas(props: Props) {
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-canvas/80 p-4">
           <ErrorState
             title="This scene's image didn't load"
-            message={`${scene.image} is missing or unreachable. Check the file, or use “Replace image” under Scene, in the left panel.`}
+            message={`${scene.image} is missing or unreachable. Check the file, or use “Replace image” in the scene settings on the right.`}
             onRetry={() => setImageAttempt((n) => n + 1)}
             retryLabel="Retry"
           />
@@ -955,25 +957,28 @@ export function EditorCanvas(props: Props) {
         <Tip label="Fit to screen" side="left"><button type="button" className={`${ICON_BUTTON} text-xs`} onClick={reset} aria-label="Fit"><Maximize className="size-4" aria-hidden /></button></Tip>
       </div>
 
-      {/* Tool hint (top-left) and cursor / zoom read-out (bottom-right) */}
-      <div className={`pointer-events-none absolute overflow-hidden ${props.caption ? "top-14 left-3 max-w-[calc(100%-5rem)]" : "bottom-[5.25rem] left-1/2 max-w-[calc(100%-2rem)] -translate-x-1/2"} rounded-full border border-hairline bg-surface/95 px-3.5 py-1.5 text-[12px] text-ink-80 shadow-[0_2px_8px_rgba(0,0,0,0.08)]`}>
-        {busy ? (
-          <span className="font-medium">Tracing…</span>
-        ) : (
-          <span className="flex items-center gap-3 whitespace-nowrap">
-            <b className="font-semibold text-ink">{HINTS[tool][0]}</b>
-            {HINTS[tool][1].map(([gesture, result]) => (
-              <span key={gesture} className="hidden items-center gap-1 sm:flex">
-                <kbd className="rounded border border-hairline bg-parchment px-1 text-[12px] text-ink">{gesture}</kbd>
-                <span className="text-ink-48">{result}</span>
-              </span>
-            ))}
-          </span>
-        )}
-      </div>
-      <div className="pointer-events-none absolute right-4 bottom-4 text-[12px] text-ink-48 tabular-nums">
-        {cursor ? `${round2(cursor.point[0])}%, ${round2(cursor.point[1])}% · ` : ""}
-        {Math.round(k * 100)}%
+      {/* Status bar: what the tool does, labels, cursor and zoom */}
+      <div className="absolute inset-x-0 bottom-0 flex h-7 items-center gap-4 border-t border-hairline bg-surface px-3 text-xs text-ink-80">
+        <div className="min-w-0 flex-1 overflow-hidden">
+          {busy ? (
+            <span className="font-medium">Tracing…</span>
+          ) : (
+            <span className="flex items-center gap-3 whitespace-nowrap">
+              <b className="font-semibold text-ink">{HINTS[tool][0]}</b>
+              {HINTS[tool][1].map(([gesture, result]) => (
+                <span key={gesture} className="hidden items-center gap-1 sm:flex">
+                  <kbd className="rounded border border-hairline bg-parchment px-1 text-ink">{gesture}</kbd>
+                  <span className="text-ink-48">{result}</span>
+                </span>
+              ))}
+            </span>
+          )}
+        </div>
+        <Switch checked={showLabels} onChange={props.onShowLabels}>Labels</Switch>
+        <span className="shrink-0 text-right text-ink-48 tabular-nums">
+          {cursor ? `${round2(cursor.point[0])}%, ${round2(cursor.point[1])}% · ` : ""}
+          {Math.round(k * 100)}%
+        </span>
       </div>
     </div>
   );

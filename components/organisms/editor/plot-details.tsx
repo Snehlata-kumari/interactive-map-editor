@@ -186,7 +186,7 @@ export function PlotDetails({ project, scene, onChange, onStatus, onClose }: Pro
       if (data.results) setPublished({ ok: data.ok ?? 0, failed: data.results.filter((r) => !r.ok) });
       onStatus(
         `${publish ? `Published ${data.ok} units to Contentful and saved` : `Saved details for ${good.length} plots`} to ${data.local?.file}` +
-          (projectChanges ? " — also Save the project (renamed plots / status categories)" : ""),
+          (projectChanges ? " — also Save the project (renamed areas / status categories)" : ""),
       );
     } catch (e) {
       setError((e as Error).message);
@@ -224,8 +224,8 @@ export function PlotDetails({ project, scene, onChange, onStatus, onClose }: Pro
       titleId="details-title"
       icon={Table2}
       size="lg"
-      title={`Plot details · ${scene.title}`}
-      subtitle={<>One row per plot, keyed by <b className="font-semibold text-ink">hotspot ID</b> (the plot&apos;s ID here). The outlines stay in this project; Contentful gets only the details, and the map joins them by hotspot ID.</>}
+      title={`Area details · ${scene.title}`}
+      subtitle={<>One row per area, keyed by <b className="font-semibold text-ink">area ID</b> (the area&apos;s ID here). The outlines stay in this project; Contentful gets only the details, and the map joins them by hotspot ID.</>}
       onClose={onClose}
       busy={!!busy}
       footer={
@@ -256,7 +256,7 @@ export function PlotDetails({ project, scene, onChange, onStatus, onClose }: Pro
         <div className="flex flex-wrap items-center gap-2.5">
           <button type="button" className={BUTTON} onClick={download}>
             <Download className="size-3.5" aria-hidden />
-            Template for {plots.length} {plots.length === 1 ? "plot" : "plots"} (.csv)
+            Template for {plots.length} {plots.length === 1 ? "area" : "areas"} (.csv)
           </button>
           {!!existing && (
             <span className="flex items-center gap-1.5 text-xs text-ink-48">
@@ -275,8 +275,8 @@ export function PlotDetails({ project, scene, onChange, onStatus, onClose }: Pro
       <Step n={2} title="Upload the filled spreadsheet">
         <FilePicker
           icon={FileSpreadsheet}
-          label="Plot details spreadsheet"
-          hint="Excel (.xlsx) or .csv, one row per plot"
+          label="Area details spreadsheet"
+          hint="Excel (.xlsx) or .csv, one row per area"
           accept=".xlsx,.csv"
           disabled={!!busy}
           value={hasSpreadsheet && rows ? `${rows.length} rows read` : null}
@@ -294,7 +294,7 @@ export function PlotDetails({ project, scene, onChange, onStatus, onClose }: Pro
             icon={FileText}
             folder
             label="Cutsheets folder"
-            hint="PDFs named by plot ID"
+            hint="PDFs named by area ID"
             disabled={!!busy}
             value={sheetFiles.length ? `${sheets.size} cutsheets` : null}
             detail={rows ? `${withSheet} of ${good.length} rows have one${usedSheets.size < sheets.size ? ` · ${sheets.size - usedSheets.size} for plots not in the spreadsheet` : ""}` : "upload the spreadsheet to map them"}
@@ -318,11 +318,11 @@ export function PlotDetails({ project, scene, onChange, onStatus, onClose }: Pro
         <section className="animate-fade space-y-3 rounded-xl border border-hairline bg-parchment/60 p-4">
           <h3 className="text-xs font-semibold text-ink">What we found</h3>
           <ul className="space-y-1 text-xs">
-            {stat(good.length - notFound.length - byLabel.length, "rows match a plot by hotspot ID", "text-success")}
-            {byLabel.length > 0 && stat(byLabel.length, "match a plot by its plot label (its ID differs from the hotspot ID)", "text-warning")}
-            {notFound.length > 0 && stat(notFound.length, "are for plots not in this scene (other phases) — kept, and shown once a plot with that ID exists")}
+            {stat(good.length - notFound.length - byLabel.length, "rows match an area by area ID", "text-success")}
+            {byLabel.length > 0 && stat(byLabel.length, "match an area by its area label (its ID differs from the area ID)", "text-warning")}
+            {notFound.length > 0 && stat(notFound.length, "are for areas not in this scene (other phases) — kept, and shown once an area with that ID exists")}
             {withErrors.length > 0 && stat(withErrors.length, "have errors and are skipped", "text-danger")}
-            {plotsWithout > 0 && stat(plotsWithout, "plots in this scene have no row")}
+            {plotsWithout > 0 && stat(plotsWithout, "areas in this scene have no row")}
           </ul>
           {withErrors.length > 0 && (
             <details className="rounded-lg border border-danger/30 bg-danger/5 px-3 py-2 text-xs">
@@ -352,7 +352,7 @@ export function PlotDetails({ project, scene, onChange, onStatus, onClose }: Pro
           )}
           {missingStatus.length > 0 && (
             <CheckRow checked={statusCategories} onChange={setStatusCategories}>
-              Colour plots by status: add the categories {missingStatus.join(", ")} (legend + filter on the map)
+              Colour areas by status: add the categories {missingStatus.join(", ")} (legend + filter on the map)
             </CheckRow>
           )}
         </section>
@@ -360,8 +360,7 @@ export function PlotDetails({ project, scene, onChange, onStatus, onClose }: Pro
 
       {contentful && !contentful.publish && rows && !inBrowser && (
         <Notice tone="info">
-          Details are saved to a local JSON file (<code>data/plot-details/</code>) and the map uses it. Contentful can be added any time: put <code>CONTENTFUL_SPACE_ID</code>,{" "}
-          <code>CONTENTFUL_MANAGEMENT_TOKEN</code> and <code>CONTENTFUL_DELIVERY_TOKEN</code> in <code>.env.local</code> (see <code>.example.env</code>), restart <code>npm run dev</code>, and publish.
+          Details are saved to a local JSON file (<code>data/plot-details/</code>) and the map uses it. Contentful can be added any time: ask your developer to set it up (see the README)., and publish.
         </Notice>
       )}
       {error && <Notice tone="error">{error}</Notice>}

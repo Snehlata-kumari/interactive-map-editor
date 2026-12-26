@@ -50,7 +50,7 @@ export function PlotLook({ project, sceneId, onChange }: { project: Project; sce
   };
 
   return (
-    <Section title="Plot look (viewer)" defaultOpen={false}>
+    <Section title="Area look (viewer)" defaultOpen={false}>
       <div className={`${SEGMENTED} flex w-full`} role="group" aria-label="Apply to">
         {(
           [
@@ -72,7 +72,7 @@ export function PlotLook({ project, sceneId, onChange }: { project: Project; sce
       </div>
 
       <label className="block space-y-1">
-        <LabelTip label="Show plots" help="How outlines look before a visitor touches them: always filled, outline only, or hidden until hover." />
+        <LabelTip label="Show areas" help="How outlines look before a visitor touches them: always filled, outline only, or hidden until hover." />
         <Select
           value={preset ?? "custom"}
           onChange={(v) => write(PRESETS.find((p) => p.id === v)!.style)}
@@ -84,7 +84,7 @@ export function PlotLook({ project, sceneId, onChange }: { project: Project; sce
       </label>
 
       <label className="block space-y-1">
-        <LabelTip label="Plot names" help="Whether each name appears on a hover tooltip, is written on the map, or is left out." />
+        <LabelTip label="Area names" help="Whether each name appears on a hover tooltip, is written on the map, or is left out." />
         <Select
           value={style.label ?? "hover"}
           onChange={(v) => write({ label: v as PlotStyle["label"] })}
@@ -116,7 +116,7 @@ export function PlotLook({ project, sceneId, onChange }: { project: Project; sce
             />
           )}
         </div>
-        <p className="text-[12px] leading-snug text-ink-48">Off: the plot keeps its own (category) colour, just stronger.</p>
+        <p className="text-[12px] leading-snug text-ink-48">Off: the area keeps its own (category) colour, just stronger.</p>
       </div>
 
       <div className="flex items-start justify-between gap-2 border-t border-hairline pt-2.5">
