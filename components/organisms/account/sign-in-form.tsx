@@ -25,8 +25,8 @@ export function SignInForm({ next, children }: { next: string; children?: React.
           leave();
         }}
       >
-        <FormField label="Email" name="email" type="email" autoComplete="email" required />
-        <FormField label="Password" name="password" type="password" autoComplete="current-password" required />
+        <FormField label="Email" name="email" type="email" autoComplete="email" placeholder="name@company.com" required />
+        <FormField label="Password" name="password" type="password" autoComplete="current-password" placeholder="Enter your password" required />
         <p className="-mt-1 text-right">
           <Link href="/forgot-password" className={LINK}>
             Forgot password?

@@ -9,12 +9,12 @@ export function NewProjectShell({ title, intro, back = { href: "/editor", label:
   back?: { href: string; label: string };
   /** The full width (the form with its side list). */
   wide?: boolean;
-  /** Settings: a narrow column on a white page. */
+  /** Settings: a narrow column; its forms are on cards. */
   narrow?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <main className={`apple-ui min-h-dvh ${narrow ? "bg-surface" : "bg-canvas"}`}>
+    <main className="apple-ui min-h-dvh bg-canvas">
       <div className={`mx-auto space-y-6 px-6 py-8 ${wide ? "max-w-7xl" : narrow ? "max-w-2xl" : "max-w-6xl"}`}>
         <header className="space-y-2">
           <Link href={back.href} className="inline-flex items-center gap-1 text-xs font-medium text-ink-48 hover:text-ink">

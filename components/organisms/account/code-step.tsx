@@ -25,6 +25,7 @@ export function CodeStep({ onDone }: { onDone: () => void }) {
           label={isBackup ? "Backup code" : "Code from your authenticator app"}
           name="code"
           autoComplete="one-time-code"
+          placeholder={isBackup ? "Enter a backup code" : "6-digit code"}
           inputMode={isBackup ? "text" : "numeric"}
           required
           autoFocus

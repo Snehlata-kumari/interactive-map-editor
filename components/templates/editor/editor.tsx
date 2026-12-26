@@ -7,7 +7,8 @@ import { routeSettings } from "@/contract/routes.ts";
 import { attachAll, isRoute, newRoute } from "@/lib/routes";
 import { applyAffine, composeAffine, fitAffine, fromPlacement, IDENTITY, invertAffine, type Placement, toPlacement } from "@/lib/affine";
 import { autoAlign, placementWarning } from "@/lib/auto-align";
-import { backupJson, editorStorage, restoreImages, saveProject } from "@/lib/browser-store";
+import { backupJson, editorStorage, restoreImages, saveProject, serverProject } from "@/lib/browser-store";
+import { restoreToServer, saveToServer, serverBackup } from "@/lib/team-client";
 import { isContractProject, openContract } from "@/lib/contract-adapter";
 import { generateFromReference, type GenerateMode } from "@/lib/generate";
 import { centroid, pointInPolygon, round2 } from "@/lib/geometry";
@@ -632,6 +633,23 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
         else say("Saved in this browser — Download backup (File menu) to keep a copy");
         return true;
       }
+      if (editorStorage() === "server") {
+        const done = await saveToServer(json, savedVersion.current ?? "");
+        if ("version" in done) {
+          savedVersion.current = done.version;
+          setSavedJson(json);
+          markSaved();
+          say("Saved");
+          return true;
+        }
+        say(
+          "conflict" in done
+            ? "Not saved: someone else saved this project since you opened it. Download your version (File menu) if you need it, then reload."
+            : `Save failed: ${done.error}`,
+          true,
+        );
+        return false;
+      }
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (savedVersion.current) headers["If-Match"] = `"${savedVersion.current}"`;
       const res = await fetch("/api/project", { method: "PUT", headers, body: json });
@@ -699,6 +717,10 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
       if (tab) tab.location.href = `/preview?scene=${encodeURIComponent(scene.id)}`;
       return;
     }
+    if (editorStorage() === "server") {
+      if (tab) tab.location.href = `/projects/${serverProject().id}?scene=${encodeURIComponent(scene.id)}`;
+      return;
+    }
     if (!scene.shapes.length) say("This scene has no shapes yet — detect or draw some, then Save", true);
     if (tab) tab.location.href = sceneHref(scene.id);
   };
@@ -725,11 +747,20 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   const { copy, copyPaths, downloadSvg, downloadPathsJson } = sceneExports(scene, say, pendingWarning);
 
   const importJson = async (file: File) => {
+    let parsed: Project & { images?: Record<string, string> };
     try {
-      const parsed = JSON.parse(await file.text()) as Project & { images?: Record<string, string> };
+      parsed = JSON.parse(await file.text()) as typeof parsed;
       if (!Array.isArray(parsed.scenes)) throw new Error("no scenes");
+    } catch {
+      return say("That file isn't a project.json", true);
+    }
+    try {
       let data: Project = parsed;
-      if (isContractProject(parsed)) {
+      if (editorStorage() === "server") {
+        if (isContractProject(parsed)) return say("A project in the POC site's format can't be opened in a shared project yet", true);
+        say("Sending the project's images…");
+        data = await restoreToServer(parsed);
+      } else if (isContractProject(parsed)) {
         // The POC site's format. In the browser the file is kept too, for what the editor doesn't show.
         const { project: opened, base } = openContract(parsed);
         data = await restoreImages({ ...opened, base });
@@ -740,8 +771,8 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
       history.set({ ...data, categories: data.categories ?? [] });
       setSceneId(data.startScene || data.scenes[0]?.id);
       say("Imported — Save to keep it");
-    } catch {
-      say("That file isn't a project.json", true);
+    } catch (e) {
+      say(`Couldn't open that file: ${(e as Error).message}`, true);
     }
   };
 
@@ -906,10 +937,18 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     if (shape) setFocusRequest((r) => ({ id: shape, n: (r?.n ?? 0) + 1 }));
   };
 
+  /** Shared projects are listed, made and shared on their own page. */
+  const openProjects = async () => {
+    if (editorStorage() !== "server") return setProjectsOpen(true);
+    if (dirty && !(await save())) return;
+    leaving.current = true;
+    router.push("/projects");
+  };
+
   /** What ⌘K finds: actions, tools, this scene's shapes, every scene. */
   const commands = (): Command[] => [
     { id: "new-project", group: "Actions", label: "New project", icon: FilePlus2, run: () => void newProjectFlow() },
-    { id: "projects", group: "Actions", label: "Open another project", icon: FolderOpen, run: () => setProjectsOpen(true) },
+    { id: "projects", group: "Actions", label: "Open another project", icon: FolderOpen, run: () => void openProjects() },
     { id: "guide", group: "Actions", label: "How it works", icon: Compass, run: () => setGuideOpen(true) },
     { id: "steps", group: "Actions", label: "Show the “What next?” list", icon: ListChecks, run: () => checklist.setShown(true) },
     { id: "save", group: "Actions", label: "Save", keys: `${mod} S`, icon: Save, run: () => void save() },
@@ -942,6 +981,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
 
   /** The New project page; in the browser-saved editor, where there are no templates, the dialog. */
   const newProjectFlow = async () => {
+    if (editorStorage() === "server") return openProjects();
     if (editorStorage() === "browser") return setProjectsOpen(true);
     if (dirty && !(await save())) return;
     leaving.current = true;
@@ -1089,10 +1129,11 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
           onUndo={history.undo}
           onRedo={history.redo}
           onPreview={preview}
-          poc={project.scenes.length && (pocUrl || editorStorage() === "browser") ? { live: onPoc, busy: sending, onOpen: () => void viewOnPoc() } : undefined}
+          poc={editorStorage() !== "server" && project.scenes.length && (pocUrl || editorStorage() === "browser") ? { live: onPoc, busy: sending, onOpen: () => void viewOnPoc() } : undefined}
           onSave={save}
           onSearch={openSearch}
-          onProjects={() => setProjectsOpen(true)}
+          onProjects={() => void openProjects()}
+          shareHref={editorStorage() === "server" ? `/projects/${serverProject().id}/share` : undefined}
           onGuide={() => setGuideOpen(true)}
           onNextSteps={() => checklist.setShown(true)}
           onShortcuts={() => setShortcutsOpen(true)}
@@ -1101,8 +1142,10 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
             selectedCount: selectedIds.length,
             onSave: save,
             onDownloadProject: async () => {
-              if (editorStorage() !== "browser") return download("project.json", project);
-              const url = URL.createObjectURL(new Blob([await backupJson(project)], { type: "application/json" }));
+              if (editorStorage() === "files") return download("project.json", project);
+              const backup = await (editorStorage() === "server" ? serverBackup(project) : backupJson(project)).catch((e: Error) => void say(e.message, true));
+              if (!backup) return;
+              const url = URL.createObjectURL(new Blob([backup], { type: "application/json" }));
               Object.assign(document.createElement("a"), { href: url, download: `${project.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "project"}.json` }).click();
               URL.revokeObjectURL(url);
             },
@@ -1134,7 +1177,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
           say("Click the image where it goes. Click again for more.");
         }}
         onStatus={say}
-        onProjects={() => setProjectsOpen(true)}
+        onProjects={() => void openProjects()}
         onShow={showAt}
         layers={
           scene && (

@@ -13,7 +13,7 @@ export function ForgotForm() {
         return error ? { error } : { done: `If ${email} has an account, a link is on its way. It works for one hour.` };
       }}
     >
-      <FormField label="Email" name="email" type="email" autoComplete="email" required />
+      <FormField label="Email" name="email" type="email" autoComplete="email" placeholder="name@company.com" required />
     </AuthForm>
   );
 }

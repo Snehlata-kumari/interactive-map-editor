@@ -141,6 +141,25 @@ To publish a map there, download it from the hosted editor, put it in
 `data/project.json` (and its images in `public/scenes/`), commit and deploy.
 In `npm run dev`, open `/editor?browser` to try the hosted mode locally.
 
+## Shared projects
+
+With sign-in set up, **Help → Shared projects** (`/projects`) keeps projects on the server, so
+they open on any computer. Add people by email on a project's **Share** page:
+
+| Access | Open, download | Edit, upload | Share, hand over, delete |
+|---|---|---|---|
+| Owner (who made it) | yes | yes | yes |
+| Can edit | yes | yes | no |
+| Can view | yes | no | no |
+| Site admin | yes, every project | yes | yes |
+
+Someone without an account yet sees the project once they create one with that address (no email
+is sent for this). Deleted projects can be restored for 30 days. To move earlier work: download
+it from the editor, create a shared project, then open that file in it.
+
+Needs `npm run db:migrate`, and on Vercel a private Blob store for images. Not yet for shared
+projects: templates and drafts, GIS import, POC-format files, View on POC.
+
 ## Backend setup (being built)
 
 The plan is in [docs/proposal-editor-backend.md](docs/proposal-editor-backend.md). Sign-in is

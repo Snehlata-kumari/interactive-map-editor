@@ -17,8 +17,8 @@ export function SignUpForm() {
         return sent.error ? { error: sent.error } : { done: `Check ${email} and open the link to set your password.` };
       }}
     >
-      <FormField label="Your name" name="name" autoComplete="name" maxLength={MAX_NAME} required />
-      <FormField label="Email" name="email" type="email" autoComplete="email" required />
+      <FormField label="Your name" name="name" autoComplete="name" maxLength={MAX_NAME} placeholder="Your full name" required />
+      <FormField label="Email" name="email" type="email" autoComplete="email" placeholder="name@company.com" required />
     </AuthForm>
   );
 }

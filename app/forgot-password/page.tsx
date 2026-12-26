@@ -16,7 +16,7 @@ export default async function ForgotPasswordPage() {
   return (
     <AuthShell
       title="Forgot password"
-      description="We'll email you a link to choose a new one"
+      description="We'll email you a link to choose a new one."
       footer={
         <Link href="/sign-in" className={LINK}>
           Back to sign in

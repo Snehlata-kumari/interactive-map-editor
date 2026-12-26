@@ -3,6 +3,43 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-26 — Forms follow the design system
+
+Every field has a placeholder; each card has the same 13px heading; the access dropdowns have a
+visible label; Profile has one primary button (Save name); cards use control-size corners and no
+shadow. Cards for forms are a deliberate exception to "hairlines, not cards" (asked for).
+
+Files: `components/atoms/card.tsx`, `components/organisms/{account,team}/*`,
+`components/templates/auth-shell.tsx`, `app/{forgot-password,sign-up}/page.tsx`,
+`.claude/skills/editor-ui/SKILL.md`.
+
+## 2026-12-26 — Forms on cards
+
+The sign-in, sign-up and password pages, and the forms and lists on Projects, Share, People and
+Profile, now sit on cards on a grey page (shadcn/ui Card).
+
+Files: `components/atoms/card.tsx`, `components/templates/{auth-shell,new-project-shell}.tsx`,
+`components/organisms/account/{profile-part,profile-screen,people-screen}.tsx`,
+`components/organisms/team/{projects-screen,share-screen}.tsx`.
+
+## 2026-12-26 — Shared projects on the server, with people and access levels
+
+Signed-in people can keep projects on the server (**Help → Shared projects**, `/projects`) and add
+others by email: **Can edit** or **Can view**. Owners and admins share, hand over and delete;
+deleted projects stay 30 days. Viewers get a read-only view with download. Someone without access
+is told the project doesn't exist. A save over someone else's newer save is refused.
+
+Files are kept in private Vercel Blob (or `data/assets/` on a server with a writable disk). The
+local files editor and the browser-saved editor work as before. Not yet for shared projects:
+templates and drafts, GIS import, POC-format files, publishing / View on POC. An account that owns
+projects can't be deleted. Needs `npm run db:migrate` (0004).
+
+Files: `db/migrations/0004_projects.sql`, `lib/server/{project-access,team-projects,team-members,
+team-assets,project-body,asset-store,access,auth}.ts`, `lib/{team-client,asset-types,browser-store,
+scene-image,generate,auth-fetch}.ts`, `app/api/team/**`, `app/api/assets/[id]`, `app/projects/**`,
+`app/editor/p/[id]`, `components/organisms/team/*`, `components/templates/editor/{editor,server-editor}.tsx`,
+editor top bar, tool panels, plot details, account menu, `tests/project-access.test.mts`, `.gitignore`.
+
 ## 2026-12-26 — Opening a POC-format file no longer crashes the editor
 
 **File → Open** read every file as the editor's own format. A contract file is now converted

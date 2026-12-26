@@ -28,7 +28,7 @@ function BackupCodes({ codes }: { codes: string[] }) {
   );
 }
 
-const PasswordField = () => <FormField label="Your password" name="password" type="password" autoComplete="current-password" required />;
+const PasswordField = () => <FormField label="Your password" name="password" type="password" autoComplete="current-password" placeholder="Enter your password" required />;
 
 /** Two-step sign-in: a code from an authenticator app after the password. */
 export function TwoStepPart({ isOn, hasPassword }: { isOn: boolean; hasPassword: boolean }) {
@@ -60,8 +60,8 @@ export function TwoStepPart({ isOn, hasPassword }: { isOn: boolean; hasPassword:
         <Image src={setup.qr} alt="QR code for your authenticator app" width={176} height={176} unoptimized className="mx-auto" />
         <p className="break-all text-muted-foreground">Can&apos;t scan? Enter this key: {setup.secret}</p>
         <BackupCodes codes={setup.backupCodes} />
-        <AuthForm key="confirm" fit action="Turn on" onSubmit={confirm}>
-          <FormField label="Code" name="code" inputMode="numeric" autoComplete="one-time-code" required />
+        <AuthForm key="confirm" variant="outline" fit action="Turn on" onSubmit={confirm}>
+          <FormField label="Code" name="code" inputMode="numeric" autoComplete="one-time-code" placeholder="6-digit code" required />
         </AuthForm>
       </>
     );
@@ -103,7 +103,7 @@ export function TwoStepPart({ isOn, hasPassword }: { isOn: boolean; hasPassword:
     );
   else
     body = (
-      <AuthForm key="start" fit action="Set up" onSubmit={start}>
+      <AuthForm key="start" variant="outline" fit action="Set up" onSubmit={start}>
         <PasswordField />
       </AuthForm>
     );

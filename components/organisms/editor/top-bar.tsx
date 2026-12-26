@@ -22,7 +22,7 @@ interface Props {
   dirty: boolean;
   saving: boolean;
   /** "files" writes data/project.json, "browser" keeps it in this browser — only changes a tooltip. */
-  storage: "files" | "browser";
+  storage: "files" | "browser" | "server";
   leftOpen: boolean;
   onToggleLeft: () => void;
   rightOpen: boolean;
@@ -49,6 +49,8 @@ interface Props {
   onProgress: () => void;
   onShortcuts: () => void;
   onProjects: () => void;
+  /** A shared project: its "who has access" page. */
+  shareHref?: string;
   onGuide: () => void;
   onNextSteps: () => void;
 }
@@ -269,6 +271,14 @@ export function TopBar(p: Props) {
               </button>
             </Tip>
           )
+        )}
+        {p.shareHref && (
+          <Tip label="Who has access" align="end">
+            {/* A new tab: leaving the editor would lose unsaved work. */}
+            <a href={p.shareHref} target="_blank" rel="noreferrer" className={`${BUTTON} max-md:!hidden`}>
+              Share
+            </a>
+          </Tip>
         )}
         <Tip label={p.storage === "browser" ? "Save in this browser" : "Save the project"} keys={`${mod} S`} align="end">
           <button type="button" className={PRIMARY_BUTTON} onClick={p.onSave} disabled={!p.dirty || p.saving} aria-busy={p.saving}>

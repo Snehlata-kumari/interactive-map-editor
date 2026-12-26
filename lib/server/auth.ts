@@ -7,6 +7,7 @@ import { PostgresDialect } from "kysely";
 import { canSendMail, emailList, googleConfigured, isValidName, joinAs, MIN_PASSWORD, type Role, type SignedIn } from "./access";
 import { db } from "./db";
 import { sendLater } from "./mail";
+import { deleteOwnTrash, ownsProjects } from "./team-projects";
 
 /**
  * Sign-in with email and password (plus an authenticator code when two-step is
@@ -29,6 +30,11 @@ function make() {
       [user.id],
     );
     if (rows[0]?.last) throw new APIError("BAD_REQUEST", { code: "LAST_ADMIN" });
+  };
+  /** Before an account goes: the editor keeps an admin, and no project loses its owner. */
+  const mayDelete = async (user: { id: string }) => {
+    await keepAnAdmin(user);
+    if (await ownsProjects(user.id)) throw new APIError("BAD_REQUEST", { code: "OWNS_PROJECTS" });
   };
   const send = (to: string, subject: string, text: string) => sendLater({ to, subject, text });
   return betterAuth({
@@ -68,7 +74,7 @@ function make() {
         if (ctx.path === "/change-email" && !(await roleFor(String(ctx.body?.newEmail ?? "")))) throw new APIError("BAD_REQUEST", { code: "EMAIL_NOT_ALLOWED" });
         if (ctx.path === "/delete-user") {
           const session = await signedIn(ctx.headers!);
-          if (session) await keepAnAdmin(session);
+          if (session) await mayDelete(session);
         }
       }),
     },
@@ -87,7 +93,10 @@ function make() {
         enabled: hasMail,
         sendDeleteAccountVerification: async ({ user, url }) =>
           send(user.email, "Delete your Map Editor account", `Open this link, in the browser where you are signed in, to delete your account for good:\n\n${url}\n\nIf it wasn't you, don't open it, and change your password.`),
-        beforeDelete: keepAnAdmin,
+        beforeDelete: async (user) => {
+          await mayDelete(user);
+          await deleteOwnTrash(user.id);
+        },
       },
       additionalFields: {
         role: { type: "string", defaultValue: "member", input: false },

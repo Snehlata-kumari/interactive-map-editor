@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/atoms/button";
+import { Card, CardTitle } from "@/components/atoms/card";
 import { Spinner } from "@/components/atoms/spinner";
 import { FormField } from "@/components/molecules/form-field";
 import { Notice } from "@/components/molecules/notice";
@@ -52,15 +53,21 @@ export function PeopleScreen({ me }: { me: string }) {
   };
 
   return (
-    <div className="space-y-4 border-t border-border pt-6 text-ink">
-      <form onSubmit={handleInvite} className="flex flex-wrap items-end gap-2">
-        <div className="min-w-48 flex-1">
-          <FormField label="Invite by email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@company.com" />
-        </div>
-        <Select className="h-8! w-28!" value={role} onChange={(v) => setRole(v as Role)} options={ROLES} />
-        <Button type="submit">Send invite</Button>
-        <p className="basis-full text-muted-foreground">They get an account only with this address.</p>
-      </form>
+    <div className="space-y-4 text-ink">
+      <Card>
+        <form onSubmit={handleInvite} className="flex flex-wrap items-end gap-2">
+          <CardTitle className="basis-full pb-1">Invite someone</CardTitle>
+          <div className="min-w-48 flex-1">
+            <FormField label="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@company.com" />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <p aria-hidden className="font-medium leading-none">Role</p>
+            <Select className="h-8! w-28!" aria-label="Role" value={role} onChange={(v) => setRole(v as Role)} options={ROLES} />
+          </div>
+          <Button type="submit">Send invite</Button>
+          <p className="basis-full text-muted-foreground">They get an account only with this address.</p>
+        </form>
+      </Card>
 
       {error && <Notice tone="error">{error}</Notice>}
       {notice && <Notice tone="info">{notice}</Notice>}
@@ -68,54 +75,54 @@ export function PeopleScreen({ me }: { me: string }) {
       {!list ? (
         !error && <Spinner className="size-4" />
       ) : (
-        <div>
-          <div className="flex justify-between border-b border-border py-2 text-muted-foreground">
-            <span>Name</span>
-            <span>Access</span>
-          </div>
-          <ul className="divide-y divide-border">
-            {list.users.map((u) => (
-              <li key={u.id} className="flex flex-wrap items-center gap-3 py-2.5">
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium">
-                    {u.name}
-                    {u.id === me && " (you)"}
+        <Card className="py-3">
+            <div className="flex justify-between border-b border-border pb-2 text-muted-foreground">
+              <span>Name</span>
+              <span>Access</span>
+            </div>
+            <ul className="divide-y divide-border">
+              {list.users.map((u) => (
+                <li key={u.id} className="flex flex-wrap items-center gap-3 py-2.5">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium">
+                      {u.name}
+                      {u.id === me && " (you)"}
+                    </span>
+                    <span className="block truncate text-muted-foreground">
+                      {u.email}
+                      {!u.emailVerified && " · email not confirmed"}
+                    {u.twoFactorEnabled && " · two-step on"}
+                      {u.disabled && " · disabled"}
+                    </span>
                   </span>
-                  <span className="block truncate text-muted-foreground">
-                    {u.email}
-                    {!u.emailVerified && " · email not confirmed"}
-                  {u.twoFactorEnabled && " · two-step on"}
-                    {u.disabled && " · disabled"}
-                  </span>
-                </span>
-                {u.id === me && <span className="text-muted-foreground">{u.role === "admin" ? "Admin" : "Member"}</span>}
-                {u.id !== me && (
-                  <>
-                    <Select className="w-28!" value={u.role} onChange={(v) => void send(`/api/users/${u.id}`, "PATCH", { role: v })} options={ROLES} />
-                    {u.twoFactorEnabled && (
-                      <Button type="button" variant="ghost" size="sm" onClick={() => void send(`/api/users/${u.id}`, "PATCH", { resetTwoStep: true })}>
-                        Reset two-step
+                  {u.id === me && <span className="text-muted-foreground">{u.role === "admin" ? "Admin" : "Member"}</span>}
+                  {u.id !== me && (
+                    <>
+                      <Select className="w-28!" value={u.role} onChange={(v) => void send(`/api/users/${u.id}`, "PATCH", { role: v })} options={ROLES} />
+                      {u.twoFactorEnabled && (
+                        <Button type="button" variant="ghost" size="sm" onClick={() => void send(`/api/users/${u.id}`, "PATCH", { resetTwoStep: true })}>
+                          Reset two-step
+                        </Button>
+                      )}
+                      <Button type="button" variant="outline" size="sm" onClick={() => void send(`/api/users/${u.id}`, "PATCH", { disabled: !u.disabled })}>
+                        {u.disabled ? "Enable" : "Disable"}
                       </Button>
-                    )}
-                    <Button type="button" variant="outline" size="sm" onClick={() => void send(`/api/users/${u.id}`, "PATCH", { disabled: !u.disabled })}>
-                      {u.disabled ? "Enable" : "Disable"}
-                    </Button>
-                  </>
-                )}
-              </li>
-            ))}
-            {list.invites.map((i) => (
-              <li key={i.email} className="flex flex-wrap items-center gap-3 py-2.5">
-                <span className="min-w-0 flex-1 truncate">
-                  {i.email} <span className="text-muted-foreground">· invited as {i.role}</span>
-                </span>
-                <Button type="button" variant="ghost" size="sm" onClick={() => void send("/api/users/invites", "DELETE", { email: i.email })}>
-                  Take back
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </div>
+                    </>
+                  )}
+                </li>
+              ))}
+              {list.invites.map((i) => (
+                <li key={i.email} className="flex flex-wrap items-center gap-3 py-2.5">
+                  <span className="min-w-0 flex-1 truncate">
+                    {i.email} <span className="text-muted-foreground">· invited as {i.role}</span>
+                  </span>
+                  <Button type="button" variant="ghost" size="sm" onClick={() => void send("/api/users/invites", "DELETE", { email: i.email })}>
+                    Take back
+                  </Button>
+                </li>
+              ))}
+            </ul>
+        </Card>
       )}
     </div>
   );

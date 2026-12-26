@@ -138,6 +138,10 @@ doesn't pass validation, 429 too many requests.
 
 Each is its own pull request and leaves the app working.
 
+Phase 2 is built, with Phase 4's sharing and handover (not its activity list). Differences from
+the plan: projects are addressed by id (no slug yet), routes are under `/api/team/projects`, there
+is no duplicate, and deleted projects are cleared when someone next opens the list.
+
 | # | Work | Done when |
 |---|---|---|
 | 0 | Merge PR #7. Neon, Blob and Google sign-in set up. Migration runner, env check, `GET /api/health` | A preview deploy reports the database and storage as reachable |

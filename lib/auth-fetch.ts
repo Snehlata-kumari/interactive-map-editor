@@ -8,6 +8,7 @@ const MESSAGES: Record<string, string> = {
   INVALID_NAME: "Enter your name (up to 100 characters).",
   EMAIL_NOT_ALLOWED: "That address can't be used here. Ask an admin of this editor to invite it.",
   LAST_ADMIN: "You're the only admin. Make someone else an admin first.",
+  OWNS_PROJECTS: "You own projects. Hand them to someone else, or delete them, first.",
   INVALID_CODE: "That code is wrong or has expired.",
   INVALID_BACKUP_CODE: "That backup code is wrong or already used.",
   INVALID_TWO_FACTOR_COOKIE: "That took too long. Sign in again.",

@@ -24,9 +24,16 @@ paths:
   `{ admin: true }`), and every editor page calls `requireUser(path)`; a test fails
   otherwise. Without sign-in configured, dev is open and a deployed site refuses the
   costly ones. Tables: `db/migrations/` (never edit one that has run).
+- Shared projects (`/projects`, `/editor/p/<id>`; `editorStorage()` = `"server"`): database
+  (`lib/server/team-projects.ts`, `team-members.ts`) through `app/api/team/**`, files in
+  `asset-store.ts` served by `/api/assets/<id>`. These write routes work hosted. Every one
+  checks access with `findProject(user, id, "view" | "edit" | "manage")` (rules:
+  `project-access.ts`; no access = 404) after `gate(request, { account: true })`. Saves send
+  gzipped JSON with `If-Match`; browser side `lib/team-client.ts`. Outside `files` mode,
+  branch with `editorStorage() !== "files"`.
 - `app/api/*` — `project` (GET with ETag; PUT = Save, If-Match), `upload`, `generate` (runs a
   generator script), `projects` (new / open; others wait in `data/projects/`),
-  `import-facilities`, `plot-details`. All writes are **dev only**
+  `import-facilities`, `plot-details`. The file writes are **dev only**
   (`NODE_ENV === "development"` check) — keep it that way for new write routes.
   Exception: `generate` (+ `generate/upload`, Vercel Blob) and
   `import-facilities` also run hosted — they write nothing, and only read

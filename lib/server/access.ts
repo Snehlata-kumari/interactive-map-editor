@@ -56,6 +56,8 @@ export function joinAs(email: string, admins: string[], allowed: string[], invit
 
 export interface Need {
   admin?: boolean;
+  /** Only a signed-in person will do: there is nothing to show where there is no sign-in. */
+  account?: boolean;
   /** Spends money or writes storage: off on a deployed site that has no sign-in. */
   costly?: boolean;
 }
@@ -63,7 +65,7 @@ export interface Need {
 /** 200, or the status that refuses the request. */
 export function decide(site: { accounts: boolean; dev: boolean }, user: SignedIn | null, need: Need = {}): 200 | 401 | 403 | 503 {
   if (!site.accounts) {
-    if (need.admin) return 503; // there are no people to manage
+    if (need.admin || need.account) return 503; // there are no people
     return need.costly && !site.dev ? 503 : 200;
   }
   if (!user) return 401;

@@ -78,7 +78,7 @@ export function PlotDetails({ project, scene, onChange, onStatus, onClose }: Pro
 
   const plots = useMemo(() => scene.shapes.filter((s) => s.kind === "polygon"), [scene.shapes]);
   const [fetchedExisting, setExisting] = useState<number | null>(null);
-  const inBrowser = editorStorage() === "browser";
+  const inBrowser = editorStorage() !== "files"; // details live in the project itself
   useEffect(() => {
     let live = true;
     if (inBrowser) return;

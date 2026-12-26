@@ -21,7 +21,7 @@ export function DetailsPart({ name, email, role, canSendMail }: { name: string; 
           return { done: "Name saved." };
         }}
       >
-        <FormField label="Name" name="name" defaultValue={name} autoComplete="name" maxLength={MAX_NAME} required />
+        <FormField label="Name" name="name" defaultValue={name} autoComplete="name" maxLength={MAX_NAME} placeholder="Your full name" required />
         <FormField label="Email" value={email} readOnly />
       </AuthForm>
       {canSendMail && (
@@ -34,7 +34,7 @@ export function DetailsPart({ name, email, role, canSendMail }: { name: string; 
             return error ? { error } : { done: `Check ${email} to approve the change. Then confirm from the new address.` };
           }}
         >
-          <FormField label="New email" name="newEmail" type="email" autoComplete="off" required />
+          <FormField label="New email" name="newEmail" type="email" autoComplete="off" placeholder="name@company.com" required />
         </AuthForm>
       )}
     </ProfilePart>

@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, User, Users } from "lucide-react";
+import { FolderOpen, LogOut, User, Users } from "lucide-react";
 import { signOut, useAccount } from "@/lib/use-account";
 import { MENU_ITEM } from "@/components/molecules/menu";
 
@@ -10,6 +10,11 @@ export function AccountItems() {
   if (!user) return null;
   return (
     <>
+      {/* A full page load, so the browser warns about unsaved work before leaving the editor. */}
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+      <a className={MENU_ITEM} href="/projects">
+        <FolderOpen className="size-4 shrink-0 text-ink-48" aria-hidden /> Shared projects
+      </a>
       <a className={MENU_ITEM} href="/editor/profile">
         <User className="size-4 shrink-0 text-ink-48" aria-hidden /> Profile
       </a>

@@ -16,7 +16,7 @@ export default async function SignUpPage() {
   return (
     <AuthShell
       title="Create account"
-      description="Use your company address, or the one you were invited with"
+      description="Use your company address, or the one you were invited with."
       footer={
         <Link href="/sign-in" className={LINK}>
           Back to sign in

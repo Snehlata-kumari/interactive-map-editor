@@ -329,12 +329,14 @@ interface FileMenuProps {
 /** Save, download, copy and open the project, in one menu. */
 export function FileMenu(p: FileMenuProps) {
   const inBrowser = editorStorage() === "browser";
+  // Outside `files` mode a download carries the images, and can be opened again.
+  const portable = editorStorage() !== "files";
   const mod = useModKey();
   const item = MENU_ITEM;
   return (
     <Menu label="File" trigger="File" triggerClass={BUTTON} width="w-80">
       <button type="button" className={item} onClick={p.onSave}><Save className="size-4 shrink-0 text-ink-48" aria-hidden /> {inBrowser ? "Save in this browser" : "Save project"} <span className="ml-auto text-xs text-ink-48">{mod} S</span></button>
-      <button type="button" className={item} onClick={p.onDownloadProject}><Download className="size-4 shrink-0 text-ink-48" aria-hidden />{inBrowser ? "Download backup (project + images)" : "Download project.json"}</button>
+      <button type="button" className={item} onClick={p.onDownloadProject}><Download className="size-4 shrink-0 text-ink-48" aria-hidden />{portable ? "Download backup (project + images)" : "Download project.json"}</button>
       <button type="button" className={item} onClick={p.onDownloadScene} disabled={!p.sceneTitle}><Download className="size-4 shrink-0 text-ink-48" aria-hidden /> Download this scene ({p.sceneTitle ?? "—"})</button>
       <button type="button" className={item} onClick={p.onCopyScene} disabled={!p.sceneTitle}><Copy className="size-4 shrink-0 text-ink-48" aria-hidden /> Copy this scene&apos;s JSON</button>
       <button type="button" className={item} onClick={p.onCopySelected} disabled={!p.selectedCount}><Copy className="size-4 shrink-0 text-ink-48" aria-hidden /> Copy selected shapes ({p.selectedCount})</button>
@@ -345,7 +347,7 @@ export function FileMenu(p: FileMenuProps) {
       <div className="my-1 border-t border-hairline" />
       <button type="button" className={item} onClick={p.onEditJson}><Pencil className="size-4 shrink-0 text-ink-48" aria-hidden /> Edit JSON… <span className="ml-auto text-xs text-ink-48">advanced</span></button>
       <label className={item}>
-        <Upload className="size-4 shrink-0 text-ink-48" aria-hidden />{inBrowser ? "Open a backup / project.json…" : "Import project.json…"}
+        <Upload className="size-4 shrink-0 text-ink-48" aria-hidden />{portable ? "Open a backup / project.json…" : "Import project.json…"}
         <input type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && (p.onImport(e.target.files[0]), (e.target.value = ""))} />
       </label>
     </Menu>

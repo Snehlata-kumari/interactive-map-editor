@@ -50,3 +50,5 @@ next-env.d.ts
 # Projects sent to the POC site from /editor?browser in dev (lib/store/published-store.ts)
 /data/published/
 /public/drafts/
+# Files of shared projects, where there is no Blob store
+/data/assets/

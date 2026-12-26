@@ -18,8 +18,8 @@ export function ResetForm({ token }: { token: string }) {
         router.push("/sign-in?reset=1");
       }}
     >
-      <FormField label="New password" name="password" type="password" autoComplete="new-password" minLength={MIN_PASSWORD} required hint={`At least ${MIN_PASSWORD} characters`} />
-      <FormField label="New password again" name="again" type="password" autoComplete="new-password" required />
+      <FormField label="New password" name="password" type="password" autoComplete="new-password" minLength={MIN_PASSWORD} placeholder="Create a password" required hint={`At least ${MIN_PASSWORD} characters`} />
+      <FormField label="New password again" name="again" type="password" autoComplete="new-password" placeholder="Repeat the password" required />
     </AuthForm>
   );
 }

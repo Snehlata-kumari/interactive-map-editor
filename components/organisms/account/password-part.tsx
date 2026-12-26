@@ -12,6 +12,7 @@ export function PasswordPart({ email, hasPassword, canSendMail }: { email: strin
       {hasPassword ? (
         <AuthForm
           action="Change password"
+          variant="outline"
           fit
           onSubmit={async ({ current, password, again }) => {
             if (password !== again) return { error: "The two new passwords don't match." };
@@ -19,13 +20,14 @@ export function PasswordPart({ email, hasPassword, canSendMail }: { email: strin
             return error ? { error } : { done: "Password changed. Other devices were signed out." };
           }}
         >
-          <FormField label="Current password" name="current" type="password" autoComplete="current-password" required />
-          <FormField label="New password" name="password" type="password" autoComplete="new-password" minLength={MIN_PASSWORD} required hint={`At least ${MIN_PASSWORD} characters`} />
-          <FormField label="New password again" name="again" type="password" autoComplete="new-password" required />
+          <FormField label="Current password" name="current" type="password" autoComplete="current-password" placeholder="Enter your current password" required />
+          <FormField label="New password" name="password" type="password" autoComplete="new-password" minLength={MIN_PASSWORD} placeholder="Create a new password" required hint={`At least ${MIN_PASSWORD} characters`} />
+          <FormField label="New password again" name="again" type="password" autoComplete="new-password" placeholder="Repeat the new password" required />
         </AuthForm>
       ) : canSendMail ? (
         <AuthForm
           action="Email me a link to set one"
+          variant="outline"
           fit
           onSubmit={async () => {
             const { error } = await authCall("request-password-reset", { email, redirectTo: "/reset-password" });

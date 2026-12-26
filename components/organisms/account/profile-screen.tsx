@@ -25,7 +25,7 @@ interface Props {
 /** The signed-in person's own account. */
 export function ProfileScreen({ name, email, role, hasPassword, isTwoStepOn, canSendMail }: Props) {
   return (
-    <div className="text-ink">
+    <div className="space-y-4 text-ink">
       <DetailsPart name={name} email={email} role={role} canSendMail={canSendMail} />
       <PasswordPart email={email} hasPassword={hasPassword} canSendMail={canSendMail} />
       <TwoStepPart isOn={isTwoStepOn} hasPassword={hasPassword} />

@@ -12,6 +12,8 @@ A dense desktop tool (think Figma), not a marketing page. The canvas is the prod
 - Inter; 12px text, 13px section headings. 4px grid.
 - 28–32px controls (40px for visitors and on sign-in pages); 5px corners, 13px floating panels.
 - Sections divided by hairlines, not boxed in cards; shadows only on floating things.
+  Exception: forms and lists on the account and project pages sit on `atoms/card` (with `CardTitle`).
+- Every text field has a label and a placeholder (an example or what to type, never the label again).
 - Avoid the generated-template look: no indigo / purple, gradients, icon tiles, initials in pastel circles or chatty headings.
 
 ## Layout

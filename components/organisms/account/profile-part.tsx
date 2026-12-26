@@ -1,12 +1,14 @@
-/** One settings section: a heading, a line about it, and its controls; divided by hairlines. */
+import { Card, CardTitle } from "@/components/atoms/card";
+
+/** One settings section on its own card: a heading, a line about it, and its controls. */
 export function ProfilePart({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-4 border-t border-border py-6">
+    <Card className="space-y-4">
       <div className="space-y-1">
-        <h2 className="text-[13px] font-semibold">{title}</h2>
+        <CardTitle>{title}</CardTitle>
         <p className="text-muted-foreground">{description}</p>
       </div>
-      <div className="max-w-80 space-y-5">{children}</div>
-    </section>
+      <div className="max-w-80 space-y-4 [&>form+form]:border-t [&>form+form]:border-border [&>form+form]:pt-4">{children}</div>
+    </Card>
   );
 }
