@@ -3,6 +3,13 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-26 — Clear message for sign-in from the wrong address
+
+What: a refused origin now says to open the site at its own address, instead of
+"That didn't work".
+Why: opening the app without its port made every sign-in fail with no reason given.
+Files: `lib/auth-fetch.ts`.
+
 ## 2026-12-26 — `npm run db:status`
 
 What: a read-only command showing which database is targeted, what is applied and what is

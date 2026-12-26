@@ -3,6 +3,7 @@ const MESSAGES: Record<string, string> = {
   INVALID_EMAIL_OR_PASSWORD: "Wrong email or password.",
   EMAIL_NOT_VERIFIED: "Confirm your email first. We've sent you a new link.",
   INVALID_PASSWORD: "Your current password is wrong.",
+  INVALID_ORIGIN: "Sign-in doesn't work from this address. Open the site at its own address (on your computer, include the port, such as localhost:3001).",
   WEAK_PASSWORD: "Use upper and lower case letters, a number and a symbol.",
   PASSWORD_TOO_SHORT: "Use a longer password.",
   PASSWORD_TOO_LONG: "Use a shorter password.",
