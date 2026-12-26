@@ -3,6 +3,14 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-26 — Deploy guide: status and what is needed
+
+What: `docs/deploy.md` starts with what is done, what is pending (in order, with who does it),
+what the project owner has to provide and what has never run for real; costs and a local
+Blob test added.
+Why: to plan the deployment.
+Files: `docs/deploy.md`.
+
 ## 2026-12-26 — Stronger passwords and better forms
 
 What: a new password needs 10+ characters, upper and lower case, a number and a symbol

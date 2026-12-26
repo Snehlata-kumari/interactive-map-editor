@@ -3,6 +3,55 @@
 This guide takes the editor from this repo to a working site with accounts,
 shared projects and publishing. Follow it in order.
 
+## Status (26 Dec 2026)
+
+### Done
+
+| Item | Note |
+|---|---|
+| Code: accounts, shared projects, publishing, unit data, activity, API keys, cleanup, rate limits, backups | committed on `feature/server-projects` |
+| Checks and production build | pass (256 tests) |
+| Database migrations `0001`–`0010` | applied to the **local** database only |
+| Email through Resend | one set-password email received in a real inbox, sent from the local app |
+| Local testing | roles and access, projects, publishing, units, GIS import, backup and restore, password rules |
+
+### Pending, in this order
+
+| # | Step | Who | Details |
+|---|---|---|---|
+| 1 | Push `feature/server-projects` and merge it into `main` | developer | GitHub has an older state of the branch, and `main` has none of the backend |
+| 2 | Choose the Vercel plan | project owner | step 2: the free plan is for non-commercial use |
+| 3 | Create the production database | project owner | step 3 |
+| 4 | Create or reuse the Vercel project and a **private** Blob store | project owner | step 4. An earlier commit mentions a Blob store, so look in Vercel before creating one |
+| 5 | Verify a sending domain in Resend | project owner + whoever runs DNS | step 7 |
+| 6 | Set the environment variables | project owner | step 5 |
+| 7 | Run the migrations on the production database | developer | step 6 |
+| 8 | Deploy and go through the checks | developer | steps 8 and 10 |
+| 9 | Connect the POC site | developer | step 9 |
+
+### Needed from the project owner
+
+- A Vercel account (company-owned) with access to the Git repository.
+- A Postgres database, for example Neon, with its pooled connection string.
+- A Resend account and a domain whose DNS records you can edit.
+- The site's address.
+- The email addresses of the admins, and the company domain allowed to sign up.
+- The POC site's address, if preview links are wanted.
+- Optional: a Google OAuth client; a client's units API address and token.
+- A decision: the demo projects in the repo are **public** on a deployed site. Keep or remove them.
+
+Secrets go into Vercel's settings or `.env.local`, never into Git, chats or tickets.
+
+### Not yet tested
+
+Run step 10 on the first deployment. None of this has run for real:
+
+- Vercel itself, function limits and the daily cleanup job;
+- Vercel Blob storage, including backup and restore from it;
+- Google sign-in, two-step sign-in and the **People** screen;
+- a real client's units API, and **Connect API** on screen in a shared project;
+- the invitation and delete-account emails in a real inbox.
+
 ## 1. What you will have
 
 | Part | Service | Needed for |
@@ -20,6 +69,11 @@ and the GIS import switched off.
 
 ## 2. Before you start
 
+- **Cost.** Vercel Blob and Neon have free plans that are enough to try this out
+  ([Blob](https://vercel.com/docs/vercel-blob/usage-and-pricing): 1 GB,
+  [Neon](https://neon.com/docs/introduction/plans): 1 GB). Vercel's free Hobby plan is for
+  [non-commercial use](https://vercel.com/docs/limits/fair-use-guidelines), so company or
+  client work needs Pro. A published project keeps a second copy of its files.
 - **Node 22.6 or newer** on the computer that runs the database migrations.
 - The code committed and pushed. Vercel deploys what is in Git, not your folder.
 - Checks passing:
@@ -58,6 +112,10 @@ Shared projects are private to their members until someone publishes them.
 2. Choose a function region close to the database.
 3. **Storage → Blob**: create a **private** store and connect it. This adds
    `BLOB_READ_WRITE_TOKEN`.
+
+To try the Blob store from your computer first, put its `BLOB_READ_WRITE_TOKEN` and
+`PUBLISH_TO=blob` in `.env.local`. Without the second, `npm run dev` keeps files on disk.
+Pictures already uploaded on disk don't move by themselves.
 
 ## 5. Set the environment variables
 
@@ -220,10 +278,3 @@ with the older code. Never edit a migration that has run; add a new one.
 | "Your account isn't allowed" | the account was disabled; an admin enables it in **Help → People** |
 | Publishing or preview links answer 503 | the Blob store or `POC_URL` is missing |
 | Publishing answers 422 | the project fails the contract's checks; the message names the field |
-
-## Tested and not yet tested
-
-Tested on a local production build (26 Dec 2026): refusal of signed-out
-requests, sign-in, creating and importing a project, saving, Generate (areas).
-**Not yet tested on Vercel:** Blob storage, Resend email, a real Google sign-in
-and the function limits. Run the step 10 table on your first deployment.
