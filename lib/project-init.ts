@@ -20,6 +20,10 @@
  *   one building move onto that building (the contract allows project rules
  *   only for project media; the result is the same). A unit's card lists the
  *   slots that resolve for it.
+ * - A villa or unit whose level's slots name a `page` part gets its full page
+ *   (`details`, following the outline's data and the shared media): on its own
+ *   scene when it has a picture, else behind its card's View details.
+ * - Landmark icons become pins on their item's scene, named after the files.
  * - Files: every path goes through `fileSrc` (the caller copies the draft's
  *   uploads into the project's own folder and says where each went).
  *
@@ -33,6 +37,7 @@ import { withFilm } from "./scene-films";
 import type { ContractTemplate } from "./templates/manifest";
 
 type Field = ContractTemplate["fields"][string][number];
+type Details = NonNullable<ContractScene["details"]>;
 type ContractMarker = NonNullable<ContractScene["markers"]>[number];
 
 export interface Built {
@@ -254,6 +259,30 @@ export function buildProject(t: ContractTemplate, d: Draft, fileSrc: (f: DraftFi
   if (others.length)
     notes.push(`${start.title}: ${others.length} marker${others.length > 1 ? "s" : ""} to the other top views (${others.map((s) => s.title).join(", ")}), put in a row at the top left: move them where they belong`);
 
+  /** An item's page: what its slots and data fill, and where it is; none without a picture for it. */
+  const pageOf = (e: DraftEntity, host: ContractScene): Details | undefined => {
+    const parts = slotsOf(t).filter((s) => s.level === e.type && s.page);
+    if (!parts.length) return undefined;
+    const pictures = (part: string) => {
+      const slot = parts.find((s) => s.page === part);
+      const id = slot && resourceFor(d, e.id, slot.id).resource;
+      return id ? (project.resources?.[id]?.items ?? []).filter((m) => m.type === "image").map((m) => m.src) : [];
+    };
+    const own = sceneOf.get(e.id);
+    const image = own?.image || ["interior", "gallery", "plan"].flatMap(pictures)[0];
+    if (!image) return undefined;
+    const slots = Object.fromEntries(parts.map((s) => [s.page!, s.id]));
+    const location: { label: string; value: string }[] = [];
+    for (let at = e.parent ? byId.get(e.parent) : undefined; at; at = at.parent ? byId.get(at.parent) : undefined) location.unshift({ label: level(at.type)?.label ?? at.type, value: at.label });
+    if (project.about?.location && !location.some((r) => r.label === "Location")) location.unshift({ label: "Location", value: project.about.location });
+    const photos = own ? [own.image, ...(sidesOf.get(e.id) ?? []).map((s) => s.image)].filter(Boolean) : [];
+    if (!own) {
+      const part = ["interior", "gallery", "plan"].find((p) => pictures(p).length)!;
+      slots.image = parts.find((s) => s.page === part)!.id;
+    }
+    return { kind: level(byId.get(host.id)?.type ?? "")?.scene === "floorplan" ? "unit" : "villa", title: e.label, image, auto: true, slots, ...(location.length && { location }), ...(photos.length && { gallery: photos }) };
+  };
+
   // Entities, and each item's outline or marker on the scene above it.
   const counts = new Map<string, number>(start ? [[start.id, others.length]] : []);
   const untraced = new Map<string, number>();
@@ -303,8 +332,12 @@ export function buildProject(t: ContractTemplate, d: Draft, fileSrc: (f: DraftFi
       continue;
     }
     // The card's media: the slots of its level that resolve for it.
+    const page = pageOf(e, host);
+    const ownScene = sceneOf.get(e.id);
+    if (page && ownScene) ownScene.details = page;
+    // What the item's own page shows isn't listed on its card too.
     const media: ContractMediaEntry[] = slotsOf(t)
-      .filter((s) => s.level === e.type && resourceFor(d, e.id, s.id).resource)
+      .filter((s) => s.level === e.type && !(page && ownScene && s.page) && resourceFor(d, e.id, s.id).resource)
       .map((s) => ({ use: s.id }));
     const hotspot: ContractHotspot = {
       id: e.id,
@@ -316,10 +349,28 @@ export function buildProject(t: ContractTemplate, d: Draft, fileSrc: (f: DraftFi
       ...(e.values && { values: e.values }),
       ...(link && { link }),
       ...((label === "none" || label === "tag" || label === "callout") && { labelStyle: label }),
-      ...(media.length && { info: { title: e.label, media } }),
+      ...((media.length > 0 || (page && !ownScene)) && { info: { title: e.label, ...(media.length && { media }), ...(page && !ownScene && { details: page }) } }),
     };
     (host.hotspots ??= []).push(hotspot);
     if (shape === "slot") notes.push(`${e.label}: an orbit slot; place it on the turning building in the editor`);
+  }
+
+  // Landmark icons: a pin each, named after its file.
+  for (const e of d.entities) {
+    const host = sceneOf.get(e.id);
+    if (!host) continue;
+    for (const f of filesFor(e, "landmark-icons").flatMap((x) => x.files)) {
+      const words = f.name.replace(/\.[^.]+$/, "").replace(/[-_\s]+/g, " ").trim() || "Landmark";
+      let id = `${e.id}-${slug(words)}`;
+      for (let i = 2; taken.has(id); i++) id = `${e.id}-${slug(words)}-${i}`;
+      taken.add(id);
+      const n = counts.get(host.id) ?? 0;
+      counts.set(host.id, n + 1);
+      untraced.set(named(e), (untraced.get(named(e)) ?? 0) + 1);
+      const [x, y] = square(n)[0];
+      (host.markers ??= []).push({ id, label: words[0].toUpperCase() + words.slice(1), category: "landmark", icon: fileSrc(f), point: [x + SQUARE / 2, y + SQUARE / 2] });
+      project.markerCategories = { landmark: { label: "Landmarks", color: "#0f172a", landmark: true } };
+    }
   }
 
   // Each side shows the same items, to place where they are seen from there.
@@ -327,6 +378,7 @@ export function buildProject(t: ContractTemplate, d: Draft, fileSrc: (f: DraftFi
     const main = sceneOf.get(id)!;
     for (const s of sides) {
       if (main.parent) s.parent = main.parent;
+      if (main.details) s.details = structuredClone(main.details);
       if (main.hotspots) s.hotspots = structuredClone(main.hotspots);
       if (main.markers) s.markers = structuredClone(main.markers);
       const n = (s.hotspots?.length ?? 0) + (s.markers?.length ?? 0);
@@ -348,6 +400,6 @@ export function buildProject(t: ContractTemplate, d: Draft, fileSrc: (f: DraftFi
   // Scenes in hierarchy order (parents first), as the viewer lists them.
   project.scenes = d.entities.filter((e) => sceneOf.has(e.id)).flatMap((e) => [sceneOf.get(e.id)!, ...(sidesOf.get(e.id) ?? [])]);
 
-  for (const [title, n] of untraced) notes.unshift(`${title}: ${n} item${n > 1 ? "s" : ""} to trace or place (put in a row at the top left)`);
+  for (const [title, n] of untraced) notes.unshift(`${title}: ${n} item${n > 1 ? "s" : ""} to trace or place (in a row at the top left): click one, then draw it with Polygon or Wand, or Pin for a marker`);
   return { project, notes: [...new Set(notes)], errors };
 }

@@ -8,7 +8,7 @@
  * `scenes[mistral].hotspots[mis-4001].link`.
  */
 import type { z } from "zod";
-import { isSlot, lineage, pickResource, expandMedia, type Owner } from "./resolve.ts";
+import { isSlot, lineage, openerOf, pickResource, expandMedia, type Owner } from "./resolve.ts";
 import { Project, type ContractInfo, type ContractMediaEntry, type ContractProject, type ContractResourceUse } from "./schema.ts";
 import { resolveUi } from "./ui.ts";
 import { unitRefs } from "./units.ts";
@@ -168,6 +168,11 @@ function referenceIssues(p: ContractProject): Issue[] {
       for (const a of info?.amenities ?? []) if (!p.amenities?.[a]) error(`${xat}.info.amenities`, `"${a}" is not in amenities`);
       checkMedia(`${xat}.info.media`, owner, info?.media);
       checkMedia(`${xat}${xat === at ? "" : ".info"}.details.tour`, owner, info?.details?.tour);
+      // An empty slot is fine on a page (the part is left out); a tie between rules isn't.
+      for (const slot of Object.values(info?.details?.slots ?? {})) {
+        const { conflict } = pickResource(p, xat === at ? (openerOf(p, s.id) ?? {}) : owner, slot);
+        if (conflict) error(`${xat}.details.slots`, `slot "${slot}": equally specific rules give ${conflict.map((r) => `"${r}"`).join(" and ")}; add a rule that decides`);
+      }
     }
   }
 

@@ -3,6 +3,22 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-28 — Villa and residence pages, landmark icons, placing items by drawing
+
+A project made from Masterplan and villas or Floors first now gets a **View details** page per
+villa / residence, filled from shared media (floor plan, cutsheet, interior, gallery, VR tour)
+and the item's own data, so later changes show on it too. Without a picture of its own, the item
+opens the page from its card. Contract 1.8.0 (a page's `slots` and `auto`), template format 1.5
+(slots' `page`, `landmark-icons`). Landmark SVGs become pins named after their files. In the
+editor, drawing with a placeholder selected makes the drawing that item's outline, keeping its
+data, and selects the next; before, it added a new shape and left the placeholder behind.
+
+Files: `contract/*`, `lib/{draft,progress,project-init}.ts`, `lib/templates/manifest.ts`,
+`components/organisms/editor/canvas.tsx`, `components/templates/editor/editor.tsx`,
+`templates/{floors-first,masterplan-villas}/template.json`,
+`templates/{floors-first,skyline-towers}/schema.json`, `templates/README.md`,
+`tests/{optional-views,progress}.test.mts`, `README.md`, `CLAUDE.md`.
+
 ## 2026-12-23 — View on POC, for the deployed sites
 
 People can make a project in the deployed editor and see it on the deployed POC site, with

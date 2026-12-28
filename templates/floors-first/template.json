@@ -1,7 +1,7 @@
 {
  "id": "floors-first",
- "version": "1.4.0",
- "format": "1.4",
+ "version": "1.5.0",
+ "format": "1.5",
  "name": "Floors first",
  "description": "Residential buildings where every floor is a band on the façade: a click opens the floor plan with each residence by type and status, then the residence card (plan, photos, VR) and its full page.",
  "status": "registered",
@@ -171,17 +171,20 @@
     "id": "plan",
     "kind": "plan",
     "label": "Unit plan",
-    "required": true
+    "required": true,
+    "page": "plan"
    },
    {
     "id": "photos",
     "kind": "gallery",
-    "label": "Photos"
+    "label": "Photos",
+    "page": "interior"
    },
    {
     "id": "tour",
     "kind": "tour",
-    "label": "Enter VR"
+    "label": "Enter VR",
+    "page": "tour"
    }
   ]
  },
