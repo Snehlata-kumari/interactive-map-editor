@@ -3,6 +3,13 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-28 — One-step database setup for developers
+
+What: `db/setup/` has one SQL script with all ten migrations, a Docker Compose file for
+Postgres and pgAdmin, and instructions.
+Why: to let another developer set up a local database without reading the deploy guide.
+Files: `db/setup/{setup.sql,docker-compose.yml,README.md}`.
+
 ## 2026-12-28 — Docs: backend status brought up to date
 
 What: the README's Backend setup section and the backend plan no longer say the backend is
