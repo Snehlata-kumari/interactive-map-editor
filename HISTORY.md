@@ -3,6 +3,13 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-28 — Docs: backend status brought up to date
+
+What: the README's Backend setup section and the backend plan no longer say the backend is
+unbuilt; dropped a note that GIS import isn't available for shared projects.
+Why: both were written before the backend was built.
+Files: `README.md`, `docs/proposal-editor-backend.md`.
+
 ## 2026-12-26 — Dropdown lists have a background again
 
 What: defined the `popover` colour the shadcn Select uses.

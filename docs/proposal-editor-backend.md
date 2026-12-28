@@ -1,6 +1,10 @@
 # Editor backend: plan
 
-2026-12-26. Nothing here is built yet.
+Written 2026-12-26 as a plan; status as of 2026-12-28. **Built** on `feature/server-projects`,
+except retiring browser-only mode. **Not merged or deployed** ([deploy.md](deploy.md) lists the
+steps and what has never run for real). The text below is the original plan: where the code
+differs, the notes under [Phases](#phases) say how, and sign-in is email and password with
+Google optional.
 
 **Goal:** a real backend for the editor. People sign in, create their own projects, work on
 them from any computer, share them when they choose, and publish them to the application,

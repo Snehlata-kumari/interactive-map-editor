@@ -113,7 +113,7 @@ visitor's own browser** (IndexedDB) instead of `data/` and `public/`:
 ### Signing in (deployed site)
 
 **View on POC**, **Generate from reference** and the GIS import cost money or write storage, so a
-deployed site has them switched off until sign-in is set up ([Backend setup](#backend-setup-being-built)).
+deployed site has them switched off until sign-in is set up ([Backend setup](#backend-setup)).
 `npm run dev` needs none.
 
 ### View on POC (deployed editor → deployed POC site)
@@ -194,8 +194,7 @@ when you publish or restore a version.
 
 A price the API settings hold back (for a sold unit, say) stays held back.
 
-Needs `npm run db:migrate`, and on Vercel a private Blob store for images and publishing. Not yet for shared
-projects: GIS import of a whole project.
+Shared projects need `npm run db:migrate`, and on Vercel a private Blob store for images and publishing.
 
 ## Deploying
 
@@ -215,10 +214,11 @@ Full steps for Vercel: [docs/deploy.md](docs/deploy.md). API reference (Swagger 
   `Authorization: Bearer <key>`.
 - **Backups (optional):** `npm run backup` / `npm run restore` ([docs/deploy.md](docs/deploy.md)).
 
-## Backend setup (being built)
+## Backend setup
 
-The plan is in [docs/proposal-editor-backend.md](docs/proposal-editor-backend.md). Sign-in is
-built; projects are not yet kept in the database. With nothing configured the app works as before.
+Sign-in, shared projects, publishing and unit data need a database. With nothing configured the
+app still runs, keeping projects in files (`npm run dev`) or in the browser (deployed). The design
+is in [docs/proposal-editor-backend.md](docs/proposal-editor-backend.md).
 
 1. **Database:** make a Postgres database (on [Neon](https://neon.com), or any Postgres) and put
    its connection string in `DATABASE_URL` (`.env.local`, and the deployment’s settings). Use a
