@@ -10,9 +10,9 @@ export default async function Home() {
   const start = project.scenes.find((s) => s.id === project.startScene) ?? project.scenes[0];
   if (!start) {
     return (
-      <p className="p-8 text-white">
+      <p className="p-8 text-ink-80">
         No scenes yet — open{" "}
-        <Link href="/editor" className="underline underline-offset-2 hover:text-white/80">
+        <Link href="/editor" className="underline underline-offset-2 hover:text-ink">
           /editor
         </Link>{" "}
         to add one.

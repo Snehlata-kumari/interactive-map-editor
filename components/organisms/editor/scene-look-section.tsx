@@ -1,6 +1,8 @@
 "use client";
 
-import { HINT, INPUT, LINK } from "@/components/atoms/styles";
+import { DEFAULT_ACCENT } from "@/lib/colours";
+import { Checkbox } from "@/components/atoms/checkbox";
+import { CHECK, HINT, INPUT, LINK, ROW } from "@/components/atoms/styles";
 import { LabelTip } from "@/components/molecules/label-tip";
 import { Section } from "@/components/molecules/section";
 import { Select } from "@/components/molecules/select";
@@ -8,10 +10,9 @@ import { Slider } from "@/components/molecules/slider";
 import { lookId, lookOf, LOOKS, type SceneLook, withLook, withPreset } from "@/lib/scene-look";
 import type { Project, Scene } from "@/lib/types";
 
-const CHECK = "flex cursor-pointer items-center gap-1.5 text-xs";
 const percent = (v: number) => `${Math.round(v * 100)}%`;
 
-/** Scenes tab: how the open scene looks on the POC site. A ready look (as the
+/** Scene settings: how the open scene looks on the POC site. A ready look (as the
  *  POCs have them), then every setting it is made of. */
 export function SceneLookSection({ project, scene, onChange }: { project: Project; scene: Scene; onChange: (project: Project) => void }) {
   const look = lookOf(project, scene);
@@ -22,7 +23,7 @@ export function SceneLookSection({ project, scene, onChange }: { project: Projec
   const names = !look.showLabels ? "hover" : (look.labelStyle ?? "tag");
   return (
     <Section title="Look & effects (POC site)">
-      <label className="block space-y-1">
+      <label className={ROW}>
         <LabelTip label="Ready look" help="The looks the POCs use. Picking one sets everything below; change any of it after." />
         <Select
           aria-label="Ready look"
@@ -32,42 +33,43 @@ export function SceneLookSection({ project, scene, onChange }: { project: Projec
         />
       </label>
 
-      <label className="block space-y-1">
+      <label className={ROW}>
         <LabelTip label="Areas" help="How outlines are drawn before a visitor points at them." />
         <Select
           aria-label="Areas"
           value={style}
           onChange={(v) => set({ hotspotStyle: v as SceneLook["hotspotStyle"] })}
           options={[
-            { value: "fill", label: "Filled in their category's colour" },
-            { value: "outline", label: "Outlined, or washed in one colour" },
+            { value: "fill", label: "Category colours" },
+            { value: "outline", label: "Outline or one colour" },
             { value: "hidden", label: "Hidden until hover" },
-            { value: "invisible", label: "Never drawn, still clickable" },
+            { value: "invisible", label: "Invisible, clickable" },
           ]}
         />
       </label>
 
-      <div className="flex h-7 items-center gap-2">
+      <div>
+        <div className="flex items-center gap-2">
+          <label className={CHECK}>
+            <Checkbox checked={!!look.hotspotColor} onCheckedChange={(isOn) => set({ hotspotColor: isOn === true ? DEFAULT_ACCENT : undefined })} />
+            Highlight colour
+          </label>
+          {look.hotspotColor && <input type="color" aria-label="Highlight colour value" value={look.hotspotColor} onChange={(e) => set({ hotspotColor: e.target.value })} className="h-7 w-10 cursor-pointer rounded border border-hairline" />}
+        </div>
         <label className={CHECK}>
-          <input type="checkbox" checked={!!look.hotspotColor} onChange={(e) => set({ hotspotColor: e.target.checked ? "#f59e0b" : undefined })} />
-          Highlight colour
+          <Checkbox checked={!!look.hotspotBlink} onCheckedChange={(isOn) => set({ hotspotBlink: isOn === true || undefined })} />
+          Areas blink (breathe in and out)
         </label>
-        {look.hotspotColor && <input type="color" aria-label="Highlight colour value" value={look.hotspotColor} onChange={(e) => set({ hotspotColor: e.target.value })} className="h-7 w-10 cursor-pointer rounded border border-hairline" />}
+        <label className={CHECK}>
+          <Checkbox checked={!!look.hotspotRings} onCheckedChange={(isOn) => set({ hotspotRings: isOn === true || undefined })} />
+          Blinking marker on each area
+        </label>
       </div>
-
-      <label className={CHECK}>
-        <input type="checkbox" checked={!!look.hotspotBlink} onChange={(e) => set({ hotspotBlink: e.target.checked || undefined })} />
-        Areas blink (breathe in and out)
-      </label>
-      <label className={CHECK}>
-        <input type="checkbox" checked={!!look.hotspotRings} onChange={(e) => set({ hotspotRings: e.target.checked || undefined })} />
-        Blinking marker on each area
-      </label>
 
       {(style === "fill" || zone || style === "hidden") && (
         <div className="space-y-1">
-          {style !== "hidden" && <Slider label="Strength" min={0} max={1} step={0.01} value={opacity.rest} format={percent} onChange={(rest) => set({ hotspotOpacity: { ...opacity, rest } })} />}
-          <Slider label="On hover" min={0} max={1} step={0.01} value={opacity.lit} format={percent} onChange={(lit) => set({ hotspotOpacity: { ...opacity, lit } })} />
+          {style !== "hidden" && <Slider isAligned label="Strength" min={0} max={1} step={0.01} value={opacity.rest} format={percent} onChange={(rest) => set({ hotspotOpacity: { ...opacity, rest } })} />}
+          <Slider isAligned label="On hover" min={0} max={1} step={0.01} value={opacity.lit} format={percent} onChange={(lit) => set({ hotspotOpacity: { ...opacity, lit } })} />
           {look.hotspotOpacity && (
             <button type="button" className={LINK} onClick={() => set({ hotspotOpacity: undefined })}>
               Standard strength
@@ -76,7 +78,7 @@ export function SceneLookSection({ project, scene, onChange }: { project: Projec
         </div>
       )}
 
-      <label className="block space-y-1">
+      <label className={ROW}>
         <LabelTip label="Names" help="Name cards stand above each area on a thin line, with what it opens (units, how many are available)." />
         <Select
           aria-label="Names"
@@ -88,10 +90,10 @@ export function SceneLookSection({ project, scene, onChange }: { project: Projec
             { value: "callout", label: "Always, as a card above it" },
           ]}
         />
-        {look.hotspotRings && names === "callout" && <span className={HINT}>Blinking markers carry the names themselves, so cards don&apos;t show.</span>}
       </label>
+      {look.hotspotRings && names === "callout" && <p className={HINT}>Blinking markers carry the names themselves, so cards don&apos;t show.</p>}
 
-      <label className="block space-y-1">
+      <label className={ROW}>
         <LabelTip label="Picture" help="Fill the screen (edges may be cut) or always show all of it, e.g. a floor plan." />
         <Select
           aria-label="Picture"
@@ -104,8 +106,8 @@ export function SceneLookSection({ project, scene, onChange }: { project: Projec
         />
       </label>
 
-      <label className="block space-y-1">
-        <LabelTip label="Zoom button" help="A button on the card that zooms onto the area. Empty: no button." />
+      <label className={ROW}>
+        <LabelTip label="Button" help="A button on the card that zooms onto the area. Empty: no button." />
         <input className={INPUT} aria-label="Zoom button" placeholder="e.g. Explore Plan" value={look.explore ?? ""} onChange={(e) => set({ explore: e.target.value || undefined })} />
       </label>
 
@@ -116,7 +118,7 @@ export function SceneLookSection({ project, scene, onChange }: { project: Projec
       >
         Use this look on every scene
       </button>
-      <p className={HINT}>Shows on the POC site (View on POC), not on the image here.</p>
+      <p className={HINT}>Shows on the POC site, not on the image here.</p>
     </Section>
   );
 }

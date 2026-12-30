@@ -5,6 +5,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ErrorState } from "@/components/molecules/error-state";
 import { Spinner } from "@/components/atoms/spinner";
 import { imageUrl } from "@/lib/browser-store";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { isRoute } from "@/lib/routes";
+import { routeSettings } from "@/contract/routes.ts";
 import { SceneVideo } from "@/components/atoms/scene-video";
 import { OrbitTurn } from "@/components/molecules/orbit-turn";
 import { OrbitVideo } from "@/components/molecules/orbit-video";
@@ -15,13 +18,14 @@ import { ancestry } from "@/lib/scene-tree";
 import { categoryColor, resolveStyle } from "@/lib/style";
 import type { Project, Shape } from "@/lib/types";
 import { usePanZoom } from "@/lib/use-pan-zoom";
-import { ArrowLeft, Maximize, Minus, Pencil, Plus } from "lucide-react";
+import { ArrowLeft, Pause, Play, Maximize, Minus, Pencil, Plus } from "lucide-react";
 import { BUTTON_LG, SURFACE } from "@/components/atoms/styles";
 import { DetailsCard } from "./details-card";
+import { RouteLayer } from "./route-layer";
 import { ShapeLayer } from "./shape-layer";
 import { ViewerSearch } from "./viewer-search";
 
-const ZOOM_BUTTON = "flex size-10 cursor-pointer items-center justify-center hover:bg-black/5";
+const ZOOM_BUTTON = "flex size-10 cursor-pointer items-center justify-center hover:bg-hover";
 
 interface Props {
   project: Project;
@@ -67,6 +71,10 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
   const [hiddenCategories, setHiddenCategories] = useState<Set<string>>(new Set());
   // The one-line "how to use this" goes at the first touch of the map.
   const [hintGone, setHintGone] = useState(false);
+  // The visitor's own play / pause; until then the video follows the system's motion setting.
+  const [playChoice, setPlayChoice] = useState<boolean>();
+  const still = useReducedMotion();
+  const videoPlaying = playChoice ?? !still;
 
   const sceneCategories = useMemo(
     () => project.categories.filter((c) => scene.shapes.some((s) => s.category === c.id && !s.hidden)),
@@ -84,6 +92,11 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
   }, [scene.shapes, scene.orbit, hiddenCategories, orbitShown]);
   useOrbitDrag(frameRef, { frames: scene.orbit?.frames ?? 0, frame: orbitWant, enabled: view.k <= 1.02, onFrame: turnTo });
   const styleOf = (shape: Shape) => resolveStyle(project, scene, shape);
+  // Routes aren't places: they show once the visitor picks where they lead.
+  const places = visibleShapes.filter((s) => !isRoute(s));
+  const routesTo = (id: string) =>
+    routeSettings(project.routes).visible ? visibleShapes.filter(isRoute).filter((r) => r.route.to === id && places.some((p) => p.id === r.route.from)) : [];
+  const shownRoutes = selected ? routesTo(selected.id) : [];
 
   // A cached image can finish loading before React hydrates and attaches
   // onLoad — catch that case too.
@@ -127,7 +140,7 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
 
   const activate = (shape: Shape) => {
     const hasDetails = !!(shape.description || shape.image || shape.url || Object.keys(shape.info ?? {}).length);
-    if (hasDetails) setSelected(shape);
+    if (hasDetails || routesTo(shape.id).length) setSelected(shape);
     else if (shape.link) enter(shape);
   };
 
@@ -157,7 +170,7 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
 
   /** What "Find" lists: the places on this view, then the other views. */
   const findable = [
-    ...visibleShapes.map((shape) => {
+    ...places.map((shape) => {
       const category = project.categories.find((c) => c.id === shape.category);
       return {
         id: `shape-${shape.id}`,
@@ -212,7 +225,7 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
               }}
               className={`absolute inset-0 h-full w-full transition-opacity duration-300 ${loaded && !failed ? "opacity-100" : "opacity-0"}`}
             />
-            {scene.video && <SceneVideo src={scene.video} />}
+            {scene.video && <SceneVideo src={scene.video} playing={videoPlaying} />}
             {scene.orbit && (
               <OrbitVideo
                 key={scene.orbit.video}
@@ -221,8 +234,11 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
                 onShown={(shown) => setOrbitAt((a) => ({ scene: sceneId, want: a.scene === sceneId ? a.want : 0, shown }))}
               />
             )}
+            {shownRoutes.length > 0 && (
+              <RouteLayer key={selected!.id} routes={shownRoutes} settings={project.routes} aspect={scene.width / scene.height} zoom={view.k} overlay={overlay} />
+            )}
             <ShapeLayer
-              shapes={visibleShapes}
+              shapes={places}
               styleOf={styleOf}
               zoom={view.k}
               overlay={overlay}
@@ -236,7 +252,7 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
       </div>
 
       {!loaded && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-white/80">
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-on-fill/80">
           <Spinner className="size-8" />
         </div>
       )}
@@ -258,7 +274,7 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className={`absolute top-4 left-4 flex h-10 max-w-[calc(100%-8rem)] items-center gap-1 pr-3 text-sm ${parent ? "pl-1" : "pl-3"} ${SURFACE}`}>
         {parent && (
-          <button type="button" onClick={() => leave(parent.id)} className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg hover:bg-black/5" aria-label={`Back to ${parent.title}`}>
+          <button type="button" onClick={() => leave(parent.id)} className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg hover:bg-hover" aria-label={`Back to ${parent.title}`}>
             <ArrowLeft className="size-4" aria-hidden />
           </button>
         )}
@@ -296,17 +312,22 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
             <Pencil className="size-4" aria-hidden /> <span className="hidden sm:inline">Back to editor</span>
           </button>
         )}
+        {scene.video && (
+          <button type="button" onClick={() => setPlayChoice(!videoPlaying)} className={BUTTON_LG} aria-label={videoPlaying ? "Pause video" : "Play video"}>
+            {videoPlaying ? <Pause className="size-4" aria-hidden /> : <Play className="size-4" aria-hidden />}
+          </button>
+        )}
         {findable.length > 6 && <ViewerSearch key={sceneId} items={findable} />}
       </div>
 
       {editorHref && loaded && !scene.shapes.some((s) => !s.hidden) && (
         <div className={`absolute bottom-20 left-1/2 max-w-md -translate-x-1/2 px-4 py-3 text-center text-sm ${SURFACE}`}>
-          <b>No plots on this scene yet.</b> In the editor: Auto-detect → <b>Add … shapes</b> (or draw them), then <b>Save</b>.
+          <b>No areas on this scene yet.</b> In the editor: Auto-detect → <b>Add … areas</b> (or draw them), then <b>Save</b>.
         </div>
       )}
 
-      {!hintGone && loaded && !failed && !selected && visibleShapes.length > 0 && (
-        <p className="pointer-events-none absolute top-16 left-1/2 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-full bg-tile/90 px-4 py-2 text-center text-xs text-white">
+      {!hintGone && loaded && !failed && !selected && places.length > 0 && (
+        <p className="pointer-events-none absolute top-16 left-1/2 w-max max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-full bg-tile/90 px-4 py-2 text-center text-xs text-on-fill">
           Choose a marked place for details · drag to move · scroll or pinch to zoom
         </p>
       )}
@@ -335,7 +356,7 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
                     return next;
                   })
                 }
-                className={`flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3 text-sm font-medium shadow-[0_2px_8px_rgba(0,0,0,0.12)] ${off ? "border-hairline bg-surface/70 text-ink-48" : "border-hairline-strong bg-surface text-ink hover:bg-parchment"}`}
+                className={`flex h-9 cursor-pointer items-center gap-2 rounded-full border px-3 text-sm font-medium shadow-lift ${off ? "border-hairline bg-surface/70 text-ink-48" : "border-hairline-strong bg-surface text-ink hover:bg-parchment"}`}
               >
                 <span className="size-3 rounded-full border-2" style={{ borderColor: color, background: off ? "transparent" : color }} aria-hidden />
                 <span className={off ? "line-through" : ""}>{c.label}</span>
@@ -356,12 +377,12 @@ export function SceneViewer({ project, sceneId, onNavigate, onPrefetch, globalKe
       {/* Tooltip */}
       {hovered && !selected && styleOf(hovered.shape).label !== "none" && (
         <div
-          className="pointer-events-none fixed z-20 rounded-lg bg-tile/95 px-2.5 py-1.5 text-xs text-white"
+          className="pointer-events-none fixed z-20 rounded-lg bg-tile/95 px-2.5 py-1.5 text-xs text-on-fill"
           style={{ left: hovered.x + 14, top: hovered.y + 14 }}
         >
           <div className="font-medium">{hovered.shape.label || hovered.shape.id}</div>
           {hovered.shape.category && (
-            <div className="text-white/70">{project.categories.find((c) => c.id === hovered.shape.category)?.label}</div>
+            <div className="text-on-fill/70">{project.categories.find((c) => c.id === hovered.shape.category)?.label}</div>
           )}
         </div>
       )}

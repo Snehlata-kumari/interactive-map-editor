@@ -1,5 +1,6 @@
 "use client";
 
+import { Checkbox } from "@/components/atoms/checkbox";
 import { Layers, X } from "lucide-react";
 import { useState } from "react";
 import { type Placement, type Sizes, toPlacement } from "@/lib/affine";
@@ -53,8 +54,8 @@ export function ReferencePanel(p: Props) {
   return (
     <div className={`${PANEL} !w-80`}>
       <PanelHeader icon={Layers} title="Place the reference image">
-        <label className="flex cursor-pointer items-center gap-1.5 text-[12px] font-medium text-ink-48" title="Hide the handles so it can't be moved by accident">
-          <input type="checkbox" checked={!!p.trace.locked} onChange={p.onLock} /> Lock
+        <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-ink-48" title="Hide the handles so it can't be moved by accident">
+          <Checkbox checked={!!p.trace.locked} onCheckedChange={p.onLock} /> Lock
         </label>
       </PanelHeader>
       <Hint>
@@ -90,7 +91,7 @@ export function ReferencePanel(p: Props) {
           blue point later to adjust it.
         </Hint>
         <div className="space-y-1.5">
-          <LabelTip label="Fit" help="How the matching points bend the reference onto your image. Start with the simplest; use a more flexible one only if plots drift in places." />
+          <LabelTip label="Fit" help="How the matching points bend the reference onto your image. Start with the simplest; use a more flexible one only if areas drift in places." />
           {FITS.map((f) => (
             <CheckRow key={f.id} type="radio" checked={warp === f.id} onChange={() => p.onWarp(f.id)} disabled={p.trace.locked}>
               <b className="font-semibold">{f.label}</b> — <span className="text-ink-48">{f.hint}</span>
@@ -98,7 +99,7 @@ export function ReferencePanel(p: Props) {
           ))}
         </div>
         {points.length > 0 && (
-          <ol className="space-y-0.5 text-[12px] text-ink-80">
+          <ol className="space-y-0.5 text-xs text-ink-80">
             {points.map((pt, i) => (
               <li key={i} className="flex items-center gap-2 font-mono">
                 <span className="w-4 text-right">{i + 1}.</span>
@@ -124,7 +125,7 @@ export function ReferencePanel(p: Props) {
             + Add matching point {points.length < MIN_POINTS[warp] && `(${points.length}/${MIN_POINTS[warp]})`}
           </button>
         )}
-        <div className="text-[12px] font-medium text-ink-80">{p.fitText}</div>
+        <div className="text-xs font-medium text-ink-80">{p.fitText}</div>
         {points.length > 0 && (
           <button type="button" className={LINK_MUTED} onClick={p.onClearPoints} disabled={p.trace.locked}>
             Clear all points

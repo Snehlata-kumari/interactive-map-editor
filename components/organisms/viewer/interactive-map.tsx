@@ -21,7 +21,7 @@ export interface InteractiveMapProps {
   navigation?: "route" | "inline";
   /** Inline mode: told about every scene change (e.g. to sync your own UI). */
   onSceneChange?: (sceneId: string) => void;
-  /** Size it with this (e.g. "h-[600px] rounded-lg"). Default fills the parent. */
+  /** Size it with this (e.g. "h-150 rounded-lg"). Default fills the parent. */
   className?: string;
   /** Show "Back to editor" (the site's own scene pages and the full-screen preview set it). */
   editorLink?: boolean;
@@ -49,7 +49,7 @@ export function InteractiveMap({ project, sceneId, navigation = "inline", onScen
 
   if (!current || !project.scenes.some((s) => s.id === current)) {
     return (
-      <div className={`${className} flex items-center justify-center bg-tile p-6 text-sm text-white/70`}>
+      <div className={`${className} flex items-center justify-center bg-tile p-6 text-sm text-on-fill/70`}>
         {project.scenes.length ? `Scene "${current}" not found.` : "No scenes yet — add one in /editor."}
       </div>
     );

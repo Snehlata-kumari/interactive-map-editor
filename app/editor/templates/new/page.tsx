@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireUser } from "@/lib/server/gate";
 import { NewProjectShell } from "@/components/templates/new-project-shell";
 import { Notice } from "@/components/molecules/notice";
 import { SURFACE } from "@/components/atoms/styles";
@@ -6,7 +7,8 @@ import { SURFACE } from "@/components/atoms/styles";
 export const metadata: Metadata = { title: "New template" };
 
 /** Registering a new kind of project. The step-by-step wizard comes later; this is how it's done today. */
-export default function NewTemplatePage() {
+export default async function NewTemplatePage() {
+  await requireUser("/editor/templates/new");
   return (
     <NewProjectShell title="Create new template" back={{ href: "/editor/new", label: "All templates" }}>
       <Notice tone="info">A step-by-step wizard for this is coming. Until then a template is registered by hand, as below.</Notice>

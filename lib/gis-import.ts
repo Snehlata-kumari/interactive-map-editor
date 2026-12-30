@@ -190,7 +190,8 @@ export async function facilitiesForScene(files: { xlsx: File; pdf: File; world: 
     const plots = scene.shapes.filter((s) => s.kind === "polygon").map((s) => s.points);
     body.append("fit", JSON.stringify({ phase: phaseOf(scene), width: scene.width, height: scene.height, plots }));
   }
-  if (editorStorage() === "browser") {
+  // Only the files editor's server has the PDF tools; server projects read it here too.
+  if (editorStorage() !== "files") {
     onStep("Reading the map PDF…");
     const { page, words } = await readPdf(files.pdf);
     const big = files.xlsx.size + files.pdf.size + page.size + words.length > DIRECT_BYTES;

@@ -190,7 +190,7 @@ export function UnitSheetDialog({ project, onApply, onClose }: Props) {
               <li key={i} className="grid grid-cols-[1fr_210px] items-center gap-3 px-3 py-1.5">
                 <span className="min-w-0">
                   <span className="block truncate text-xs font-medium text-ink">{h || `Column ${i + 1}`}</span>
-                  <span className="block truncate text-[12px] text-ink-48">{some([...new Set(sheet.rows.map((r) => r[i]?.trim()).filter(Boolean))], 4) || "empty"}</span>
+                  <span className="block truncate text-xs text-ink-48">{some([...new Set(sheet.rows.map((r) => r[i]?.trim()).filter(Boolean))], 4) || "empty"}</span>
                 </span>
                 <Select aria-label={`Use of ${h || `column ${i + 1}`}`} value={roles[i]} options={options} onChange={(v) => setRole(i, v as Role)} disabled={!!busy} />
               </li>

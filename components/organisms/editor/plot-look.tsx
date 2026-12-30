@@ -1,5 +1,7 @@
 "use client";
 
+import { DEFAULT_ACCENT } from "@/lib/colours";
+import { Checkbox } from "@/components/atoms/checkbox";
 import { useState } from "react";
 import type { PlotStyle, Project } from "@/lib/types";
 import { LINK, SEGMENT, SEGMENTED, SEGMENT_ON } from "@/components/atoms/styles";
@@ -50,7 +52,7 @@ export function PlotLook({ project, sceneId, onChange }: { project: Project; sce
   };
 
   return (
-    <Section title="Plot look (viewer)" defaultOpen={false}>
+    <Section title="Area look (viewer)" defaultOpen={false}>
       <div className={`${SEGMENTED} flex w-full`} role="group" aria-label="Apply to">
         {(
           [
@@ -72,7 +74,7 @@ export function PlotLook({ project, sceneId, onChange }: { project: Project; sce
       </div>
 
       <label className="block space-y-1">
-        <LabelTip label="Show plots" help="How outlines look before a visitor touches them: always filled, outline only, or hidden until hover." />
+        <LabelTip label="Show areas" help="How outlines look before a visitor touches them: always filled, outline only, or hidden until hover." />
         <Select
           value={preset ?? "custom"}
           onChange={(v) => write(PRESETS.find((p) => p.id === v)!.style)}
@@ -84,7 +86,7 @@ export function PlotLook({ project, sceneId, onChange }: { project: Project; sce
       </label>
 
       <label className="block space-y-1">
-        <LabelTip label="Plot names" help="Whether each name appears on a hover tooltip, is written on the map, or is left out." />
+        <LabelTip label="Area names" help="Whether each name appears on a hover tooltip, is written on the map, or is left out." />
         <Select
           value={style.label ?? "hover"}
           onChange={(v) => write({ label: v as PlotStyle["label"] })}
@@ -99,10 +101,9 @@ export function PlotLook({ project, sceneId, onChange }: { project: Project; sce
       <div className="space-y-1">
         <div className="flex h-7 items-center justify-between gap-2">
           <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-ink">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={!!hoverColour}
-              onChange={(e) => write(e.target.checked ? { hoverFill: "#f59e0b", hoverStroke: "#f59e0b" } : { hoverFill: undefined, hoverStroke: undefined })}
+              onCheckedChange={(isOn) => write(isOn === true ? { hoverFill: DEFAULT_ACCENT, hoverStroke: DEFAULT_ACCENT } : { hoverFill: undefined, hoverStroke: undefined })}
             />
             Colour on hover
           </label>
@@ -116,11 +117,11 @@ export function PlotLook({ project, sceneId, onChange }: { project: Project; sce
             />
           )}
         </div>
-        <p className="text-[12px] leading-snug text-ink-48">Off: the plot keeps its own (category) colour, just stronger.</p>
+        <p className="text-xs leading-snug text-ink-48">Off: the area keeps its own (category) colour, just stronger.</p>
       </div>
 
       <div className="flex items-start justify-between gap-2 border-t border-hairline pt-2.5">
-        <p className="text-[12px] leading-snug text-ink-48">
+        <p className="text-xs leading-snug text-ink-48">
           Saved as <code>style</code> on the {scope === "project" ? "project" : "scene"}. Fine-tune it in File → Edit JSON. A category&apos;s or plot&apos;s own style still wins.
         </p>
         {Object.keys(style).length > 0 && (

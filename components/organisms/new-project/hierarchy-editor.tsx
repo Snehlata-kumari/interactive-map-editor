@@ -63,7 +63,7 @@ function AddButtons({ levels, parent, draft, onEntities }: Props & { levels: Lev
   };
   return (
     <span className="flex flex-wrap items-center gap-1.5">
-      <span className="text-[12px] text-ink-48" title="Type a number to add several at once">Add</span>
+      <span className="text-xs text-ink-48" title="Type a number to add several at once">Add</span>
       <input
         type="number"
         min={1}
@@ -119,9 +119,9 @@ function EntityCard(props: Props & { entity: DraftEntity }) {
       <summary className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-xs hover:bg-parchment">
         <Badge>{level?.label ?? e.type}</Badge>
         <span className="min-w-0 flex-1 truncate font-medium text-ink">{e.label || "(no name)"}</span>
-        {issues > 0 && <span className="text-[12px] text-danger">{issues} to fix</span>}
-        {children.length > 0 && <span className="text-[12px] text-ink-48">{children.length} inside</span>}
-        <span className="text-[12px] text-ink-48" title="Stable id: what outlines, data and links use">{e.id}</span>
+        {issues > 0 && <span className="text-xs text-danger">{issues} to fix</span>}
+        {children.length > 0 && <span className="text-xs text-ink-48">{children.length} inside</span>}
+        <span className="text-xs text-ink-48" title="Stable ID: what areas, data and links use">{e.id}</span>
         <ConfirmButton
           label={`Remove ${e.label}${children.length ? " and everything in it" : ""}`}
           confirmText={`Delete ${lower(level?.label ?? e.type)}${gone.size > 1 ? ` and ${gone.size - 1} inside` : ""}?`}
@@ -207,7 +207,7 @@ function OwnMedia({ entity: e, template, draft, problems, onEntities }: Props & 
               options={[{ value: "", label: `As the rules say (${from})` }, ...choices.map((r) => ({ value: r.id, label: r.label }))]}
               aria-label={`${e.label}: ${s.label}`}
             />
-            {problem && <span className="block text-[12px] text-danger">{problem.replace(/^.*?: /, "")}</span>}
+            {problem && <span className="block text-xs text-danger">{problem.replace(/^.*?: /, "")}</span>}
           </div>
         );
       })}

@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, RotateCw } from "lucide-react";
+import { Slider } from "@/components/atoms/slider";
 import { ICON_BUTTON, SURFACE } from "@/components/atoms/styles";
 
 /** How far one press of an arrow turns the building, as a share of the video. */
@@ -24,17 +25,8 @@ export function OrbitTurn({ frame, frames, onFrame, marks, className = "" }: {
       <button type="button" className={ICON_BUTTON} aria-label="Turn left" disabled={frame <= 0} onClick={() => to(frame - step)}>
         <ChevronLeft className="size-4" aria-hidden />
       </button>
-      <span className="relative flex">
-      <input
-        type="range"
-        min={0}
-        max={frames - 1}
-        value={frame}
-        onChange={(e) => to(+e.target.value)}
-        aria-label="Turn the building"
-        aria-valuetext={`Frame ${frame + 1} of ${frames}`}
-        className="w-40 cursor-pointer accent-action"
-      />
+      <span className="relative flex py-1">
+      <Slider aria-label="Turn the building" aria-valuetext={`Frame ${frame + 1} of ${frames}`} min={0} max={frames - 1} value={[frame]} onValueChange={([v]) => to(v)} className="w-40" />
       {/* The thumb's centre runs from 8px in to 8px from the end. */}
       {marks?.map((m) => (
         <span

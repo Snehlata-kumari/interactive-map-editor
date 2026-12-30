@@ -100,7 +100,7 @@ export function IconPicker({ value, color, onChange, onStatus, size = 32, align 
         {value ? (
           <PinIcon icon={value} color={color} size={size} disc />
         ) : (
-          <span className="flex h-full w-full items-center justify-center rounded-full border border-dashed border-hairline-strong text-[11px] text-ink-48">icon</span>
+          <span className="flex h-full w-full items-center justify-center rounded-full border border-dashed border-hairline-strong text-2xs text-ink-48">icon</span>
         )}
       </button>
       {place &&
@@ -112,10 +112,10 @@ export function IconPicker({ value, color, onChange, onStatus, size = 32, align 
             onKeyDown={onKeyDown}
             // The portal still bubbles to whatever wraps the picker; keep clicks here.
             onClick={(e) => e.stopPropagation()}
-            className={`apple-ui animate-fade fixed z-[100] space-y-2.5 overflow-y-auto overscroll-contain p-3 ${SURFACE}`}
+            className={`apple-ui animate-fade fixed z-100 space-y-2.5 overflow-y-auto overscroll-contain p-3 ${SURFACE}`}
             style={{ width: WIDTH, ...place }}
           >
-            <div className="text-[12px] font-semibold text-ink">Built-in icons</div>
+            <div className="text-xs font-semibold text-ink">Built-in icons</div>
             <div className="grid grid-cols-6 gap-1.5">
               {Object.entries(BUILTIN_ICONS).map(([name, { label }]) => {
                 const icon = BUILTIN_PREFIX + name;
@@ -126,7 +126,7 @@ export function IconPicker({ value, color, onChange, onStatus, size = 32, align 
                     title={label}
                     aria-label={label}
                     aria-pressed={value === icon}
-                    className={`flex cursor-pointer items-center justify-center rounded-full p-0.5 hover:bg-black/5 ${value === icon ? "ring-2 ring-action-focus" : ""}`}
+                    className={`flex cursor-pointer items-center justify-center rounded-full p-0.5 hover:bg-hover ${value === icon ? "ring-2 ring-action-focus" : ""}`}
                     onClick={() => pick(icon)}
                   >
                     <PinIcon icon={icon} color={color} size={28} />
@@ -161,7 +161,7 @@ export function IconPicker({ value, color, onChange, onStatus, size = 32, align 
                 No icon
               </button>
             </div>
-            <p className="text-[12px] leading-snug text-ink-48">Built-in symbols use this colour. No icon: the pin shows its name.</p>
+            <p className="text-xs leading-snug text-ink-48">Built-in symbols use this colour. No icon: the pin shows its name.</p>
           </div>,
           document.body,
         )}

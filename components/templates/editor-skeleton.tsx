@@ -15,7 +15,7 @@ export function EditorSkeleton({ label = "Loading editor…" }: { label?: string
         <Skeleton className="h-6 w-14" />
       </div>
       <div className="flex min-h-0 flex-1">
-        <div className="hidden w-[272px] shrink-0 space-y-2 border-r border-hairline bg-surface p-3 md:block">
+        <div className="hidden w-68 shrink-0 space-y-2 border-r border-hairline bg-surface p-3 md:block">
           <Skeleton className="mb-3 h-5 w-32" />
           {Array.from({ length: 8 }, (_, i) => (
             <Skeleton key={i} className="h-7 w-full" />

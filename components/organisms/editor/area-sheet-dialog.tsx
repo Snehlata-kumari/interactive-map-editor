@@ -80,7 +80,7 @@ export function AreaSheetDialog({ project, onApply, onClose }: Props) {
     >
       <div className="space-y-2">
         <p className={HINT}>
-          The <b>Areas</b> sheet has one row per outline (its <b>Scene</b> and <b>Area ID</b>). <b>Columns</b> says which extra columns are filters, ranges or card-only;{" "}
+          The <b>Areas</b> sheet has one row per area (its <b>Scene</b> and <b>Area ID</b>). <b>Columns</b> says which extra columns are filters, ranges or card-only;{" "}
           <b>Options</b> gives each filter value its colour; <b>Scenes</b> renames scenes and sets their titles. Outlines are never added: draw them first.
         </p>
         <input ref={input} type="file" className="sr-only" accept=".xlsx,.csv,text/csv" aria-label="Workbook to import" onChange={(e) => read(e.target.files?.[0])} />
@@ -102,7 +102,7 @@ export function AreaSheetDialog({ project, onApply, onClose }: Props) {
             {plan.problems.length > 0 && `. ${plan.problems.length} row${plan.problems.length === 1 ? "" : "s"} skipped`}.
           </Notice>
           {plan.problems.length > 0 && (
-            <ul className="max-h-48 space-y-0.5 overflow-y-auto text-[12px] text-ink-80">
+            <ul className="max-h-48 space-y-0.5 overflow-y-auto text-xs text-ink-80">
               {plan.problems.slice(0, SHOWN).map((p, i) => (
                 <li key={i}>{p}</li>
               ))}

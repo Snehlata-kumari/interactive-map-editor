@@ -1,5 +1,6 @@
 "use client";
 
+import { Checkbox } from "@/components/atoms/checkbox";
 import { Maximize, Minus, Plus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { imageUrl } from "@/lib/browser-store";
@@ -145,7 +146,7 @@ export function ReferencePane(p: Props) {
                   data-index={i}
                   onPointerDown={onFromMarkerDown}
                   title="Drag to adjust this matching point"
-                  className="flex h-5 w-5 cursor-move items-center justify-center rounded-full border-2 border-white bg-fuchsia-600 text-[11px] font-bold text-white"
+                  className="flex h-5 w-5 cursor-move items-center justify-center rounded-full border-2 border-on-fill bg-align text-2xs font-bold text-on-fill"
                   style={counter}
                 >
                   {i + 1}
@@ -154,7 +155,7 @@ export function ReferencePane(p: Props) {
             ))}
           {aligning?.pending && (
             <div className="pointer-events-none absolute" style={{ left: `${aligning.pending[0]}%`, top: `${aligning.pending[1]}%` }}>
-              <div className="h-5 w-5 animate-pulse rounded-full border-2 border-fuchsia-500 bg-action/50/40" style={counter} />
+              <div className="h-5 w-5 animate-pulse rounded-full border-2 border-align bg-action/40" style={counter} />
             </div>
           )}
 
@@ -162,7 +163,7 @@ export function ReferencePane(p: Props) {
         </div>
       </div>
 
-      <div className="pointer-events-none absolute top-3 left-3 rounded-md bg-tile/90 px-3 py-1.5 text-xs font-medium text-white ">Reference</div>
+      <div className="pointer-events-none absolute top-3 left-3 rounded-md bg-tile/90 px-3 py-1.5 text-xs font-medium text-on-fill ">Reference</div>
 
       <div className={`absolute top-3 right-3 flex flex-col ${SURFACE}`}>
         <Tip label="Zoom in" side="left"><button type="button" className={ICON_BUTTON} onClick={() => (setFollow(false), zoomAt(1.5))} aria-label="Zoom in"><Plus className="size-4" aria-hidden /></button></Tip>
@@ -170,8 +171,8 @@ export function ReferencePane(p: Props) {
         <Tip label="Fit to screen" side="left"><button type="button" className={`${ICON_BUTTON} text-xs`} onClick={() => (setFollow(false), reset())} aria-label="Fit"><Maximize className="size-4" aria-hidden /></button></Tip>
       </div>
 
-      <label className="absolute top-14 left-3 flex items-center gap-1.5 rounded-md bg-tile/90 px-3 py-1.5 text-[12px] text-white " title="Pan / zoom this side together with your image">
-        <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} /> Follow your image
+      <label className="absolute top-14 left-3 flex items-center gap-1.5 rounded-md bg-tile/90 px-3 py-1.5 text-xs text-on-fill " title="Pan / zoom this side together with your image">
+        <Checkbox checked={follow} onCheckedChange={(isOn) => setFollow(isOn === true)} /> Follow your image
       </label>
     </div>
   );
@@ -197,9 +198,9 @@ export function CursorMarker({
   return (
     <div className="pointer-events-none absolute" style={{ left: `${x}%`, top: `${y}%` }}>
       <div className="relative h-7 w-7" style={counter}>
-        <div className="absolute inset-0 rounded-full border-2 border-lime-400 shadow-[0_0_0_1px_rgba(0,0,0,0.6)]" />
-        <div className="absolute top-1/2 left-[-6px] h-0.5 w-[calc(100%+12px)] -translate-y-1/2 bg-lime-400" />
-        <div className="absolute top-[-6px] left-1/2 h-[calc(100%+12px)] w-0.5 -translate-x-1/2 bg-lime-400" />
+        <div className="absolute inset-0 rounded-full border-2 border-target shadow-target" />
+        <div className="absolute top-1/2 -left-1.5 h-0.5 w-[calc(100%+12px)] -translate-y-1/2 bg-target" />
+        <div className="absolute -top-1.5 left-1/2 h-[calc(100%+12px)] w-0.5 -translate-x-1/2 bg-target" />
       </div>
     </div>
   );

@@ -1,10 +1,11 @@
 "use client";
 
+import { Checkbox } from "@/components/atoms/checkbox";
 import { useState } from "react";
 import type { ContractUi } from "@/contract/schema.ts";
 import { resolveUi } from "@/contract/ui.ts";
 import { HINT, LINK, SEGMENT, SEGMENTED, SEGMENT_ON } from "@/components/atoms/styles";
-import { Switch } from "@/components/atoms/switch";
+import { Toggle } from "@/components/molecules/toggle";
 import { LabelTip } from "@/components/molecules/label-tip";
 import { Section } from "@/components/molecules/section";
 import { Select } from "@/components/molecules/select";
@@ -68,16 +69,16 @@ export function LayoutSection({ project, onChange }: { project: Project; onChang
           const sheet = phone && (part.id === "filter" || part.id === "detailPanel");
           return (
             <li key={part.id} className="space-y-1">
-              <Switch checked={settings.visible} onChange={(v) => write(setPart(ui, screen, part.id, "visible", v))} className="w-full justify-between !px-0">
+              <Toggle checked={settings.visible} onChange={(v) => write(setPart(ui, screen, part.id, "visible", v))} className="w-full justify-between !px-0">
                 {part.label}
-              </Switch>
+              </Toggle>
               {settings.visible && (
                 <div className="space-y-1 empty:hidden">
                   {!sheet && choice(part, "position", part.positions)}
                   {!sheet && choice(part, "mode", part.modes)}
                   {part.id === "filter" && (
                     <label className="flex cursor-pointer items-center gap-1.5 text-xs text-ink-80">
-                      <input type="checkbox" checked={!!settings.collapsed} onChange={(e) => write(setPart(ui, screen, part.id, "collapsed", e.target.checked))} /> Starts closed
+                      <Checkbox checked={!!settings.collapsed} onCheckedChange={(isOn) => write(setPart(ui, screen, part.id, "collapsed", isOn === true))} /> Starts closed
                     </label>
                   )}
                 </div>
@@ -94,7 +95,7 @@ export function LayoutSection({ project, onChange }: { project: Project; onChang
 /** A small picture of where things sit. */
 function Sketch({ now, phone }: { now: Record<LayoutSpec["id"], Settings>; phone: boolean }) {
   const { filter, unitList, legend, breadcrumb, detailPanel, zoomControls, projectTools, floorPicker, markerBar } = now;
-  const box = "absolute rounded-[3px] bg-action/60";
+  const box = "absolute rounded-sm bg-action/60";
   const [w, h] = phone ? [84, 150] : [240, 135];
   const panel = (filter.visible || unitList.visible) && !filter.collapsed;
   const side = !phone && panel ? 52 : 0;
@@ -111,9 +112,9 @@ function Sketch({ now, phone }: { now: Record<LayoutSpec["id"], Settings>; phone
       {columns.map(([s, count]) => count > 0 && <div key={s} className={box} style={{ [s]: (s === "left" ? start : end) + 6, bottom: 6, width: 8, height: count * 14 }} />)}
       {detailPanel.visible &&
         (phone ? (
-          <div className="absolute inset-x-1.5 rounded-[3px] bg-ink/30" style={{ bottom: 24, height: 44 }} />
+          <div className="absolute inset-x-1.5 rounded-sm bg-ink/30" style={{ bottom: 24, height: 44 }} />
         ) : (
-          <div className="absolute rounded-[3px] bg-ink/30" style={{ [detailPanel.position === "left" ? "left" : "right"]: (detailPanel.position === "left" ? start : end) + (detailPanel.mode === "drawer" ? 0 : 18), top: 18, width: 46, height: detailPanel.mode === "drawer" ? h - 18 : 72 }} />
+          <div className="absolute rounded-sm bg-ink/30" style={{ [detailPanel.position === "left" ? "left" : "right"]: (detailPanel.position === "left" ? start : end) + (detailPanel.mode === "drawer" ? 0 : 18), top: 18, width: 46, height: detailPanel.mode === "drawer" ? h - 18 : 72 }} />
         ))}
     </div>
   );

@@ -13,11 +13,11 @@ export const PROJECT_FILE = path.join(process.cwd(), "data", "project.json");
 
 /** Read fresh on every call, so in `next dev` a save in the editor shows up
  *  on the next page load without a restart. Always the editor's format: a POC
- *  project (contract format) is converted (lib/contract-adapter.ts). */
+ *  project (contract format) is converted (lib/contract-adapter.ts). A deployed
+ *  site may come without the file (.vercelignore): then an empty project. */
 export async function getProject(): Promise<Project> {
   const stored = await fileStore.get(OPEN_PROJECT);
-  if (!stored) throw new Error(`No ${path.relative(process.cwd(), PROJECT_FILE)}`);
-  return stored.project;
+  return stored?.project ?? { title: "Interactive map", startScene: "", categories: [], scenes: [] };
 }
 
 /**

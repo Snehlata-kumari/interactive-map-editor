@@ -28,11 +28,17 @@ const nextConfig: NextConfig = {
     "/api/projects": ["./data/projects/*.json", "./data/projects/*/project.json"],
     "/api/projects/[id]": ["./data/project.json", "./data/projects/*.json", "./data/projects/*/project.json"],
     "/api/templates": ["./templates/*/template.json"],
+    "/api/health": ["./db/migrations/*.sql"],
     "/editor/new": ["./templates/*/template.json"],
     "/editor/new/[template]": ["./templates/*/template.json"],
     "/api/drafts": ["./templates/*/template.json"],
     "/api/drafts/[id]/files": ["./templates/*/template.json"],
     "/editor/drafts/[id]": ["./templates/*/template.json"],
+    "/projects": ["./templates/*/template.json"],
+    "/projects/drafts/[id]": ["./templates/*/template.json"],
+    "/api/team/drafts": ["./templates/*/template.json"],
+    "/api/team/drafts/[id]/files": ["./templates/*/template.json", ...packageFiles("sharp")],
+    "/api/team/drafts/[id]/create": ["./templates/*/template.json"],
   },
 };
 

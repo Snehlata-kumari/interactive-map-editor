@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireUser } from "@/lib/server/gate";
 import { loadTemplates } from "@/lib/templates/registry";
 import { draftStore } from "@/lib/store/draft-store";
 import { linkFor, storageFor } from "@/lib/browser-store";
@@ -16,6 +17,7 @@ export const dynamic = "force-dynamic";
 /** New project: one card per registered template (templates/), and the separate way to make a template.
  *  Drafts are files in `npm run dev`; on a deployed site (or with `?browser`) they're kept in the browser. */
 export default async function NewProjectPage({ searchParams }: { searchParams: Promise<{ browser?: string }> }) {
+  await requireUser("/editor/new");
   const mode = storageFor((await searchParams).browser);
   const templates = await loadTemplates({ registered: true });
   const drafts = mode === "files" ? await draftStore.list() : [];
@@ -42,7 +44,7 @@ export default async function NewProjectPage({ searchParams }: { searchParams: P
           Create a new template
         </Link>
       </p>
-      {templates.length === 0 && <p className="text-xs text-ink-48">No registered templates in templates/ (npm run templates:check lists what&apos;s wrong).</p>}
+      {templates.length === 0 && <p className="text-xs text-ink-48">No templates are available yet. Ask your developer to check them.</p>}
     </NewProjectShell>
   );
 }

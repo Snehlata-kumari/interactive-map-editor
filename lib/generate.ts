@@ -24,7 +24,7 @@ export type GenerateResult =
 /** `prefix` (plots): name them "<prefix>-V<type>-<nnn>" whatever prefix their labels show; empty = as on the labels. */
 export async function generateFromReference(mode: GenerateMode, scene: Scene, prefix = ""): Promise<GenerateResult> {
   const res =
-    editorStorage() === "browser"
+    editorStorage() !== "files"
       ? await sendWithImages(mode, scene, prefix).catch((e: Error) => ({ error: e.message }))
       : await fetch("/api/generate", {
           method: "POST",
@@ -36,7 +36,7 @@ export async function generateFromReference(mode: GenerateMode, scene: Scene, pr
   return (await res.json().catch(() => ({ error: `Generate failed (${res.status})` }))) as GenerateResult;
 }
 
-/** Hosted editor: the images live in this browser, so they go with the request. */
+/** Outside `files` mode the server can't read the images itself, so they go with the request. */
 async function sendWithImages(mode: GenerateMode, scene: Scene, prefix: string): Promise<Response> {
   const read = async (src: string) => {
     const res = await fetch(imageUrl(src)).catch(() => null);

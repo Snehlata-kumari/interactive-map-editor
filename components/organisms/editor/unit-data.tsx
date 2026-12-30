@@ -35,7 +35,7 @@ export function UnitData({ project, scene, shape, onChange }: Props) {
   if (!template)
     return (
       <Section title="Unit data">
-        <p className={HINT}>{templates ? "Pick the project’s template (Project → Template) to edit this outline’s data." : "Loading templates…"}</p>
+        <p className={HINT}>{templates ? "Pick the project’s template (Project → Template) to edit this area’s data." : "Loading templates…"}</p>
       </Section>
     );
   const levels = outlineLevels(template);
@@ -48,13 +48,13 @@ export function UnitData({ project, scene, shape, onChange }: Props) {
     <Section title={`${level.label} data`}>
       {levels.length > 1 && (
         <label className={ROW}>
-          <LabelTip label="Is a" help="What kind of thing this outline is. It decides which details are asked for." />
+          <LabelTip label="Is a" help="What kind of thing this area is. It decides which details are asked for." />
           <Select value={level.type} onChange={setChosen} options={levels.map((l) => ({ value: l.type, label: l.label }))} aria-label="Level" />
         </label>
       )}
       {entities.length > 0 && (
         <label className={ROW}>
-          <LabelTip label="Entity" help="The named item this outline stands for. Its own details and media are used for it." />
+          <LabelTip label="Entity" help="The named item this area stands for. Its own details and media are used for it." />
           <Select
             value={shape.data?.entity ?? ""}
             onChange={(id) => onChange({ data: { ...shape.data, entity: id || undefined } })}
@@ -68,7 +68,7 @@ export function UnitData({ project, scene, shape, onChange }: Props) {
       {fields.length === 0 && <p className={HINT}>The template asks for no data at this level.</p>}
       {slots.length > 0 && !Object.keys(project.contract.resources ?? {}).length && (
         <p className={HINT}>
-          Media ({slots.map((s) => s.label).join(", ")}): this project keeps each unit’s own list in the file, no shared media yet (npm run contract:normalize in the POC repo).
+          Media ({slots.map((s) => s.label).join(", ")}): this project keeps each unit’s own list in the file, no shared media yet.
         </p>
       )}
       {slots.length > 0 && Object.keys(project.contract.resources ?? {}).length > 0 && (
@@ -100,7 +100,7 @@ function FieldRow({ project, scene, shape, field, onChange }: Omit<Props, "shape
   const help = fieldHelp(field);
   const set = (v: string | number | undefined) => onChange(fieldPatch(project, scene, shape, field, v));
   const note = (problem || inherited) && (
-    <span className={`block pl-[72px] text-[12px] leading-snug ${problem ? "text-danger" : "text-ink-48"}`}>
+    <span className={`block pl-20 text-xs leading-snug ${problem ? "text-danger" : "text-ink-48"}`}>
       {problem ?? `From ${inherited!.from}`}
     </span>
   );
@@ -136,7 +136,7 @@ function FieldRow({ project, scene, shape, field, onChange }: Omit<Props, "shape
         }}
       />
       {rejected ? (
-        <span role="alert" className="block pl-[72px] text-[12px] leading-snug text-danger">
+        <span role="alert" className="block pl-20 text-xs leading-snug text-danger">
           {rejected}
         </span>
       ) : (
@@ -172,9 +172,9 @@ function SlotRow({ project, scene, shape, slot, onChange }: Omit<Props, "shape">
           />
         )}
       </label>
-      {choice.conflict && <span className="block pl-[72px] text-[12px] text-danger">Tie between {choice.conflict.map(name).join(", ")}</span>}
-      {!choice.resource && !choice.conflict && slot.required && <span className="block pl-[72px] text-[12px] text-danger">Required: nothing assigns it</span>}
-      {!fitting.length && <span className={`block pl-[72px] ${HINT}`}>No shared {slot.kind} in the project</span>}
+      {choice.conflict && <span className="block pl-20 text-xs text-danger">Tie between {choice.conflict.map(name).join(", ")}</span>}
+      {!choice.resource && !choice.conflict && slot.required && <span className="block pl-20 text-xs text-danger">Required: nothing assigns it</span>}
+      {!fitting.length && <span className={`block pl-20 ${HINT}`}>No shared {slot.kind} in the project</span>}
     </div>
   );
 }

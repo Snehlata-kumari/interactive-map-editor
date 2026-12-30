@@ -1,0 +1,11 @@
+hex-colour app/documentation/page.tsx 5
+hex-colour components/organisms/editor/json-editor.tsx 5
+inner-html components/atoms/pin-icon.tsx 1
+raw-img components/atoms/pin-icon.tsx 2
+raw-img components/organisms/editor/copy-floors-dialog.tsx 1
+raw-img components/organisms/editor/day-night-field.tsx 1
+raw-img components/organisms/editor/reference-pane.tsx 1
+raw-img components/organisms/editor/scene-tree.tsx 1
+raw-img components/organisms/new-project/file-slot.tsx 1
+raw-img components/organisms/new-project/template-card.tsx 1
+raw-img components/organisms/viewer/details-card.tsx 1

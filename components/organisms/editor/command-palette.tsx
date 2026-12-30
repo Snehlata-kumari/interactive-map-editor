@@ -70,7 +70,7 @@ export function CommandPalette({ commands, onClose }: { commands: Command[]; onC
 
   return (
     <div
-      className="animate-fade fixed inset-0 z-50 flex items-start justify-center bg-black/40 px-4 pt-[12vh]"
+      className="animate-fade fixed inset-0 z-50 flex items-start justify-center bg-shade/40 px-4 pt-[12vh]"
       role="dialog"
       aria-modal="true"
       aria-label="Search"
@@ -102,7 +102,7 @@ export function CommandPalette({ commands, onClose }: { commands: Command[]; onC
         <ul id={listId} role="listbox" aria-label="Results" className="min-h-0 flex-1 overflow-y-auto p-1.5">
           {found.map((c, i) => (
             <li key={c.id} role="presentation">
-              {c.group !== found[i - 1]?.group && <p className="px-2 pt-2 pb-1 text-[12px] font-medium text-ink-48">{c.group}</p>}
+              {c.group !== found[i - 1]?.group && <p className="px-2 pt-2 pb-1 text-xs font-medium text-ink-48">{c.group}</p>}
               <div
                 id={optionId(i)}
                 role="option"

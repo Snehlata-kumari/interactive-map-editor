@@ -17,6 +17,12 @@ reviewed from code only. Items 1–5 under "Fix first" were fixed the same day
 | 4 | Error messages vanish after 6 s, including the long "Not saved: changed elsewhere" one | `templates/editor/editor.tsx:147,542` |
 | 5 | 60 scenes in a flat list in a short scroll box, no search; two are both called "Mistral" | `editor/project-panel.tsx:199` |
 
+**2026-12-26:** “Easy to understand” and “Guideline findings by file” are closed (many were
+already fixed; the rest today). Left as they are: developer steps on the “add a template”
+page, and the editor video, which follows the system's motion setting but has no pause
+button. “Consistent” is closed too: deletes that ask all use `ConfirmButton` (removing a
+category, route or scene video just happens, and Undo brings it back).
+
 ## Easy to understand
 
 - Docs name menus that don't exist: "Projects ▾" (`app/documentation/page.tsx:102,329`; it is Project tab → "Projects: new, open, delete"), "Scene settings" (`:168,310,479`, also `editor/canvas.tsx:936`), "bar under the toolbar" (`:117`; it is at the bottom), "✎ Draw area" (`:121`; the tool is "Polygon"), "Facilities from GIS files…" (`:330`; the button is "Facilities").

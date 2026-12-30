@@ -6,10 +6,10 @@
  */
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Readable } from "node:stream";
-import { BlobNotFoundError, del, get, head, list, put } from "@vercel/blob";
+import { BlobNotFoundError, copy, del, get, head, list, put } from "@vercel/blob";
 
 const DIR = path.join(process.cwd(), "data", "published");
 const dev = process.env.NODE_ENV === "development";
@@ -63,6 +63,14 @@ export async function saveMedia(id: string, name: string, data: Buffer): Promise
   const to = file(mediaPath(id, name));
   await mkdir(path.dirname(to), { recursive: true });
   await writeFile(to, data);
+}
+
+/** A server project's stored file (`from`: its asset path), copied into the published folder. */
+export async function copyMedia(from: string, id: string, name: string, type: string): Promise<void> {
+  if (onBlob()) return void (await copy(from, mediaPath(id, name), { access: "private", addRandomSuffix: false, allowOverwrite: true, contentType: type }));
+  const to = file(mediaPath(id, name));
+  await mkdir(path.dirname(to), { recursive: true });
+  await cp(path.join(process.cwd(), "data", from), to);
 }
 
 export async function mediaNames(id: string): Promise<Set<string>> {

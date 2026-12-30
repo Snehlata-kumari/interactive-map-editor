@@ -44,7 +44,7 @@ export function DialogShell({
 
   return (
     <div
-      className="animate-fade fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="animate-fade fixed inset-0 z-50 flex items-center justify-center bg-shade/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -54,7 +54,7 @@ export function DialogShell({
       <div className={`${DIALOG} flex max-h-full w-full flex-col overflow-hidden ${size === "lg" ? "max-w-2xl" : "max-w-xl"}`}>
         <header className="flex shrink-0 items-start gap-3 border-b border-hairline px-5 py-4">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-selected text-action">
-            <Icon className="size-[18px]" />
+            <Icon className="size-4.5" />
           </span>
           <div className="min-w-0 flex-1">
             <h2 id={titleId} className="text-sm font-semibold text-ink">

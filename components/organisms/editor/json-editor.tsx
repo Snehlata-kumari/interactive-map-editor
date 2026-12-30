@@ -126,7 +126,7 @@ export function JsonEditor({ project, scene, selectedIds, scope, onScope, onAppl
       icon={Braces}
       size="lg"
       title="Edit JSON"
-      subtitle={<>Add a <code>&quot;style&quot;</code> to the project (all plots), a scene, a category, or one shape to change how plots look — the most specific one wins.</>}
+      subtitle={<>Add a <code>&quot;style&quot;</code> to the project (all areas), a scene, a category, or one shape to change how areas look — the most specific one wins.</>}
       onClose={onClose}
       footer={
         <>

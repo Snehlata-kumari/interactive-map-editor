@@ -1,10 +1,13 @@
+import { readForm } from "@/lib/request-input";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomBytes } from "node:crypto";
 import sharp from "sharp";
-import { fileIssue, type DraftFile } from "@/lib/draft";
+import type { DraftFile } from "@/lib/draft";
+import { inspectDraftFile } from "@/lib/server/draft-upload";
 import { draftStore } from "@/lib/store/draft-store";
 import { loadTemplate } from "@/lib/templates/registry";
+import { gate } from "@/lib/server/gate";
 
 /**
  * Uploads for a draft (public/drafts/<id>/<asset>/<name>). Dev only.
@@ -14,18 +17,20 @@ import { loadTemplate } from "@/lib/templates/registry";
  * DELETE ?src=<its URL> → removes the file (after the form dropped it).
  */
 type Ctx = { params: Promise<{ id: string }> };
-const IMAGE_MIME: Record<string, string> = { jpeg: "image/jpeg", png: "image/png", webp: "image/webp", avif: "image/avif", heif: "image/avif", gif: "image/gif", svg: "image/svg+xml", tiff: "image/tiff" };
 const devOnly = () =>
   process.env.NODE_ENV !== "development" ? Response.json({ error: "New projects are made in `npm run dev`" }, { status: 403 }) : null;
 
 export async function POST(request: Request, { params }: Ctx) {
+  const { refused: denied } = await gate(request);
+  if (denied) return denied;
   const refused = devOnly();
   if (refused) return refused;
   const { id } = await params;
   const draft = await draftStore.get(id);
   if (!draft) return Response.json({ error: "No such draft" }, { status: 404 });
   const template = await loadTemplate(draft.template.id);
-  const form = await request.formData();
+  const form = await readForm(request);
+  if (form instanceof Response) return form;
   const file = form.get("file");
   const key = String(form.get("asset") ?? "");
   const entity = form.get("entity") ? String(form.get("entity")) : undefined;
@@ -38,17 +43,9 @@ export async function POST(request: Request, { params }: Ctx) {
     return Response.json({ error: `No shared ${asset.kind ?? "media"} "${resource}" in this draft` }, { status: 400 });
 
   const data = Buffer.from(await file.arrayBuffer());
-  // The type is read from the bytes where we can (a browser's or curl's guess
-  // can be empty or wrong); the declared one is kept only for videos and models.
-  const meta = await sharp(data, { limitInputPixels: false }).metadata().catch(() => null);
-  // HEIC (iPhone photos) is "heif" too, but browsers don't show it.
-  const sniffed = meta?.format === "heif" && meta.compression !== "av1" ? "image/heic" : meta?.format ? IMAGE_MIME[meta.format] : data.subarray(0, 5).toString("latin1") === "%PDF-" ? "application/pdf" : undefined;
-  const mime = sniffed ?? (file.type && !file.type.startsWith("image/") && file.type !== "application/pdf" ? file.type : "application/octet-stream");
-  if (!sniffed && file.type.startsWith("image/")) return Response.json({ error: `“${file.name}” isn't a readable image` }, { status: 400 });
-  const width = sniffed?.startsWith("image/") ? meta?.width : undefined;
-  const height = sniffed?.startsWith("image/") ? meta?.height : undefined;
-  const problem = fileIssue(asset, { mime, bytes: data.length });
-  if (problem) return Response.json({ error: `${asset.label}: ${problem}` }, { status: 400 });
+  const seen = await inspectDraftFile(asset, data, file.name, file.type);
+  if ("error" in seen) return Response.json({ error: seen.error }, { status: 400 });
+  const { mime, width, height } = seen;
 
   const folder = resource ? `shared-${resource}` : entity ? `${asset.id}-${entity}` : asset.id;
   const { file: target, src } = draftStore.uploadPath(id, folder, file.name);
@@ -72,6 +69,8 @@ export async function POST(request: Request, { params }: Ctx) {
 }
 
 export async function DELETE(request: Request, { params }: Ctx) {
+  const { refused: denied } = await gate(request);
+  if (denied) return denied;
   const refused = devOnly();
   if (refused) return refused;
   const src = new URL(request.url).searchParams.get("src") ?? "";

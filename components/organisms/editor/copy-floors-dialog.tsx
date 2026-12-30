@@ -1,5 +1,6 @@
 "use client";
 
+import { Checkbox } from "@/components/atoms/checkbox";
 import { Layers } from "lucide-react";
 import { useMemo, useState } from "react";
 import { BUTTON, HINT, INPUT, LABEL, LINK, PRIMARY_BUTTON } from "@/components/atoms/styles";
@@ -129,14 +130,14 @@ export function CopyFloorsDialog({ project, source, shapes, onCopy, onClose }: P
             return (
               <li key={scene.id} className="flex items-center gap-2.5 border-b border-hairline px-2 py-1.5 last:border-b-0">
                 <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5">
-                  <input type="checkbox" checked={picked.has(scene.id)} onChange={() => toggle(scene.id)} />
+                  <Checkbox checked={picked.has(scene.id)} onCheckedChange={() => toggle(scene.id)} />
                   <span className="h-9 w-12 shrink-0 overflow-hidden rounded-md bg-parchment">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={imageUrl(scene.image)} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    <img src={imageUrl(scene.image) || undefined} alt="" loading="lazy" className="h-full w-full object-cover" />
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate text-xs font-medium">{sceneName(project.scenes, scene)}</span>
-                    <span className="block truncate text-[12px] text-ink-48">
+                    <span className="block truncate text-xs text-ink-48">
                       {note}
                       {samePicture && " · same picture"}
                       {misfit && <span className="text-warning"> · different picture shape, outlines may not line up</span>}
@@ -155,7 +156,7 @@ export function CopyFloorsDialog({ project, source, shapes, onCopy, onClose }: P
               </li>
             );
           })}
-          {!shown.length && <li className="px-2 py-3 text-center text-[12px] text-ink-48">No floors to show.</li>}
+          {!shown.length && <li className="px-2 py-3 text-center text-xs text-ink-48">No floors to show.</li>}
         </ul>
       </div>
     </DialogShell>

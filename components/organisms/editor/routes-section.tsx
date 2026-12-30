@@ -2,7 +2,7 @@
 
 import { DEFAULT_ROUTES, routeSettings, routeText } from "@/contract/routes.ts";
 import { HINT, LINK, ROW } from "@/components/atoms/styles";
-import { Switch } from "@/components/atoms/switch";
+import { Toggle } from "@/components/molecules/toggle";
 import { LabelTip } from "@/components/molecules/label-tip";
 import { Section } from "@/components/molecules/section";
 import { Select } from "@/components/molecules/select";
@@ -20,9 +20,9 @@ export function RoutesSection({ project, onChange }: { project: Project; onChang
     onChange({ ...project, routes: Object.keys(next).length ? next : undefined });
   };
   const toggle = (key: "visible" | "showTime" | "showDistance" | "dashed" | "animate", label: string) => (
-    <Switch checked={now[key]} onChange={(v) => set(key, v)} className="w-full justify-between !px-0">
+    <Toggle checked={now[key]} onChange={(v) => set(key, v)} className="w-full justify-between !px-0">
       {label}
-    </Switch>
+    </Toggle>
   );
   const sample = routeText({ minutes: 12, distance: 7.8 }, project.routes);
   return (
@@ -45,8 +45,8 @@ export function RoutesSection({ project, onChange }: { project: Project; onChang
             <path d="M16 34 Q120 -8 224 34" fill="none" stroke={now.color} strokeWidth={now.width} strokeLinecap="round" strokeDasharray={now.dashed ? `${now.width * 2} ${now.width * 2}` : undefined} />
             {sample && (
               <>
-                <rect x={120 - sample.length * 3.4 - 8} y="4" width={sample.length * 6.8 + 16} height="19" rx="9.5" fill={now.color} stroke="#fff" strokeWidth="1.5" />
-                <text x="120" y="17.5" textAnchor="middle" fontSize="11" fontWeight="600" fill="#fff">{sample}</text>
+                <rect x={120 - sample.length * 3.4 - 8} y="4" width={sample.length * 6.8 + 16} height="19" rx="9.5" fill={now.color} className="stroke-on-fill" strokeWidth="1.5" />
+                <text x="120" y="17.5" textAnchor="middle" fontSize="11" fontWeight="600" className="fill-on-fill">{sample}</text>
               </>
             )}
           </svg>

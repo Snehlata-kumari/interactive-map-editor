@@ -2,6 +2,7 @@ import { gunzipSync } from "node:zlib";
 import { isContractProject } from "@/lib/contract-adapter";
 import { isPublishKey, publishId } from "@/lib/publish-id";
 import { canPublish, mediaNames, removePublished, saveProject, uploadsToBlob } from "@/lib/store/published-store";
+import { gate } from "@/lib/server/gate";
 
 /**
  * "View on POC" (lib/publish.ts). Works hosted: it writes only the project the
@@ -18,11 +19,15 @@ const pocUrl = () => process.env.POC_URL?.replace(/\/$/, "");
 
 export const dynamic = "force-dynamic";
 
-export function GET() {
+export async function GET(request: Request) {
+  const { refused } = await gate(request, { costly: true });
+  if (refused) return refused;
   return Response.json({ pocUrl: pocUrl(), ready: canPublish(), uploads: uploadsToBlob() ? "blob" : "site" });
 }
 
 export async function PUT(request: Request) {
+  const { refused } = await gate(request, { costly: true });
+  if (refused) return refused;
   const key = request.headers.get("X-Publish-Key");
   if (!canPublish()) return Response.json({ error: "This site has no storage for it yet (Vercel → Storage → Blob)" }, { status: 501 });
   if (!isPublishKey(key)) return Response.json({ error: "Bad key" }, { status: 400 });
@@ -50,6 +55,8 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const { refused } = await gate(request, { costly: true });
+  if (refused) return refused;
   const key = request.headers.get("X-Publish-Key");
   if (!canPublish() || !isPublishKey(key)) return Response.json({ error: "Bad key" }, { status: 400 });
   await removePublished(await publishId(key));

@@ -1,21 +1,22 @@
 "use client";
 
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Compass, Copy, ExternalLink, FilePlus2, FolderOpen, Image as ImageIcon, Keyboard, Layers, ListChecks, Maximize2, PanelLeft, PanelRight, Pentagon, Redo2, Save, Tag, Undo2 } from "lucide-react";
+import { Compass, ClipboardPaste, Copy, ExternalLink, FilePlus2, FolderOpen, Image as ImageIcon, Keyboard, Layers, ListChecks, Maximize2, PanelLeft, PanelRight, Pentagon, Redo2, Save, Tag, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { placeholderFor, placeholdersAfter } from "@/lib/progress";
 import { groupPin } from "@/lib/amenities";
 import { routeSettings } from "@/contract/routes.ts";
-import { attachAll, isRoute, newRoute } from "@/lib/routes";
+import { attachAll, isRoute, modeRoute, newRoute, returnRoute } from "@/lib/routes";
 import { applyAffine, composeAffine, fitAffine, fromPlacement, IDENTITY, invertAffine, type Placement, toPlacement } from "@/lib/affine";
 import { autoAlign, placementWarning } from "@/lib/auto-align";
-import { publish, publishSetup } from "@/lib/publish";
-import { backupJson, editorStorage, isPublished, restoreImages, saveProject } from "@/lib/browser-store";
+import { backupJson, editorStorage, restoreImages, saveProject, serverProject } from "@/lib/browser-store";
+import { restoreToServer, saveToServer, serverBackup } from "@/lib/team-client";
+import type { ContractProject } from "@/contract/schema.ts";
+import { isContractProject, openContract } from "@/lib/contract-adapter";
 import { generateFromReference, type GenerateMode } from "@/lib/generate";
 import { centroid, pointInPolygon, round2 } from "@/lib/geometry";
 import { formatId, parseId, parseIdList, readingOrder } from "@/lib/ids";
 import { copyToFloor, type FloorTarget } from "@/lib/copy-floors";
 import { sceneHref, sceneName, shapeColor } from "@/lib/scene-tree";
-import { sceneSvg, scenePaths } from "@/lib/svg-export";
 import { applyBox, parseSvg } from "@/lib/svg-import";
 import { DEFAULT_DETECT, detectByComparison, detectRegions, type DetectOptions } from "@/lib/trace";
 import type { Affine, Category, Point, Project, Scene, Shape, ShapeKind, TraceImage, WarpKind } from "@/lib/types";
@@ -25,17 +26,18 @@ import { Modal } from "@/components/organisms/common/modal";
 import { TopBar } from "@/components/organisms/editor/top-bar";
 import { Kbd } from "@/components/atoms/kbd";
 import { Toast } from "@/components/molecules/toast";
-import { Select } from "@/components/molecules/select";
-import { BUTTON, PRIMARY_BUTTON, SEGMENT, SEGMENTED, SEGMENT_ON } from "@/components/atoms/styles";
+import { BUTTON, PRIMARY_BUTTON } from "@/components/atoms/styles";
 import { OrbitTurn } from "@/components/molecules/orbit-turn";
 import { OrbitVideo } from "@/components/molecules/orbit-video";
-import { combineTurning, outlineAt, placeOnOrbit, setOutline } from "@/lib/orbit-shapes";
+import { combineTurning, placeOnOrbit, setOutline } from "@/lib/orbit-shapes";
 import { type AligningState, type AlignState, type Detection, EditorCanvas, type ImageView, plottingSource, type Rect, sceneSource, type Tool } from "@/components/organisms/editor/canvas";
 import { JsonEditor, type JsonScope } from "@/components/organisms/editor/json-editor";
 import { ReferencePanel } from "@/components/organisms/editor/reference-panel";
 import { createStore, type LinkedCursor, ReferencePane, type SceneView } from "@/components/organisms/editor/reference-pane";
 import { ProjectPanel } from "@/components/organisms/editor/project-panel";
-import { SceneFacilities } from "@/components/organisms/editor/scene-facilities";
+import { ancestry } from "@/lib/scene-tree";
+import { LayerList } from "@/components/organisms/editor/layer-list";
+import { SceneSettings } from "@/components/organisms/editor/scene-settings";
 import { ShapePanel } from "@/components/organisms/editor/shape-panel";
 import { DEFAULT_NUMBERING, DetectPanel, GeneratePanel, idAt, type Numbering, NumberPanel, WandPanel } from "@/components/organisms/editor/tool-panels";
 import { useHistory } from "@/lib/use-history";
@@ -44,22 +46,30 @@ import { ShortcutsDialog } from "@/components/organisms/editor/shortcuts-dialog"
 import { useModKey } from "@/lib/use-mod-key";
 import { useRouter } from "next/navigation";
 import { CopyFloorsDialog } from "@/components/organisms/editor/copy-floors-dialog";
-import { AreaSheetDialog } from "@/components/organisms/editor/area-sheet-dialog";
-import { ConnectApiDialog } from "@/components/organisms/editor/connect-api-dialog";
-import { LandmarkSheetDialog } from "@/components/organisms/editor/landmark-sheet-dialog";
 import { PinPanel } from "@/components/organisms/editor/pin-panel";
-import { UnitSheetDialog } from "@/components/organisms/editor/unit-sheet-dialog";
 import { ProgressDialog } from "@/components/organisms/editor/progress-dialog";
 import { GuideDialog } from "@/components/organisms/editor/guide-dialog";
 import { NextSteps } from "@/components/organisms/editor/next-steps";
 import type { StepTarget } from "@/lib/next-steps";
 import { useNextSteps } from "@/lib/use-next-steps";
 import { ProjectsDialog } from "@/components/organisms/editor/projects-dialog";
+import { SidePanel } from "@/components/molecules/side-panel";
+import { useApplyTheme } from "@/lib/use-theme";
+import { useKeyboardShortcuts } from "./use-keyboard-shortcuts";
+import { usePoc } from "./use-poc";
+import { download, sceneExports } from "./exports";
+import { type ImportKind, ImportDialogs } from "./import-dialogs";
+import { ReferenceBar } from "./reference-bar";
+import { ContextMenu } from "@/components/molecules/context-menu";
+import { shapeMenu } from "@/components/organisms/editor/shape-menu";
+import { arrangePins, type Arrangement } from "@/lib/arrange";
+import { type Clipboard, copyShapes, pasteShapes } from "@/lib/clipboard";
+import { DetectionBanner } from "./detection-banner";
 
 const GUIDE_SEEN = "editor-guide-seen";
 
 /** What each Generate kind is called in messages. */
-const GENERATE_NOUN: Record<GenerateMode, string> = { areas: "areas", plots: "plots", lines: "lines", amenities: "amenities" };
+const GENERATE_NOUN: Record<GenerateMode, string> = { areas: "coloured areas", plots: "numbered areas", lines: "lines", amenities: "amenities" };
 
 /**
  * Hands out ids for new shapes: the pasted list's unused ids first (list
@@ -90,12 +100,6 @@ function renameWithSwap(shapes: Shape[], fromId: string, toId: string, setLabel:
     if (s.id === toId) return { ...s, id: fromId, label: s.label === toId ? fromId : s.label };
     return s;
   });
-}
-
-function download(name: string, data: unknown) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
-  Object.assign(document.createElement("a"), { href: url, download: name }).click();
-  URL.revokeObjectURL(url);
 }
 
 export function Editor({ initialProject, initialVersion, initialSceneId }: { initialProject: Project; initialVersion?: string; initialSceneId?: string }) {
@@ -159,18 +163,14 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   const [autoAligning, setAutoAligning] = useState<string | null>(null);
   const [replaceExisting, setReplaceExisting] = useState(true);
   const [generateOpen, setGenerateOpen] = useState(false);
-  const [facilitiesOpen, setFacilitiesOpen] = useState(false);
-  const [areaSheetOpen, setAreaSheetOpen] = useState(false);
-  const [unitSheetOpen, setUnitSheetOpen] = useState(false);
-  const [landmarkSheetOpen, setLandmarkSheetOpen] = useState(false);
+  const [importing, setImporting] = useState<ImportKind | null>(null);
   /** The group new pins get ("" = none). */
   const [pinGroup, setPinGroup] = useState("");
-  const [connectApiOpen, setConnectApiOpen] = useState(false);
   /** The kinds to generate — several at once is fine (areas + amenity icons…). */
   const [generateModes, setGenerateModes] = useState<GenerateMode[]>(["areas"]);
   const [plotPrefix, setPlotPrefix] = useState("");
   /** What the orange results came from, for the wording ("11 areas", "42 shapes"). */
-  const [generatedNoun, setGeneratedNoun] = useState<string>("plots");
+  const [generatedNoun, setGeneratedNoun] = useState<string>("areas");
   const [generating, setGenerating] = useState<GenerateMode | null>(null);
   /** Categories that come with generated shapes (amenity types), added with them. */
   const [generatedCategories, setGeneratedCategories] = useState<Category[]>([]);
@@ -196,6 +196,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     setGuideOpen(false);
   };
   const router = useRouter();
+  useApplyTheme();
   /** What ⌘K lists, taken when it opens; null = closed. */
   const [search, setSearch] = useState<Command[] | null>(null);
   const mod = useModKey();
@@ -287,10 +288,14 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
 
   const deleteSelected = useCallback(() => {
     if (!selectedIds.length) return;
-    updateScene((s) => ({ ...s, shapes: s.shapes.filter((sh) => !selectedIds.includes(sh.id)) }));
-    say(`Deleted ${selectedIds.length} shape${selectedIds.length > 1 ? "s" : ""}`);
-    setSelectedIds([]);
-  }, [selectedIds, updateScene, say]);
+    const locked = new Set(scene?.shapes.filter((s) => s.locked).map((s) => s.id));
+    const gone = selectedIds.filter((id) => !locked.has(id));
+    if (!gone.length) return say("Locked shapes can't be deleted. Unlock them first.", true);
+    updateScene((s) => ({ ...s, shapes: s.shapes.filter((sh) => !gone.includes(sh.id)) }));
+    const kept = selectedIds.length - gone.length;
+    say(`Deleted ${gone.length} shape${gone.length > 1 ? "s" : ""}${kept ? `, kept ${kept} locked` : ""}`);
+    setSelectedIds(selectedIds.filter((id) => locked.has(id)));
+  }, [selectedIds, scene, updateScene, say]);
 
   /** Copies of the selected shapes, offset a little so they can be seen: one undo step. */
   const duplicateSelected = () => {
@@ -307,11 +312,58 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
           id,
           label: s.label === s.id ? id : s.label,
           points: move(s.points),
+          locked: undefined,
           keys: s.keys?.map((k) => ({ ...k, points: k.points && move(k.points) })),
         };
       }),
     );
     say(picked.length === 1 ? "Duplicated 1 shape" : `Duplicated ${picked.length} shapes`);
+  };
+
+  // ---- Copy and paste, kept while the editor is open so it works across scenes ----
+  const [clipboard, setClipboard] = useState<Clipboard | null>(null);
+  const copySelected = () => {
+    if (!scene) return;
+    if (scene.orbit) return say("Shapes on a turning building can't be copied", true);
+    const next = copyShapes(scene, selectedIds);
+    if (!next) return;
+    setClipboard(next);
+    say(`Copied ${next.shapes.length} shape${next.shapes.length > 1 ? "s" : ""}. ${mod} V pastes, here or in another scene.`);
+  };
+  const paste = (at?: Point) => {
+    if (!scene || !clipboard) return;
+    if (scene.orbit) return say("Can't paste onto a turning building", true);
+    const { shapes, skipped } = pasteShapes(scene, clipboard, idSupply(scene, numbering), at);
+    const left = skipped ? `${skipped} route${skipped > 1 ? "s" : ""} left out: copy their places too` : "";
+    if (!shapes.length) return say(left, true);
+    addShapes(shapes);
+    say(`Pasted ${shapes.length} shape${shapes.length > 1 ? "s" : ""}${left ? `. ${left}` : ""}`, !!left);
+  };
+
+  /** A copy of the selected route: back the other way, or travelled differently. */
+  const copyRoute = (make: typeof returnRoute, done: string, already: string) => {
+    const route = selectedShapes[0];
+    if (!scene || !route || !isRoute(route)) return;
+    const next = make(scene, route);
+    if (!next) return say(already, true);
+    addShapes([next]);
+    say(done);
+  };
+  const addReturnRoute = () => copyRoute(returnRoute, "Return route added. Check its time and distance.", "There is already a route back");
+  const addModeRoute = () => copyRoute(modeRoute, "Added. Check its time.", "There is already a route for that way of travel");
+
+  const arrange = (how: Arrangement) => {
+    const edits = arrangePins(selectedShapes, how);
+    if (!Object.keys(edits).length) return say("The pins are already there");
+    updateScene((s) => ({ ...s, shapes: s.shapes.map((sh) => (edits[sh.id] ? reshape(sh, edits[sh.id]) : sh)) }));
+  };
+
+  /** The right-click menu: where it is, and the spot on the image for a paste. */
+  const [menu, setMenu] = useState<{ x: number; y: number; point: Point } | null>(null);
+  const openMenu = ({ shapeId, ...at }: { x: number; y: number; point: Point; shapeId?: string }) => {
+    if (!shapeId) setSelectedIds([]);
+    else if (!selectedIds.includes(shapeId)) setSelectedIds([shapeId]);
+    setMenu(at);
   };
 
   /** The selection, else every shape, onto other floors: one undo step. */
@@ -328,6 +380,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   /** Turning scenes: the selected shapes (one per stretch of frames) as one shape — one undo step. */
   const combineSelected = () => {
     if (!scene) return;
+    if (selectedShapes.some((s) => s.locked)) return say("Unlock the shapes before combining them", true);
     const result = combineTurning(scene.shapes.filter((s) => selectedIds.includes(s.id)));
     if ("error" in result) return say(result.error, true);
     const { shape, removed } = result;
@@ -370,7 +423,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
       };
     });
     setSelectedIds((ids) => ids.map((id) => renamed.get(id) ?? id));
-    say(`Renamed ${renamed.size} ${renamed.size === 1 ? "shape" : "shapes"}: ${from}… → ${to}… — Save to keep them. Ctrl+Z undoes.`);
+    say(`Renamed ${renamed.size} ${renamed.size === 1 ? "shape" : "shapes"}: ${from}… → ${to}… — Save to keep them. ${mod} Z undoes.`);
   };
 
   const select = useCallback((ids: string[], mode: "replace" | "toggle" | "add") => {
@@ -492,7 +545,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     } else addShapes(fresh);
     clearDetection();
     say(
-      `${replacing ? `Replaced ${replaceWhat} with` : "Added"} ${fresh.length} ${pendingNoun} (${fresh[0].id} … ${fresh[fresh.length - 1].id}) — Save to keep them. Ctrl+Z undoes.`,
+      `${replacing ? `Replaced ${replaceWhat} with` : "Added"} ${fresh.length} ${pendingNoun} (${fresh[0].id} … ${fresh[fresh.length - 1].id}) — Save to keep them. ${mod} Z undoes.`,
     );
   };
 
@@ -509,9 +562,9 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
       scenes: p.scenes.map((sc) => (sc.id === scene.id ? { ...sc, shapes: [...sc.shapes.filter((s) => !ids.has(s.id)), ...fresh] } : sc)),
     }));
     setSelectedIds(fresh.map((s) => s.id));
-    setFacilitiesOpen(false);
+    setImporting(null);
     const added = count(fresh) - updated;
-    say(`${summary}: ${added} added${updated ? `, ${updated} updated` : ""} — Save to keep them. Ctrl+Z undoes.`);
+    say(`${summary}: ${added} added${updated ? `, ${updated} updated` : ""} — Save to keep them. ${mod} Z undoes.`);
   };
 
   // ---- Generate from reference ----
@@ -631,31 +684,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   };
 
   // ---- JSON: save / download / copy / import ----
-  // "View on POC": from then on, each save goes to its page there too.
-  const [onPoc, setOnPoc] = useState(false);
-  const [pocUrl, setPocUrl] = useState<string>();
-  const [sending, setSending] = useState(false);
-  useEffect(() => {
-    publishSetup().then((s) => setPocUrl(s.pocUrl), () => {});
-    if (editorStorage() === "browser") isPublished().then(setOnPoc, () => {});
-  }, []);
-  const sendToPoc = useCallback(
-    async (done: string) => {
-      setSending(true);
-      try {
-        const url = await publish(project, say);
-        setOnPoc(true);
-        say(done);
-        return url;
-      } catch (e) {
-        say(`Saved in this browser, but not on the POC: ${(e as Error).message}`, true);
-        throw e;
-      } finally {
-        setSending(false);
-      }
-    },
-    [project, say],
-  );
+  const { onPoc, pocUrl, sending, sendToPoc } = usePoc(project, say);
   /** The saved file's version (files mode): a save is refused if it changed since. */
   const savedVersion = useRef(initialVersion);
   /** Writes data/project.json. Resolves true when saved. */
@@ -669,6 +698,23 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
         if (onPoc) void sendToPoc("Saved, and updated on the POC").catch(() => {});
         else say("Saved in this browser — Download backup (File menu) to keep a copy");
         return true;
+      }
+      if (editorStorage() === "server") {
+        const done = await saveToServer(json, savedVersion.current ?? "");
+        if ("version" in done) {
+          savedVersion.current = done.version;
+          setSavedJson(json);
+          markSaved();
+          say("Saved");
+          return true;
+        }
+        say(
+          "conflict" in done
+            ? "Not saved: someone else saved this project since you opened it. Download your version (File menu) if you need it, then reload."
+            : `Save failed: ${done.error}`,
+          true,
+        );
+        return false;
       }
       const headers: Record<string, string> = { "Content-Type": "application/json" };
       if (savedVersion.current) headers["If-Match"] = `"${savedVersion.current}"`;
@@ -701,7 +747,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
    *  added or with the same ids, its lines with the same ids. Hand-placed pins
    *  and other lines stay. */
   const replaceable = (sh: Shape) => {
-    if (!detection) return false;
+    if (!detection || sh.locked) return false;
     const meta = detection.meta;
     if (sh.kind === "polygon") return !meta || meta.some((m) => (m.kind ?? "polygon") === "polygon");
     // pins: in an amenity type being added, or with a new pin's id (an earlier run whose category was cleared)
@@ -719,7 +765,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   const shownDetection: Detection | null =
     detection && replacing ? { ...detection, excluded: new Set([...detection.excluded].filter((i) => !detection.overlap?.has(i))) } : detection;
   const pendingCount = shownDetection ? shownDetection.regions.length - shownDetection.excluded.size : 0;
-  const pendingNoun = shownDetection?.meta ? generatedNoun : "plots";
+  const pendingNoun = shownDetection?.meta ? generatedNoun : "areas";
   const pendingWarning = () => {
     if (!pendingCount) return false;
     say(`${pendingCount} detected plots aren't added yet — click “Add ${pendingCount} plots” at the top of the image first`, true);
@@ -735,6 +781,10 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     if (dirty && !(await save())) return tab?.close();
     if (editorStorage() === "browser") {
       if (tab) tab.location.href = `/preview?scene=${encodeURIComponent(scene.id)}`;
+      return;
+    }
+    if (editorStorage() === "server") {
+      if (tab) tab.location.href = `/projects/${serverProject().id}?scene=${encodeURIComponent(scene.id)}`;
       return;
     }
     if (!scene.shapes.length) say("This scene has no shapes yet — detect or draw some, then Save", true);
@@ -760,41 +810,41 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     }
   };
 
-  const copy = async (data: unknown, what: string) => {
-    await navigator.clipboard.writeText(JSON.stringify(data, null, 2));
-    say(`Copied ${what} to the clipboard`);
-  };
-
-  // ---- Exports: every area as an SVG path (in the image's pixels) ----
-  const copyPaths = () => {
-    if (pendingWarning() || !scene) return;
-    if (!scene.shapes.length) return say("No areas yet — draw one first (Polygon, P)", true);
-    copy(scenePaths(scene), `${scene.shapes.length} SVG paths`);
-  };
-  const downloadSvg = () => {
-    if (pendingWarning() || !scene) return;
-    if (!scene.shapes.length) return say("No areas yet — draw one first (Polygon, P)", true);
-    const url = URL.createObjectURL(new Blob([sceneSvg(scene)], { type: "image/svg+xml" }));
-    Object.assign(document.createElement("a"), { href: url, download: `${scene.id}-areas.svg` }).click();
-    URL.revokeObjectURL(url);
-  };
-  const downloadPathsJson = () => {
-    if (pendingWarning() || !scene) return;
-    if (!scene.shapes.length) return say("No areas yet — draw one first (Polygon, P)", true);
-    download(`${scene.id}-paths.json`, scenePaths(scene));
-  };
+  const { copy, copyPaths, downloadSvg, downloadPathsJson } = sceneExports(scene, say, pendingWarning);
 
   const importJson = async (file: File) => {
+    let parsed: Project & { images?: Record<string, string> };
     try {
-      const parsed = JSON.parse(await file.text()) as Project & { images?: Record<string, string> };
+      parsed = JSON.parse(await file.text()) as typeof parsed;
       if (!Array.isArray(parsed.scenes)) throw new Error("no scenes");
-      // A backup from the hosted editor carries its images inline.
-      const data = parsed.images ? await restoreImages(parsed) : parsed;
+    } catch {
+      return say("That file isn't a project.json", true);
+    }
+    try {
+      let data: Project = parsed;
+      let missing: string[] = [];
+      if (editorStorage() === "server") {
+        say("Sending the project's images…");
+        if (isContractProject(parsed)) {
+          // The POC site's format: the file is kept too, for what the editor doesn't show.
+          const { images, ...file } = parsed;
+          const { project: opened, base } = openContract(file as unknown as ContractProject);
+          ({ project: data, missing } = await restoreToServer({ ...opened, base, images }));
+        } else ({ project: data, missing } = await restoreToServer(parsed));
+      } else if (isContractProject(parsed)) {
+        // The POC site's format. In the browser the file is kept too, for what the editor doesn't show.
+        const { project: opened, base } = openContract(parsed);
+        data = await restoreImages({ ...opened, base });
+      } else if (parsed.images) {
+        // A backup from the hosted editor carries its images inline.
+        data = await restoreImages(parsed);
+      }
       history.set({ ...data, categories: data.categories ?? [] });
       setSceneId(data.startScene || data.scenes[0]?.id);
-      say("Imported — Save to keep it");
-    } catch {
-      say("That file isn't a project.json", true);
+      if (missing.length) say(`Imported, but ${missing.length} file(s) aren't on this site, for example ${missing[0]}. Add them again, then Save.`, true);
+      else say("Imported — Save to keep it");
+    } catch (e) {
+      say(`Couldn't open that file: ${(e as Error).message}`, true);
     }
   };
 
@@ -888,7 +938,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   };
 
   const runStep = (to: StepTarget) => {
-    if (to === "project") setLeftOpen(true);
+    if (to === "project") showPanel("left");
     else if (to === "preview") {
       checklist.markPreviewed();
       void preview();
@@ -896,13 +946,16 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     else setTool(to);
   };
 
-  // ---- Keyboard shortcuts ----
-  const keyState = useRef({ save, selectedIds, scene, updateScene, reshape, frame: orbitShown, deleteSelected, duplicateSelected, history, openSearch: () => {} });
-  useEffect(() => {
-    keyState.current = { save, selectedIds, scene, updateScene, reshape, frame: orbitShown, deleteSelected, duplicateSelected, history, openSearch: keyState.current.openSearch };
-  });
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
+  /** Open one side panel. On a phone they lie over the canvas, so only one at a time. */
+  const showPanel = (side: "left" | "right") => {
+    const phone = window.matchMedia("(max-width: 639px)").matches;
+    (side === "left" ? setLeftOpen : setRightOpen)(true);
+    if (phone) (side === "left" ? setRightOpen : setLeftOpen)(false);
+  };
+  const toggleLeft = () => (leftOpen ? setLeftOpen(false) : showPanel("left"));
+  const toggleRight = () => (rightOpen ? setRightOpen(false) : showPanel("right"));
   // Small windows: keep the canvas usable by starting with the side panels closed
   // (the toggles in the top bar, or [ and ], bring them back).
   useEffect(() => {
@@ -920,55 +973,6 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
       tiny.removeEventListener("change", fit);
     };
   }, []);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      // Search opens from anywhere, a text field included — but not over another dialog.
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        if (!document.querySelector('[role="dialog"]')) keyState.current.openSearch();
-        return;
-      }
-      if (e.defaultPrevented || (e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable], [role="dialog"]')) return;
-      const s = keyState.current;
-      const mod = e.ctrlKey || e.metaKey;
-      const key = e.key.toLowerCase();
-      if (mod && key === "s") s.save();
-      else if (mod && key === "z" && !e.shiftKey) s.history.undo();
-      else if (mod && (key === "y" || (key === "z" && e.shiftKey))) s.history.redo();
-      else if (mod && key === "a") setSelectedIds(s.scene?.shapes.map((sh) => sh.id) ?? []);
-      else if (mod && key === "d" && s.selectedIds.length) s.duplicateSelected();
-      else if (mod) return;
-      else if (key === "?") setShortcutsOpen(true);
-      else if (key === "[") setLeftOpen((o) => !o);
-      else if (key === "]") setRightOpen((o) => !o);
-      else if ((key === "delete" || key === "backspace") && s.selectedIds.length) s.deleteSelected();
-      else if (key === "escape") {
-        setSelectedIds([]);
-        setDetection(null);
-      } else if (key.startsWith("arrow") && s.selectedIds.length) {
-        const step = e.shiftKey ? 1 : 0.1;
-        const dx = key === "arrowleft" ? -step : key === "arrowright" ? step : 0;
-        const dy = key === "arrowup" ? -step : key === "arrowdown" ? step : 0;
-        s.updateScene((sc) => ({
-          ...sc,
-          shapes: sc.shapes.map((sh) => {
-            if (!s.selectedIds.includes(sh.id)) return sh;
-            // On a turning scene, the outline on screen (hidden there = left alone).
-            const shown = sc.orbit && sh.keys?.length ? outlineAt(sh.keys, s.frame) : sh.points;
-            return shown ? s.reshape(sh, shown.map(([x, y]) => [Math.round((x + dx) * 100) / 100, Math.round((y + dy) * 100) / 100])) : sh;
-          }),
-        }));
-      } else {
-        const t = TOOLS.find((t) => t.key.toLowerCase() === key);
-        if (!t) return;
-        setTool(t.id);
-      }
-      e.preventDefault();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
   // Warn before leaving with unsaved changes (not when switching projects: that saves first).
   const leaving = useRef(false);
   useEffect(() => {
@@ -983,6 +987,12 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   const colorOf = useCallback((s: Shape) => (isRoute(s) && !s.color ? routeSettings(project.routes).color : shapeColor(project, s)), [project]);
   const iconOf = useCallback((s: Shape) => s.icon ?? project.categories.find((c) => c.id === s.category)?.icon, [project]);
   const selectedShapes = scene?.shapes.filter((s) => selectedIds.includes(s.id)) ?? [];
+
+  /** Picked in a panel: select it and bring it into view. */
+  const selectLayer = (id: string, additive: boolean) => {
+    select([id], additive ? "toggle" : "replace");
+    if (!additive) setFocusRequest((r) => ({ id, n: (r?.n ?? 0) + 1 }));
+  };
 
   const openScene = (id: string) => {
     setSceneId(id);
@@ -999,10 +1009,18 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     if (shape) setFocusRequest((r) => ({ id: shape, n: (r?.n ?? 0) + 1 }));
   };
 
+  /** Shared projects are listed, made and shared on their own page. */
+  const openProjects = async () => {
+    if (editorStorage() !== "server") return setProjectsOpen(true);
+    if (dirty && !(await save())) return;
+    leaving.current = true;
+    router.push("/projects");
+  };
+
   /** What ⌘K finds: actions, tools, this scene's shapes, every scene. */
   const commands = (): Command[] => [
     { id: "new-project", group: "Actions", label: "New project", icon: FilePlus2, run: () => void newProjectFlow() },
-    { id: "projects", group: "Actions", label: "Open another project", icon: FolderOpen, run: () => setProjectsOpen(true) },
+    { id: "projects", group: "Actions", label: "Open another project", icon: FolderOpen, run: () => void openProjects() },
     { id: "guide", group: "Actions", label: "How it works", icon: Compass, run: () => setGuideOpen(true) },
     { id: "steps", group: "Actions", label: "Show the “What next?” list", icon: ListChecks, run: () => checklist.setShown(true) },
     { id: "save", group: "Actions", label: "Save", keys: `${mod} S`, icon: Save, run: () => void save() },
@@ -1010,11 +1028,13 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
     { id: "undo", group: "Actions", label: "Undo", keys: `${mod} Z`, icon: Undo2, run: history.undo },
     { id: "redo", group: "Actions", label: "Redo", keys: `${mod} ⇧ Z`, icon: Redo2, run: history.redo },
     ...(selectedIds.length ? [{ id: "duplicate", group: "Actions", label: "Duplicate selected shapes", keys: `${mod} D`, icon: Copy, run: duplicateSelected }] : []),
+    ...(selectedIds.length ? [{ id: "copy", group: "Actions", label: "Copy selected shapes", keys: `${mod} C`, icon: Copy, run: copySelected }] : []),
+    ...(clipboard ? [{ id: "paste", group: "Actions", label: "Paste shapes", keys: `${mod} V`, icon: ClipboardPaste, run: () => paste() }] : []),
     ...(canCopyFloors ? [{ id: "copy-floors", group: "Actions", label: "Copy to other floors", icon: Layers, run: () => setCopyingFloors(true) }] : []),
     { id: "progress", group: "Actions", label: "Progress: what is left to do", icon: ListChecks, run: () => setProgressOpen(true) },
     { id: "labels", group: "Actions", label: showLabels ? "Hide labels" : "Show labels", icon: Tag, run: () => setShowLabels((on) => !on) },
-    { id: "left", group: "Actions", label: leftOpen ? "Hide project panel" : "Show project panel", keys: "[", icon: PanelLeft, run: () => setLeftOpen((o) => !o) },
-    { id: "right", group: "Actions", label: rightOpen ? "Hide shapes panel" : "Show shapes panel", keys: "]", icon: PanelRight, run: () => setRightOpen((o) => !o) },
+    { id: "left", group: "Actions", label: leftOpen ? "Hide project panel" : "Show project panel", keys: "[", icon: PanelLeft, run: toggleLeft },
+    { id: "right", group: "Actions", label: rightOpen ? "Hide inspector" : "Show inspector", keys: "]", icon: PanelRight, run: toggleRight },
     { id: "json", group: "Actions", label: "Edit JSON", icon: Maximize2, run: () => setJsonScope(selectedIds.length ? "selection" : "scene") },
     { id: "keys", group: "Actions", label: "Keyboard shortcuts", keys: "?", icon: Keyboard, run: () => setShortcutsOpen(true) },
     ...TOOLS.map((t) => ({ id: `tool-${t.id}`, group: "Tools", label: t.label, detail: t.title, keys: t.key, icon: TOOL_ICONS[t.id], run: () => setTool(t.id) })),
@@ -1027,7 +1047,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
       icon: Pentagon,
       run: () => {
         setSelectedIds([s.id]);
-        setRightOpen(true);
+        showPanel("right");
         setFocusRequest((r) => ({ id: s.id, n: (r?.n ?? 0) + 1 }));
       },
     })),
@@ -1035,6 +1055,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
 
   /** The New project page; in the browser-saved editor, where there are no templates, the dialog. */
   const newProjectFlow = async () => {
+    if (editorStorage() === "server") return openProjects();
     if (editorStorage() === "browser") return setProjectsOpen(true);
     if (dirty && !(await save())) return;
     leaving.current = true;
@@ -1042,9 +1063,11 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   };
 
   const openSearch = () => setSearch(commands());
-  // The key listener is set up once; hand it the current opener.
-  useEffect(() => {
-    keyState.current.openSearch = openSearch;
+  useKeyboardShortcuts({
+    save, selectedIds, scene, updateScene, reshape, frame: orbitShown, deleteSelected, duplicateSelected, history, openSearch,
+    copy: copySelected, paste: () => paste(), canPaste: !!clipboard,
+    select: setSelectedIds, clearDetection: () => setDetection(null), setTool,
+    showShortcuts: () => setShortcutsOpen(true), toggleLeft, toggleRight,
   });
 
   /** The floating panel for the current tool / placement. */
@@ -1154,39 +1177,39 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
 
   return (
     <div className="apple-ui fixed inset-0 flex flex-col bg-parchment text-ink">
-        <a href="#editor-canvas" onClick={(e) => { e.preventDefault(); document.getElementById("editor-canvas")?.focus(); }} className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[70] focus:rounded-md focus:bg-action focus:px-3 focus:py-1.5 focus:text-xs focus:font-medium focus:text-white">
+        <a href="#editor-canvas" onClick={(e) => { e.preventDefault(); document.getElementById("editor-canvas")?.focus(); }} className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-70 focus:rounded-md focus:bg-action focus:px-3 focus:py-1.5 focus:text-xs focus:font-medium focus:text-on-fill">
           Skip to map canvas
         </a>
         <TopBar
           projectTitle={project.title}
-          sceneTitle={scene?.title}
+          crumbs={scene ? ancestry(project, scene.id) : []}
+          onCrumb={openScene}
           hasScene={!!scene}
           dirty={dirty}
           saving={saving}
           storage={editorStorage()}
           leftOpen={leftOpen}
-          onToggleLeft={() => setLeftOpen((o) => !o)}
+          onToggleLeft={toggleLeft}
           rightOpen={rightOpen}
-          onToggleRight={() => setRightOpen((o) => !o)}
-          showLabels={showLabels}
-          onShowLabels={setShowLabels}
+          onToggleRight={toggleRight}
           onProgress={() => setProgressOpen(true)}
           onAlignSvg={loadSvg}
-          onFacilities={() => setFacilitiesOpen(true)}
-          onAreaSheet={() => setAreaSheetOpen(true)}
-          onUnitSheet={project.contract ? () => setUnitSheetOpen(true) : undefined}
-          onLandmarkSheet={() => setLandmarkSheetOpen(true)}
-          onConnectApi={project.contract ? () => setConnectApiOpen(true) : undefined}
+          onFacilities={() => setImporting("facilities")}
+          onAreaSheet={() => setImporting("areas")}
+          onUnitSheet={project.contract ? () => setImporting("units") : undefined}
+          onLandmarkSheet={() => setImporting("landmarks")}
+          onConnectApi={project.contract ? () => setImporting("api") : undefined}
           canUndo={history.canUndo}
           canRedo={history.canRedo}
           onUndo={history.undo}
           onRedo={history.redo}
           onPreview={preview}
-          poc={project.scenes.length && (pocUrl || editorStorage() === "browser") ? { live: onPoc, busy: sending, onOpen: () => void viewOnPoc() } : undefined}
+          poc={project.scenes.length && editorStorage() !== "server" && (pocUrl || editorStorage() !== "files") ? { live: onPoc, busy: sending, onOpen: () => void viewOnPoc() } : undefined}
           onSave={save}
           onSearch={openSearch}
-          onProjects={() => setProjectsOpen(true)}
-          onNewProject={newProjectFlow}
+          onProjects={() => void openProjects()}
+          shareHref={editorStorage() === "server" ? `/projects/${serverProject().id}/share` : undefined}
+          publishHref={editorStorage() === "server" ? `/projects/${serverProject().id}/publish` : undefined}
           onGuide={() => setGuideOpen(true)}
           onNextSteps={() => checklist.setShown(true)}
           onShortcuts={() => setShortcutsOpen(true)}
@@ -1195,8 +1218,10 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
             selectedCount: selectedIds.length,
             onSave: save,
             onDownloadProject: async () => {
-              if (editorStorage() !== "browser") return download("project.json", project);
-              const url = URL.createObjectURL(new Blob([await backupJson(project)], { type: "application/json" }));
+              if (editorStorage() === "files") return download("project.json", project);
+              const backup = await (editorStorage() === "server" ? serverBackup(project) : backupJson(project)).catch((e: Error) => void say(e.message, true));
+              if (!backup) return;
+              const url = URL.createObjectURL(new Blob([backup], { type: "application/json" }));
               Object.assign(document.createElement("a"), { href: url, download: `${project.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "project"}.json` }).click();
               URL.revokeObjectURL(url);
             },
@@ -1215,9 +1240,8 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
           }}
         />
 
-      <div className="flex min-h-0 flex-1">
-      <div className="shrink-0 overflow-hidden transition-[width] duration-300 ease-out-soft" style={{ width: leftOpen ? 272 : 0 }} inert={!leftOpen}>
-      <div className="flex h-full w-[272px]">
+      <div className="relative flex min-h-0 flex-1">
+      <SidePanel side="left" open={leftOpen} name="left" label="the project panel" width={272} min={220} max={440}>
       <ProjectPanel
         project={project}
         sceneId={scene?.id}
@@ -1229,149 +1253,56 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
           say("Click the image where it goes. Click again for more.");
         }}
         onStatus={say}
-        onProjects={() => setProjectsOpen(true)}
+        onProjects={() => void openProjects()}
         onShow={showAt}
+        layers={
+          scene && (
+            <LayerList
+              key={scene.id}
+              project={project}
+              scene={scene}
+              selectedIds={selectedIds}
+              onSelect={selectLayer}
+              onCopyFloors={canCopyFloors ? () => setCopyingFloors(true) : undefined}
+            />
+          )
+        }
       />
-      </div>
-      </div>
+      </SidePanel>
 
       <div className="flex min-w-0 flex-1 flex-col">
         {scene && plotting && (
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 border-b border-hairline bg-surface px-3 py-1 text-xs">
-            {plotting ? (
-              <>
-                <span className="text-xs font-semibold text-ink">Images</span>
-                <div className={SEGMENTED}>
-                  {(
-                    [
-                      ["side", "Side by side"],
-                      ["development", "Your image"],
-                      ["plotting", "Reference"],
-                      ["overlay", "Overlay"],
-                    ] as const
-                  ).map(([v, label]) => (
-                    <button
-                      key={v}
-                      type="button"
-                      onClick={() => setImageView(v)}
-                      className={imageView === v ? SEGMENT_ON : SEGMENT}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                {imageView === "overlay" && (
-                  <label className="flex items-center gap-1.5 whitespace-nowrap">
-                    Reference opacity
-                    <input
-                      type="range"
-                      min={0.1}
-                      max={1}
-                      step={0.05}
-                      value={plotting.opacity ?? 0.5}
-                      onChange={(e) => updateTrace((t) => ({ ...t, opacity: Number(e.target.value) }), false)}
-                      className="w-24"
-                    />
-                  </label>
-                )}
-                <label className="flex items-center gap-1.5 whitespace-nowrap">
-                  Detect / wand read
-                  <Select
-                    className="w-auto!"
-                    value={traceFrom}
-                    onChange={(v) => setTraceFrom(v as "plotting" | "development")}
-                    options={[
-                      { value: "plotting", label: "the reference image" },
-                      { value: "development", label: "your image" },
-                    ]}
-                  />
-                </label>
-                <button
-                  type="button"
-                  className={`${BUTTON}`}
-                  onClick={() => {
-                    setAligning({ awaiting: null });
-                    showCompare();
-                    setTool("select");
-                    setDetection(null);
-                  }}
-                >
-                  Place reference…
-                </button>
-                <button
-                  type="button"
-                  className={`${PRIMARY_BUTTON}`}
-                  title="Trace every area / plot on the reference in one go"
-                  onClick={() => {
-                    setAligning(null);
-                    setGenerateOpen(true);
-                  }}
-                >
-                  {generating ? "Generating…" : "Generate from reference…"}
-                </button>
-              </>
-            ) : null}
-          </div>
+          <ReferenceBar
+            trace={plotting}
+            view={imageView}
+            onView={setImageView}
+            traceFrom={traceFrom}
+            onTraceFrom={setTraceFrom}
+            onOpacity={(opacity) => updateTrace((t) => ({ ...t, opacity }), false)}
+            generating={!!generating}
+            onPlace={() => {
+              setAligning({ awaiting: null });
+              showCompare();
+              setTool("select");
+              setDetection(null);
+            }}
+            onGenerate={() => {
+              setAligning(null);
+              setGenerateOpen(true);
+            }}
+          />
         )}
-        {areaSheetOpen && (
-          <Modal onClose={() => setAreaSheetOpen(false)}>
-            <AreaSheetDialog
-              project={project}
-              onClose={() => setAreaSheetOpen(false)}
-              onApply={(next, renamed) => {
-                history.set(() => next);
-                if (renamed[sceneId]) setSceneId(renamed[sceneId]);
-                setAreaSheetOpen(false);
-                say("Area details filled in from the spreadsheet — Save to keep them. Ctrl+Z undoes.");
-              }}
-            />
-          </Modal>
-        )}
-        {unitSheetOpen && (
-          <Modal onClose={() => setUnitSheetOpen(false)}>
-            <UnitSheetDialog
-              project={project}
-              onClose={() => setUnitSheetOpen(false)}
-              onApply={(next, message) => {
-                history.set(() => next);
-                setUnitSheetOpen(false);
-                say(`${message} — Save to keep it. Ctrl+Z undoes.`);
-              }}
-            />
-          </Modal>
-        )}
-        {landmarkSheetOpen && scene && (
-          <Modal onClose={() => setLandmarkSheetOpen(false)}>
-            <LandmarkSheetDialog
-              project={project}
-              scene={scene}
-              onClose={() => setLandmarkSheetOpen(false)}
-              onApply={(next, message) => {
-                history.set(() => next);
-                setLandmarkSheetOpen(false);
-                say(`${message} — Save to keep it. Ctrl+Z undoes.`);
-              }}
-            />
-          </Modal>
-        )}
-        {connectApiOpen && (
-          <Modal onClose={() => setConnectApiOpen(false)}>
-            <ConnectApiDialog
-              project={project}
-              onClose={() => setConnectApiOpen(false)}
-              onApply={(next, message) => {
-                history.set(() => next);
-                setConnectApiOpen(false);
-                say(`${message} — Save to keep it. Ctrl+Z undoes.`);
-              }}
-            />
-          </Modal>
-        )}
-        {facilitiesOpen && scene && (
-          <Modal onClose={() => setFacilitiesOpen(false)}>
-            <SceneFacilities scene={scene} onClose={() => setFacilitiesOpen(false)} onAdd={addFacilities} />
-          </Modal>
-        )}
+        <ImportDialogs
+          open={importing}
+          onClose={() => setImporting(null)}
+          project={project}
+          scene={scene}
+          sceneId={sceneId}
+          onScene={setSceneId}
+          onApply={(next) => history.set(() => next)}
+          onFacilities={addFacilities}
+          say={say}
+        />
 
         {align && (
           <div className="flex items-center gap-2 border-b border-hairline bg-surface px-4 py-2 text-xs">
@@ -1395,7 +1326,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
               />
             )}
             {/* Side by side: the panel gets its own column, so it covers neither image. */}
-            {plotting && sideBySide && toolPanel && <div className="relative w-[21.5rem] shrink-0 bg-parchment">{toolPanel}</div>}
+            {plotting && sideBySide && toolPanel && <div className="relative w-86 shrink-0 bg-parchment">{toolPanel}</div>}
             {plotting && sideBySide && (
               <ReferencePane
                 trace={plotting}
@@ -1409,63 +1340,30 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
             )}
             <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
               {!plotting && scene.shapes.length === 0 && !detection && !align && (
-                <div role="region" aria-label="Getting started" className="animate-drop pointer-events-none absolute top-3 left-1/2 z-20 max-w-md -translate-x-1/2 rounded-xl bg-tile/95 px-4 py-3 text-xs leading-relaxed text-white ">
+                <div role="region" aria-label="Getting started" className={`animate-drop pointer-events-none absolute ${scene.orbit ? "top-16" : "top-3"} left-1/2 z-20 max-w-md -translate-x-1/2 rounded-xl bg-tile/95 px-4 py-3 text-xs leading-relaxed text-on-fill`}>
                   <b>Draw your first area:</b> pick <b>Polygon</b> (or press <Kbd tone="inverse">P</Kbd>) and click its corners —
                   click the first point to close. Areas with clear edges: <b>Wand</b> (<Kbd tone="inverse">W</Kbd>), one click inside.
-                  Each area&apos;s SVG path is in the right panel; <b>File → Download plots as an SVG file</b> exports them all.
+                  Each area&apos;s SVG path is in the right panel; <b>File → Download areas as an SVG file</b> exports them all.
                 </div>
               )}
               {pendingCount > 0 && !detectBusy && (
-                <div className="animate-drop absolute top-3 left-1/2 z-20 flex w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 flex-wrap items-center justify-center gap-x-3 gap-y-1.5 rounded-lg bg-tile/95 px-5 py-2.5 text-xs font-medium text-white ">
-                  {pendingCount} {pendingNoun} found — not in your project until you add them
-                  {toReplace.length > 0 && (
-                    <label className="flex items-center gap-1 font-normal" title={`Removes the earlier results of the same kinds and adds these instead (${mod} Z undoes)`}>
-                      <input type="checkbox" checked={replaceExisting} onChange={(e) => setReplaceExisting(e.target.checked)} />
-                      replace the {replaceWhat} already here
-                    </label>
-                  )}
-                  <button type="button" onClick={addDetected} className={PRIMARY_BUTTON}>
-                    {replacing ? `Replace with ${pendingCount} ${pendingNoun}` : `Add ${pendingCount} ${pendingNoun}`}
-                  </button>
-                  <button type="button" onClick={clearDetection} className="cursor-pointer text-action-dark hover:underline">
-                    Discard
-                  </button>
-                  {shownDetection?.meta && (
-                    <div className="flex basis-full flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-white/15 pt-2 font-normal">
-                      <span className="text-white/70">Review</span>
-                      {plotting && imageView !== "overlay" && (
-                        <button type="button" onClick={() => setImageView("overlay")} className="cursor-pointer rounded-md bg-white/15 px-3 py-0.5 hover:bg-white/25">
-                          Compare on reference
-                        </button>
-                      )}
-                      <span className="text-white/70">Nudge all</span>
-                      <span className="flex items-center gap-0.5">
-                        {(
-                          [
-                            [ArrowLeft, "left", -1, 0],
-                            [ArrowUp, "up", 0, -1],
-                            [ArrowDown, "down", 0, 1],
-                            [ArrowRight, "right", 1, 0],
-                          ] as const
-                        ).map(([Icon, name, dx, dy]) => (
-                          <button
-                            key={name}
-                            type="button"
-                            aria-label={`Nudge all ${pendingNoun} ${name}`}
-                            title="Shift+click = 5× bigger step"
-                            onClick={(e) => {
-                              const step = e.shiftKey ? 0.5 : 0.1;
-                              nudgeDetection(dx * step, (dy * step * scene.width) / scene.height);
-                            }}
-                            className="flex size-6 cursor-pointer items-center justify-center rounded-md bg-white/15 hover:bg-white/25"
-                          >
-                            <Icon className="size-3.5" aria-hidden />
-                          </button>
-                        ))}
-                      </span>
-                    </div>
-                  )}
-                </div>
+                <DetectionBanner
+                  besidePanel={!!toolPanel && !(plotting && sideBySide)}
+                  count={pendingCount}
+                  noun={pendingNoun}
+                  replaceWhat={toReplace.length > 0 ? replaceWhat : undefined}
+                  replaceExisting={replaceExisting}
+                  onReplaceExisting={setReplaceExisting}
+                  onAdd={addDetected}
+                  onDiscard={clearDetection}
+                  review={
+                    shownDetection?.meta && {
+                      aspect: scene.width / scene.height,
+                      onNudge: nudgeDetection,
+                      onCompare: plotting && imageView !== "overlay" ? () => setImageView("overlay") : undefined,
+                    }
+                  }
+                />
               )}
               {!(plotting && sideBySide) && toolPanel}
               <EditorCanvas
@@ -1496,12 +1394,14 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
                 onPlacing={(next) => updateTrace((t) => ({ ...t, ...next }), false)}
                 onMovePoint={(i, to) => updateTrace((t) => withFit({ ...t, points: (t.points ?? []).map((q, j) => (j === i ? { ...q, to } : q)) }), false)}
                 showLabels={showLabels}
+                onShowLabels={setShowLabels}
                 align={align}
                 detection={shownDetection}
                 detectLimit={detectLimit}
                 focusRequest={focusRequest}
                 onSelect={select}
                 onCreate={createShape}
+                onMenu={openMenu}
                 onEditShapes={(edits) =>
                   updateScene((s) => ({ ...s, shapes: s.shapes.map((sh) => (edits[sh.id] ? reshape(sh, edits[sh.id]) : sh)) }), false)
                 }
@@ -1548,30 +1448,29 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
       </div>
 
       {scene && (
-      <div className="shrink-0 overflow-hidden transition-[width] duration-300 ease-out-soft" style={{ width: rightOpen ? 288 : 0 }} inert={!rightOpen}>
-      <div className="flex h-full w-72">
+      <SidePanel side="right" open={rightOpen} name="right" label="the inspector" width={288} min={248} max={480}>
         <ShapePanel
           project={project}
           scene={scene}
           selected={selectedShapes}
-          onSelect={(id, additive) => {
-            select([id], additive ? "toggle" : "replace");
-            if (!additive) setFocusRequest((r) => ({ id, n: (r?.n ?? 0) + 1 }));
-          }}
+          onSelect={selectLayer}
+          sceneSettings={<SceneSettings key={scene.id} project={project} scene={scene} onSelectScene={openScene} onChange={history.set} onStatus={say} />}
           onChange={(patch) => updateShapes(selectedIds, patch)}
           onStyle={(patch) => updateShapes(selectedIds, (sh) => ({ style: { ...sh.style, ...patch } }))}
           onRename={(id) => selectedShapes.length === 1 && renameShape(selectedShapes[0].id, id)}
           onReplacePrefix={replacePrefix}
           onDelete={deleteSelected}
           onCombine={combineSelected}
-          onCopyFloors={canCopyFloors ? () => setCopyingFloors(true) : undefined}
           onClearSelection={() => setSelectedIds([])}
           frame={orbitShown}
           onFrame={turnTo}
           onAddRoute={addRoute}
+          onReturnRoute={addReturnRoute}
+          onModeRoute={addModeRoute}
+          onScale={(widthMetres) => updateScene((s) => ({ ...s, widthMetres }))}
+          onArrange={arrange}
         />
-      </div>
-      </div>
+      </SidePanel>
       )}
 
       </div>
@@ -1600,6 +1499,26 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
           <CommandPalette commands={search} onClose={() => setSearch(null)} />
         </Modal>
       )}
+      {menu && scene && (
+        <ContextMenu
+          x={menu.x}
+          y={menu.y}
+          onClose={() => setMenu(null)}
+          items={shapeMenu(scene, selectedShapes, {
+            mod,
+            canPaste: !!clipboard,
+            copy: copySelected,
+            paste: () => paste(menu.point),
+            duplicate: duplicateSelected,
+            remove: deleteSelected,
+            selectAll: () => setSelectedIds(scene.shapes.map((s) => s.id)),
+            change: (patch) => updateShapes(selectedIds, patch),
+            addRoute,
+            returnRoute: addReturnRoute,
+            modeRoute: addModeRoute,
+          })}
+        />
+      )}
       {shortcutsOpen && (
         <Modal onClose={() => setShortcutsOpen(false)}>
           <ShortcutsDialog onClose={() => setShortcutsOpen(false)} />
@@ -1623,7 +1542,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
             onClose={() => setProgressOpen(false)}
             onShow={(id, shape) => {
               setProgressOpen(false);
-              if (shape) setRightOpen(true);
+              if (shape) showPanel("right");
               showAt(id, shape);
             }}
           />

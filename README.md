@@ -110,9 +110,18 @@ visitor's own browser** (IndexedDB) instead of `data/` and `public/`:
   phase images and PDF are well over 4.5 MB together, so this needs the same
   **Vercel Blob** store. *Carry over plots* uses the open project as last saved.
 
+### Signing in (deployed site)
+
+**View on POC**, **Generate from reference** and the GIS import cost money or write storage, so a
+deployed site has them switched off until sign-in is set up ([Backend setup](#backend-setup)).
+`npm run dev` needs none.
+
 ### View on POC (deployed editor → deployed POC site)
 
-**View on POC** (top bar) saves the project, sends it with its files to this site's storage
+For work kept in the browser (and `npm run dev`). Shared projects are published instead
+([Shared projects](#shared-projects)).
+
+**Preview → View on POC** (top bar) saves the project, sends it with its files to this site's storage
 and opens it on the POC site at `/preview/live-…`. From then on every **Save** updates that
 page within a few seconds, so the two can be open side by side. Each project has its own
 link, which can't be guessed but works for anyone who has it; only the browser that made the
@@ -132,8 +141,119 @@ in `.env.local` does the same with files in `data/published/`. Code: `lib/publis
 
 The public viewer (`/`, `/scene/<id>`) still shows the deployed `data/project.json`.
 To publish a map there, download it from the hosted editor, put it in
-`data/project.json` (and its images in `public/scenes/`), commit and deploy.
+`data/project.json` (and its images in `public/scenes/`), take both out of `.vercelignore`
+(it keeps this repo's projects off the deployed site), commit and deploy.
 In `npm run dev`, open `/editor?browser` to try the hosted mode locally.
+
+## Shared projects
+
+With sign-in set up, **Help → Shared projects** (`/projects`) keeps projects on the server, so
+they open on any computer. Signing in opens this page. Add people by email on a project's **Share** page:
+
+| Access | Open, download | Edit, upload | Share, hand over, delete |
+|---|---|---|---|
+| Owner (who made it) | yes | yes | yes |
+| Can edit | yes | yes | no |
+| Can view | yes | no | no |
+| Site admin | yes, every project | yes | yes |
+
+Someone without an account yet sees the project once they create one with that address (no email
+is sent for this). Deleted projects can be restored for 30 days. To move earlier work: download
+it from the editor, create a shared project, then open that file in it.
+
+**From a template:** choose one next to the name, fill in its form (saved on the server, only
+yours), then **Make the project**. Features of the POC site that the template sets show only
+there.
+
+### Publishing a shared project
+
+**Publish** (top bar of the editor, or in the projects list) opens the project's page:
+
+- **Publish** puts what was last saved live as a new version. Saving alone changes nothing for
+  visitors. The application reads `/api/projects/<address>?format=contract` (the POC site:
+  `/preview/<address>`); the address is chosen at the first publish and then stays.
+- **Restore** makes an earlier version the live one again. Your work in the editor isn't
+  changed, so publishing afterwards puts the newer work back.
+- **Preview link** shows the saved, unpublished work to anyone with the link, for 7 days.
+- **Unpublish**, or deleting the project, stops showing it. Versions are kept.
+
+A project that doesn't pass the contract's checks isn't published; the message says what to fix.
+`POC_URL` is needed for preview links and the "Open it there" link.
+
+### Unit data
+
+**Units** (projects list) changes status, price and area without the editor. A change shows in
+the application at once, with no publish; an empty field means "as published", and changes stay
+when you publish or restore a version.
+
+- **By hand:** one row per unit, with search.
+- **Spreadsheet:** `.xlsx` or `.csv` with a Unit (or Plot) column and Status, Price or Area. You
+  see what will change before applying; other columns aren't read.
+- **Client's API:** **Update from the client's API** reads the project's **Connect API**
+  settings when you press it. A deployed site calls only hosts listed in `UNITS_API_HOSTS`,
+  never a private address. Where the application reads that API itself, its values win.
+
+A price the API settings hold back (for a sold unit, say) stays held back.
+
+Shared projects need `npm run db:migrate`, and on Vercel a private Blob store for images and publishing.
+
+## Deploying
+
+Full steps for Vercel: [docs/deploy.md](docs/deploy.md). API reference (Swagger UI):
+`/api-docs.html`, from `public/openapi.json`; a test fails when a route is missing from it.
+
+### Copies, keys and history
+
+- **Earlier work:** on the shared projects page, **Bring in earlier work** copies a
+  project kept in this browser (admins: also one that came with the site), with its
+  pictures, or imports GIS files straight into a new shared project.
+- **Duplicate:** **More → Duplicate** makes your own copy: draft, pictures, template
+  and unit data, not its people, versions or keys.
+- **Activity:** **More → Activity** lists who did what. Admins also have **All activity**.
+- **API keys:** on **Units**, the owner adds a key for a client's own system, which
+  then uses `GET` / `PUT /api/client/projects/<id>/units` with
+  `Authorization: Bearer <key>`.
+- **Backups (optional):** `npm run backup` / `npm run restore` ([docs/deploy.md](docs/deploy.md)).
+
+## Backend setup
+
+Sign-in, shared projects, publishing and unit data need a database. With nothing configured the
+app still runs, keeping projects in files (`npm run dev`) or in the browser (deployed). The design
+is in [docs/proposal-editor-backend.md](docs/proposal-editor-backend.md).
+
+1. **Database:** make a Postgres database (on [Neon](https://neon.com), or any Postgres) and put
+   its connection string in `DATABASE_URL` (`.env.local`, and the deployment’s settings). Use a
+   different database for local, preview and production.
+2. **Files:** connect a private Vercel Blob store (`BLOB_READ_WRITE_TOKEN`).
+3. **Sign-in:** `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), `BETTER_AUTH_URL` (the site's
+   address, locally `http://localhost:3001`), `ADMIN_EMAILS` (yourself) and, if wanted,
+   `ALLOWED_EMAILS` (addresses, or `@company.com`).
+4. **Email:** a [Resend](https://resend.com) API key in `RESEND_API_KEY` and a sender on a domain
+   you verified there in `EMAIL_FROM`. Without them `npm run dev` prints each email in the
+   terminal, and a deployed site can't create accounts or reset passwords.
+5. **Google button (optional):** in [Google Cloud Console](https://console.cloud.google.com/apis/credentials)
+   make an OAuth client of type *Web application* with the redirect address
+   `<site>/api/auth/callback/google`; put its ID and secret in `GOOGLE_CLIENT_ID` and
+   `GOOGLE_CLIENT_SECRET`.
+6. **Tables:** `npm run db:migrate` (`npm run db:status` shows what is pending first). Run it again after pulling changes that add migrations.
+7. **Check:** open `/api/health` (`{ "ok": true }`), then `/sign-up`: create your account with an
+   address from `ADMIN_EMAILS` and set the password from the email.
+
+Sign-in switches on when `DATABASE_URL`, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` are all set.
+
+### Accounts
+
+- **Create account** (`/sign-up`): only an address in `ADMIN_EMAILS` / `ALLOWED_EMAILS`, or invited.
+  It asks for no password: one is set from the emailed link, so only the owner of the address can.
+- **Forgot password** (`/forgot-password`): emails a link that works for one hour. Setting a new
+  password signs out every device.
+- **Profile** (**Help → Profile**):
+  - name, password, and signing out your other devices;
+  - **two-step sign-in**: a code from an authenticator app, with one-time backup codes (password
+    sign-in only; Google accounts use Google's own);
+  - **delete account**: from an emailed link. The only admin can't delete theirs.
+- **People** (**Help → People**, admins): invite (sends an email), make admin, disable, and reset
+  two-step for someone who lost their phone and backup codes.
 
 ## 0 · Reference image (optional)
 
@@ -144,7 +264,7 @@ you place it on top, then trace or auto-detect on it, and the shapes land on
 your image. Visitors never see it.
 
 1. Add the scene with **your image** (the one visitors see).
-2. *Scenes tab → Reference image → + Add reference image*.
+2. *Scene settings (right panel) → Reference image → + Add reference image*.
 3. The **Images** bar: *Side by side* (default), *Your image*, *Reference* or
    *Overlay* (with a reference-opacity slider).
    - **Side by side** shows the reference exactly as it is on the left (no
@@ -202,7 +322,7 @@ Once the reference is placed (**Place reference… → Auto-align**), click
   colour and their names written on them (a sales map). Each area is outlined,
   coloured like the reference and named from the text inside it (areas whose
   name can't be read are called *Area N* — rename them). ~20 s.
-- **Numbered plots** — your picture with plot lines drawn on it and a label in
+- **Numbered areas** — your picture with plot lines drawn on it and a label in
   a white box on each plot; see the script below. 1–3 min. The phase prefix
   (`MT11`, `MT12`…) is read from the labels; type a **Plot ID prefix** to name
   them `<prefix>-V<type>-<nnn>` instead (e.g. `ALM-MT11`).
@@ -246,7 +366,7 @@ Plot **outlines** stay in this project; plot **details** (typology, facade,
 status, area…) live in Contentful as `unit` entries. The only link is the
 **hotspot ID** = the plot's ID here (`unit.hotspotId`).
 
-1. Scenes tab → **Plot details (Excel → Contentful)…** → **⬇ Template**: a
+1. Scene settings (right panel) → **Area details (Excel → Contentful)…** → **⬇ Template**: a
    CSV (opens in Excel) with every plot's hotspot ID filled in. Columns:
    `hotspotId, zone, plotLabel, mdTypology, facadeOption, status, mdPlotArea,
    gfa, parking, confirmed` (other columns are kept as extra details, not sent).
@@ -335,12 +455,12 @@ The POC site that shows the project needs it too, as `UNITS_API_TOKEN_<SLUG>`.
 
 ### Look, effects and filters on the POC site
 
-**Scenes → Look & effects (POC site)** sets how the open scene looks to visitors. **Ready look**
+**Scene settings → Look & effects (POC site)** sets how the open scene looks to visitors. **Ready look**
 holds the looks the POCs use (blinking buildings with name cards, blinking markers, coloured
 areas…); every setting it is made of can then be changed: how areas are drawn, highlight colour,
 blinking, strength, names, picture fit, zoom button. **Use this look on every scene** copies it.
-**Scenes → Filters (POC site)** picks the tick boxes, sliders and search box visitors get.
-**Scenes → Views & video → Front / back view**: tick it and upload the other side (or pick a scene);
+**Scene settings → Filters (POC site)** picks the tick boxes, sliders and search box visitors get.
+**Scene settings → Views & video → Front / back view**: tick it and upload the other side (or pick a scene);
 each side is a scene of its own, and visitors switch with buttons at the bottom.
 **Inspector → Appearance → Label style** sets one area's or pin's label: on hover, on the area, a
 card above it; for pins a name, icon, dot or a photo card with a button to the scene it opens.
@@ -366,6 +486,15 @@ time (they are typed in, never worked out from the picture). Two routes between 
 places (by car, on foot) become a choice for visitors. A drawn line can also become a route.
 **Project → Routes (viewer)** sets what visitors see: time, distance or both, km or miles,
 colour, width, dashed, drawn in or not. One route can have its own colour (Appearance).
+
+**Map scale.** On a top-down plan, select a line you know the length of → **Set map scale from
+this line**. Routes on that scene then show what their line measures, with **Use these** (time needs
+**Travel** set). A selected route also has **Add return route** and **Add walking / driving version**.
+
+**Editing shapes.** `⌘C` / `⌘V` copy and paste, also into another scene (select both places to take
+the route between them). Right-click a shape for copy, duplicate, lock, hide, routes and delete.
+**Lock** (the padlock in the Inspector) stops moving, reshaping and deleting. Select several pins to
+line them up or space them out.
 
 **Project → Filter colours** recolours the options of every filter, not only the one the
 outlines are coloured by (projects in the POC site's format).
@@ -402,7 +531,7 @@ click **Import** (1–2 minutes). Then **Open** the new project.
 spreadsheet and map PDF: the facilities on the image are added — outlines,
 icons, details and their categories — in one undo step, in 10–20 seconds.
 The scene is found on the map by itself when it already has its plots
-(Generate → Numbered plots) and is named like its phase (`MT01`): its plot
+(Generate → Numbered areas) and is named like its phase (`MT01`): its plot
 outlines are lined up with the map's thin plot lines (on Al Metlaa within
 0.1% of the world-file placement; a poor match is refused). Scenes without
 plots need the **world file of their image** (e.g. `MT11.wpw` for
@@ -496,7 +625,7 @@ Settings (re-run live as you change them):
 | Grow / Smoothing | Grow = cover the outline stroke (1–2 px). Smoothing = fewer corners. |
 
 Other ways to get shapes: **Wand (W)** one area per click · **Polygon (P)** /
-**Line (L)** / **Pin (I)** by hand · **Import → Plots from an SVG…** if a designer already
+**Line (L)** / **Pin (I)** by hand · **Import → Areas from an SVG…** if a designer already
 traced the plots (load the SVG, drag/resize the yellow box onto the image, Apply).
 
 ## 2 · Give them ids — Number (N)
@@ -528,7 +657,7 @@ SVG all use the same pattern / list for new shapes.
 
 ## Typical floors — Copy to other floors
 
-Trace one floor, then **Copy to other floors…** (right panel, or ⌘K). It copies
+Trace one floor, then **Copy to other floors…** (under Layers, or ⌘K). It copies
 the selected shapes, or all of them when none are selected. Floors with the same
 picture are ticked for you, and each shows what will change. A unit the floor
 already has gets only the new outline; a missing one is added with the same
@@ -538,7 +667,7 @@ One Undo reverses the whole copy. Turning buildings aren't included.
 
 ## Progress — what is left before publishing
 
-**Progress** (top bar, or ⌘K) lists what is unfinished, unsaved edits
+**Progress** (Help menu, or ⌘K) lists what is unfinished, unsaved edits
 included: links that lead nowhere, template placeholders still to trace,
 scenes with nothing marked or that no link reaches, areas with no category,
 link or details, and, for template projects, file errors and missing required
@@ -555,7 +684,7 @@ Everything is in `data/project.json`. The **File** menu:
 | **Download this scene** | Just the current image's data (`<scene>.json`). |
 | **Copy this scene's JSON** / **Copy selected shapes** | Paste into another tool / file. |
 | **Copy plot paths** | Every plot as `{ id, label, kind, d }` — `d` is the SVG path in the image's **pixels**. |
-| **Download plots as an SVG file** | `<scene>-plots.svg`: one `<path id="…">` per plot, sized like the image — open it in Figma / Illustrator over the image. |
+| **Download areas as an SVG file** | `<scene>-plots.svg`: one `<path id="…">` per plot, sized like the image — open it in Figma / Illustrator over the image. |
 
 The JSON itself stores each plot as `points` (percent of the image, see
 *How it works*). A scene with `"shapes": []` has no plots yet — after
@@ -630,7 +759,7 @@ at any level — the most specific one wins:
 
 **shape** › **category** › **scene** › **project** › built-in default
 
-The common choices need no JSON: the editor's left panel → **Plot look
+The common choices need no JSON: the editor's left panel → **Area look
 (viewer)** — *Show plots* (always visible / outline only / **shown only on
 hover**), **Colour on hover**, *Plot names* (tooltip / always / never), for
 all scenes or one scene. It writes the `style` described here.
@@ -696,9 +825,9 @@ Examples:
   zooms up to 10×, so it loads the full file.
 - Same-size crops for every level make life easier (e.g. each phase image cut
   from the masterplan at the same scale).
-- To replace an image later (new render) use *Scenes tab → Replace image*;
+- To replace an image later (new render) use *Scene settings (right panel) → Replace image*;
   shapes are kept. Keep the same aspect ratio or shapes will be off.
-- **Video scenes** (e.g. a façade clip from a fixed camera): *Scenes tab →
+- **Video scenes** (e.g. a façade clip from a fixed camera): *Scene settings (right panel) →
   Video → + Add video* (MP4 or WebM). It plays muted and on a loop over the
   image, in the editor and for visitors, with the areas on top. Use the clip's
   **first frame as the scene image**: areas are traced on it, and it shows while

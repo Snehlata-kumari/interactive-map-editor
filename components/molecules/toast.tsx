@@ -18,7 +18,7 @@ export function Toast({ status, onDismiss }: { status: ToastMessage | null; onDi
       {status && (
         <div
           key={status.message}
-          className={`animate-toast fixed bottom-40 left-1/2 z-50 flex max-w-xl items-start gap-2.5 rounded-xl py-2.5 pr-2 pl-3.5 text-xs font-medium text-white shadow-[0_8px_24px_rgba(0,0,0,0.25)] ${status.error ? "bg-danger" : "bg-tile"}`}
+          className={`animate-toast fixed bottom-40 left-1/2 z-50 flex max-w-xl items-start gap-2.5 rounded-xl py-2.5 pr-2 pl-3.5 text-xs font-medium text-on-fill shadow-overlay ${status.error ? "bg-danger" : "bg-tile"}`}
         >
           {status.error ? <CircleAlert className="mt-px size-4 shrink-0" aria-hidden /> : <CircleCheck className="mt-px size-4 shrink-0" aria-hidden />}
           <span className="min-w-0 py-px leading-snug break-words">{status.message}</span>

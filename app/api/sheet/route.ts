@@ -1,4 +1,6 @@
+import { readForm } from "@/lib/request-input";
 import { readWorkbook } from "@/lib/sheet";
+import { gate } from "@/lib/server/gate";
 
 /**
  * Reads a spreadsheet (.xlsx, or .csv as one sheet) for the editor's "Area
@@ -9,7 +11,11 @@ import { readWorkbook } from "@/lib/sheet";
 const MAX_BYTES = 10 * 1048576;
 
 export async function POST(request: Request) {
-  const file = (await request.formData()).get("file");
+  const { refused } = await gate(request);
+  if (refused) return refused;
+  const form = await readForm(request);
+  if (form instanceof Response) return form;
+  const file = form.get("file");
   if (!(file instanceof File)) return Response.json({ error: "No file" }, { status: 400 });
   if (file.size > MAX_BYTES) return Response.json({ error: "That sheet is over 10 MB" }, { status: 400 });
   try {

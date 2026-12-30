@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolveProject } from "../contract/resolve.ts";
 import { validateProject } from "../contract/validate.ts";
-import { fromContract, toContract } from "../lib/contract-adapter.ts";
+import { forVisitors, fromContract, toContract } from "../lib/contract-adapter.ts";
 import { checkDraft, emptyDraft, type Draft } from "../lib/draft.ts";
 import { buildProject, floorNumber } from "../lib/project-init.ts";
 import { FEATURE_IDS, FEATURES, validateAgainstTemplate, validateTemplate, type ContractTemplate } from "../lib/templates/manifest.ts";
@@ -98,6 +98,34 @@ test("floor plans get the floor picker and Explore Plan, and same-named floors s
   const floor = project.scenes.find((s) => s.id === "a1")!;
   assert.deepEqual([floor.floor, floor.fit, floor.explore], [1, "contain", "Explore Plan"]);
   assert.ok(notes.some((n) => n.startsWith("Tower a · Floor 1: 1 item")) && notes.some((n) => n.startsWith("Tower b · Floor 1: 1 item")));
+});
+
+test("a scene's filters list each field once, whatever levels it holds", () => {
+  const t = templates.find((x) => x.id === "masterplan-villas")!;
+  const d = draft(t);
+  // A villa and a unit side by side in the cluster: both levels have Status and Price.
+  d.entities.find((e) => e.type === "unit")!.parent = "cluster";
+  const { project } = buildProject(t, d, (f) => f.src);
+  const filters = project.scenes.find((s) => s.id === "cluster")!.filters!;
+  assert.ok(filters.categories!.includes("status"));
+  for (const list of [filters.categories!, filters.ranges!]) assert.deepEqual(list, [...new Set(list)]);
+});
+
+test("an area or pin hidden in the editor doesn't reach visitors of a template project", () => {
+  const t = templates.find((x) => x.id === "floors-first")!;
+  const { project: base } = buildProject(t, draft(t), (f) => f.src);
+  const edited = fromContract(base);
+  const scene = edited.scenes.find((s) => s.shapes.some((x) => x.kind === "polygon"))!;
+  const area = scene.shapes.find((x) => x.kind === "polygon")!;
+  area.hidden = true;
+  scene.shapes.push({ id: "pin-1", label: "Pin", kind: "pin", points: [[1, 1]], hidden: true });
+  const out = toContract(edited, base);
+  const shown = forVisitors(out).scenes.find((s) => s.id === scene.id)!;
+  assert.ok(!shown.hotspots?.some((h) => h.id === area.id));
+  assert.ok(!shown.markers?.some((m) => m.id === "pin-1"));
+  // The editor still has both when it opens the project again.
+  const again = fromContract(out).scenes.find((s) => s.id === scene.id)!;
+  assert.equal(again.shapes.filter((x) => x.hidden).length, 2);
 });
 
 test("villas get their page from shared media, live from the project; landmark icons become pins", () => {

@@ -1,15 +1,16 @@
 "use client";
 
+import { Checkbox } from "@/components/atoms/checkbox";
 import { ImageUp, X } from "lucide-react";
 import { useState } from "react";
-import { BUTTON, HINT, ICON_ACTION_DANGER, INPUT } from "@/components/atoms/styles";
+import { BUTTON, CHECK, HINT, ICON_ACTION_DANGER, INPUT } from "@/components/atoms/styles";
 import { Select } from "@/components/molecules/select";
 import { slugify, uploadImage } from "@/lib/scene-image";
 import { type Side, sideLabel, withSides } from "@/lib/scene-sides";
 import { sceneName } from "@/lib/scene-tree";
 import type { Project, Scene } from "@/lib/types";
 
-/** Scenes tab: "Front / back view". Each side is a scene of its own (picture,
+/** Scene settings: "Front / back view". Each side is a scene of its own (picture,
  *  areas, video); visitors switch between them with buttons at the bottom. */
 export function SidesField({ project, scene, onChange, onStatus }: {
   project: Project;
@@ -44,14 +45,13 @@ export function SidesField({ project, scene, onChange, onStatus }: {
 
   return (
     <div className="space-y-2">
-      <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium">
-        <input
-          type="checkbox"
+      <label className={`${CHECK} font-medium`}>
+        <Checkbox
           checked={joined || opened}
           disabled={busy}
-          onChange={(e) => {
-            setOpened(e.target.checked);
-            if (!e.target.checked && joined) set([]);
+          onCheckedChange={(isOn) => {
+            setOpened(isOn === true);
+            if (!isOn === true && joined) set([]);
           }}
         />
         Front / back view
@@ -70,7 +70,7 @@ export function SidesField({ project, scene, onChange, onStatus }: {
                     disabled={!joined}
                     onChange={(e) => set(sides.map((s, n) => (n === i ? { ...s, label: e.target.value } : s)))}
                   />
-                  <span className="w-24 shrink-0 truncate text-[12px] text-ink-48" title={of?.title}>{side.scene === scene.id ? "This scene" : (of?.title ?? side.scene)}</span>
+                  <span className="w-24 shrink-0 truncate text-xs text-ink-48" title={of?.title}>{side.scene === scene.id ? "This scene" : (of?.title ?? side.scene)}</span>
                   {joined && side.scene !== scene.id && (
                     <button type="button" className={ICON_ACTION_DANGER} aria-label={`Take off ${side.label}`} title="Take off (the scene stays)" onClick={() => { setOpened(true); set(sides.filter((_, n) => n !== i)); }}>
                       <X className="size-3.5" aria-hidden />

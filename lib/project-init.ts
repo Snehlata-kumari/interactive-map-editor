@@ -392,8 +392,10 @@ export function buildProject(t: ContractTemplate, d: Draft, fileSrc: (f: DraftFi
     const fields = t.levels.filter((l) => childLevels.has(l.type)).flatMap((l) => t.fields[l.type] ?? []);
     const colour = fields.find((f) => f.kind === "category" && f.options?.some((o) => o.color));
     if (colour) s.colorBy = colour.id;
-    const categories = fields.filter((f) => f.kind === "category").map((f) => f.id);
-    const ranges = fields.filter((f) => f.kind === "value").map((f) => f.id);
+    // Two levels on one scene (villas and units) can share a field: list it once.
+    const idsOf = (kind: string) => [...new Set(fields.filter((f) => f.kind === kind).map((f) => f.id))];
+    const categories = idsOf("category");
+    const ranges = idsOf("value");
     if (s.hotspots?.length && t.features.includes("filters") && (categories.length > 1 || ranges.length)) s.filters = { ...(categories.length && { categories }), ...(ranges.length && { ranges }), ...(t.features.includes("search") && { search: true }) };
     if (s.hotspots?.length) s.showLabels = true;
   }

@@ -3,9 +3,10 @@
 import { Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ConfirmButton } from "@/components/molecules/confirm-button";
 import { PRIMARY_BUTTON } from "@/components/atoms/styles";
 import { Spinner } from "@/components/atoms/spinner";
-import { createDraft, draftHref, removeDraft } from "@/lib/draft-client";
+import { createDraft, draftPage, removeDraft } from "@/lib/draft-client";
 import type { ContractTemplate } from "@/lib/templates/manifest";
 
 /** Starts a draft on a template and opens its form. */
@@ -23,7 +24,7 @@ export function StartDraft({ template }: { template: ContractTemplate }) {
           setBusy(true);
           setError(undefined);
           try {
-            router.push(draftHref(`/editor/drafts/${await createDraft(template)}`));
+            router.push(draftPage(await createDraft(template)));
           } catch (e) {
             setError((e as Error).message);
             setBusy(false);
@@ -41,32 +42,26 @@ export function StartDraft({ template }: { template: ContractTemplate }) {
 /** Deletes a draft and its uploads, after a second click (no browser dialog). `onDeleted`: refresh the list (default: the page). */
 export function DeleteDraft({ id, name, onDeleted }: { id: string; name: string; onDeleted?: () => void }) {
   const router = useRouter();
-  const [armed, setArmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   return (
-    <button
-      type="button"
-      aria-label={armed ? `Really delete ${name}?` : `Delete ${name}`}
-      className={`inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-[12px] font-medium ${armed ? "bg-danger/10 text-danger" : "text-ink-48 hover:text-danger"}`}
-      disabled={busy}
-      onBlur={() => setArmed(false)}
-      onClick={async () => {
-        if (!armed) return setArmed(true);
-        setBusy(true);
-        setFailed(false);
-        const ok = await removeDraft(id).then(() => true, () => false);
-        if (ok) (onDeleted ?? router.refresh)();
-        else {
+    <span className="inline-flex shrink-0 items-center gap-1">
+      <ConfirmButton
+        label={`Delete ${name}`}
+        confirmText="Delete draft and its files?"
+        disabled={busy}
+        onConfirm={async () => {
+          setBusy(true);
+          setFailed(false);
+          const ok = await removeDraft(id).then(() => true, () => false);
+          if (ok) return (onDeleted ?? router.refresh)();
           setFailed(true);
-          setArmed(false);
           setBusy(false);
-        }
-      }}
-    >
-      {busy ? <Spinner className="size-3" /> : <Trash2 className="size-3.5" aria-hidden />}
-      {armed && "Delete draft and its files?"}
-      {failed && !armed && <span role="alert" className="text-danger">Couldn&apos;t delete. Try again</span>}
-    </button>
+        }}
+      >
+        {busy ? <Spinner className="size-3" /> : <Trash2 className="size-3.5" aria-hidden />}
+      </ConfirmButton>
+      {failed && <span role="alert" className="text-xs text-danger">Couldn&apos;t delete. Try again</span>}
+    </span>
   );
 }

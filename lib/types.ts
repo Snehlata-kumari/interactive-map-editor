@@ -46,6 +46,8 @@ export interface Shape {
   url?: string;
   /** Hide from the viewer without deleting it (still shown in the editor). */
   hidden?: boolean;
+  /** Can't be moved, reshaped or deleted in the editor until unlocked. */
+  locked?: boolean;
   /** Orbit scenes: the unit's place on the turning building (a floor between
    *  two angles round it). Drawn there on every frame, so `points` are only
    *  its outline on the first frame it shows. */
@@ -196,6 +198,9 @@ export interface Scene {
   /** Natural pixel size of the image — needed to keep its aspect ratio. */
   width: number;
   height: number;
+  /** Metres across the whole image, set from a line of known length: routes
+   *  get a suggested distance and time from it (editor only). */
+  widthMetres?: number;
   /** Optional looping video played over the image (muted, from a fixed
    *  camera, e.g. a façade clip). `image` should be its first frame: shapes
    *  are traced on it and it shows while the video loads. Path under /public,

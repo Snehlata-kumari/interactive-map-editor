@@ -2,7 +2,8 @@
 
 import { RotateCw } from "lucide-react";
 import { useState } from "react";
-import { BUTTON } from "@/components/atoms/styles";
+import { ConfirmButton } from "@/components/molecules/confirm-button";
+import { BUTTON, DANGER_BUTTON, DANGER_BUTTON_ARMED } from "@/components/atoms/styles";
 import { Field } from "@/components/molecules/field";
 import { rescaleKeys } from "@/lib/orbit-shapes";
 import { uploadOrbitVideo, uploadVideo } from "@/lib/scene-image";
@@ -19,7 +20,6 @@ export function OrbitField({ scene, onChange, onStatus }: {
   onStatus: (message: string, error?: boolean) => void;
 }) {
   const [busy, setBusy] = useState(false);
-  const [confirm, setConfirm] = useState(false);
   const orbit = scene.orbit;
 
   const run = async (job: () => Promise<void>) => {
@@ -70,7 +70,7 @@ export function OrbitField({ scene, onChange, onStatus }: {
     return (
       <div className="space-y-2 rounded-lg border border-dashed border-hairline-strong bg-parchment/60 p-2.5">
         {title}
-        <p className="text-[12px] text-ink-48">
+        <p className="text-xs text-ink-48">
           A video circling a building, villa or block (drone orbit or 360° render, MP4 or WebM). Visitors turn it by dragging; you draw floors and units on it frame by frame. Its first frame becomes the scene image.
         </p>
         <label className={`${BUTTON} w-full ${busy ? "opacity-50" : ""}`}>
@@ -85,30 +85,24 @@ export function OrbitField({ scene, onChange, onStatus }: {
   return (
     <div className="space-y-2 rounded-lg border border-dashed border-hairline-strong bg-parchment/60 p-2.5">
       {title}
-      <p className="text-[12px] text-ink-48">
+      <p className="text-xs text-ink-48">
         {orbit.tower ? `${orbit.tower.floors} floors measured · ${placed} units placed on the building · ` : ""}
         {drawn} {drawn === 1 ? "shape" : "shapes"} drawn frame by frame. Turn it with the bar on the map, then draw or move an outline on any frame: frames in between follow.
       </p>
       {orbit.tower ? (
-        <p className="text-[12px] text-ink-48">{orbit.frames} frames (measured with the building)</p>
+        <p className="text-xs text-ink-48">{orbit.frames} frames (measured with the building)</p>
       ) : (
         <Field label="Steps" help="How many angles the building turns through in one full turn. More is smoother but needs more drawing." placeholder="e.g. 36" value={String(orbit.frames)} onCommit={setSteps} hint="How finely it turns. Drawn frames move with it." />
       )}
-      <p className="truncate text-[12px] text-ink-48" title={orbit.video}>{orbit.video}</p>
+      <p className="truncate text-xs text-ink-48" title={orbit.video}>{orbit.video}</p>
       <div className="flex gap-2">
         <label className={`${BUTTON} flex-1 ${busy ? "opacity-50" : ""}`}>
           {busy ? "Adding…" : "Replace video"}
           {fileInput(replace)}
         </label>
-        <button
-          type="button"
-          className={`${BUTTON} ${confirm ? "border-danger bg-danger/10 text-danger" : ""}`}
-          onClick={() => (confirm ? remove() : setConfirm(true))}
-          onBlur={() => setConfirm(false)}
-          title="Back to a still image; shapes keep their first outline"
-        >
-          {confirm ? "Sure?" : "Remove"}
-        </button>
+        <ConfirmButton label="Back to a still image; shapes keep their first outline" confirmText="Remove video?" onConfirm={remove} className={DANGER_BUTTON} armedClassName={DANGER_BUTTON_ARMED}>
+          Remove
+        </ConfirmButton>
       </div>
     </div>
   );

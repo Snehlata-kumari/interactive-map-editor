@@ -11,6 +11,8 @@ import type { Project } from "./types";
  *               in the visitor's own browser, in IndexedDB. Uploaded images
  *               are stored there too and referenced as `local:<id>` — use
  *               imageUrl() wherever an image is loaded.
+ * - "server"  — a shared project (/editor/p/<id>, needs sign-in): the database
+ *               and file storage through app/api/team (lib/team-client.ts).
  *
  * Drafts of new projects (lib/draft.ts, the New project form) are kept here
  * too, their uploads stored like images. A project made from a draft uses
@@ -20,13 +22,21 @@ import type { Project } from "./types";
  * Browser storage is per device and per browser and can be cleared by the
  * visitor, so the editor offers "Download backup" (images included).
  */
-export type EditorStorage = "files" | "browser";
+export type EditorStorage = "files" | "browser" | "server";
 
 let mode: EditorStorage = "files";
 export const setEditorStorage = (m: EditorStorage) => {
   mode = m;
 };
 export const editorStorage = () => mode;
+
+/** The open server project, and where its large files go. */
+let shared = { id: "", uploads: "site" as "site" | "blob" };
+export const setServerProject = (p: typeof shared) => {
+  mode = "server";
+  shared = p;
+};
+export const serverProject = () => shared;
 
 /** Where a page keeps its work, as /editor decides: files in `npm run dev`,
  *  the browser on a deployed site — or in dev with `?browser` (its value: `browserParam`). */
@@ -229,16 +239,23 @@ export async function addSiteProjects(load: () => Promise<{ project: Project; ba
   return opened && fillLooks(opened, await baseOf(opened));
 }
 
-/** Every project in this browser except the open one. */
-export async function listProjects(): Promise<StoredProjectEntry[]> {
-  const current = await get<string>("meta", "current");
+/** One stored project, without opening it. */
+export const readProject = async (name: string) => (await get<{ project: Project }>("projects", name))?.project;
+
+/** Every project in this browser, the open one too. */
+export async function allProjects(): Promise<StoredProjectEntry[]> {
   const out: StoredProjectEntry[] = [];
   for (const name of await keys("projects")) {
-    if (name === current) continue;
     const rec = await get<{ project: Project; updated: string }>("projects", name);
     if (rec) out.push({ name, title: rec.project.title, scenes: rec.project.scenes.length, updated: rec.updated });
   }
   return out.sort((a, b) => b.updated.localeCompare(a.updated));
+}
+
+/** Every project in this browser except the open one. */
+export async function listProjects(): Promise<StoredProjectEntry[]> {
+  const current = await get<string>("meta", "current");
+  return (await allProjects()).filter((p) => p.name !== current);
 }
 
 /** Starts an empty project (the open one stays in the list). */

@@ -3,6 +3,33 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-30 — Ready to deploy from `development`, without this repo's projects
+
+What: merged `development` (villa and residence pages, landmark icons, placing items by drawing)
+into `feature/server-projects`, keeping both sides. `.vercelignore` leaves the projects in this repo and their
+pictures out of the deployed site, and a site without `data/project.json` shows an empty project
+instead of an error. The start page's "No scenes yet" is readable (it was white on white), and a
+template card without its picture is plain instead of showing a broken image.
+Why: everything in `public/` and `data/` can be opened without signing in on a deployed site.
+Files: `.vercelignore`, `lib/project.ts`, `app/page.tsx`,
+`components/organisms/new-project/template-card.tsx`, `docs/deploy.md`, `README.md`,
+`.claude/rules/new-project.md`; conflicts in `CLAUDE.md`, `HISTORY.md`,
+`components/organisms/editor/canvas.tsx`, `tests/optional-views.test.mts`.
+
+## 2026-12-28 — One-step database setup for developers
+
+What: `db/setup/` has one SQL script with all ten migrations, a Docker Compose file for
+Postgres and pgAdmin, and instructions.
+Why: to let another developer set up a local database without reading the deploy guide.
+Files: `db/setup/{setup.sql,docker-compose.yml,README.md}`.
+
+## 2026-12-28 — Docs: backend status brought up to date
+
+What: the README's Backend setup section and the backend plan no longer say the backend is
+unbuilt; dropped a note that GIS import isn't available for shared projects.
+Why: both were written before the backend was built.
+Files: `README.md`, `docs/proposal-editor-backend.md`.
+
 ## 2026-12-28 — Villa and residence pages, landmark icons, placing items by drawing
 
 A project made from Masterplan and villas or Floors first now gets a **View details** page per
@@ -18,6 +45,579 @@ Files: `contract/*`, `lib/{draft,progress,project-init}.ts`, `lib/templates/mani
 `templates/{floors-first,masterplan-villas}/template.json`,
 `templates/{floors-first,skyline-towers}/schema.json`, `templates/README.md`,
 `tests/{optional-views,progress}.test.mts`, `README.md`, `CLAUDE.md`.
+
+## 2026-12-26 — Dropdown lists have a background again
+
+What: defined the `popover` colour the shadcn Select uses.
+Why: every dropdown list was see-through, so the panel behind it showed through the options.
+Files: `app/globals.css`.
+
+## 2026-12-26 — Viewer: routes draw themselves
+
+What: in the viewer and Preview a route now shows when its destination is picked, draws itself,
+then says its time and distance, using Project → Routes (colour, width, dashed, unit, draw-in,
+show). Reduced-motion visitors get the finished line. Routes no longer show as static lines.
+Why: the line was static here, with no time or distance.
+Files: `lib/route-draw.ts`, `components/organisms/viewer/{route-layer,scene-viewer}.tsx`,
+`tests/route-draw.test.mts`.
+
+## 2026-12-26 — Inspector: one grid for labels and controls
+
+What: Look & effects uses the same label-beside-control rows as the rest of the inspector; the
+label column is 72px everywhere (sliders included); checkbox rows have one height and gap. Shorter
+"Areas" options and "Button" (was "Zoom button") so nothing is cut off or wraps.
+Why: the panel mixed stacked and side labels with uneven spacing.
+Files: `components/atoms/styles.ts`, `components/molecules/{field,slider}.tsx`,
+`components/organisms/editor/{scene-look-section,scene-filters-section,shape-panel,sides-field,day-night-field,unit-data}.tsx`.
+
+## 2026-12-26 — Editor: copy/paste, right-click menu, lock, route copies, map scale, arrange pins
+
+What: copy and paste shapes, also into another scene (⌘C / ⌘V); a right-click menu on the canvas;
+Lock (no moving, reshaping or deleting); "Add return route" and "Add walking / driving version";
+a map scale set from one line, giving routes a suggested distance and time ("Use these"); line up
+and space out selected pins. `locked` and the scene's `widthMetres` are editor-only data, kept in
+the contract's `editor` field.
+Why: less redrawing and typing, and finished work can't be moved by accident.
+Files: `lib/{clipboard,arrange,routes,types,contract-adapter,copy-floors}.ts`,
+`components/molecules/context-menu.tsx`,
+`components/organisms/editor/{shape-menu.ts,arrange-section,route-scale,route-fields,shape-panel,canvas,layer-list,shortcuts-dialog}.tsx`,
+`components/templates/editor/{editor.tsx,use-keyboard-shortcuts.ts}`, `tests/shape-actions.test.mts`,
+`README.md`.
+
+## 2026-12-26 — Clear message for sign-in from the wrong address
+
+What: a refused origin now says to open the site at its own address, instead of
+"That didn't work".
+Why: opening the app without its port made every sign-in fail with no reason given.
+Files: `lib/auth-fetch.ts`.
+
+## 2026-12-26 — `npm run db:status`
+
+What: a read-only command showing which database is targeted, what is applied and what is
+pending (and whether the database is newer than the code). `db:migrate` also names its target.
+Why: to check before changing a live database.
+Files: `lib/server/migrate.ts`, `scripts/db-migrate.mts`, `package.json`,
+`tests/backend-setup.test.mts`, `docs/deploy.md`, `README.md`.
+
+## 2026-12-26 — Deploy guide: how the database is created and changed
+
+What: step 6 explains what `npm run db:migrate` does and how to make a local database; a
+new section says how to add a schema change and apply it to preview and production.
+Why: the guide only gave the command.
+Files: `docs/deploy.md`.
+
+## 2026-12-26 — Deploy guide: status and what is needed
+
+What: `docs/deploy.md` starts with what is done, what is pending (in order, with who does it),
+what the project owner has to provide and what has never run for real; costs and a local
+Blob test added.
+Why: to plan the deployment.
+Files: `docs/deploy.md`.
+
+## 2026-12-26 — Stronger passwords and better forms
+
+What: a new password needs 10+ characters, upper and lower case, a number and a symbol
+(checked in the form and on the server; existing passwords still work), with a live
+checklist. Every password field has a show/hide eye. Forms report a mistake when a field
+is left, not only on submit; email fields don't auto-capitalise.
+Why: the set-password form accepted weak passwords and hid what was typed.
+Files: `lib/{password,form-schemas,auth-fetch}.ts`, `lib/server/auth.ts`,
+`components/molecules/{form-field,password-rules}.tsx`, account forms, forms using
+`useForm`, `tests/password.test.mts`.
+
+## 2026-12-26 — Branded account emails
+
+What: the set-password, delete-account and invitation emails now have one HTML layout
+(heading, button, note), with a plain-text copy.
+Why: they were bare text.
+Files: `lib/email-template.ts`, `lib/server/{mail,auth}.ts`, `app/api/users/invites/route.ts`,
+`tests/email-template.test.mts`.
+
+## 2026-12-26 — Backups marked optional
+
+What: the deploy guide and README call backups optional and no longer ask for a schedule.
+Why: not required to run the site.
+Files: `docs/deploy.md`, `README.md`.
+
+## 2026-12-26 — Changing your email address removed
+
+What: **Help → Profile** no longer offers to change your sign-in address, and the two
+emails that went with it (approve, confirm) are gone.
+Why: not needed.
+Files: `lib/server/auth.ts`, `lib/{form-schemas,auth-fetch}.ts`,
+`components/organisms/account/{details-part,profile-screen}.tsx`, `README.md`, `.example.env`.
+
+## 2026-12-26 — Remaining backend gaps: copies, activity, API keys, cleanup, backups
+
+What: shared projects can be **duplicated**; work kept in the browser, projects
+that came with the site (admins) and **GIS imports** can be copied into shared
+projects; each project has an **activity** list (admins also see all of it);
+**API keys** let a client's system read and change units
+(`/api/client/projects/:id/units`); **Connect API** works for shared projects on a
+deployed site (allowed hosts only); a **daily cleanup** cron; `npm run backup` /
+`restore`; **rate limits** on heavy tools; a draft with a malformed field is now
+refused when saved.
+Why: these were the gaps left after publishing and unit data (backend phases 3, 4, 7).
+Not done: retiring browser-only mode. Needs migration `0010` and, deployed,
+`CRON_SECRET`.
+Files: `db/migrations/0010_activity_keys_limits.sql`, `lib/server/{activity,api-keys,
+backup,cleanup,duplicate,limits,outbound,asset-store,team-projects,team-units,units-sync}.ts`,
+`lib/{team-copy,gis-import-server,site-projects,team-client,browser-store,request-schemas,
+form-schemas}.ts`, `app/api/{client,cron}/**`, `app/api/team/**`, `app/api/{generate,
+import-facilities,units-preview}`, `app/projects/**`, `components/organisms/team/*`,
+`components/organisms/editor/{import-facilities,connect-api-dialog}.tsx`,
+`components/templates/editor/browser-editor.tsx`, `scripts/backup.mts`, `vercel.json`,
+`package.json`, `public/openapi.json`, `.example.env`, docs, tests.
+
+## 2026-12-26 — Unit data without the editor (backend phase 6)
+
+What changed: a shared project has **Units**: status, price and area set by hand, from a
+spreadsheet (previewed first) or from the client's units API on demand. They are laid over what
+the application reads, so they show without publishing. Plot details saved in a project made
+here are now part of what is published.
+The projects list no longer squeezes a project's name on a phone.
+
+Why: a price or a sale shouldn't need someone to open the editor and publish.
+
+Needs `npm run db:migrate` (`0009_unit_data.sql`). New: `UNITS_API_HOSTS` for the API button on a
+deployed site.
+
+Files: `db/migrations/0009_unit_data.sql`, `lib/unit-data.ts`,
+`lib/server/{team-units,unit-project,units-sync,team-publish}.ts`,
+`app/api/team/projects/[id]/units`, `app/projects/[id]/units`,
+`components/organisms/team/{units-screen,unit-row-form,unit-sources-card,project-row,publish-screen}.tsx`,
+`lib/{form-schemas,request-schemas}.ts`, `tests/unit-data.test.mts`, `public/openapi.json`,
+`.example.env`, README and docs.
+
+## 2026-12-26 — Publishing shared projects (backend phase 5)
+
+What changed: a shared project now has **Publish**. Each publish is a kept version with an
+address the application reads; saving alone no longer changes what visitors see. Earlier
+versions can be restored, a preview link shows saved work for 7 days, and a project can be
+unpublished. "View on POC" is gone for shared projects (it stays for work kept in the browser).
+
+Why: View on POC followed every save, so unfinished work showed at once and there was no way back.
+
+Needs `npm run db:migrate` (`0008_versions.sql`). Pages made earlier with View on POC from a
+shared project are no longer updated.
+
+Files: `db/migrations/0008_versions.sql`, `lib/server/{team-publish,publish-request,team-projects}.ts`,
+`lib/{publish-id,form-schemas,request-schemas,team-client}.ts`,
+`app/api/team/projects/[id]/{publish,versions,preview-links}`, `app/api/projects/[id]`,
+`app/published/[id]/[name]`, `app/projects/[id]/publish`,
+`components/organisms/team/{publish-screen,preview-link-card,version-list,project-row,shared-view}.tsx`,
+editor top bar and `use-poc.ts`, `tests/publish.test.mts`, `public/openapi.json`, README and docs.
+
+## 2026-12-26 — API reference and deploy guide
+
+Why: there was no API reference, and deploy steps were spread through the README.
+
+Files: `public/openapi.json`, `public/api-docs.html` (Swagger UI from unpkg,
+pinned with integrity hashes), `tests/openapi.test.mts`, `docs/deploy.md`,
+`README.md`.
+
+## 2026-12-26 — POC files keep their pictures; GIS import on small sites; missing UAE plan
+
+- A POC-format file opened in a server project now uploads its pictures (bundled
+  ones, and `/projects/…` or `/scenes/…` files this site has); any it can't
+  find are named.
+- GIS import placed the masterplan far off (flipped) on a site a few hundred
+  metres across: the fit lost precision on raw map coordinates.
+- The UAE demo's gallery pointed at a floor plan that doesn't exist; it now
+  shows the 6-bedroom plan.
+
+Files: `lib/asset-types.ts`, `lib/team-client.ts`,
+`components/templates/editor/editor.tsx`, `scripts/import-facilities.mjs`,
+`data/projects/poc-uae/project.json`, `tests/uploads.test.mts`.
+
+## 2026-12-26 — Server projects keep the order of filters and pin groups; Saffron Dunes demo
+
+Why: saving to the server reshuffled the pin-group bar and filter groups on the
+POC site, because `jsonb` does not keep the order of object keys. The three
+document columns are now `json`. Run `npm run db:migrate`. Projects already
+saved keep the reshuffled order until saved again from the original.
+
+Files: `db/migrations/0007_keep_key_order.sql`, `lib/server/team-projects.ts`.
+
+Also: a fictional demo, Saffron Dunes, with the structure of the UAE demo and
+drawn pictures (`data/projects/saffron-dunes/`, `public/projects/saffron-dunes/`).
+
+## 2026-12-26 — Hidden areas stay hidden on the POC; POC files open in server projects
+
+Why: an area or pin hidden in a template project still showed on the POC site,
+and server projects refused a project file in the POC's format.
+
+Files: `lib/contract-adapter.ts`, `lib/publish.ts`, `lib/server/team-publish.ts`,
+`app/api/projects/[id]/route.ts`, `components/templates/editor/editor.tsx`,
+`tests/optional-views.test.mts`.
+
+Also: a scene with no picture yet no longer asks for an empty image address
+(`components/organisms/editor/scene-tree.tsx`, `copy-floors-dialog.tsx`).
+
+## 2026-12-26 — Each filter listed once
+
+Why: a scene holding two levels (villas and units) listed their shared fields,
+such as Status, twice in its filters, so the POC site showed a repeated-key
+warning. Projects made before this keep the repeat.
+
+Files: `lib/project-init.ts`, `tests/optional-views.test.mts`.
+
+## 2026-12-26 — View on POC for server projects
+
+Why: server projects couldn't be shown on the POC site.
+
+- **Preview → View on POC** on a server project: the server writes it in the POC
+  format and copies its files beside it. From then on each save updates the page.
+  **Take it off the POC** removes it; deleting the project does too. Editors and
+  the owner can do both; the page is public to anyone with its link.
+- New migration `0006_publish.sql`: run `npm run db:migrate`.
+- Fixed: a published project read in `npm run dev` arrived compressed without
+  saying so (also View on POC from the browser editor); it is now sent unpacked there.
+
+Files: `db/migrations/0006_publish.sql`, `lib/server/team-publish.ts`,
+`app/api/team/projects/[id]/`, `app/api/projects/[id]/`, `lib/store/published-store.ts`,
+`lib/server/team-projects.ts`, `lib/team-client.ts`, `components/`, `README.md`,
+`.claude/rules/storage.md`, `docs/proposal-editor-backend.md`.
+
+## 2026-12-26 — Server projects from templates
+
+Why: server projects could only start blank; templates worked only with local files
+or in the browser.
+
+- **Shared projects** has a template choice. The same form as before, with drafts and
+  uploads on the server (only their owner sees them); making the project hands the
+  files over, all or nothing.
+- The full template data is kept beside the project (`project_bases`, named by
+  `baseId`), for the template panel, the checks and backups. Importing a backup keeps it.
+- New migration `0005_drafts.sql`: run `npm run db:migrate`.
+- Draft upload checks are shared by the local and server routes.
+
+Files: `db/migrations/0005_drafts.sql`, `app/api/team/drafts/`,
+`app/api/team/projects/[id]/base/`, `app/api/assets/`, `app/api/drafts/[id]/files/`,
+`app/projects/`, `lib/server/`, `lib/draft-client.ts`, `lib/team-client.ts`,
+`lib/use-templates.ts`, `components/`, `next.config.ts`, `README.md`,
+`.claude/rules/storage.md`, `docs/proposal-editor-backend.md`.
+
+## 2026-12-26 — GIS facilities on server projects; sign-in opens the projects
+
+Why: on a deployed site, adding GIS facilities to a scene of a server project was
+refused ("Read the map PDF in the browser first"). Signing in opened `/editor`,
+which saves to files or to the browser, not the server.
+
+- `facilitiesForScene` reads the PDF in the browser everywhere but the files editor.
+- After sign-in the default page is `/projects`, also when `/editor` asked for it.
+  Other pages are returned to as before; `/editor` still opens once signed in.
+
+Files: `lib/gis-import.ts`, `lib/server/access.ts`, `lib/server/gate.ts`,
+`tests/sign-in.test.mts`, `README.md`.
+
+## 2026-12-26 — Input validation: yup on the routes, react-hook-form on the forms
+
+Why: several routes trusted the request body; bad input crashed them or was saved.
+
+- Route bodies are checked with yup; a JSON route refuses a body not sent as JSON,
+  a form route one from another site. Also: generate mode, import file names,
+  uploaded pictures and the plot sheet size.
+- Forms that submit use react-hook-form with yup messages under each field.
+
+Files: `app/api/`, `lib/request-input.ts`, `lib/request-schemas.ts`,
+`lib/form-schemas.ts`, `lib/server/project-body.ts`, `components/`,
+`tests/request-input.test.mts`, `package.json`.
+
+## 2026-12-26 — Design system consistency pass
+
+Why: components still carried their own colours, font sizes and shadows, and some
+of that broke the dark theme.
+
+- New tokens in `app/globals.css` (on-fill, shade, guide / align / target, shadows,
+  `text-2xs`, `text-md`); components use them. Saved colours moved to `lib/colours.ts`.
+- Fixed: shadcn `dark:` styles followed the computer's theme, not the editor's switch;
+  some hovers could not be seen in dark mode.
+- Two native dropdowns now use the app's `Select`; the last-resort error page uses the stylesheet.
+- `check:structure` also catches palette classes, one-off styles and native `<select>`.
+
+Files: `app/`, `components/`, `lib/colours.ts`, `scripts/check-structure.sh`,
+`scripts/structure-baseline.txt`, `docs/standards.md`.
+
+## 2026-12-26 — Logo redrawn
+
+Why: the plot in the mark was lopsided and the pin sat off centre against its
+top edge. It is now a square plot with four handles and a centred pin.
+
+Files: `app/icon.svg`, `components/atoms/logo.tsx`.
+
+## 2026-12-26 — Placement and type pass on the sign-in demo and account pages
+
+Why: the demo's result card covered a villa plot, the route started under the
+caption, the logo sat far from the form, and some account screens looked unfinished.
+
+- Result card is shorter (one line of figures) and the route starts higher.
+- The logo sits directly over the sign-in form.
+- Profile sections have the heading on the left and fields on the right.
+- The background drawing on account pages is fainter.
+- A project with no scenes shows what to do next, with example pictures.
+- On phones the back button there is just the arrow, so the project name fits.
+
+Files: `components/templates/{auth-shell,new-project-shell}.tsx`,
+`components/molecules/{map-showcase-chrome.tsx,map-showcase-timeline.ts}`,
+`components/organisms/account/profile-part.tsx`,
+`components/organisms/team/shared-view.tsx`.
+
+## 2026-12-26 — Sign-in demo: true outlines and more of the editor
+
+The hotel is traced along its real silhouette (towers, spires, arch); villa plots are coloured by
+status with a legend; the editor's tool bar lights the tool in use; smaller pins and labels. The
+editor has no measuring tool: distances on a real map come from the landmarks spreadsheet.
+
+Files: `components/molecules/{map-showcase,map-showcase-chrome,map-showcase-marks,map-showcase-timeline}`.
+
+## 2026-12-26 — Fuller sign-in demo, narrower form, titles and subtitles
+
+The demo now also pins amenities and measures a distance in km (sample figures). The form sits in a
+narrow column with no artwork behind it. Sign-in pages and the project, share and invite cards have
+a title and a line under it.
+No route-level `loading.tsx`: with one, Next answers 200 before the access check, so 404s and
+redirects lost their status.
+
+Files: `components/molecules/{map-showcase,map-showcase-marks,map-showcase-timeline}`,
+`components/templates/{auth-shell,new-project-shell}.tsx`, `components/atoms/card.tsx`,
+`components/organisms/{team/{projects,share}-screen,account/people-screen}.tsx`,
+`app/{sign-in,sign-up,reset-password}/page.tsx`.
+
+## 2026-12-26 — Logo, real photos, map artwork and loading states
+
+New logo (our own drawing: a plot with its corner handles and a pin). Sign-in pages have the form on
+the right and, on the left, an animated demo on a real photo (trace an area, draw a route, then the
+details a visitor gets; the figures are samples); project rows show their first picture; an empty list shows
+example photos. Account pages have a drawn masterplan behind them; loading lists show a plot outline
+drawing itself; buttons that wait show a spinner. Reduced motion shows the finished drawings.
+
+The photos are ones already in `public/`; their licence isn't recorded in the repo.
+
+Files: `components/atoms/{logo,map-backdrop,map-loader}.tsx`, `components/molecules/{map-showcase,map-showcase-timeline,example-shots}`,
+`app/icon.svg`, `app/globals.css`, `components/templates/{auth-shell,new-project-shell}.tsx`, `components/organisms/{team/*,account/people-screen,editor/top-bar}.tsx`,
+`lib/server/team-projects.ts`.
+
+## 2026-12-26 — Forms follow the design system
+
+Every field has a placeholder; each card has the same 13px heading; the access dropdowns have a
+visible label; Profile has one primary button (Save name); cards use control-size corners and no
+shadow. Cards for forms are a deliberate exception to "hairlines, not cards" (asked for).
+
+Files: `components/atoms/card.tsx`, `components/organisms/{account,team}/*`,
+`components/templates/auth-shell.tsx`, `app/{forgot-password,sign-up}/page.tsx`,
+`.claude/skills/editor-ui/SKILL.md`.
+
+## 2026-12-26 — Forms on cards
+
+The sign-in, sign-up and password pages, and the forms and lists on Projects, Share, People and
+Profile, now sit on cards on a grey page (shadcn/ui Card).
+
+Files: `components/atoms/card.tsx`, `components/templates/{auth-shell,new-project-shell}.tsx`,
+`components/organisms/account/{profile-part,profile-screen,people-screen}.tsx`,
+`components/organisms/team/{projects-screen,share-screen}.tsx`.
+
+## 2026-12-26 — Shared projects on the server, with people and access levels
+
+Signed-in people can keep projects on the server (**Help → Shared projects**, `/projects`) and add
+others by email: **Can edit** or **Can view**. Owners and admins share, hand over and delete;
+deleted projects stay 30 days. Viewers get a read-only view with download. Someone without access
+is told the project doesn't exist. A save over someone else's newer save is refused.
+
+Files are kept in private Vercel Blob (or `data/assets/` on a server with a writable disk). The
+local files editor and the browser-saved editor work as before. Not yet for shared projects:
+templates and drafts, GIS import, POC-format files, publishing / View on POC. An account that owns
+projects can't be deleted. Needs `npm run db:migrate` (0004).
+
+Files: `db/migrations/0004_projects.sql`, `lib/server/{project-access,team-projects,team-members,
+team-assets,project-body,asset-store,access,auth}.ts`, `lib/{team-client,asset-types,browser-store,
+scene-image,generate,auth-fetch}.ts`, `app/api/team/**`, `app/api/assets/[id]`, `app/projects/**`,
+`app/editor/p/[id]`, `components/organisms/team/*`, `components/templates/editor/{editor,server-editor}.tsx`,
+editor top bar, tool panels, plot details, account menu, `tests/project-access.test.mts`, `.gitignore`.
+
+## 2026-12-26 — Opening a POC-format file no longer crashes the editor
+
+**File → Open** read every file as the editor's own format. A contract file is now converted
+(`openContract`: `asset:` references become paths); in the browser the original is kept with the
+project, as for template projects.
+
+Files: `lib/contract-adapter.ts`, `components/templates/editor/editor.tsx`,
+`tests/open-contract.test.mts`.
+
+## 2026-12-26 — shadcn/ui controls across the editor
+
+Dropdowns, checkboxes, switches, sliders and tooltips are now shadcn/ui (Radix), behind the same
+molecules as before where there was one. Dialogs let an open dropdown take Escape and Tab.
+Radios, colour pickers, dialogs and menus are still the app's own.
+
+Files: `components/atoms/{select,checkbox,switch,slider,tooltip}.tsx`, `components/molecules/`
+(`select`, `slider`, `tooltip`, `check-row`, `orbit-turn`, new `toggle`), `components/organisms/`,
+`components/templates/editor/{detection-banner,reference-bar}.tsx`, `package.json`.
+
+## 2026-12-26 — New look, after Figma's interface
+
+The earlier colours, then an indigo redesign that looked generated, were rejected. Now: Figma-like
+neutral greys and one blue in both themes, Inter at 12px, 28–32px controls, 5px corners. Sign-in
+pages are a plain white column; Profile and People are flat sections and rows divided by hairlines.
+
+Files: `app/globals.css`, `app/layout.tsx`, `app/icon.svg`, `components/atoms/`,
+`components/templates/{auth-shell,new-project-shell}.tsx`, `components/organisms/account/`,
+`app/{sign-in,sign-up,forgot-password,reset-password}/`, `.claude/skills/editor-ui/SKILL.md`.
+
+## 2026-12-26 — Safer sign-up, email change, account deletion, two-step sign-in; security upgrades
+
+- Sign-up no longer takes a password (a stranger could have set one for a colleague's address);
+  it is chosen from the emailed link. This replaces the confirmation email described below.
+- Profile: change email (approve from old, confirm from new), delete account (emailed link),
+  two-step sign-in with authenticator app and backup codes; admins can reset it for someone.
+- `npm audit` had critical findings: Next.js 16.3.5 → 16.5.3, `@vercel/blob` 2 → 3, and
+  `overrides` for `uuid` and `unzipper` under `exceljs` (npm's own fix was a downgrade). Now 0.
+
+Files: `lib/server/`, `lib/auth-fetch.ts`, `components/organisms/account/`, `app/{sign-in,sign-up,
+reset-password}/`, `app/editor/profile/`, `app/api/users/`, `db/migrations/0003_two_step.sql`,
+`tests/sign-in.test.mts`, `package.json` (+`qrcode`), README, `.example.env`.
+
+## 2026-12-26 — Email and password accounts, password reset, profile
+
+Sign-in no longer depends on Google, which is now optional. New: create account with email
+confirmation, forgot and reset password, a profile page (name, password, sign out other devices),
+and invitation emails. Emails go through Resend; `npm run dev` without it prints them. Attempts are
+rate-limited in the database. `BETTER_AUTH_URL` is now required, so emailed links never follow the
+request's Host header. The account screens use shadcn/ui's Button, Input and Label
+(`components.json`, in `components/atoms/`), coloured by the editor's own tokens; the rest of the
+editor is unchanged.
+
+Files: `lib/server/`, `lib/auth-fetch.ts`, `app/{sign-in,sign-up,forgot-password,reset-password}/`,
+`app/editor/profile/`, `components/organisms/account/`, `components/templates/auth-shell.tsx`,
+`components/molecules/form-field.tsx`, `db/migrations/0002_rate_limit.sql`, `tests/sign-in.test.mts`,
+README, `.example.env`, `components.json`, `components/atoms/{button,input,label}.tsx`,
+`app/globals.css`, `.claude/rules/ui.md`.
+
+## 2026-12-26 — Sign-in with Google
+
+Second backend phase. Only named or invited addresses get an account; admins manage people on a
+People screen. Every private API route and editor page checks the session. Replaces the team
+password: without sign-in configured, a deployed site keeps View on POC, Generate and the GIS
+import switched off, and `npm run dev` is as before.
+
+Files: `lib/server/`, `app/api/{auth,me,users}/`, `app/sign-in/`, `app/editor/`,
+`components/organisms/account/`, `db/migrations/0001_sign_in.sql`, `tests/sign-in.test.mts`,
+`package.json` (`better-auth`), README, `.example.env`; removed `proxy.ts`, `lib/editor-auth.ts`.
+
+## 2026-12-26 — Backend setup phase
+
+The ground for the backend: a database connection, SQL migrations (`npm run db:migrate`) and
+`GET /api/health`, which says whether the database and file storage answer. Nothing uses the
+database yet, and the app runs without one.
+
+Files: `lib/server/`, `app/api/health/route.ts`, `db/migrations/`, `scripts/db-migrate.mts`,
+`tests/backend-setup.test.mts`, `next.config.ts`, `package.json` (`pg`), `.example.env`,
+`README.md`.
+
+## 2026-12-26 — Backend plan
+
+Rewrote the proposal as a phased plan (accounts, per-user projects, sharing,
+Publish with history, unit data), updated to what the code does now. Planning only; nothing built.
+
+Files: `docs/proposal-editor-backend.md`.
+
+## 2026-12-26 — Generate says which kind of areas it found
+
+"Coloured areas" and "Numbered areas" were both reported as "areas", giving "Found 0 areas,
+4 areas". My earlier wording pass caused it.
+
+Files: `components/templates/editor/editor.tsx`.
+
+## 2026-12-26 — "Areas found" banner no longer covers the tool panel
+
+With Auto-detect or another tool panel open, the banner now centres in the canvas space beside
+it instead of over its title.
+
+Files: `components/templates/editor/detection-banner.tsx`, `components/templates/editor/editor.tsx`.
+
+## 2026-12-26 — Editor panels and top bar on phones
+
+Opened panels were 156px at 390px wide and the inspector toggle was cut off. Under 640px a
+panel now lies over the canvas at up to 85% of the screen, one at a time; the top bar is
+tighter, with the save state as a dot (hidden under 360px).
+
+Files: `components/molecules/side-panel.tsx`, `components/templates/editor/editor.tsx`,
+`components/organisms/editor/top-bar.tsx`.
+
+## 2026-12-26 — Resizable panels, shorter top bar, dark theme
+
+The rest of the redesign. Both side panels resize (drag, arrow keys, double-click to reset;
+remembered). "New project" and "Progress" left the top bar (Projects menu, Help menu), and
+Preview and View on POC are one menu. Help has a dark theme for the editor only; the viewer is
+unchanged. `editor.tsx` lost its shortcuts, exports, import dialogs, reference bar and
+detection banner to files beside it, with no change in behaviour.
+
+Files: `app/globals.css`, `components/molecules/side-panel.tsx`, `components/templates/editor/`,
+`components/organisms/editor/`, `components/{atoms,molecules}` (hover colour tokens),
+`lib/use-stored.ts`, `lib/use-theme.ts`, `app/documentation/page.tsx`, `README.md`,
+`.claude/rules/ui.md`, `docs/proposal-editor-backend.md`.
+
+## 2026-12-26 — Team password on the deployed editor's costly routes
+
+View on POC, Generate and the GIS import ask for `EDITOR_PASSWORD` (HTTP Basic, so no new
+screen); a deployed site without it has them switched off. `npm run dev` is unchanged.
+
+Files: `proxy.ts`, `lib/editor-auth.ts`, `tests/editor-auth.test.mts`, `.example.env`,
+`README.md`, `.claude/rules/storage.md`, `docs/proposal-editor-backend.md`.
+
+## 2026-12-26 — Two overlaps found while testing the new layout
+
+The first-area tip covered the turn bar on turning scenes, and a tooltip stayed on screen
+after its button was clicked (it now stays only for keyboard focus).
+
+Files: `components/templates/editor/editor.tsx`, `components/molecules/tooltip.tsx`,
+`docs/proposal-editor-backend.md`.
+
+## 2026-12-26 — One way to delete
+
+Deleting a scene, a turning video, a project or a draft used three different confirmations,
+one of them a browser dialog. All use `ConfirmButton` now (second click, says what goes);
+the dark detection banner uses shared button styles. Closes "Consistent" in the UI audit.
+
+Files: `components/molecules/confirm-button.tsx`, `components/atoms/styles.ts`,
+`components/organisms/{editor/{scene-settings,orbit-field,project-switcher},new-project/draft-actions}.tsx`,
+`components/templates/editor/editor.tsx`, `docs/ui-audit.md`.
+
+## 2026-12-26 — Wording and accessibility items from the UI audit
+
+On screen a drawn polygon is now called an "area" (was also plot / outline), the field
+"Label" is "Name", and "hotspot ID" is "area ID"; code, spreadsheet columns and the GIS
+"plot ID" are unchanged. Developer commands and file paths left the editor's messages,
+shortcuts show ⌘ on a Mac, Saved / Unsaved shows at every width, scene videos respect the
+system's reduced-motion setting and the viewer has a pause button, and a failed project
+delete now says so. The audit marks what is closed.
+
+Files: `components/{atoms,organisms,templates}/…`, `lib/use-reduced-motion.ts`,
+`app/{documentation/page,editor/new/page}.tsx`, `README.md`, `docs/ui-audit.md`.
+
+## 2026-12-26 — Editor layout: scene tree, layers, one inspector, status bar
+
+The left panel showed 5 of 60 scenes and mixed lists with settings. Scenes are now a tree
+(nested by their links) with the open scene's layers below; the right panel is the inspector
+(scene settings when nothing is selected, the shape otherwise); the top bar has a clickable
+scene path; hints, Labels and zoom sit in a status bar under the canvas.
+
+Files: `components/organisms/editor/{project-panel,shape-panel,canvas,top-bar,floating-tools}.tsx`,
+new `{scene-tree,layer-list,scene-settings}.tsx`, `components/templates/editor/editor.tsx`,
+`lib/scene-tree.ts`, `tests/scene-tree.test.mts`, help text in `app/documentation/page.tsx`,
+`README.md`, `scripts/structure-baseline.txt`.
+
+## 2026-12-26 — Claude setup, coding standards, backend and redesign proposal
+
+Less context per session: `CLAUDE.md` is now the short core, and the area details moved to
+`.claude/rules/` (loaded only for matching files). Added project skills and two small agents,
+a deny list for large / secret files, the team standards adapted to this repo, and
+`npm run check:structure`, which fails only on new violations. The backend and editor
+redesign are proposed, not built.
+
+Files: `CLAUDE.md`, `.claude/{rules,skills,agents}/`, `.claude/settings.json`,
+`docs/{standards,proposal-editor-backend}.md`, `scripts/{check-structure.sh,structure-baseline.txt}`,
+`package.json`.
 
 ## 2026-12-23 — View on POC, for the deployed sites
 

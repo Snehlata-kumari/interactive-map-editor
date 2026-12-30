@@ -7,18 +7,13 @@ import { StartDraft } from "./draft-actions";
 export function TemplateCard({ template, href }: { template: ContractTemplate; href: string }) {
   return (
     <article className={`${SURFACE} flex flex-col overflow-hidden`}>
-      <div className="relative aspect-[16/9] shrink-0 overflow-hidden bg-parchment">
-        {template.cover && (
-          // A plain picture from public/ (as the editor's other thumbnails).
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={template.cover} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-        )}
-      </div>
+      {/* A background, so a cover left out of the deployed site (.vercelignore) shows as plain, not broken. */}
+      <div className="aspect-[16/9] shrink-0 bg-parchment bg-cover bg-center" style={template.cover ? { backgroundImage: `url("${template.cover}")` } : undefined} />
       <div className="flex flex-1 flex-col gap-3 p-4">
         <h2 className="text-sm font-semibold text-ink">{template.name}</h2>
         <p className="line-clamp-2 text-xs leading-relaxed text-ink-48">{template.description}</p>
         <div>
-          <h3 className="text-[12px] font-medium text-ink-48">Structure</h3>
+          <h3 className="text-xs font-medium text-ink-48">Structure</h3>
           <p className="mt-0.5 text-xs text-ink">
             {template.levels.map((l, i) => (
               <span key={l.type}>

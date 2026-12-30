@@ -16,7 +16,7 @@ function Preview() {
   useEffect(() => {
     openedProject().then((p) => setProject(applyDetails(p, p.details ?? {})));
   }, []);
-  if (!project) return <main className="fixed inset-0 flex items-center justify-center gap-2 bg-tile text-sm text-white/80"><Spinner className="size-5" />Loading…</main>;
+  if (!project) return <main className="fixed inset-0 flex items-center justify-center gap-2 bg-tile text-sm text-on-fill/80"><Spinner className="size-5" />Loading…</main>;
   if (!project.scenes.length) return <main className="fixed inset-0 flex items-center justify-center bg-parchment p-6 text-center text-sm text-ink-48">Nothing saved in this browser yet — open the editor, add a scene and Save.</main>;
   return (
     <main className="fixed inset-0">

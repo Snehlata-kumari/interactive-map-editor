@@ -1,14 +1,18 @@
 "use client";
 
+import { yupResolver } from "@hookform/resolvers/yup";
+import { ConfirmButton } from "@/components/molecules/confirm-button";
 import { Modal } from "@/components/organisms/common/modal";
 import { FileSpreadsheet, Folder, LayoutTemplate, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { deleteProject, editorStorage, listProjects, newProject, openProject } from "@/lib/browser-store";
 import { Spinner } from "@/components/atoms/spinner";
-import { BUTTON, ICON_ACTION_DANGER, INPUT, LABEL, LINK, PRIMARY_BUTTON } from "@/components/atoms/styles";
+import { BUTTON, INPUT, LABEL, LINK, PRIMARY_BUTTON } from "@/components/atoms/styles";
 import { Select } from "@/components/molecules/select";
 import { createDraft, draftHref } from "@/lib/draft-client";
+import { NEW_PROJECT } from "@/lib/form-schemas";
 import { useTemplates } from "@/lib/use-templates";
 import { ImportFacilities } from "./import-facilities";
 
@@ -34,14 +38,14 @@ interface Props {
 /**
  * New project / open another one. The open project is filed away in
  * data/projects/ (nothing is deleted), then the editor reloads. The bin
- * deletes a waiting project (never the open one), after a confirmation.
+ * deletes a waiting project (never the open one), after a second click.
  * A new project is blank or on a template (files editor): on a template,
  * Continue starts its form (a draft, app/editor/drafts) with the name filled in.
  */
 export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Props) {
   const [projects, setProjects] = useState<Entry[] | null>(null);
-  const [newTitle, setNewTitle] = useState("");
-  const [template, setTemplate] = useState("");
+  const { register, control, handleSubmit, formState } = useForm({ mode: "onTouched", resolver: yupResolver(NEW_PROJECT), defaultValues: { title: "", template: "" } });
+  const [newTitle = "", template] = useWatch({ control, name: ["title", "template"] });
   const [busy, setBusy] = useState(false);
   const [importing, setImporting] = useState(false);
   const [refresh, setRefresh] = useState(0);
@@ -104,11 +108,9 @@ export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Pro
 
   const remove = async (p: Entry) => {
     if (inBrowser) {
-      if (!window.confirm(`Delete “${nameOf(p)}”, ${p.scenes} scenes, from this browser? Download a backup first if you may need it.`)) return;
       await deleteProject(p.name);
       return setRefresh((n) => n + 1);
     }
-    if (!window.confirm(`Delete “${p.title}” (data/projects/${p.name}, ${p.scenes} scenes, edited ${editedOn(p.updated)})? Its images and videos stay in public/. If it was committed, git history still has it.`)) return;
     setBusy(true);
     try {
       const res = await fetch("/api/projects", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "delete", name: p.name }) });
@@ -116,6 +118,8 @@ export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Pro
       if (!res.ok) return onStatus(data.error ?? `Failed (${res.status})`, true);
       onStatus(`“${nameOf(p)}” deleted`);
       setRefresh((n) => n + 1);
+    } catch {
+      onStatus("Couldn’t delete it: the editor isn’t reachable. Try again.", true);
     } finally {
       setBusy(false);
     }
@@ -131,28 +135,35 @@ export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Pro
 
       <form
         className="space-y-1.5"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!newTitle.trim()) return;
-          if (template) void startOnTemplate();
-          else void switchTo({ action: "new", title: newTitle });
-        }}
+        noValidate
+        onSubmit={handleSubmit(({ title }) => (template ? startOnTemplate() : switchTo({ action: "new", title })))}
       >
         <span className={LABEL}>New project</span>
+        <Controller
+          control={control}
+          name="template"
+          render={({ field }) => (
         <Select
-          value={template}
-          onChange={setTemplate}
+          value={field.value}
+          onChange={field.onChange}
           aria-label="Template for the new project"
           options={[{ value: "", label: "Blank (no template)" }, ...(templates ?? []).map((t) => ({ value: t.id, label: `${t.name} · v${t.version}` }))]}
         />
+          )}
+        />
         <div className="flex gap-1.5">
-          <input aria-label="New project name" className={INPUT} value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Name, e.g. Marina Residences" />
+          <input aria-label="New project name" className={INPUT} {...register("title")} aria-invalid={!!formState.errors.title || undefined} placeholder="Name, e.g. Marina Residences" />
           <button type="submit" className={`${PRIMARY_BUTTON} shrink-0`} disabled={busy || !newTitle.trim()}>
             {busy ? <Spinner className="size-3.5" /> : <Plus className="size-3.5" aria-hidden />}
             {template ? "Continue" : "Create"}
           </button>
         </div>
-        <p className="text-[12px] leading-snug text-ink-48">
+        {formState.errors.title && (
+          <p role="alert" className="text-xs text-danger">
+            {formState.errors.title.message}
+          </p>
+        )}
+        <p className="text-xs leading-snug text-ink-48">
           {template
             ? "Opens the template's form; the project is made from it at the end."
             : <>“{title}” is {dirty ? "saved first, then " : ""}kept, so you can open it again.</>}
@@ -186,26 +197,20 @@ export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Pro
         ) : (
           <ul className="-mx-1 max-h-48 overflow-y-auto">
             {projects.map((p) => (
-              <li key={p.name} className="group flex min-h-10 py-1 items-center gap-2 rounded-lg px-1.5 hover:bg-black/5 focus-within:bg-black/5">
+              <li key={p.name} className="group flex min-h-10 py-1 items-center gap-2 rounded-lg px-1.5 hover:bg-hover focus-within:bg-hover">
                 <Folder className="size-4 shrink-0 text-ink-48" aria-hidden />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-xs font-medium text-ink" title={p.title}>
                     {p.title}
                     {repeated(p) && <span className="ml-1.5 font-mono font-normal text-ink-48">{p.name}</span>}
                   </span>
-                  <span className="block truncate text-[12px] leading-tight text-ink-48">
+                  <span className="block truncate text-xs leading-tight text-ink-48">
                     {p.scenes} scene{p.scenes === 1 ? "" : "s"} · edited {editedOn(p.updated)}
                   </span>
                 </span>
-                <button
-                  type="button"
-                  className={ICON_ACTION_DANGER}
-                  disabled={busy}
-                  onClick={() => remove(p)}
-                  aria-label={`Delete ${nameOf(p)}`}
-                >
+                <ConfirmButton label={`Delete ${nameOf(p)}`} confirmText="Delete for good?" disabled={busy} onConfirm={() => remove(p)}>
                   <Trash2 className="size-3.5" aria-hidden />
-                </button>
+                </ConfirmButton>
                 <button type="button" className={LINK} disabled={busy} aria-label={`Open ${nameOf(p)}`} onClick={() => switchTo({ action: "open", name: p.name })}>
                   Open
                 </button>
@@ -213,7 +218,7 @@ export function ProjectSwitcher({ title, dirty, onSave, onLeave, onStatus }: Pro
             ))}
           </ul>
         )}
-        {projects !== null && projects.length > 0 && <p className="mt-1 text-[12px] leading-snug text-ink-48">“{title}” is open, so it isn&apos;t listed: to delete it, open another first.</p>}
+        {projects !== null && projects.length > 0 && <p className="mt-1 text-xs leading-snug text-ink-48">“{title}” is open, so it isn&apos;t listed: to delete it, open another first.</p>}
       </div>
 
       <button type="button" className={`${BUTTON} w-full`} disabled={busy} onClick={() => setImporting(true)}>

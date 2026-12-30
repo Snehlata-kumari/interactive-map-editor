@@ -1,5 +1,6 @@
 "use client";
 
+import { DEFAULT_ACCENT } from "@/lib/colours";
 import { Maximize, Minus, Plus } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { untraced } from "@/lib/progress";
@@ -15,6 +16,7 @@ import type { Affine, PlotStyle, Point, Scene, Shape, ShapeKind, TraceImage } fr
 import { drawTriangles, type Mapper, traceMapper } from "@/lib/warp";
 import { usePanZoom } from "@/lib/use-pan-zoom";
 import { ICON_BUTTON, SURFACE } from "@/components/atoms/styles";
+import { Toggle } from "@/components/molecules/toggle";
 import { Tip } from "@/components/molecules/tooltip";
 import { PinIcon } from "@/components/atoms/pin-icon";
 import { CursorMarker, type LinkedCursor, type SceneView, type Store } from "./reference-pane";
@@ -88,6 +90,7 @@ interface Props {
   /** Continuous change while dragging a matching point's scene-side marker. */
   onMovePoint: (index: number, to: Point) => void;
   showLabels: boolean;
+  onShowLabels: (on: boolean) => void;
   align: AlignState | null;
   detection: Detection | null;
   detectLimit: Rect | null;
@@ -96,6 +99,8 @@ interface Props {
   /** replace = select only these · toggle = shift+click · add = shift+drag box */
   onSelect: (ids: string[], mode: "replace" | "toggle" | "add") => void;
   onCreate: (kind: ShapeKind, points: Point[]) => void;
+  /** Right-click with the Select tool: on a shape (its id) or the empty image. */
+  onMenu: (at: { x: number; y: number; point: Point; shapeId?: string }) => void;
   /** The placeholder the next outline or pin is for. */
   drawing?: string;
   /** Change shapes' points without an undo step (called on every drag move). */
@@ -138,9 +143,9 @@ type Drag =
 /** What the pointer and keys do with each tool: [gesture, result]. */
 const HINTS: Record<Tool, [string, [string, string][]]> = {
   select: ["Select", [["Click", "select"], ["Shift click", "add"], ["Shift drag", "box select"], ["Drag", "move"]]],
-  detect: ["Auto-detect", [["Click one plot", "find all like it"], ["Click a result", "skip it"], ["Shift drag", "limit the area"]]],
+  detect: ["Auto-detect", [["Click one area", "find all like it"], ["Click a result", "skip it"], ["Shift drag", "limit the area"]]],
   number: ["Number", [["Click or sweep", "number in that order"]]],
-  wand: ["Wand", [["Click inside a plot", "outline it"]]],
+  wand: ["Wand", [["Click inside an area", "outline it"]]],
   polygon: ["Polygon", [["Click", "add point"], ["Enter", "close"], ["Backspace", "undo point"], ["Alt", "no snapping"], ["Esc", "cancel"]]],
   line: ["Line", [["Click", "add point"], ["Enter", "finish"], ["Backspace", "undo point"], ["Esc", "cancel"]]],
   pin: ["Pin", [["Click", "drop a pin"]]],
@@ -486,11 +491,17 @@ export function EditorCanvas(props: Props) {
     const id = (e.currentTarget as Element).getAttribute("data-shape-id")!;
     if (tool === "number") return startNumbering(e);
     if (e.shiftKey) return props.onSelect([id], "toggle");
+    const isLocked = scene.shapes.find((s) => s.id === id)?.locked;
     // Dragging a selected shape moves the whole selection.
     const ids = selectedIds.includes(id) ? selectedIds : [id];
     if (!selectedIds.includes(id)) props.onSelect([id], "replace");
     const originals: Record<string, Point[]> = {};
-    for (const s of scene.shapes) if (ids.includes(s.id)) originals[s.id] = s.points;
+    for (const s of scene.shapes) if (ids.includes(s.id) && !s.locked) originals[s.id] = s.points;
+    if (isLocked) {
+      // Released elsewhere, the drag would count as a click on the image and deselect.
+      swallowClick.current = true;
+      return props.onStatus("Locked. Unlock it in the Inspector or right-click to move it.");
+    }
     startDrag({ type: "move", start: toImage(e.clientX, e.clientY), originals, started: false });
   };
 
@@ -536,6 +547,13 @@ export function EditorCanvas(props: Props) {
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
+  };
+
+  const onContextMenu = (e: React.MouseEvent) => {
+    if (tool !== "select" || aligning) return;
+    e.preventDefault();
+    const shapeId = (e.target as Element).closest("[data-shape-id]")?.getAttribute("data-shape-id") ?? undefined;
+    props.onMenu({ x: e.clientX, y: e.clientY, point: toImage(e.clientX, e.clientY), shapeId });
   };
 
   const onVertexPointerDown = (e: React.PointerEvent) => {
@@ -650,13 +668,14 @@ export function EditorCanvas(props: Props) {
       id="editor-canvas"
       role="region"
       tabIndex={-1}
-      aria-label="Map canvas. Draw and move shapes with the pointer; every shape is also listed in the Shapes panel."
-      className="relative min-h-0 min-w-0 flex-1 overflow-hidden bg-canvas bg-[radial-gradient(circle,rgba(0,0,0,0.11)_1px,transparent_1px)] [background-size:18px_18px] outline-none"
+      aria-label="Map canvas. Draw and move shapes with the pointer; every shape is also listed in the Layers panel."
+      className="relative min-h-0 min-w-0 flex-1 overflow-hidden bg-canvas bg-[radial-gradient(circle,var(--color-dot)_1px,transparent_1px)] [background-size:18px_18px] outline-none"
     >
       <div
         ref={containerRef}
         {...handlers}
         onPointerDown={onContainerPointerDown}
+        onPointerDownCapture={() => (swallowClick.current = false)}
         onPointerMove={onPointerMove}
         onPointerLeave={() => {
           setCursor(null);
@@ -664,7 +683,8 @@ export function EditorCanvas(props: Props) {
         }}
         onClick={onClick}
         onDoubleClick={onDoubleClick}
-        className={`absolute inset-0 touch-none select-none ${cursorClass} ${busy ? "cursor-wait" : ""}`}
+        onContextMenu={onContextMenu}
+        className={`absolute inset-x-0 top-0 bottom-7 touch-none select-none ${cursorClass} ${busy ? "cursor-wait" : ""}`}
       >
         <div className="absolute top-0 left-0 origin-top-left" style={{ width: fit.width, height: fit.height, transform }}>
           {(imageView !== "plotting" || !plotting) && (
@@ -705,7 +725,7 @@ export function EditorCanvas(props: Props) {
                 strokeDasharray: shape.hidden ? "4 3" : shape.kind === "line" ? shape.style?.dash || undefined : undefined,
                 style: {
                   pointerEvents: shapesClickable ? ("auto" as const) : ("none" as const),
-                  cursor: tool === "select" ? "move" : undefined,
+                  cursor: tool === "select" ? (shape.locked ? "default" : "move") : undefined,
                   // Routes stay faint until they or one of their places is picked: many can cross.
                   opacity: (tool === "detect" && detection) || (isRoute(shape) && !isSel && !selectedIds.some((id) => id === shape.route.from || id === shape.route.to)) ? 0.35 : 1,
                 },
@@ -735,7 +755,7 @@ export function EditorCanvas(props: Props) {
                   const [cx, cy] = points[0];
                   return (
                     <g key={i} data-index={i} data-nopan="" onClick={onCandidateClick} className="cursor-pointer">
-                      <ellipse cx={cx} cy={cy} rx={1.2 / k} ry={(1.2 / k) * (scene.width / scene.height)} fill={off ? "#a3a3a3" : "#f59e0b"} fillOpacity={off ? 0.2 : 0.35} stroke={off ? "#a3a3a3" : "#b45309"} strokeWidth={2} vectorEffect="non-scaling-stroke" />
+                      <ellipse cx={cx} cy={cy} rx={1.2 / k} ry={(1.2 / k) * (scene.width / scene.height)} className={off ? "fill-guide-off stroke-guide-off" : "fill-guide-strong stroke-guide-edge"} fillOpacity={off ? 0.2 : 0.35} strokeWidth={2} vectorEffect="non-scaling-stroke" />
                       <title>{meta.label}</title>
                     </g>
                   );
@@ -748,7 +768,7 @@ export function EditorCanvas(props: Props) {
                       <polyline
                         points={toSvgPoints(points)}
                         fill="none"
-                        stroke={off ? "#a3a3a3" : (meta.color ?? "#f59e0b")}
+                        style={{ stroke: off ? "var(--color-guide-off)" : (meta.color ?? DEFAULT_ACCENT) }}
                         strokeOpacity={off ? 0.5 : 1}
                         strokeWidth={4}
                         strokeDasharray={meta.style?.dash || undefined}
@@ -766,13 +786,11 @@ export function EditorCanvas(props: Props) {
                     data-nopan=""
                     onClick={onCandidateClick}
                     points={toSvgPoints(points)}
-                    fill={off ? "#737373" : "#f59e0b"}
+                    className={`cursor-pointer ${off ? "fill-guide-off stroke-guide-off" : "fill-guide-strong stroke-guide-edge"}`}
                     fillOpacity={off ? 0.15 : 0.45}
-                    stroke={off ? "#a3a3a3" : "#b45309"}
                     strokeWidth={1.5}
                     strokeDasharray={off ? "3 3" : undefined}
                     vectorEffect="non-scaling-stroke"
-                    className="cursor-pointer"
                   >
                     {detection.meta?.[i] && <title>{detection.meta[i].label}</title>}
                   </polygon>
@@ -799,7 +817,7 @@ export function EditorCanvas(props: Props) {
               r && (
                 <div
                   key={i}
-                  className={`pointer-events-none absolute border-dashed ${i === 0 ? "border-amber-400 bg-amber-300/5" : "border-action-focus bg-action/10"}`}
+                  className={`pointer-events-none absolute border-dashed ${i === 0 ? "border-guide bg-guide/5" : "border-action-focus bg-action/10"}`}
                   style={{ left: `${r.left}%`, top: `${r.top}%`, width: `${r.right - r.left}%`, height: `${r.bottom - r.top}%`, borderWidth: 2 / k }}
                 />
               ),
@@ -824,7 +842,7 @@ export function EditorCanvas(props: Props) {
                     style={{ left: `${left}%`, top: `${top}%`, width: `${w}%`, height: `${h}%` }}
                   >
                     <div
-                      className={`shrink-0 overflow-hidden rounded px-1 text-[11px] text-ellipsis whitespace-nowrap text-white ${tool === "number" ? "bg-action/90" : "bg-black/60"}`}
+                      className={`shrink-0 overflow-hidden rounded px-1 text-2xs text-ellipsis whitespace-nowrap text-on-fill ${tool === "number" ? "bg-action/90" : "bg-shade/60"}`}
                       style={{ transform: `scale(${1 / k})`, maxWidth: `${k * 100}%` }}
                     >
                       {tool === "number" ? s.id : s.label || s.id}
@@ -846,7 +864,7 @@ export function EditorCanvas(props: Props) {
                       data-shape-id={s.id}
                       data-nopan=""
                       onPointerDown={shapesClickable ? onShapePointerDown : undefined}
-                      className={`flex rounded-full ${sel ? "ring-2 ring-action-focus ring-offset-1" : ""} ${tool === "select" ? "cursor-move" : ""}`}
+                      className={`flex rounded-full ${sel ? "ring-2 ring-action-focus ring-offset-1" : ""} ${tool === "select" && !s.locked ? "cursor-move" : ""}`}
                       style={counter}
                     >
                       <PinIcon icon={icon} color={colorOf(s)} size={props.pinSizeOf(s)} disc={props.svgDiscs} title={s.label || s.id} className="pointer-events-none max-w-none" />
@@ -856,7 +874,7 @@ export function EditorCanvas(props: Props) {
                       data-shape-id={s.id}
                       data-nopan=""
                       onPointerDown={shapesClickable ? onShapePointerDown : undefined}
-                      className={`rounded-full border-2 px-1.5 text-[12px] whitespace-nowrap text-white ${sel ? "border-action-focus" : "border-white"} ${tool === "select" ? "cursor-move" : ""}`}
+                      className={`rounded-full border-2 px-1.5 text-xs whitespace-nowrap text-on-fill ${sel ? "border-action-focus" : "border-on-fill"} ${tool === "select" && !s.locked ? "cursor-move" : ""}`}
                       style={{ ...counter, background: colorOf(s) }}
                     >
                       {tool === "number" ? s.id : s.label || s.id}
@@ -867,7 +885,7 @@ export function EditorCanvas(props: Props) {
             })}
 
           {/* Vertex + midpoint handles (one shape selected) */}
-          {tool === "select" && single && single.kind !== "pin" && (
+          {tool === "select" && single && !single.locked && single.kind !== "pin" && (
             <>
               {single.points.map(([x, y], i) => {
                 const next = single.points[(i + 1) % single.points.length];
@@ -880,7 +898,7 @@ export function EditorCanvas(props: Props) {
                         data-shape-id={single.id}
                         data-index={i}
                         onPointerDown={onVertexPointerDown}
-                        className="h-3 w-3 cursor-pointer rounded-sm border-2 border-action-focus bg-white"
+                        className="h-3 w-3 cursor-pointer rounded-sm border-2 border-action-focus bg-on-fill"
                         style={counter}
                         title="Drag to move · Alt+click to delete"
                       />
@@ -908,12 +926,12 @@ export function EditorCanvas(props: Props) {
           {/* Draft vertices + snap indicator */}
           {draft.map(([x, y], i) => (
             <div key={i} className="pointer-events-none absolute" style={{ left: `${x}%`, top: `${y}%` }}>
-              <div className={`rounded-full border-2 border-action-focus ${i === 0 ? "h-3.5 w-3.5 bg-action/100" : "h-2.5 w-2.5 bg-white"}`} style={counter} />
+              <div className={`rounded-full border-2 border-action-focus ${i === 0 ? "h-3.5 w-3.5 bg-action/100" : "h-2.5 w-2.5 bg-on-fill"}`} style={counter} />
             </div>
           ))}
           {cursor?.snapped && (
             <div className="pointer-events-none absolute" style={{ left: `${cursor.point[0]}%`, top: `${cursor.point[1]}%` }}>
-              <div className="h-4 w-4 rounded-full border-2 border-amber-400" style={counter} />
+              <div className="h-4 w-4 rounded-full border-2 border-guide" style={counter} />
             </div>
           )}
 
@@ -939,14 +957,14 @@ export function EditorCanvas(props: Props) {
       </div>
 
       {props.caption && (
-        <div className="pointer-events-none absolute top-3 right-16 rounded-md bg-tile/90 px-3 py-1.5 text-xs font-medium text-white ">{props.caption}</div>
+        <div className="pointer-events-none absolute top-3 right-16 rounded-md bg-tile/90 px-3 py-1.5 text-xs font-medium text-on-fill ">{props.caption}</div>
       )}
 
       {imageFailed?.src === scene.image && imageFailed.attempt === imageAttempt && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-canvas/80 p-4">
           <ErrorState
             title="This scene's image didn't load"
-            message={`${scene.image} is missing or unreachable. Check the file, or use “Replace image” under Scene, in the left panel.`}
+            message={`${scene.image} is missing or unreachable. Check the file, or use “Replace image” in the scene settings on the right.`}
             onRetry={() => setImageAttempt((n) => n + 1)}
             retryLabel="Retry"
           />
@@ -960,25 +978,28 @@ export function EditorCanvas(props: Props) {
         <Tip label="Fit to screen" side="left"><button type="button" className={`${ICON_BUTTON} text-xs`} onClick={reset} aria-label="Fit"><Maximize className="size-4" aria-hidden /></button></Tip>
       </div>
 
-      {/* Tool hint (top-left) and cursor / zoom read-out (bottom-right) */}
-      <div className={`pointer-events-none absolute overflow-hidden ${props.caption ? "top-14 left-3 max-w-[calc(100%-5rem)]" : "bottom-[5.25rem] left-1/2 max-w-[calc(100%-2rem)] -translate-x-1/2"} rounded-full border border-hairline bg-surface/95 px-3.5 py-1.5 text-[12px] text-ink-80 shadow-[0_2px_8px_rgba(0,0,0,0.08)]`}>
-        {busy ? (
-          <span className="font-medium">Tracing…</span>
-        ) : (
-          <span className="flex items-center gap-3 whitespace-nowrap">
-            <b className="font-semibold text-ink">{props.drawing ? `${HINTS[tool][0]}: ${props.drawing}` : HINTS[tool][0]}</b>
-            {HINTS[tool][1].map(([gesture, result]) => (
-              <span key={gesture} className="hidden items-center gap-1 sm:flex">
-                <kbd className="rounded border border-hairline bg-parchment px-1 text-[12px] text-ink">{gesture}</kbd>
-                <span className="text-ink-48">{result}</span>
-              </span>
-            ))}
-          </span>
-        )}
-      </div>
-      <div className="pointer-events-none absolute right-4 bottom-4 text-[12px] text-ink-48 tabular-nums">
-        {cursor ? `${round2(cursor.point[0])}%, ${round2(cursor.point[1])}% · ` : ""}
-        {Math.round(k * 100)}%
+      {/* Status bar: what the tool does, labels, cursor and zoom */}
+      <div className="absolute inset-x-0 bottom-0 flex h-7 items-center gap-4 border-t border-hairline bg-surface px-3 text-xs text-ink-80">
+        <div className="min-w-0 flex-1 overflow-hidden">
+          {busy ? (
+            <span className="font-medium">Tracing…</span>
+          ) : (
+            <span className="flex items-center gap-3 whitespace-nowrap">
+              <b className="font-semibold text-ink">{props.drawing ? `${HINTS[tool][0]}: ${props.drawing}` : HINTS[tool][0]}</b>
+              {HINTS[tool][1].map(([gesture, result]) => (
+                <span key={gesture} className="hidden items-center gap-1 sm:flex">
+                  <kbd className="rounded border border-hairline bg-parchment px-1 text-ink">{gesture}</kbd>
+                  <span className="text-ink-48">{result}</span>
+                </span>
+              ))}
+            </span>
+          )}
+        </div>
+        <Toggle checked={showLabels} onChange={props.onShowLabels}>Labels</Toggle>
+        <span className="shrink-0 text-right text-ink-48 tabular-nums">
+          {cursor ? `${round2(cursor.point[0])}%, ${round2(cursor.point[1])}% · ` : ""}
+          {Math.round(k * 100)}%
+        </span>
       </div>
     </div>
   );
@@ -1019,7 +1040,7 @@ function AlignBox({ align, zoom, onPointerDown }: { align: AlignState; zoom: num
       data-nopan=""
       data-mode="move"
       onPointerDown={onPointerDown}
-      className="absolute cursor-move border-2 border-amber-400"
+      className="absolute cursor-move border-2 border-guide"
       style={{ left: `${box.left}%`, top: `${box.top}%`, width: `${box.width}%`, height: `${box.height}%`, borderWidth: 2 / zoom }}
     >
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="h-full w-full overflow-visible">
@@ -1027,9 +1048,9 @@ function AlignBox({ align, zoom, onPointerDown }: { align: AlignState; zoom: num
           // Draw in box-local percent so the preview matches what Apply produces.
           const pts = toSvgPoints(s.points.map((p) => applyBox(svg, { left: 0, top: 0, width: 100, height: 100 }, p)));
           return s.kind === "line" ? (
-            <polyline key={i} points={pts} fill="none" stroke="#fbbf24" strokeWidth={3} vectorEffect="non-scaling-stroke" />
+            <polyline key={i} points={pts} fill="none" className="stroke-guide" strokeWidth={3} vectorEffect="non-scaling-stroke" />
           ) : (
-            <polygon key={i} points={pts} fill="#fde047" fillOpacity={0.45} stroke="#a16207" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+            <polygon key={i} points={pts} className="fill-guide stroke-guide-edge" fillOpacity={0.45} strokeWidth={1} vectorEffect="non-scaling-stroke" />
           );
         })}
       </svg>
@@ -1039,7 +1060,7 @@ function AlignBox({ align, zoom, onPointerDown }: { align: AlignState; zoom: num
           data-nopan=""
           data-mode={c.mode}
           onPointerDown={onPointerDown}
-          className={`absolute h-3 w-3 rounded-sm border border-white bg-amber-400 ${c.className}`}
+          className={`absolute h-3 w-3 rounded-sm border border-on-fill bg-guide ${c.className}`}
           style={{ transform: `scale(${1 / zoom})` }}
         />
       ))}
@@ -1129,7 +1150,7 @@ function PlacementHandles({
         data-mode={mode}
         onPointerDown={onHandleDown}
         title={title}
-        className={`flex h-5 w-5 items-center justify-center border-2 border-white bg-fuchsia-600 text-[12px] text-white shadow ${round ? "rounded-full" : "rounded"} ${cursor}`}
+        className={`flex h-5 w-5 items-center justify-center border-2 border-on-fill bg-align text-xs text-on-fill shadow ${round ? "rounded-full" : "rounded"} ${cursor}`}
         style={counter}
       >
         {label}
@@ -1139,8 +1160,8 @@ function PlacementHandles({
   return (
     <>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
-        <polygon points={c.map(([x, y]) => `${x},${y}`).join(" ")} fill="none" stroke="#c026d3" strokeWidth={2} strokeDasharray="6 4" vectorEffect="non-scaling-stroke" />
-        {!locked && <line x1={topMid[0]} y1={topMid[1]} x2={rotateAt[0]} y2={rotateAt[1]} stroke="#c026d3" strokeWidth={2} vectorEffect="non-scaling-stroke" />}
+        <polygon points={c.map(([x, y]) => `${x},${y}`).join(" ")} fill="none" className="stroke-align" strokeWidth={2} strokeDasharray="6 4" vectorEffect="non-scaling-stroke" />
+        {!locked && <line x1={topMid[0]} y1={topMid[1]} x2={rotateAt[0]} y2={rotateAt[1]} className="stroke-align" strokeWidth={2} vectorEffect="non-scaling-stroke" />}
       </svg>
       {!locked && (
         <>
@@ -1161,7 +1182,7 @@ function PlacementHandles({
         <div key={i}>
           {view !== "development" && (
             <div className="pointer-events-none absolute" style={{ left: `${mapper.toScene(pt.from)[0]}%`, top: `${mapper.toScene(pt.from)[1]}%` }}>
-              <div className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-fuchsia-600 text-[11px] font-bold text-white" style={counter}>
+              <div className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-on-fill bg-align text-2xs font-bold text-on-fill" style={counter}>
                 {i + 1}
               </div>
             </div>
@@ -1173,7 +1194,7 @@ function PlacementHandles({
                 data-index={i}
                 onPointerDown={onPointDown}
                 title="Drag to adjust this matching point"
-                className="flex h-5 w-5 cursor-move items-center justify-center rounded-full border-2 border-white bg-action text-[11px] font-bold text-white"
+                className="flex h-5 w-5 cursor-move items-center justify-center rounded-full border-2 border-on-fill bg-action text-2xs font-bold text-on-fill"
                 style={counter}
               >
                 {i + 1}
@@ -1184,7 +1205,7 @@ function PlacementHandles({
       ))}
       {pending && view !== "plotting" && (
         <div className="pointer-events-none absolute" style={{ left: `${mapper.toScene(pending)[0]}%`, top: `${mapper.toScene(pending)[1]}%` }}>
-          <div className="h-5 w-5 animate-pulse rounded-full border-2 border-dashed border-fuchsia-500" style={counter} />
+          <div className="h-5 w-5 animate-pulse rounded-full border-2 border-dashed border-align" style={counter} />
         </div>
       )}
     </>

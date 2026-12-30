@@ -1,3 +1,4 @@
+import { EXAMPLE_BRAND } from "@/lib/colours";
 import { createContext } from "react";
 import { INPUT } from "@/components/atoms/styles";
 import type { ContractTemplate } from "@/lib/templates/manifest";
@@ -20,7 +21,7 @@ export function goToIssue(path: string, sectionId: string) {
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   el.scrollIntoView({ block: found ? "center" : "start", behavior: calm ? "auto" : "smooth" });
   if (found) target?.focus({ preventScroll: true });
-  el.animate([{ boxShadow: "0 0 0 3px rgba(8,114,201,0.55)" }, { boxShadow: "0 0 0 3px rgba(8,114,201,0)" }], { duration: 1600, easing: "ease-in" });
+  el.animate([{ boxShadow: "0 0 0 3px var(--color-action-dark)" }, { boxShadow: "0 0 0 3px transparent" }], { duration: 1600, easing: "ease-in" });
 }
 
 /** Example text by field id, then by kind. A placeholder shows the shape of an answer; the label still names the field. */
@@ -34,7 +35,7 @@ const BY_ID: Record<string, string> = {
   phone: "+971 4 123 4567",
   whatsapp: "+971 50 123 4567",
   email: "sales@example.com",
-  brand: "#0f4c5c",
+  brand: EXAMPLE_BRAND,
   area: "e.g. 1250",
   interior: "e.g. 1050",
   balcony: "e.g. 200",
@@ -46,7 +47,7 @@ const BY_KIND: Record<string, string> = {
   url: "https://…",
   email: "name@example.com",
   tel: "+971 …",
-  color: "#0f4c5c",
+  color: EXAMPLE_BRAND,
   number: "e.g. 10",
   value: "e.g. 10",
   longtext: "Write a few sentences…",

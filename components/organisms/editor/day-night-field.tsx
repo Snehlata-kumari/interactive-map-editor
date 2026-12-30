@@ -1,8 +1,9 @@
 "use client";
 
+import { Checkbox } from "@/components/atoms/checkbox";
 import { X } from "lucide-react";
 import { useState } from "react";
-import { BUTTON, HINT, ICON_ACTION_DANGER, LABEL } from "@/components/atoms/styles";
+import { BUTTON, CHECK, HINT, ICON_ACTION_DANGER, LABEL } from "@/components/atoms/styles";
 import { imageUrl } from "@/lib/browser-store";
 import { type Film, filmOf, type Time, withFilm } from "@/lib/scene-films";
 import { uploadFilm } from "@/lib/scene-image";
@@ -10,7 +11,7 @@ import type { Scene } from "@/lib/types";
 
 const TIMES: { id: Time; label: string }[] = [{ id: "day", label: "Day" }, { id: "night", label: "Night" }];
 
-/** Scenes tab: "Day / night view". Ticked, the client uploads a day and / or a
+/** Scene settings: "Day / night view". Ticked, the client uploads a day and / or a
  *  night video; visitors pick one from cards at the bottom of the POC site.
  *  Unticked, they are taken off (and come back if it's ticked again before leaving the scene). */
 export function DayNightField({ films, onChange, onStatus }: {
@@ -37,7 +38,7 @@ export function DayNightField({ films, onChange, onStatus }: {
     setBusy(time);
     try {
       onChange(withFilm(films, time, await uploadFilm(file)));
-      onStatus(`${time === "day" ? "Day" : "Night"} video added. Save, then see it with View on POC.`);
+      onStatus(`${time === "day" ? "Day" : "Night"} video added. Save, then see it on the POC site.`);
     } catch (e) {
       onStatus((e as Error).message, true);
     } finally {
@@ -47,8 +48,8 @@ export function DayNightField({ films, onChange, onStatus }: {
 
   return (
     <div className="space-y-2">
-      <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium">
-        <input type="checkbox" checked={on} disabled={!!busy} onChange={(e) => toggle(e.target.checked)} />
+      <label className={`${CHECK} font-medium`}>
+        <Checkbox checked={on} disabled={!!busy} onCheckedChange={(isOn) => toggle(isOn === true)} />
         Day / night view
       </label>
       {on && (
@@ -57,7 +58,7 @@ export function DayNightField({ films, onChange, onStatus }: {
             const film = id === "day" ? day : night;
             return (
               <div key={id} className="flex items-center gap-2">
-                <span className="relative h-9 w-16 shrink-0 overflow-hidden rounded-md bg-parchment shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)]">
+                <span className="relative h-9 w-16 shrink-0 overflow-hidden rounded-md bg-parchment inset-ring inset-ring-shade/8">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {film?.poster && <img src={imageUrl(film.poster)} alt="" className="h-full w-full object-cover" />}
                 </span>

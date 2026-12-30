@@ -1,5 +1,7 @@
 "use client";
 
+import { editorStorage } from "@/lib/browser-store";
+import { Checkbox } from "@/components/atoms/checkbox";
 import { FileJson, Plug } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { ContractDataField, ContractUnitsSource } from "@/contract/schema.ts";
@@ -33,7 +35,8 @@ interface Answer {
 type Auth = NonNullable<ContractUnitsSource["auth"]>;
 type Fields = Record<string, ContractDataField>;
 
-const CAN_READ = process.env.NODE_ENV === "development";
+/** `npm run dev`, or a shared project (someone is signed in; allowed hosts only). */
+const canRead = () => process.env.NODE_ENV === "development" || editorStorage() === "server";
 /** Units shown as an example. */
 const EXAMPLES = 5;
 const n = (v: number) => v.toLocaleString("en");
@@ -251,15 +254,15 @@ export function ConnectApiDialog({ project, onApply, onClose }: Props) {
               <input className={INPUT} value={header} disabled={!!busy} onChange={(e) => setHeader(e.target.value.replace(/[^A-Za-z0-9-]/g, ""))} />
             </label>
           )}
-          {CAN_READ && (
+          {canRead() && (
             <button type="button" className={PRIMARY_BUTTON} disabled={!address || !!wrongUrl || !!busy} onClick={read}>
               Read the API
             </button>
           )}
         </div>
-        {auth !== "none" && address && !wrongUrl && CAN_READ && (
+        {auth !== "none" && address && !wrongUrl && canRead() && (
           <p className={HINT}>
-            The token is read from <code>{tokenVariable(address)}</code> in <code>.env.local</code>.
+            The token is read from <code>{tokenVariable(address)}</code> in <code>.env.local</code> (on a deployed site, its settings).
           </p>
         )}
         <FilePicker
@@ -312,7 +315,7 @@ export function ConnectApiDialog({ project, onApply, onClose }: Props) {
             )}
           </Step>
 
-          <Step n={3} title="Which field names the unit" hint="so each unit finds its outline">
+          <Step n={3} title="Which field names the unit" hint="so each unit finds its area">
             {choices.length ? (
               <>
                 <Select
@@ -320,14 +323,14 @@ export function ConnectApiDialog({ project, onApply, onClose }: Props) {
                   value={match ? `${match.link}:${match.path}` : ""}
                   options={choices.slice(0, 12).map((c) => ({
                     value: `${c.link}:${c.path}`,
-                    label: `${c.path} = ${{ unitRef: "Unit ID", id: "outline ID", label: "name on the map" }[c.link]} (${n(c.matched)} of ${n(c.of)})`,
+                    label: `${c.path} = ${{ unitRef: "Unit ID", id: "area ID", label: "name on the map" }[c.link]} (${n(c.matched)} of ${n(c.of)})`,
                   }))}
                   onChange={(v) => setMatch({ link: v.slice(0, v.indexOf(":")) as LinkBy, path: v.slice(v.indexOf(":") + 1) })}
                 />
                 {match?.link === "label" && <p className={HINT}>Each unit found keeps this as its Unit ID, so renaming it on the map later is safe.</p>}
               </>
             ) : (
-              <Notice tone="error">No field of the API has the IDs or names of this project&apos;s units. Give the outlines the client&apos;s IDs first (Import → Unit data and files…, or the outline&apos;s ID).</Notice>
+              <Notice tone="error">No field of the API has the IDs or names of this project&apos;s units. Give the areas the client&apos;s IDs first (Import → Unit data and files…, or the outline&apos;s ID).</Notice>
             )}
           </Step>
 
@@ -372,11 +375,10 @@ export function ConnectApiDialog({ project, onApply, onClose }: Props) {
                             const all = contract.categories![statusCategory].options.map((x) => x.value);
                             return (
                               <label key={o.value} className="flex cursor-pointer items-center gap-1">
-                                <input
-                                  type="checkbox"
+                                <Checkbox
                                   checked={!shown || shown.includes(o.value)}
-                                  onChange={(e) => {
-                                    const next = all.filter((x) => (x === o.value ? e.target.checked : !shown || shown.includes(x)));
+                                  onCheckedChange={(isOn) => {
+                                    const next = all.filter((x) => (x === o.value ? isOn === true : !shown || shown.includes(x)));
                                     // At least one: never seen at all is "Not from the API".
                                     if (next.length) setFields((f) => ({ ...f, [id]: withShowWhen(f[id], statusCategory, next.length === all.length ? [] : next) }));
                                   }}

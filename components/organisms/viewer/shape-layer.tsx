@@ -1,5 +1,6 @@
 "use client";
 
+import { SELECTED_STROKE } from "@/lib/colours";
 import { centroid, toSvgPoints } from "@/lib/geometry";
 import { PinIcon } from "@/components/atoms/pin-icon";
 import type { ResolvedStyle } from "@/lib/style";
@@ -88,7 +89,7 @@ export function ShapeLayer({ shapes, styleOf, zoom, overlay, selectedId, stage, 
             "--hover-stroke-width": style.hoverStrokeWidth * grow,
           } as React.CSSProperties;
           const stroke = {
-            stroke: selected ? "#ffffff" : style.stroke,
+            stroke: selected ? SELECTED_STROKE : style.stroke,
             strokeWidth: (selected ? Math.max(2.5, style.strokeWidth) : style.strokeWidth) * grow,
             strokeOpacity: style.strokeOpacity,
             strokeDasharray: style.dash || undefined,
@@ -102,7 +103,7 @@ export function ShapeLayer({ shapes, styleOf, zoom, overlay, selectedId, stage, 
               strokeLinecap="round"
               strokeLinejoin="round"
               {...stroke}
-              stroke={selected ? "#ffffff" : style.stroke}
+              stroke={selected ? SELECTED_STROKE : style.stroke}
               className="shape cursor-pointer"
               {...interactive(shape)}
             />
@@ -128,7 +129,7 @@ export function ShapeLayer({ shapes, styleOf, zoom, overlay, selectedId, stage, 
           return (
             <div key={shape.id} className="pointer-events-none absolute" style={{ left: `${x}%`, top: `${y}%` }}>
               <div
-                className="font-medium whitespace-nowrap [text-shadow:0_0_3px_rgba(0,0,0,0.8)]"
+                className="font-medium whitespace-nowrap text-shadow-label"
                 style={{ transform: `translate(-50%, -50%) scale(${1 / zoom})`, color: style.labelColor, fontSize: style.labelSize }}
               >
                 {shape.label || shape.id}
@@ -150,10 +151,10 @@ export function ShapeLayer({ shapes, styleOf, zoom, overlay, selectedId, stage, 
               {style.icon ? (
                 // An icon sits centred on its spot; the name shows on hover (or always, with label: "always").
                 <div className="shape flex -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center rounded-full" {...interactive(shape)}>
-                  <PinIcon icon={style.icon} color={style.fill} size={style.iconSize} className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]" />
+                  <PinIcon icon={style.icon} color={style.fill} size={style.iconSize} className="drop-shadow-pin" />
                   {style.label === "always" && (
                     <span
-                      className="pointer-events-none absolute top-full mt-0.5 font-medium whitespace-nowrap [text-shadow:0_0_3px_rgba(0,0,0,0.8)]"
+                      className="pointer-events-none absolute top-full mt-0.5 font-medium whitespace-nowrap text-shadow-label"
                       style={{ color: style.labelColor, fontSize: style.labelSize }}
                     >
                       {shape.label || shape.id}
@@ -163,16 +164,16 @@ export function ShapeLayer({ shapes, styleOf, zoom, overlay, selectedId, stage, 
               ) : (
                 <div className="shape -translate-x-1/2 -translate-y-full cursor-pointer" {...interactive(shape)}>
                   {crowded.has(shape.id) ? (
-                    <div className="mx-auto size-4 rounded-full border-2 border-white shadow-md" style={{ background: style.fill }} />
+                    <div className="mx-auto size-4 rounded-full border-2 border-on-fill shadow-md" style={{ background: style.fill }} />
                   ) : (
                     <div
-                      className="flex items-center gap-1 rounded-full border-2 border-white px-2 py-0.5 font-medium whitespace-nowrap shadow-md"
+                      className="flex items-center gap-1 rounded-full border-2 border-on-fill px-2 py-0.5 font-medium whitespace-nowrap shadow-md"
                       style={{ background: style.fill, color: style.labelColor, fontSize: style.labelSize }}
                     >
                       {style.label === "none" ? "" : shape.label || shape.id}
                     </div>
                   )}
-                  <div className="mx-auto h-2 w-0.5 bg-white" />
+                  <div className="mx-auto h-2 w-0.5 bg-on-fill" />
                 </div>
               )}
             </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { EMPTY_PICKER } from "@/lib/colours";
+import { Checkbox } from "@/components/atoms/checkbox";
 import { Plus, X } from "lucide-react";
 import { useContext, useId, useState } from "react";
 import type { FieldInput as Value } from "@/lib/draft";
@@ -31,7 +33,7 @@ export function FieldInput({ field, value, problem, onChange }: { field: Field; 
     </>
   );
   const note = (shown || field.help) && (
-    <span id={noteId} className={`block text-[12px] leading-snug ${shown ? "text-danger" : "text-ink-48"}`}>
+    <span id={noteId} className={`block text-xs leading-snug ${shown ? "text-danger" : "text-ink-48"}`}>
       {shown ?? field.help}
     </span>
   );
@@ -81,12 +83,11 @@ function Control({ id, describedBy, field, value, invalid, onChange }: { id: str
         <span className="flex flex-wrap gap-x-3 gap-y-1">
           {(field.options ?? []).map((o) => (
             <label key={o.value} className="inline-flex items-center gap-1.5 text-xs">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={set.has(o.value)}
-                onChange={(e) => {
+                onCheckedChange={(isOn) => {
                   const next = new Set(set);
-                  if (e.target.checked) next.add(o.value);
+                  if (isOn === true) next.add(o.value);
                   else next.delete(o.value);
                   onChange(next.size ? [...next] : undefined);
                 }}
@@ -98,11 +99,11 @@ function Control({ id, describedBy, field, value, invalid, onChange }: { id: str
       );
     }
     case "boolean":
-      return <input {...a11y} type="checkbox" checked={value === true} onChange={(e) => onChange(e.target.checked || undefined)} />;
+      return <Checkbox {...a11y} checked={value === true} onCheckedChange={(isOn) => onChange(isOn === true || undefined)} />;
     case "color":
       return (
         <span className="flex items-center gap-2">
-          <input type="color" aria-label={`${field.label} (picker)`} value={typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value : "#000000"} onChange={(e) => onChange(e.target.value)} className="h-8 w-10 cursor-pointer rounded border border-hairline" />
+          <input type="color" aria-label={`${field.label} (picker)`} value={typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value : EMPTY_PICKER} onChange={(e) => onChange(e.target.value)} className="h-8 w-10 cursor-pointer rounded border border-hairline" />
           <Text {...a11y} value={typeof value === "string" ? value : ""} className={`${FORM_INPUT} ${border} font-mono`} onCommit={(v) => onChange(v || undefined)} placeholder={placeholderFor(field)} />
         </span>
       );
@@ -130,7 +131,7 @@ function Control({ id, describedBy, field, value, invalid, onChange }: { id: str
           multiline
           {...a11y}
           value={typeof value === "string" ? value : ""}
-          className={`${FORM_INPUT} ${border} !h-auto min-h-20 py-1.5 ${field.kind === "json" ? "font-mono text-[12px]" : ""}`}
+          className={`${FORM_INPUT} ${border} !h-auto min-h-20 py-1.5 ${field.kind === "json" ? "font-mono text-xs" : ""}`}
           placeholder={placeholderFor(field)}
           onCommit={(v) => onChange(v.trim() ? v : undefined)}
         />

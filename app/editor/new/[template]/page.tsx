@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireUser } from "@/lib/server/gate";
 import { notFound } from "next/navigation";
 import { loadTemplate } from "@/lib/templates/registry";
 import { linkFor, storageFor } from "@/lib/browser-store";
@@ -16,6 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ template:
 
 /** A new project on one template: what it needs, and the button that starts its form (a draft). */
 export default async function NewProjectFromTemplatePage({ params, searchParams }: { params: Promise<{ template: string }>; searchParams: Promise<{ browser?: string }> }) {
+  await requireUser("/editor/new");
   const template = await loadTemplate((await params).template, { registered: true });
   if (!template) notFound();
   const mode = storageFor((await searchParams).browser);

@@ -16,9 +16,9 @@ export function ErrorState({
   children?: React.ReactNode;
 }) {
   return (
-    <div role="alert" className="animate-pop flex w-[min(400px,calc(100vw-2rem))] flex-col items-center gap-3 rounded-xl border border-hairline bg-surface p-6 text-center shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
+    <div role="alert" className="animate-pop flex w-[min(400px,calc(100vw-2rem))] flex-col items-center gap-3 rounded-xl border border-hairline bg-surface p-6 text-center shadow-float">
       <span className="flex size-9 items-center justify-center rounded-full bg-danger/10 text-danger">
-        <TriangleAlert className="size-[18px]" aria-hidden />
+        <TriangleAlert className="size-4.5" aria-hidden />
       </span>
       <div className="space-y-1">
         <h2 className="text-sm font-semibold text-ink">{title}</h2>

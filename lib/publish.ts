@@ -4,7 +4,7 @@
  * /preview/<id>. Later saves send it again, so that page follows along.
  */
 import { baseOf, publishRecord, savePublishRecord, storedBlob } from "./browser-store";
-import { toContract, toPreviewContract } from "./contract-adapter";
+import { forVisitors, toContract, toPreviewContract } from "./contract-adapter";
 import { mapStrings, publishedName, publishId } from "./publish-id";
 import type { Project } from "./types";
 
@@ -46,7 +46,7 @@ async function send(project: Project, onStep: (text: string) => void): Promise<s
   const id = await publishId(rec.key);
 
   // The contract's format: our edits written onto the full project it came from.
-  const contract = project.contract ? toContract(project, await baseOf(project)) : toPreviewContract(project);
+  const contract = project.contract ? forVisitors(toContract(project, await baseOf(project))) : toPreviewContract(project);
   const files = new Map<string, { src: string; blob: Blob }>();
   const used = new Set<string>();
   mapStrings(contract, (s) => (s.startsWith("local:") && used.add(s), s));

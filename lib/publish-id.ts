@@ -18,6 +18,20 @@ export async function publishId(key: string): Promise<string> {
   return PUBLISHED + [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 24);
 }
 
+/** A preview link's id: `pre-` and 32 random hex. Whoever has it sees the saved draft until it expires. */
+export const isPreviewId = (id: string) => /^pre-[0-9a-f]{32}$/.test(id);
+export const newPreviewId = () => "pre-" + [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+/** A published project's address (`/api/projects/<slug>`): small letters, numbers and single hyphens. */
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+export const isSlug = (s: string) => s.length <= 80 && SLUG.test(s) && !s.startsWith(PUBLISHED) && !s.startsWith("pre-") && s !== "current";
+
+/** An address made from a title; "project" when nothing of it can be used. */
+export function slugFrom(title: string): string {
+  const slug = title.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 60).replace(/^-+|-+$/g, "");
+  return isSlug(slug) ? slug : "project";
+}
+
 /** What visitors' browsers can be sent: the media a project can hold. */
 export const PUBLISH_TYPES = ["image/*", "video/mp4", "video/webm", "audio/*", "application/pdf", "model/gltf-binary"];
 export const publishable = (type: string) => PUBLISH_TYPES.some((t) => t === type || (t.endsWith("/*") && type.startsWith(t.slice(0, -1))));

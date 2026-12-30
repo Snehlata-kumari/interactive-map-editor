@@ -1,5 +1,6 @@
 import { editorStorage, imageUrl, storeImage } from "@/lib/browser-store";
 import { inspectFile } from "@/lib/file-inspect";
+import { uploadAsset } from "@/lib/team-client";
 
 /** Uploads an image into public/scenes/ (dev API) — or, in the hosted
  *  editor, stores it in this browser — and measures it. */
@@ -8,6 +9,10 @@ export async function uploadImage(file: File): Promise<{ src: string; width: num
     if (!file.type.startsWith("image/")) throw new Error("Unsupported image type");
     const src = await storeImage(file, file.name);
     return { src, ...(await measure(imageUrl(src))) };
+  }
+  if (editorStorage() === "server") {
+    const src = await uploadAsset(file);
+    return { src, ...(await measure(src)) };
   }
   const body = new FormData();
   body.append("file", file);
@@ -21,6 +26,7 @@ export async function uploadImage(file: File): Promise<{ src: string; width: num
 export async function uploadVideo(file: File): Promise<string> {
   if (!/^video\/(mp4|webm)$/.test(file.type)) throw new Error("Use an MP4 or WebM video");
   if (editorStorage() === "browser") return storeImage(file, file.name);
+  if (editorStorage() === "server") return uploadAsset(file);
   const body = new FormData();
   body.append("file", file);
   const res = await fetch("/api/upload", { method: "POST", body });
@@ -36,6 +42,7 @@ export async function uploadUnitFile(file: File, project: string): Promise<strin
     if (problem || (/\.pdf$/i.test(file.name) && mime !== "application/pdf")) throw new Error("Not a readable file of its type");
     return storeImage(file.type ? file : new File([file], file.name, { type: mime }), file.name);
   }
+  if (editorStorage() === "server") return uploadAsset(file);
   const body = new FormData();
   body.append("units", project);
   body.append("file", file);

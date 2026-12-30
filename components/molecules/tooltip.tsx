@@ -2,19 +2,12 @@
 
 import type { ReactNode } from "react";
 import { Kbd } from "@/components/atoms/kbd";
-
-const SIDE = {
-  top: "bottom-full mb-2",
-  bottom: "top-full mt-2",
-  left: "right-full mr-2 top-1/2 -translate-y-1/2",
-  right: "left-full ml-2 top-1/2 -translate-y-1/2",
-};
-const ALIGN = { center: "left-1/2 -translate-x-1/2", start: "left-0", end: "right-0" };
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/atoms/tooltip";
 
 /**
  * Tooltip for a control: name + optional keyboard shortcut. Shows on hover
- * (after a short delay, so it doesn't flicker while moving across the bar)
- * and on keyboard focus. Wrap the control; keep its own aria-label.
+ * (after a short delay) and on keyboard focus. Wrap the control; keep its own
+ * aria-label.
  */
 export function Tip({
   label,
@@ -29,25 +22,26 @@ export function Tip({
   keys?: string;
   /** A second, quieter line saying what the control does. */
   detail?: string;
-  side?: keyof typeof SIDE;
-  align?: keyof typeof ALIGN;
+  side?: "top" | "bottom" | "left" | "right";
+  align?: "center" | "start" | "end";
   /** Extra classes for the wrapper (e.g. `min-w-0` so a long label can truncate). */
   className?: string;
   children: ReactNode;
 }) {
   return (
-    <span className={`group/tip relative inline-flex ${className}`}>
-      {children}
-      <span
-        role="tooltip" aria-hidden="true"
-        className={`pointer-events-none absolute z-[60] flex w-max items-center gap-2 rounded-lg bg-tile px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-white opacity-0 shadow-[0_6px_20px_rgba(0,0,0,0.25)] transition-[opacity,transform] duration-150 ${side === "top" || side === "bottom" ? ALIGN[align] : ""} ${SIDE[side]} ${side === "top" ? "translate-y-1" : side === "bottom" ? "-translate-y-1" : ""} group-focus-within/tip:opacity-100 group-hover/tip:opacity-100 group-hover/tip:delay-500 group-hover/tip:translate-y-0 group-focus-within/tip:translate-y-0`}
-      >
-        <span>
-          {label}
-          {detail && <span className="block max-w-56 font-normal whitespace-normal text-white/70">{detail}</span>}
-        </span>
-        {keys && <Kbd tone="inverse">{keys}</Kbd>}
-      </span>
-    </span>
+    <TooltipProvider delayDuration={500}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span className={`inline-flex ${className}`}>{children}</span>
+        </TooltipTrigger>
+        <TooltipContent side={side} align={align} sideOffset={4} className="z-60 flex items-center gap-2 bg-tile px-2.5 py-1.5 font-medium text-on-fill">
+          <span>
+            {label}
+            {detail && <span className="block max-w-56 font-normal text-on-fill/70">{detail}</span>}
+          </span>
+          {keys && <Kbd tone="inverse">{keys}</Kbd>}
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 }
