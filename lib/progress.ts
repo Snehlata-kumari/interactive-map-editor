@@ -24,7 +24,7 @@ export interface FindingGroup {
 }
 
 /** The small square (or the marker in its middle) a template project puts an item in until it is traced (lib/project-init.ts). */
-function untraced(shape: Shape) {
+export function untraced(shape: Shape) {
   const onGrid = (v: number) => Math.abs((v - 1) / 4 - Math.round((v - 1) / 4)) < 0.001;
   if (!shape.points.length) return false; // a shape with no points is reported as "too few points", not placed
   if (shape.kind === "pin") return onGrid(shape.points[0][0] - 1.5) && onGrid(shape.points[0][1] - 1.5);
@@ -33,12 +33,24 @@ function untraced(shape: Shape) {
   return onGrid(x) && onGrid(y) && [b[0] - x, c[0] - x, c[1] - y, d[1] - y].every((v) => Math.abs(v - 3) < 0.001) && b[1] === y && d[0] === x;
 }
 
+/** The placeholder a new outline (or pin) is for: the one selected, if it is one of that kind. */
+export function placeholderFor(shapes: Shape[], selected: string[], kind: Shape["kind"]): Shape | undefined {
+  const shape = selected.length === 1 ? shapes.find((s) => s.id === selected[0]) : undefined;
+  return shape && shape.kind === kind && untraced(shape) ? shape : undefined;
+}
+
+/** The placeholders of its kind left after it, in the list's order, starting over at the end. */
+export function placeholdersAfter(shapes: Shape[], shape: Shape): Shape[] {
+  const at = shapes.indexOf(shape);
+  return [...shapes.slice(at + 1), ...shapes.slice(0, at)].filter((s) => s.kind === shape.kind && untraced(s));
+}
+
 export function findings(project: Project): FindingGroup[] {
   const ids = new Set(project.scenes.map((s) => s.id));
   const group = (id: string, level: FindingGroup["level"], title: string, hint: string): FindingGroup => ({ id, level, title, hint, items: [] });
   const start = group("start", "fix", "No start scene", "Choose it in the Project tab, so visitors have somewhere to begin.");
   const broken = group("broken", "fix", "Links that lead nowhere", "These open a scene that no longer exists.");
-  const todo = group("untraced", "fix", "Still to trace", "These are placeholders in the top left corner: draw them where they belong.");
+  const todo = group("untraced", "fix", "Still to trace", "These are placeholders in the top left corner: click one, then draw it with Polygon or Wand (Pin for a marker); the next one follows.");
   const empty = group("empty", "check", "Scenes with nothing marked", "Visitors can't click anything here.");
   const lost = group("unreachable", "check", "Scenes visitors can't reach", "No link leads here from the start scene.");
   const dupScene = group("dup-scene", "fix", "Scenes sharing a URL name", "Only one of them can be served at that address.");

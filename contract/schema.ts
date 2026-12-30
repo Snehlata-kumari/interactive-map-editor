@@ -63,6 +63,13 @@ export const VillaDetails = z.strictObject({
   onFloor: z.strictObject({ image: z.string(), size: Size, outline: z.array(Point) }).optional(),
   interior: z.array(z.string()).optional(),
   gallery: z.array(z.string()).optional(),
+  /** 1.8: parts filled from shared media: the slot each one takes. A slot with
+   *  nothing in it leaves the part as saved (or out). On a scene's page the
+   *  slots are those of the outline that opens the scene. */
+  slots: z.strictObject({ image: z.string(), plan: z.string(), cutsheet: z.string(), interior: z.string(), gallery: z.string(), tour: z.string() }).partial().optional(),
+  /** 1.8: the name, stats and specs left out are the outline's own (its label, values and
+   *  categories), and a unit shows where it is on its floor plan. */
+  auto: z.boolean().optional(),
   demo: z.boolean().optional(),
 });
 

@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { resolveProject } from "../contract/resolve.ts";
 import { validateProject } from "../contract/validate.ts";
 import { forVisitors, fromContract, toContract } from "../lib/contract-adapter.ts";
 import { checkDraft, emptyDraft, type Draft } from "../lib/draft.ts";
 import { buildProject, floorNumber } from "../lib/project-init.ts";
-import { FEATURE_IDS, FEATURES, validateTemplate, type ContractTemplate } from "../lib/templates/manifest.ts";
+import { FEATURE_IDS, FEATURES, validateAgainstTemplate, validateTemplate, type ContractTemplate } from "../lib/templates/manifest.ts";
 import { loadTemplates } from "../scripts/kit-files.mts";
 
 const templates = loadTemplates();
@@ -125,4 +126,43 @@ test("an area or pin hidden in the editor doesn't reach visitors of a template p
   // The editor still has both when it opens the project again.
   const again = fromContract(out).scenes.find((s) => s.id === scene.id)!;
   assert.equal(again.shapes.filter((x) => x.hidden).length, 2);
+});
+
+test("villas get their page from shared media, live from the project; landmark icons become pins", () => {
+  const t = templates.find((x) => x.id === "masterplan-villas")!;
+  const d = draft(t);
+  d.values.location = "Al Ain";
+  Object.assign(d.entities.find((e) => e.id === "villa")!, { label: "Villa 7", categories: { status: "available", typology: "villa-4br" }, values: { area: 500, price: 9 } });
+  d.entities.push({ id: "bare", type: "villa", label: "Villa 8", parent: "cluster", categories: { status: "sold", typology: "villa-5br" }, values: { area: 400 } });
+  const media = (id: string, kind: string, mime: string) => {
+    (d.resources ??= []).push({ id, kind, label: id, scope: "project" });
+    d.files.push({ ...file("villa", kind, mime), id: `f-${id}`, entity: undefined, resource: id, src: `/${id}` });
+  };
+  media("plan-4", "plan", "image/webp");
+  media("sheet", "cutsheet", "application/pdf");
+  media("rooms", "interior", "image/webp");
+  d.use = { plan: [{ when: { typology: "villa-4br" }, resource: "plan-4" }], cutsheet: "sheet", interior: "rooms" };
+  d.files.push(file("villa", "back", "image/webp"));
+  d.files.push({ ...file("site", "landmark-icons", "image/svg+xml"), name: "community-mosque.svg" });
+  assert.deepEqual(checkDraft(t, d).filter((i) => i.path.startsWith("use") || i.path.startsWith("files")), []);
+  const { project } = buildProject(t, d, (f) => f.src);
+  assert.deepEqual(errors(project), []);
+  assert.deepEqual(validateAgainstTemplate(project, t).filter((i) => i.path !== "(project)" && !i.path.startsWith("entities.")), []);
+  assert.deepEqual(toContract(fromContract(project), project), project);
+
+  const shown = resolveProject(project);
+  const page = shown.scenes.find((s) => s.id === "villa")!.details!;
+  assert.deepEqual([page.kind, page.auto, page.plan, page.cutsheet, page.interior, page.tour], ["villa", true, "/plan-4", "/sheet", ["/rooms"], undefined]);
+  assert.deepEqual(page.location!.map((r) => r.value), ["Al Ain", "Masterplan 1", "District 1", "Cluster 1"]);
+  assert.deepEqual(page.gallery, ["/facade-villa", "/back-villa"]);
+  assert.deepEqual(shown.scenes.find((s) => s.id === "villa-back-view")!.details, page);
+  // No picture of its own: the page opens from its card, with what is shared with it (no 4-bedroom plan).
+  const card = shown.scenes.find((s) => s.id === "cluster")!.hotspots!.find((h) => h.id === "bare")!;
+  assert.equal(card.link, undefined);
+  assert.deepEqual([card.info!.details!.image, card.info!.details!.plan], ["/rooms", undefined]);
+
+  const site = shown.scenes.find((s) => s.id === "site")!;
+  const pin = site.markers!.find((m) => m.category === "landmark")!;
+  assert.deepEqual([pin.label, pin.icon], ["Community mosque", "/landmark-icons-site"]);
+  assert.equal(shown.markerCategories!.landmark.landmark, true);
 });

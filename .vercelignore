@@ -1,0 +1,16 @@
+# Left out of the deployed site: anything in public/ and data/ can be opened there
+# without signing in (docs/deploy.md, "What becomes public"). Git still has it all.
+
+# The projects in this repo
+/data/project.json
+/data/projects
+/data/plot-details
+
+# Their pictures and films
+/public/projects
+/public/scenes
+
+# Media only those projects use, or nothing does
+/public/media
+/public/dubai-marina/interior
+/public/palm-jumeirah/wide

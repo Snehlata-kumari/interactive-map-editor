@@ -3,6 +3,7 @@
 import { DEFAULT_ACCENT } from "@/lib/colours";
 import { Maximize, Minus, Plus } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { untraced } from "@/lib/progress";
 import { applyAffine, composeAffine, rotationDelta, scaleDelta, svgMatrix } from "@/lib/affine";
 import { ErrorState } from "@/components/molecules/error-state";
 import { imageUrl } from "@/lib/browser-store";
@@ -100,6 +101,8 @@ interface Props {
   onCreate: (kind: ShapeKind, points: Point[]) => void;
   /** Right-click with the Select tool: on a shape (its id) or the empty image. */
   onMenu: (at: { x: number; y: number; point: Point; shapeId?: string }) => void;
+  /** The placeholder the next outline or pin is for. */
+  drawing?: string;
   /** Change shapes' points without an undo step (called on every drag move). */
   onEditShapes: (points: Record<string, Point[]>) => void;
   /** Record an undo step — called once at the start of each drag. */
@@ -306,6 +309,8 @@ export function EditorCanvas(props: Props) {
     if (!req) return;
     const shape = propsRef.current.scene.shapes.find((s) => s.id === req.id);
     if (!shape) return;
+    // A placeholder waits in an empty corner: show the whole picture, to draw it where it belongs.
+    if (untraced(shape)) return void animateTo({ cx: 50, cy: 50, k: 1 }, 0.5);
     const [cx, cy] = centroid(shape.points);
     const box = boundingBox(shape.points);
     // A pin has no size, so fitting it would hit the zoom limit: show it with some surroundings instead.
@@ -980,7 +985,7 @@ export function EditorCanvas(props: Props) {
             <span className="font-medium">Tracing…</span>
           ) : (
             <span className="flex items-center gap-3 whitespace-nowrap">
-              <b className="font-semibold text-ink">{HINTS[tool][0]}</b>
+              <b className="font-semibold text-ink">{props.drawing ? `${HINTS[tool][0]}: ${props.drawing}` : HINTS[tool][0]}</b>
               {HINTS[tool][1].map(([gesture, result]) => (
                 <span key={gesture} className="hidden items-center gap-1 sm:flex">
                   <kbd className="rounded border border-hairline bg-parchment px-1 text-ink">{gesture}</kbd>

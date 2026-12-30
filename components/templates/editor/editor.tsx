@@ -2,6 +2,7 @@
 
 import { Compass, ClipboardPaste, Copy, ExternalLink, FilePlus2, FolderOpen, Image as ImageIcon, Keyboard, Layers, ListChecks, Maximize2, PanelLeft, PanelRight, Pentagon, Redo2, Save, Tag, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { placeholderFor, placeholdersAfter } from "@/lib/progress";
 import { groupPin } from "@/lib/amenities";
 import { routeSettings } from "@/contract/routes.ts";
 import { attachAll, isRoute, modeRoute, newRoute, returnRoute } from "@/lib/routes";
@@ -256,6 +257,14 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
   const createShape = useCallback(
     (kind: ShapeKind, points: Point[]) => {
       if (!scene) return;
+      // Drawn with a placeholder selected: it is that item's outline, keeping its data. The next one follows.
+      const waiting = placeholderFor(scene.shapes, selectedIds, kind);
+      if (waiting) {
+        updateShapes([waiting.id], (sh) => reshape(sh, points));
+        const left = placeholdersAfter(scene.shapes, waiting);
+        if (left.length) setSelectedIds([left[0].id]);
+        return say(left.length ? `${waiting.label} is in place. Next: ${left[0].label} (${left.length} left)` : `${waiting.label} is in place. That was the last one here.`);
+      }
       const group = kind === "pin" ? project.categories.find((c) => c.id === pinGroup) : undefined;
       if (group && !turning) {
         const pin = groupPin(scene, group, points[0]);
@@ -266,7 +275,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
       addShapes([turning ? { id, label: id, kind, points, keys: [{ frame: orbitShown, points }] } : { id, label: id, kind, points }]);
       say(turning ? `Added ${id} on frame ${orbitShown + 1} — turn the building and move it to where it is on other frames` : `Added ${id}`);
     },
-    [scene, numbering, addShapes, say, turning, orbitShown, project.categories, pinGroup],
+    [scene, selectedIds, updateShapes, reshape, numbering, addShapes, say, turning, orbitShown, project.categories, pinGroup],
   );
 
   /** A route to the selected place, from another; then its line is there to bend. */
@@ -1375,6 +1384,7 @@ export function Editor({ initialProject, initialVersion, initialSceneId }: { ini
                 svgDiscs={!!project.contract}
                 selectedIds={selectedIds}
                 tool={tool}
+                drawing={tool === "polygon" || tool === "wand" || tool === "pin" ? placeholderFor(scene.shapes, selectedIds, tool === "pin" ? "pin" : "polygon")?.label : undefined}
                 traceOptions={traceOptions}
                 plotting={plotting}
                 view={plotting && !sideBySide ? imageView : "development"}

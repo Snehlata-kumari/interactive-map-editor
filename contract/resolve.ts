@@ -118,8 +118,36 @@ type RDetails = NonNullable<RInfo["details"]>;
 type Info = NonNullable<ContractHotspot["info"]>;
 type Details = NonNullable<Info["details"]>;
 
-function resolveDetails(p: ContractProject, owner: Owner, { tour, ...rest }: Details): RDetails {
-  return tour ? { ...rest, tour: expandMedia(p, owner, tour) } : rest;
+/** The outline that opens a scene, or another side of it (the first): whose shared media its page shows. */
+export function openerOf(p: ContractProject, sceneId: string): ContractHotspot | undefined {
+  const sides = p.scenes.find((s) => s.id === sceneId)?.angles?.map((a) => a.scene) ?? [];
+  const all = p.scenes.flatMap((s) => s.hotspots ?? []);
+  return all.find((h) => h.link === sceneId) ?? all.find((h) => h.link && sides.includes(h.link));
+}
+
+function resolveDetails(p: ContractProject, owner: Owner, { tour, slots, ...rest }: Details): RDetails {
+  const out: RDetails = tour ? { ...rest, tour: expandMedia(p, owner, tour) } : rest;
+  for (const [part, slot] of Object.entries(slots ?? {}) as [keyof NonNullable<typeof slots>, string][]) {
+    const pick = pickResource(p, owner, slot);
+    const items = (pick.resource && p.resources?.[pick.resource]?.items) || [];
+    const images = items.filter((m) => m.type === "image").map((m) => m.src);
+    if (part === "tour") {
+      const rooms = items.filter((m) => m.type === "tour");
+      if (rooms.length) out.tour = rooms;
+    } else if (part === "interior" || part === "gallery") {
+      if (images.length) out[part] = images;
+    } else if (part === "cutsheet") {
+      const pdf = items.find((m) => m.type === "pdf");
+      if (pdf) out.cutsheet = pdf.src;
+    } else if (images.length) out[part] = images[0];
+  }
+  return out;
+}
+
+/** A unit's place on the floor plan it is drawn on (a page with `auto`). */
+function placeOnFloor(details: RDetails, scene: { image: string; size?: [number, number] }, points: RHotspot["points"]): RDetails {
+  if (!details.auto || details.kind !== "unit" || details.onFloor || !points || !scene.size) return details;
+  return { ...details, onFloor: { image: scene.image, size: scene.size, outline: points } };
 }
 
 function resolveInfo(p: ContractProject, owner: Owner, { details, media, ...rest }: Info): RInfo {
@@ -144,11 +172,12 @@ export function resolveProject(p: ContractProject): ResolvedProject {
     ...rest,
     scenes: scenes.map(({ details, hotspots, markers, ...s }): RScene => {
       const scene: RScene = s;
-      if (details) scene.details = resolveDetails(p, {}, details);
+      if (details) scene.details = resolveDetails(p, details.slots ? (openerOf(p, s.id) ?? {}) : {}, details);
       if (hotspots)
         scene.hotspots = hotspots.map(({ info, ...h }): RHotspot => {
           const hotspot: RHotspot = without(h, "use");
           if (info) hotspot.info = resolveInfo(p, h, info);
+          if (hotspot.info?.details) hotspot.info.details = placeOnFloor(hotspot.info.details, s, h.points);
           return hotspot;
         });
       if (markers) scene.markers = markers.map(({ info, ...m }): RMarker => (info ? { ...m, info: resolveInfo(p, {}, info) } : m));

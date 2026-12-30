@@ -19,7 +19,7 @@ shared projects and publishing. Follow it in order.
 
 | # | Step | Who | Details |
 |---|---|---|---|
-| 1 | Merge `feature/server-projects` into `main` with a pull request | developer | `main` has none of the backend yet |
+| 1 | Merge `feature/server-projects` into `development` with a pull request | developer | `development` is the production branch in Vercel; `main` only has a README and shares no history with it |
 | 2 | Choose the Vercel plan | project owner | step 2: the free plan is for non-commercial use |
 | 3 | Create the production database | project owner | step 3 |
 | 4 | Create or reuse the Vercel project and a **private** Blob store | project owner | step 4. An earlier commit mentions a Blob store, so look in Vercel before creating one |
@@ -38,7 +38,6 @@ shared projects and publishing. Follow it in order.
 - The email addresses of the admins, and the company domain allowed to sign up.
 - The POC site's address, if preview links are wanted.
 - Optional: a Google OAuth client; a client's units API address and token.
-- A decision: the demo projects in the repo are **public** on a deployed site. Keep or remove them.
 
 Secrets go into Vercel's settings or `.env.local`, never into Git, chats or tickets.
 
@@ -98,6 +97,12 @@ These need **no sign-in** on a deployed site, so put nothing confidential in the
 
 Shared projects are private to their members until someone publishes them.
 
+**Left out of the deployment:** `.vercelignore` keeps the projects in this repo and their
+pictures (`data/project.json`, `data/projects/`, `public/projects/`, `public/scenes/` and
+the media only they use) off the site. They stay in Git and in `npm run dev`. So on the
+deployed site `/` says there are no scenes yet, four template cards have no picture, and
+**Bring in earlier work** doesn't list these projects. To show one of them publicly, remove its lines from `.vercelignore`.
+
 ## 3. Create the database
 
 1. Create a Postgres database. Use a **separate one for production and for
@@ -109,8 +114,9 @@ Shared projects are private to their members until someone publishes them.
 
 1. **Add New → Project**, import the Git repository. The framework is detected as
    Next.js (`vercel.json`); keep the default build settings.
-2. Choose a function region close to the database.
-3. **Storage → Blob**: create a **private** store and connect it. This adds
+2. **Settings → Environments → Production**: set the branch to `development`.
+3. Choose a function region close to the database.
+4. **Storage → Blob**: create a **private** store and connect it. This adds
    `BLOB_READ_WRITE_TOKEN`.
 
 To try the Blob store from your computer first, put its `BLOB_READ_WRITE_TOKEN` and
@@ -255,7 +261,8 @@ real data.
   map also need memory; if a run is cut off, raise the function memory or run it
   in `npm run dev`.
 - **Read-only disk:** a deployed site can't write `data/` or `public/`. To change
-  the public viewer, commit `data/project.json` and `public/scenes/` and deploy.
+  the public viewer, commit `data/project.json` and `public/scenes/`, take them out of
+  `.vercelignore` and deploy.
 - **Rate limits** per person and hour: Generate 40, GIS import 20, publish 30,
   duplicate 20, reading a client's units API 60. Each API key: 600 calls an hour.
   Over a limit, the answer is 429.

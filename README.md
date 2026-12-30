@@ -141,7 +141,8 @@ in `.env.local` does the same with files in `data/published/`. Code: `lib/publis
 
 The public viewer (`/`, `/scene/<id>`) still shows the deployed `data/project.json`.
 To publish a map there, download it from the hosted editor, put it in
-`data/project.json` (and its images in `public/scenes/`), commit and deploy.
+`data/project.json` (and its images in `public/scenes/`), take both out of `.vercelignore`
+(it keeps this repo's projects off the deployed site), commit and deploy.
 In `npm run dev`, open `/editor?browser` to try the hosted mode locally.
 
 ## Shared projects
@@ -714,9 +715,19 @@ was. Reference images, styles, lines and shape colours are kept in the file's
 unit: its POC data stays with the old id. Copy the file back to the POC repo's
 `data/pocs/<slug>/project.json` to publish it there.
 
+**Placing the items.** Each item starts as a small square (or pin) at the top left, with its data
+on it. Click one, choose Polygon or Wand (Pin for a marker) and draw it: the drawing becomes that
+item's outline, and the next one is selected. The bar at the bottom says whose turn it is.
+
 **Optional views in the form.** Where the template offers them, an item has tick boxes **Front /
 back view** and **Day / night view** (they open the uploads), and each level a **Label style**
 menu. Anything left empty isn't in the project, and the site shows no button for it.
+
+**Villa and residence pages.** In Masterplan and villas and in Floors first, the floor plan, cutsheet,
+interior photos, gallery and VR tour are shared media: add one, then say who gets it ("Typology
+is Villa 4BR"). Each villa or residence then has a **View details** page with its own name, status,
+price and areas. What you leave empty has no place on the page. Landmark icons (SVG files) become
+pins on the masterplan, named after the files; move them where they belong.
 
 **Templates.** A POC project is built on a template (`templates/<id>/template.json`,
 the editor's own; see `templates/README.md`): the levels a visitor walks

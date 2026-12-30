@@ -109,7 +109,7 @@ export function topViews(t: ContractTemplate, d: Draft): DraftEntity[] {
 }
 
 /** A template's shared-media slots: per level, `{ id, kind, label, required }`. */
-export function slotsOf(t: ContractTemplate): { level: string; id: string; kind: string; label: string; required?: boolean }[] {
+export function slotsOf(t: ContractTemplate): { level: string; id: string; kind: string; label: string; required?: boolean; page?: ContractTemplate["slots"][string][number]["page"] }[] {
   return Object.entries(t.slots ?? {}).flatMap(([level, list]) => list.map((x) => ({ level, ...x })));
 }
 

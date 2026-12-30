@@ -1195,6 +1195,33 @@
                   "type": "string"
                 }
               },
+              "slots": {
+                "type": "object",
+                "properties": {
+                  "image": {
+                    "type": "string"
+                  },
+                  "plan": {
+                    "type": "string"
+                  },
+                  "cutsheet": {
+                    "type": "string"
+                  },
+                  "interior": {
+                    "type": "string"
+                  },
+                  "gallery": {
+                    "type": "string"
+                  },
+                  "tour": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "auto": {
+                "type": "boolean"
+              },
               "demo": {
                 "type": "boolean"
               }
@@ -1874,6 +1901,33 @@
                             "type": "string"
                           }
                         },
+                        "slots": {
+                          "type": "object",
+                          "properties": {
+                            "image": {
+                              "type": "string"
+                            },
+                            "plan": {
+                              "type": "string"
+                            },
+                            "cutsheet": {
+                              "type": "string"
+                            },
+                            "interior": {
+                              "type": "string"
+                            },
+                            "gallery": {
+                              "type": "string"
+                            },
+                            "tour": {
+                              "type": "string"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "auto": {
+                          "type": "boolean"
+                        },
                         "demo": {
                           "type": "boolean"
                         }
@@ -2384,6 +2438,33 @@
                           "items": {
                             "type": "string"
                           }
+                        },
+                        "slots": {
+                          "type": "object",
+                          "properties": {
+                            "image": {
+                              "type": "string"
+                            },
+                            "plan": {
+                              "type": "string"
+                            },
+                            "cutsheet": {
+                              "type": "string"
+                            },
+                            "interior": {
+                              "type": "string"
+                            },
+                            "gallery": {
+                              "type": "string"
+                            },
+                            "tour": {
+                              "type": "string"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "auto": {
+                          "type": "boolean"
                         },
                         "demo": {
                           "type": "boolean"
@@ -2921,6 +3002,6 @@
     "scenes"
   ],
   "additionalProperties": false,
-  "$id": "https://interactive-map.local/contract/1.7.0/project.schema.json",
-  "title": "Interactive map project, contract 1.7.0"
+  "$id": "https://interactive-map.local/contract/1.8.0/project.schema.json",
+  "title": "Interactive map project, contract 1.8.0"
 }

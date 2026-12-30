@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { findings } from "../lib/progress.ts";
+import { findings, placeholderFor, placeholdersAfter } from "../lib/progress.ts";
+import type { Shape } from "../lib/types.ts";
 import { poly, project, scene } from "./helpers.mts";
 
 /** The groups' ids with their items as "scene/shape". */
@@ -78,5 +79,22 @@ describe("findings", () => {
     const p = project([scene("a", [poly("bare", 1, 1, 1, { link: "gone" })])], { startScene: "gone" });
     const levels = findings(p).map((g) => g.level);
     assert.equal(levels.indexOf("check") === -1 || levels.indexOf("fix") < levels.indexOf("check"), true);
+  });
+});
+
+describe("placeholders of a template project", () => {
+  const box = (id: string, x: number): Shape => ({ id, label: id, kind: "polygon", points: [[x, 1], [x + 3, 1], [x + 3, 4], [x, 4]] });
+  const pin: Shape = { id: "pin", label: "pin", kind: "pin", points: [[14.5, 2.5]] };
+  const drawn: Shape = { id: "drawn", label: "drawn", kind: "polygon", points: [[40, 40], [60, 40], [60, 60]] };
+  const [a, b, c] = [box("a", 1), box("b", 5), box("c", 9)];
+  const all = [a, drawn, b, pin, c];
+  it("takes a drawing only for the one selected, of its kind, not yet drawn", () => {
+    assert.equal(placeholderFor(all, ["b"], "polygon"), b);
+    assert.equal(placeholderFor(all, ["pin"], "pin"), pin);
+    for (const [ids, kind] of [[["b"], "pin"], [["drawn"], "polygon"], [["a", "b"], "polygon"], [[], "polygon"]] as const) assert.equal(placeholderFor(all, [...ids], kind), undefined);
+  });
+  it("goes on to the next, back to the start, and ends", () => {
+    assert.deepEqual(placeholdersAfter(all, b).map((s) => s.id), ["c", "a"]);
+    assert.deepEqual(placeholdersAfter([b, drawn], b), []);
   });
 });

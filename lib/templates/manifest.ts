@@ -154,6 +154,8 @@ export const SlotSpec = z.strictObject({
   /** The label the viewer shows its items under ("Unit plan", "Enter VR · Kitchen"). */
   label: z.string(),
   required: z.boolean().optional(),
+  /** 1.5: the part of the unit's or villa's page it fills (needs the feature unit-page). */
+  page: z.enum(["plan", "cutsheet", "interior", "gallery", "tour"]).optional(),
 });
 
 /** A file the client supplies, with the spec that goes into the data request. */
@@ -172,8 +174,9 @@ export const AssetSpec = z.strictObject({
   reusable: z.boolean().optional(),
   /** 1.1: what the file becomes: the level's scene image / video / orbit
    *  video, the project gallery, or the items of a shared resource kind. 1.4:
-   *  another side of it (a scene of its own), its day or night video, its sound. */
-  use: z.enum(["scene-image", "scene-video", "orbit-video", "gallery", "resource", "brochure", "side-view", "day-film", "night-film", "scene-audio"]).optional(),
+   *  another side of it (a scene of its own), its day or night video, its sound.
+   *  1.5: landmark icons, each a pin on its scene. */
+  use: z.enum(["scene-image", "scene-video", "orbit-video", "gallery", "resource", "brochure", "side-view", "day-film", "night-film", "scene-audio", "landmark-icons"]).optional(),
   /** 1.4: the name of this side on the Change View buttons (scene image / video: "Front View"; a side view: its label). */
   view: z.string().min(1).optional(),
   /** 1.1: with use "resource", the resource kind its files make. */
@@ -209,8 +212,8 @@ export const UiComponentSpec = z.strictObject({
 export const TemplateManifest = z.strictObject({
   id: Kebab,
   version: SemVer,
-  /** The manifest format: 1.0 (absent), 1.1 (project fields, uploads, resources) 1.2 (uiComponents), 1.3 (levels' parents) or 1.4 (side views, day / night videos, label styles). */
-  format: z.enum(["1.0", "1.1", "1.2", "1.3", "1.4"]).optional(),
+  /** The manifest format: 1.0 (absent), 1.1 (project fields, uploads, resources) 1.2 (uiComponents), 1.3 (levels' parents), 1.4 (side views, day / night videos, label styles) or 1.5 (unit pages from shared media, landmark icons). */
+  format: z.enum(["1.0", "1.1", "1.2", "1.3", "1.4", "1.5"]).optional(),
   name: z.string(),
   description: z.string(),
   /** 1.1: draft templates aren't offered for new projects. */
@@ -259,7 +262,7 @@ export function validateTemplate(json: unknown): Issue[] {
   for (const [what, byLevel] of [["fields", t.fields], ["slots", t.slots]] as const)
     for (const [level, list] of Object.entries(byLevel)) {
       if (!levels.has(level)) out.push({ severity: "error", path: `${what}.${level}`, message: `"${level}" is not one of the levels` });
-      const ids = list.map((x) => x.id);
+      const ids = list.map((x: { id: string }) => x.id);
       if (new Set(ids).size !== ids.length) out.push({ severity: "error", path: `${what}.${level}`, message: "an id is listed twice" });
     }
   for (const a of t.assets) if (!levels.has(a.level) && a.level !== "project") out.push({ severity: "error", path: `assets.${a.id}`, message: `level "${a.level}" is not one of the levels` });
@@ -289,10 +292,16 @@ export function validateTemplate(json: unknown): Issue[] {
   };
   for (const a of t.assets) {
     if (a.use === "scene-audio") needs(`assets.${a.id}`, "audio");
+    if (a.use === "landmark-icons") needs(`assets.${a.id}`, "markers");
     if (!isViewUse(a.use)) continue;
     needs(`assets.${a.id}`, VIEW_USES[a.use]);
     if (!t.assets.some((x) => x.level === a.level && (x.use === "scene-image" || x.use === "scene-video" || x.use === "orbit-video")))
       out.push({ severity: "error", path: `assets.${a.id}`, message: `level "${a.level}" has no view of its own to add this to` });
+  }
+  for (const [level, list] of Object.entries(t.slots)) {
+    const parts = list.flatMap((s) => s.page ?? []);
+    if (parts.length) needs(`slots.${level}`, "unit-page");
+    if (new Set(parts).size !== parts.length) out.push({ severity: "error", path: `slots.${level}`, message: "two slots fill the same part of the page" });
   }
   for (const l of t.levels) {
     const fit: readonly string[] = l.shape === "hotspot" || l.shape === "marker" ? LABEL_STYLES_BY_SHAPE[l.shape] : [];
@@ -393,9 +402,11 @@ export function validateAgainstTemplate(p: ContractProject, t: ContractTemplate)
   const collect = (list: ContractMediaEntry[] | undefined) => list?.forEach((m) => isSlot(m) && used.add(m.use));
   for (const s of p.scenes) {
     collect(s.details?.tour);
+    for (const slot of Object.values(s.details?.slots ?? {})) used.add(slot);
     for (const x of [...(s.hotspots ?? []), ...(s.markers ?? [])]) {
       collect(x.info?.media);
       collect(x.info?.details?.tour);
+      for (const slot of Object.values(x.info?.details?.slots ?? {})) used.add(slot);
     }
   }
   for (const slot of used) if (!slotIds.has(slot)) warn("(project)", `slot "${slot}" is not one of template "${t.id}"'s slots`);

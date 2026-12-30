@@ -3,6 +3,19 @@
 What changed in this project and why — newest first. Add an entry with every
 change (see `CLAUDE.md` → Commits & history).
 
+## 2026-12-30 — Ready to deploy from `development`, without this repo's projects
+
+What: merged `development` (villa and residence pages, landmark icons, placing items by drawing)
+into `feature/server-projects`, keeping both sides. `.vercelignore` leaves the projects in this repo and their
+pictures out of the deployed site, and a site without `data/project.json` shows an empty project
+instead of an error. The start page's "No scenes yet" is readable (it was white on white), and a
+template card without its picture is plain instead of showing a broken image.
+Why: everything in `public/` and `data/` can be opened without signing in on a deployed site.
+Files: `.vercelignore`, `lib/project.ts`, `app/page.tsx`,
+`components/organisms/new-project/template-card.tsx`, `docs/deploy.md`, `README.md`,
+`.claude/rules/new-project.md`; conflicts in `CLAUDE.md`, `HISTORY.md`,
+`components/organisms/editor/canvas.tsx`, `tests/optional-views.test.mts`.
+
 ## 2026-12-28 — One-step database setup for developers
 
 What: `db/setup/` has one SQL script with all ten migrations, a Docker Compose file for
@@ -16,6 +29,22 @@ What: the README's Backend setup section and the backend plan no longer say the 
 unbuilt; dropped a note that GIS import isn't available for shared projects.
 Why: both were written before the backend was built.
 Files: `README.md`, `docs/proposal-editor-backend.md`.
+
+## 2026-12-28 — Villa and residence pages, landmark icons, placing items by drawing
+
+A project made from Masterplan and villas or Floors first now gets a **View details** page per
+villa / residence, filled from shared media (floor plan, cutsheet, interior, gallery, VR tour)
+and the item's own data, so later changes show on it too. Without a picture of its own, the item
+opens the page from its card. Contract 1.8.0 (a page's `slots` and `auto`), template format 1.5
+(slots' `page`, `landmark-icons`). Landmark SVGs become pins named after their files. In the
+editor, drawing with a placeholder selected makes the drawing that item's outline, keeping its
+data, and selects the next; before, it added a new shape and left the placeholder behind.
+
+Files: `contract/*`, `lib/{draft,progress,project-init}.ts`, `lib/templates/manifest.ts`,
+`components/organisms/editor/canvas.tsx`, `components/templates/editor/editor.tsx`,
+`templates/{floors-first,masterplan-villas}/template.json`,
+`templates/{floors-first,skyline-towers}/schema.json`, `templates/README.md`,
+`tests/{optional-views,progress}.test.mts`, `README.md`, `CLAUDE.md`.
 
 ## 2026-12-26 — Dropdown lists have a background again
 
